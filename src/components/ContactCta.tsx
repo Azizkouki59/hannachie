@@ -11,8 +11,8 @@ export default function ContactCta() {
     <section className="relative overflow-hidden bg-primary-dark text-white border-t border-white/10">
       {/* Subtle ambient background */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-32 -right-32 h-[420px] w-[420px] rounded-full bg-[#1974B8]/10 blur-[120px]" />
-        <div className="absolute -bottom-24 -left-24 h-[340px] w-[340px] rounded-full bg-[#C92A42]/6 blur-[100px]" />
+        <div className="absolute -top-32 -right-32 h-[420px] w-[420px] rounded-full bg-[#38BDF8]/10 blur-[120px]" />
+        <div className="absolute -bottom-24 -left-24 h-[340px] w-[340px] rounded-full bg-[#0044B8]/12 blur-[100px]" />
       </div>
 
       <div className="container-page relative grid gap-6 sm:gap-8 lg:gap-10 py-10 sm:py-12 lg:py-14 lg:grid-cols-12 lg:items-center">

@@ -272,7 +272,7 @@ export default function ServicesDirectory() {
   return (
     <div className="w-full">
       {/* Sticky Filter & Search Toolbar */}
-      <div className="border-b border-primary/8 dark:border-white/10 bg-surface/98 dark:bg-slate-950/98 py-2.5 sm:py-3 sticky top-[84px] sm:top-[96px] lg:top-[108px] z-30">
+      <div className="border-b border-primary/8 dark:border-white/10 bg-surface/98 dark:bg-slate-950/98 py-2.5 sm:py-3 sticky top-[68px] sm:top-[76px] lg:top-[82px] z-30">
         <div className="container-page flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 sm:gap-3">
           <nav
             aria-label="Kategorienavigation"

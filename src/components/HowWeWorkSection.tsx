@@ -52,8 +52,8 @@ const HOW_WE_WORK_STEPS: HowWeWorkStep[] = [
     requestType: "check_parts",
     icon: PackageSearch,
     iconShellClass:
-      "border-[#C92A42]/28 bg-gradient-to-br from-[#C92A42]/12 to-[#E86A7D]/5 text-[#C92A42] dark:text-[#E86A7D]",
-    accentBarClass: "from-[#C92A42] to-[#E86A7D]",
+      "border-[#0044B8]/28 bg-gradient-to-br from-[#0044B8]/14 to-[#38BDF8]/5 text-[#003399] dark:text-[#60A5FA]",
+    accentBarClass: "from-[#003399] to-[#38BDF8]",
   },
   {
     num: "03",
@@ -120,13 +120,13 @@ export default function HowWeWorkSection({
             whileInView={{ scaleX: 1, opacity: 1 }}
             viewport={{ once: true, amount: "some" }}
             transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-none hidden md:block origin-left absolute top-[3rem] left-[16%] right-[16%] h-[2px] rounded-full bg-gradient-to-r from-[#1974B8]/35 via-[#C92A42]/42 to-emerald-500/35"
+            className="pointer-events-none hidden md:block origin-left absolute top-[3rem] left-[16%] right-[16%] h-[2px] rounded-full bg-gradient-to-r from-[#003399]/35 via-[#0044B8]/45 to-emerald-500/35"
           />
 
           {/* Mobile Vertical Hairline Connector Spine */}
           <div
             aria-hidden="true"
-            className="pointer-events-none md:hidden absolute top-11 bottom-11 left-[2.7rem] sm:left-[2.95rem] w-[2px] rounded-full bg-gradient-to-b from-[#1974B8]/35 via-[#C92A42]/40 to-emerald-500/35"
+            className="pointer-events-none md:hidden absolute top-11 bottom-11 left-[2.7rem] sm:left-[2.95rem] w-[2px] rounded-full bg-gradient-to-b from-[#003399]/35 via-[#0044B8]/45 to-emerald-500/35"
           />
 
           <StaggerContainer className="relative z-10 grid gap-4 sm:gap-5 md:grid-cols-3 lg:gap-6">

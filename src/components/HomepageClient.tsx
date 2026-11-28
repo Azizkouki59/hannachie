@@ -38,7 +38,6 @@ import { generatedPhotos, type GeneratedPhotoAsset } from "@/data/generatedPhoto
 import { usePreloadHeroImages } from "@/lib/usePreloadHeroImages";
 import { useGoogleLivePlace } from "@/lib/googlePlaceLive";
 import { hapticTap, triggerHapticFeedback } from "@/lib/haptics";
-import AvailabilityBadge from "@/components/AvailabilityBadge";
 import { HeroAnimatedBackdrop, SectionAmbientMesh } from "@/components/HeroAnimatedBackdrop";
 import {
   resolveExplorerAppliance,
@@ -320,65 +319,21 @@ export default function HomepageClient() {
             {/* Left Column (7 cols): Short Headline + Specular Quick-Selector Console */}
             <div className="lg:col-span-7 flex flex-col justify-between min-w-0">
               <div>
-              {/* Compact Trust Eyebrow */}
-              <div className="overflow-hidden">
-                <motion.div
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                  className="mb-2.5 sm:mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-[13px] font-semibold text-white/75"
-                >
-                  <a
-                    href="#kundenstimmen"
-                    className="inline-flex items-center gap-1.5 text-accent-light font-extrabold hover:underline"
-                  >
-                    <Star
-                      size={12}
-                      className="fill-amber-400 text-amber-400 shrink-0"
-                      aria-hidden="true"
+                <div className="overflow-hidden pb-1">
+                  <h1 className="text-[22px] min-[375px]:text-[25px] sm:text-[34px] lg:text-[40px] font-extrabold leading-[1.18] tracking-[-0.02em] text-white text-balance">
+                    <RevealText
+                      trigger="mount"
+                      delay={0.05}
+                      segments={[
+                        { text: "Elektrohaushaltsgeräte Service & " },
+                        {
+                          text: "Ersatzteile-Shop Alle Fabricate",
+                          className: "text-[#7AC4F4]",
+                        },
+                      ]}
                     />
-                    <span className="tabular-nums">
-                      <span translate="no" className="notranslate">
-                        {ratingFormatted}
-                      </span>{" "}
-                      ★{" "}
-                      <span translate="no" className="notranslate">
-                        Google
-                      </span>{" "}
-                      ({place.userRatingCount})
-                    </span>
-                  </a>
-                  <span aria-hidden="true" className="text-white/30">
-                    ·
-                  </span>
-                  <span className="font-bold text-white/95">
-                    Seit <span className="text-[#E86A7D]">{business.founded}</span> in{" "}
-                    <span translate="no" className="notranslate">
-                      Osnabrück
-                    </span>
-                  </span>
-                  <span aria-hidden="true" className="hidden sm:inline text-white/30">
-                    ·
-                  </span>
-                  <AvailabilityBadge className="basis-full sm:basis-auto" />
-                </motion.div>
-              </div>
-
-              <div className="overflow-hidden pb-1">
-                <h1 className="text-[24px] min-[375px]:text-[28px] sm:text-[36px] lg:text-[42px] font-extrabold leading-[1.14] tracking-[-0.025em] text-white text-balance">
-                  <RevealText
-                    trigger="mount"
-                    delay={0.05}
-                    segments={[
-                      { text: "Elektrohaushaltsgeräte & Ersatzteile " },
-                      {
-                        text: "in Osnabrück",
-                        className: "text-[#7AC4F4]",
-                      },
-                    ]}
-                  />
-                </h1>
-              </div>
+                  </h1>
+                </div>
 
               <motion.p
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
@@ -612,7 +567,7 @@ export default function HomepageClient() {
                     type="button"
                     onClick={handleScrollToRequest}
                     data-testid="hero-direct-form-btn"
-                    className="group/hero-form col-span-1 sm:col-span-3 min-w-0 w-full inline-flex min-h-[48px] items-center justify-center gap-1 sm:gap-1.5 rounded-xl bg-[#C92A42] hover:bg-[#b52239] px-2.5 py-2 text-[11.5px] sm:text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer overflow-hidden"
+                    className="group/hero-form col-span-1 sm:col-span-3 min-w-0 w-full inline-flex min-h-[48px] items-center justify-center gap-1 sm:gap-1.5 rounded-xl border border-sky-300/25 bg-[#0044B8] hover:bg-[#003399] px-2.5 py-2 text-[11.5px] sm:text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer overflow-hidden"
                   >
                     <span className="truncate">Formular</span>
                     <ArrowRight

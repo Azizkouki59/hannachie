@@ -20,24 +20,22 @@ export default function Footer() {
       <footer className="relative cv-auto bg-primary-dark text-white/75 border-t border-white/10 pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-0">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#64B5EC]/55 via-45% to-[#E86A7D]/48"
+          className="pointer-events-none absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#0044B8]/65 via-45% to-[#38BDF8]/55"
         />
         <div className="container-page grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 py-10 sm:py-12">
           {/* Brand & Legal Positioning */}
           <div className="sm:col-span-2 lg:col-span-4">
             <div className="flex flex-col items-start gap-1.5">
-              <p translate="no" className="notranslate text-xl sm:text-2xl font-bold tracking-tight text-white">
+              <p
+                translate="no"
+                style={{ fontFamily: '"Georgia", "Times New Roman", Times, serif' }}
+                className="notranslate italic text-2xl sm:text-3xl font-bold tracking-[-0.015em] text-white leading-none"
+              >
                 {business.name}
               </p>
-              <div className="flex items-center gap-2.5">
-                <span
-                  aria-hidden="true"
-                  className="h-[2px] w-6 rounded-full bg-gradient-to-r from-[#64B5EC] to-[#E86A7D] opacity-85"
-                />
-                <p className="text-[11px] font-medium tracking-wide text-sky-300/85">
-                  {business.tagline}
-                </p>
-              </div>
+              <p className="text-xs font-medium tracking-wide text-sky-300/90">
+                {business.tagline}
+              </p>
             </div>
             <p className="mt-4 max-w-sm text-[13px] leading-relaxed">
               Hausgeräte-Spezialist in{" "}

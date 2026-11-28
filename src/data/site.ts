@@ -30,7 +30,7 @@ export const businessFullAddress = `${BUSINESS_STREET}, ${BUSINESS_ZIP} ${BUSINE
 
 export const business = {
   name: "Hannachi",
-  tagline: "Elektrohaushaltsgeräte & Ersatzteile",
+  tagline: "Elektrohaushaltsgeräte Service & Ersatzteile-Shop Alle Fabricate",
   legalLicense:
     "Handelsgewerbe gemäß § 14 GewO für Elektrohaushaltsgeräte, persönliche Fachberatung, Original-Ersatzteile & ausgewählte Markengeräte auf Anfrage",
   nonMeisterNotice:

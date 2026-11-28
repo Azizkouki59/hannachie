@@ -160,7 +160,7 @@ export default function MobileBottomDock({
               className="absolute inset-0 rounded-xl bg-sky-500/18 ring-1 ring-sky-400/35"
               aria-hidden="true"
             >
-              <span className="absolute top-0.5 left-1/2 -translate-x-1/2 h-[2px] w-6 rounded-full bg-gradient-to-r from-[#64B5EC] to-[#E86A7D] sm:hidden" />
+              <span className="absolute top-0.5 left-1/2 -translate-x-1/2 h-[2px] w-6 rounded-full bg-gradient-to-r from-[#0044B8] to-[#38BDF8] sm:hidden" />
             </motion.span>
           )}
           <motion.span
@@ -257,7 +257,7 @@ export default function MobileBottomDock({
               className="absolute inset-0 rounded-xl bg-sky-500/18 ring-1 ring-sky-400/35"
               aria-hidden="true"
             >
-              <span className="absolute top-0.5 left-1/2 -translate-x-1/2 h-[2px] w-6 rounded-full bg-gradient-to-r from-[#64B5EC] to-[#E86A7D] sm:hidden" />
+              <span className="absolute top-0.5 left-1/2 -translate-x-1/2 h-[2px] w-6 rounded-full bg-gradient-to-r from-[#0044B8] to-[#38BDF8] sm:hidden" />
             </motion.span>
           )}
           <motion.span
@@ -303,7 +303,7 @@ export default function MobileBottomDock({
               className="absolute inset-0 rounded-xl bg-sky-500/18 ring-1 ring-sky-400/35"
               aria-hidden="true"
             >
-              <span className="absolute top-0.5 left-1/2 -translate-x-1/2 h-[2px] w-6 rounded-full bg-gradient-to-r from-[#64B5EC] to-[#E86A7D] sm:hidden" />
+              <span className="absolute top-0.5 left-1/2 -translate-x-1/2 h-[2px] w-6 rounded-full bg-gradient-to-r from-[#0044B8] to-[#38BDF8] sm:hidden" />
             </motion.span>
           )}
           <motion.span
