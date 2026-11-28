@@ -230,7 +230,7 @@ export function Appliance3DShowcaseCarousel({
                           triggerHapticFeedback(35);
                           onRequestDevice(slide.device);
                         }}
-                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-accent hover:bg-accent-dark px-3.5 py-1.5 text-xs font-extrabold text-white transition-colors cursor-pointer"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-accent hover:bg-accent-dark active:scale-[0.97] px-3.5 py-2 text-xs font-extrabold text-white transition-all cursor-pointer"
                       >
                         <PackageSearch size={13} aria-hidden="true" />
                         <span>{slide.cta}</span>
@@ -260,7 +260,7 @@ export function Appliance3DShowcaseCarousel({
                   setActiveIdx(idx);
                 }}
                 aria-pressed={active}
-                className={`min-h-[38px] w-full sm:w-auto truncate text-center rounded-xl border px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                className={`min-h-[44px] w-full sm:w-auto truncate text-center rounded-xl border px-3 py-2 text-xs font-bold active:scale-[0.97] transition-all cursor-pointer ${
                   active
                     ? "border-sky-400/70 bg-sky-500/20 text-white"
                     : "border-white/12 bg-white/[0.04] text-white/65 hover:border-white/25 hover:text-white"
@@ -473,7 +473,7 @@ export function Contact3DCompassCard() {
                 }}
                 style={{ left: town.x, top: town.y }}
                 aria-label={`${town.name} (${town.km})`}
-                className="group/pin absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer"
+                className="group/pin absolute -translate-x-1/2 -translate-y-1/2 flex min-h-[44px] min-w-[44px] flex-col items-center justify-center active:scale-95 transition-transform cursor-pointer"
               >
                 <span
                   className={`flex items-center justify-center rounded-full transition-transform duration-150 ${

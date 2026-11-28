@@ -527,7 +527,7 @@ export const diagnosticHintByDevice: Record<
   },
   "Elektronik / Platine": {
     title: "Original-Ersatzmodule & Verkäufergarantie",
-    hint: "Original-Ersatzmodule nach Typenschild im reinen Teileverkauf sowie Gewährleistungs- & Garantieabwicklung ausschließlich für bei uns gekaufte Geräte.",
+    hint: "Original-Ersatzmodule nach Typenschild im reinen Teileverkauf sowie Gewährleistungs- & Garantieabwicklung ausschließlich für bei Hannachi gekaufte Geräte.",
     typicalTime: "Passgenaue Teile-Identifikation",
   },
 };
@@ -575,7 +575,7 @@ export const step1Schema = step1ObjectSchema.superRefine((val, ctx) => {
         code: z.ZodIssueCode.custom,
         path: ["customDevice"],
         message:
-          "Bitte nennen Sie uns kurz Ihr Gerät (z. B. Dampfgarer, Siebträger).",
+          "Bitte nennen Sie kurz Ihr Gerät (z. B. Dampfgarer, Siebträger).",
       });
     }
   }
@@ -853,7 +853,7 @@ export const repairFormSchema = step1ObjectSchema
           code: z.ZodIssueCode.custom,
           path: ["customDevice"],
           message:
-            "Bitte nennen Sie uns kurz Ihr Gerät (z. B. Dampfgarer, Siebträger).",
+            "Bitte nennen Sie kurz Ihr Gerät (z. B. Dampfgarer, Siebträger).",
         });
       }
     }
@@ -1514,7 +1514,7 @@ export async function submitRepairRequest(
       const rateBody = (await apiRes.json().catch(() => null)) as { error?: string } | null;
       throw new Error(
         rateBody?.error ||
-          "Zu viele Anfragen in kurzer Zeit. Bitte warten Sie einen Moment oder rufen Sie uns direkt an."
+          "Zu viele Anfragen in kurzer Zeit. Bitte warten Sie einen Moment oder rufen Sie direkt an."
       );
     }
 

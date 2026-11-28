@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import { motion, useReducedMotion } from "framer-motion";
 
 interface HeroAnimatedBackdropProps {
   variant?: "hero-water-drum" | "about-heritage-emblem" | "subpage-header";
@@ -8,78 +7,34 @@ interface HeroAnimatedBackdropProps {
 
 /**
  * Zero-lag architectural backdrop for Hero and dark Subpage Headers.
- * Uses pure CSS gradients, CSS radial masks, and GPU-composited motion (transform/opacity only).
+ * Uses static radial light pools + pure CSS GPU-composited animations
+ * that automatically pause via IntersectionObserver when scrolled off-screen.
  */
 export function HeroAnimatedBackdrop({
   variant = "hero-water-drum",
   seedKey = "",
 }: HeroAnimatedBackdropProps) {
   const anchorRef = useRef<HTMLDivElement>(null);
-  const spotlightRef = useRef<HTMLDivElement>(null);
-  const prefersReduced = useReducedMotion();
+  const isHero = variant === "hero-water-drum";
 
   useEffect(() => {
-    if (prefersReduced || typeof window === "undefined") return undefined;
-    const isFinePointer = window.matchMedia?.("(hover: hover) and (pointer: fine)").matches;
-    if (!isFinePointer) return undefined;
+    const el = anchorRef.current;
+    if (!isHero || !el || typeof IntersectionObserver === "undefined") {
+      return undefined;
+    }
 
-    const sectionEl = anchorRef.current?.parentElement;
-    const spotEl = spotlightRef.current;
-    if (!sectionEl || !spotEl) return undefined;
-
-    let cachedRect: DOMRect | null = null;
-    let rafId = 0;
-    let targetX = 0;
-    let targetY = 0;
-
-    const commitTransform = () => {
-      rafId = 0;
-      spotEl.style.transform = `translate3d(${(targetX - 240).toFixed(1)}px, ${(targetY - 240).toFixed(1)}px, 0)`;
-    };
-
-    const onPointerEnter = () => {
-      cachedRect = sectionEl.getBoundingClientRect();
-    };
-
-    const onPointerMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
-      if (!cachedRect) {
-        cachedRect = sectionEl.getBoundingClientRect();
-      }
-      targetX = e.clientX - cachedRect.left;
-      targetY = e.clientY - cachedRect.top;
-      spotEl.style.opacity = "1";
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(commitTransform);
-      }
-    };
-
-    const onPointerLeave = () => {
-      cachedRect = null;
-      spotEl.style.opacity = "0";
-    };
-
-    const invalidateRect = () => {
-      cachedRect = null;
-    };
-
-    sectionEl.addEventListener("pointerenter", onPointerEnter, { passive: true });
-    sectionEl.addEventListener("pointermove", onPointerMove, { passive: true });
-    sectionEl.addEventListener("pointerleave", onPointerLeave, { passive: true });
-    window.addEventListener("resize", invalidateRect, { passive: true });
-    window.addEventListener("scroll", invalidateRect, { passive: true });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        el.dataset.offscreen = entry.isIntersecting ? "false" : "true";
+      },
+      { rootMargin: "120px 0px" }
+    );
+    observer.observe(el);
 
     return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      sectionEl.removeEventListener("pointerenter", onPointerEnter);
-      sectionEl.removeEventListener("pointermove", onPointerMove);
-      sectionEl.removeEventListener("pointerleave", onPointerLeave);
-      window.removeEventListener("resize", invalidateRect);
-      window.removeEventListener("scroll", invalidateRect);
+      observer.disconnect();
     };
-  }, [prefersReduced]);
-
-  const isHero = variant === "hero-water-drum";
+  }, [isHero]);
 
   return (
     <div
@@ -87,6 +42,7 @@ export function HeroAnimatedBackdrop({
       aria-hidden="true"
       data-backdrop-variant={variant}
       data-backdrop-seed={seedKey || undefined}
+      data-offscreen="false"
       className="pointer-events-none absolute inset-0 overflow-hidden contain-strict"
     >
       {/* Base Hannachi calm sapphire depth gradient (#071126 -> #102447) */}
@@ -98,47 +54,24 @@ export function HeroAnimatedBackdrop({
         }}
       />
 
-      {/* Soft studio radial light pools balancing calm cobalt blue & velvety crimson */}
-      <motion.div
-        animate={
-          isHero && !prefersReduced
-            ? { scale: [1, 1.06, 1], opacity: [0.15, 0.21, 0.15] }
-            : undefined
-        }
-        transition={
-          isHero && !prefersReduced
-            ? { duration: 11, repeat: Infinity, ease: "easeInOut" }
-            : undefined
-        }
-        className="absolute -top-24 -right-20 h-[28rem] w-[28rem] sm:h-[36rem] sm:w-[36rem] rounded-full opacity-[0.15]"
+      {/* Static studio radial light pools balancing calm cobalt blue & velvety crimson */}
+      <div
+        className="absolute -top-24 -right-20 h-[28rem] w-[28rem] sm:h-[36rem] sm:w-[36rem] rounded-full opacity-[0.18]"
         style={{
           background:
             "radial-gradient(circle at center, #1974B8 0%, rgba(25, 116, 184, 0.28) 44%, transparent 72%)",
         }}
       />
-      <motion.div
-        animate={
-          isHero && !prefersReduced
-            ? { scale: [1, 1.07, 1], opacity: [0.075, 0.115, 0.075] }
-            : undefined
-        }
-        transition={
-          isHero && !prefersReduced
-            ? { duration: 13, delay: 1.5, repeat: Infinity, ease: "easeInOut" }
-            : undefined
-        }
-        className="absolute -bottom-28 left-[10%] h-[24rem] w-[24rem] sm:h-[32rem] sm:w-[32rem] rounded-full opacity-[0.075]"
+      <div
+        className="absolute -bottom-28 left-[10%] h-[24rem] w-[24rem] sm:h-[32rem] sm:w-[32rem] rounded-full opacity-[0.095]"
         style={{
           background:
             "radial-gradient(circle at center, #C92A42 0%, rgba(201, 42, 66, 0.16) 42%, transparent 72%)",
         }}
       />
 
-      {/* Precision hairline engineering grid via pure CSS background (zero SVG mask cost) */}
-      <motion.div
-        initial={isHero && !prefersReduced ? { opacity: 0 } : false}
-        animate={{ opacity: 0.11 }}
-        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+      {/* Precision hairline engineering grid via pure CSS background */}
+      <div
         className="absolute inset-0 opacity-[0.11]"
         style={{
           backgroundImage:
@@ -151,80 +84,54 @@ export function HeroAnimatedBackdrop({
         }}
       />
 
-      {/* Subtle architectural precision rings on desktop with ultra-calm mechanical rotation */}
+      {/* Subtle architectural precision rings on desktop — pure CSS compositor rotation, auto-paused offscreen */}
       {isHero && (
-        <motion.svg
-          initial={prefersReduced ? false : { opacity: 0, scale: 0.93 }}
-          animate={{ opacity: 0.11, scale: 1 }}
-          transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
-          className="hidden sm:block absolute -right-24 -top-24 h-[520px] w-[520px] opacity-[0.11]"
-          viewBox="0 0 520 520"
-          fill="none"
-        >
-          <motion.circle
-            cx="260"
-            cy="260"
-            r="228"
-            stroke="#64B5EC"
-            strokeWidth="0.85"
-            strokeDasharray="6 10"
-            style={{ transformOrigin: "260px 260px" }}
-            animate={prefersReduced ? undefined : { rotate: 360 }}
-            transition={
-              prefersReduced
-                ? undefined
-                : { duration: 96, repeat: Infinity, ease: "linear" }
-            }
-          />
-          <motion.circle
-            cx="260"
-            cy="260"
-            r="168"
-            stroke="#E86A7D"
-            strokeWidth="0.85"
-            strokeDasharray="3 12"
-            style={{ transformOrigin: "260px 260px" }}
-            animate={prefersReduced ? undefined : { rotate: -360 }}
-            transition={
-              prefersReduced
-                ? undefined
-                : { duration: 120, repeat: Infinity, ease: "linear" }
-            }
-          />
-        </motion.svg>
-      )}
-
-      {/* GPU-composited cursor spotlight (desktop fine pointer only, translate3d only) */}
-      {!prefersReduced && (
-        <div
-          ref={spotlightRef}
-          className="hidden lg:block absolute top-0 left-0 h-[480px] w-[480px] rounded-full opacity-0 transition-opacity duration-300"
-          style={{
-            background:
-              "radial-gradient(circle at center, rgba(25, 116, 184, 0.14) 0%, rgba(201, 42, 66, 0.04) 44%, transparent 72%)",
-          }}
-        />
+        <div className="hidden lg:block absolute -right-24 -top-24 h-[520px] w-[520px] opacity-[0.11]">
+          <svg
+            className="hero-aperture-cw absolute inset-0 h-full w-full"
+            viewBox="0 0 520 520"
+            fill="none"
+          >
+            <circle
+              cx="260"
+              cy="260"
+              r="228"
+              stroke="#64B5EC"
+              strokeWidth="0.9"
+              strokeDasharray="6 10"
+            />
+          </svg>
+          <svg
+            className="hero-aperture-ccw absolute inset-0 h-full w-full"
+            viewBox="0 0 520 520"
+            fill="none"
+          >
+            <circle
+              cx="260"
+              cy="260"
+              r="168"
+              stroke="#E86A7D"
+              strokeWidth="0.9"
+              strokeDasharray="3 12"
+            />
+          </svg>
+        </div>
       )}
 
       {/* Protective contrast scrim so white typography stays razor-sharp */}
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,17,38,0.66)_0%,rgba(7,17,38,0.32)_52%,rgba(7,17,38,0.12)_100%)]" />
 
-      {/* Crisp top & bottom architectural hairlines with pro center-out reveal */}
-      <motion.div
-        initial={isHero && !prefersReduced ? { scaleX: 0.25, opacity: 0 } : false}
-        animate={{ scaleX: 1, opacity: 1 }}
-        transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute top-0 inset-x-0 h-px origin-center"
+      {/* Crisp top & bottom architectural hairlines with pure CSS GPU sheen */}
+      <div
+        className="absolute top-0 inset-x-0 h-px"
         style={{
           background:
             "linear-gradient(90deg, transparent 8%, rgba(100, 181, 236, 0.44) 38%, rgba(224, 242, 254, 0.48) 50%, rgba(232, 106, 125, 0.36) 64%, transparent 92%)",
         }}
       />
-      {isHero && !prefersReduced && (
-        <motion.div
-          animate={{ x: ["-20vw", "110vw"], opacity: [0, 0.85, 0] }}
-          transition={{ duration: 5.5, repeat: Infinity, repeatDelay: 4.5, ease: [0.22, 1, 0.36, 1] }}
-          className="absolute top-0 left-0 h-[1.5px] w-56 pointer-events-none"
+      {isHero && (
+        <div
+          className="hero-hairline-glide hidden lg:block absolute top-0 left-0 h-[1.5px] w-56 pointer-events-none"
           style={{
             background:
               "linear-gradient(90deg, transparent 0%, rgba(100,181,236,0.9) 50%, rgba(232,106,125,0.78) 85%, transparent 100%)",
@@ -254,31 +161,31 @@ export function SectionAmbientMesh({
   const layout =
     variant === "process"
       ? {
-              orbA: "-top-24 left-[8%]",
-              orbB: "-bottom-28 right-[10%]",
+          orbA: "-top-24 left-[8%]",
+          orbB: "-bottom-28 right-[10%]",
+          colorA: "#1974B8",
+          colorB: "#C92A42",
+        }
+      : variant === "reviews"
+        ? {
+            orbA: "-top-20 right-[12%]",
+            orbB: "-bottom-24 left-[14%]",
+            colorA: "#1974B8",
+            colorB: "#0F2447",
+          }
+        : variant === "inquiry"
+          ? {
+              orbA: "-top-24 right-[6%]",
+              orbB: "-bottom-24 left-[6%]",
+              colorA: "#C92A42",
+              colorB: "#1974B8",
+            }
+          : {
+              orbA: "-top-24 right-[14%]",
+              orbB: "-bottom-28 left-[10%]",
               colorA: "#1974B8",
               colorB: "#C92A42",
-            }
-          : variant === "reviews"
-            ? {
-                orbA: "-top-20 right-[12%]",
-                orbB: "-bottom-24 left-[14%]",
-                colorA: "#1974B8",
-                colorB: "#0F2447",
-              }
-            : variant === "inquiry"
-              ? {
-                  orbA: "-top-24 right-[6%]",
-                  orbB: "-bottom-24 left-[6%]",
-                  colorA: "#C92A42",
-                  colorB: "#1974B8",
-                }
-              : {
-                  orbA: "-top-24 right-[14%]",
-                  orbB: "-bottom-28 left-[10%]",
-                  colorA: "#1974B8",
-                  colorB: "#C92A42",
-                };
+            };
 
   return (
     <div

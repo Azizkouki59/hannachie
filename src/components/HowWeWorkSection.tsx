@@ -30,9 +30,9 @@ const HOW_WE_WORK_STEPS: HowWeWorkStep[] = [
   {
     num: "01",
     stepTag: "Telefon · WhatsApp",
-    title: "1. Beratung",
+    title: "1. Anrufen oder WhatsApp",
     description:
-      "Kurz melden für eine ehrliche Einschätzung direkt vom Inhaber.",
+      "Direkt bei Kamal Hannachi melden — schnell, persönlich und ohne Umwege.",
     highlight: `${yearsOfExperience}+ Jahre Erfahrung`,
     ctaLabel: "Anfragen",
     requestType: "check_parts",
@@ -44,9 +44,9 @@ const HOW_WE_WORK_STEPS: HowWeWorkStep[] = [
   {
     num: "02",
     stepTag: "Typenschild",
-    title: "2. Ersatzteilsuche",
+    title: "2. Teile-Check",
     description:
-      "Typenschild senden, wir finden das passende Originalteil.",
+      "Typenschild kurz schicken oder nennen, ich prüfe das passende Originalteil.",
     highlight: "Alle Marken",
     ctaLabel: "Teil prüfen",
     requestType: "check_parts",
@@ -101,7 +101,7 @@ export default function HowWeWorkSection({
         <FadeUp>
           <div className="max-w-2xl mx-auto text-center mb-7 sm:mb-10">
             <p className="eyebrow">
-              So arbeiten wir · <span translate="no" className="notranslate">{business.city}</span>
+              So einfach geht&apos;s · <span translate="no" className="notranslate">{business.city}</span>
             </p>
             <h2
               id="how-we-work-heading"

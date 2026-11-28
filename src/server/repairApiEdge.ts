@@ -55,6 +55,10 @@ const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 15;
 const rateLimitStore = new Map<string, number[]>();
 
+const GEOCODE_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const GEOCODE_RATE_LIMIT_MAX_REQUESTS = 40;
+const geocodeRateLimitStore = new Map<string, number[]>();
+
 const ADMIN_LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const ADMIN_LOGIN_MAX_ATTEMPTS = 10;
 const adminLoginAttempts = new Map<string, number[]>();
@@ -818,6 +822,20 @@ export async function handleApiRequest(
   }
 
   if (pathname === "/api/reverse-geocode" && method === "GET") {
+    const clientIp = getClientIp(request);
+    if (
+      checkRateLimitMap(
+        geocodeRateLimitStore,
+        clientIp,
+        GEOCODE_RATE_LIMIT_WINDOW_MS,
+        GEOCODE_RATE_LIMIT_MAX_REQUESTS
+      )
+    ) {
+      return jsonResponse(
+        { ok: false, error: "Zu viele Standortabfragen. Bitte warten Sie einen Moment." },
+        429
+      );
+    }
     const lat = Number(url.searchParams.get("lat"));
     const lng = Number(url.searchParams.get("lng"));
     if (
@@ -835,6 +853,20 @@ export async function handleApiRequest(
   }
 
   if (pathname === "/api/geocode" && method === "GET") {
+    const clientIp = getClientIp(request);
+    if (
+      checkRateLimitMap(
+        geocodeRateLimitStore,
+        clientIp,
+        GEOCODE_RATE_LIMIT_WINDOW_MS,
+        GEOCODE_RATE_LIMIT_MAX_REQUESTS
+      )
+    ) {
+      return jsonResponse(
+        { ok: false, error: "Zu viele Adressabfragen. Bitte warten Sie einen Moment." },
+        429
+      );
+    }
     const rawQuery = sanitizeSingleLine(url.searchParams.get("q") || "", 160);
     if (rawQuery.length < 2) {
       return jsonResponse(
@@ -1074,7 +1106,10 @@ export async function handleApiRequest(
   }
 
   if (pathname === "/api/admin/logout" && method === "POST") {
-    const { token } = extractAdminTokenWithSource(request);
+    const { token, source } = extractAdminTokenWithSource(request);
+    if (source === "cookie" && !isSameOriginMutation(request)) {
+      return jsonResponse({ ok: false, error: "Ungültige Herkunft." }, 403);
+    }
     if (token) {
       await revokeEdgeSession(token, env);
     }
@@ -1154,16 +1189,53 @@ export async function handleApiRequest(
     const raw = parsedJson.data;
 
     const nowIso = new Date().toISOString();
+    const existingTickets = await loadTicketsEdge(env);
+    const existingIds = new Set(existingTickets.map((t) => t.id));
     const requestedId = sanitizeSingleLine(raw.id, 20);
-    const referenceId = /^HN-\d{4}$/.test(requestedId)
-      ? requestedId
-      : generateReferenceId();
-    const visitType = raw.visitType === "workshop" ? "workshop" : "home_visit";
+    let referenceId =
+      /^HN-\d{4}$/.test(requestedId) && requestedId !== "HN-0000"
+        ? requestedId
+        : generateReferenceId();
+    if (!requestedId) {
+      while (existingIds.has(referenceId)) {
+        referenceId = generateReferenceId();
+      }
+    }
+    const visitType = raw.visitType === "home_visit" ? "home_visit" : "workshop";
     const zip = sanitizeSingleLine(raw.zip, 80) || "49082 Osnabrück";
-    const streetAddress = sanitizeSingleLine(raw.streetAddress, 200);
+    const streetAddress =
+      visitType === "home_visit" ? sanitizeSingleLine(raw.streetAddress, 200) : "";
     const coords = resolveDefaultCoordsForZip(zip, null);
-    const device = sanitizeSingleLine(raw.device, 120) || "Waschmaschine";
-    const brand = sanitizeSingleLine(raw.brand, 120) || "Miele";
+    const name = sanitizeSingleLine(raw.name, 120);
+    if (!name) {
+      return jsonResponse(
+        { ok: false, error: "Bitte geben Sie einen Kundennamen an." },
+        400
+      );
+    }
+    const phone = sanitizeSingleLine(raw.phone, 30);
+    if (
+      phone &&
+      (!/^[+\d\s()./-]{6,30}$/.test(phone) || phone.replace(/\D/g, "").length < 6)
+    ) {
+      return jsonResponse(
+        { ok: false, error: "Bitte eine gültige Telefonnummer eingeben." },
+        400
+      );
+    }
+    const email = sanitizeSingleLine(raw.email, 160);
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      return jsonResponse(
+        { ok: false, error: "Bitte eine gültige E-Mail-Adresse eingeben." },
+        400
+      );
+    }
+    const device = sanitizeSingleLine(raw.device, 120) || "Hausgerät";
+    const brand = sanitizeSingleLine(raw.brand, 120);
+    const deviceDisplay =
+      brand && !device.toLowerCase().includes(brand.toLowerCase())
+        ? `${brand} ${device}`
+        : device;
     const ticketMpId = sanitizeSingleLine(raw.marketplaceItemId, 60);
     const ticketMpTitle = sanitizeSingleLine(raw.marketplaceItemTitle, 160);
 
@@ -1177,9 +1249,7 @@ export async function handleApiRequest(
       customDevice: sanitizeSingleLine(raw.customDevice, 120),
       brand,
       model: sanitizeSingleLine(raw.model, 120),
-      problem:
-        sanitizeText(raw.problem, 1500, true) ||
-        "Telefonische Geräte- / Ersatzteilanfrage",
+      problem: sanitizeText(raw.problem, 1500, true) || "Kundenanfrage",
       urgency:
         raw.urgency === "notfall" || raw.urgency === "express" ? raw.urgency : "normal",
       callbackTime:
@@ -1189,9 +1259,9 @@ export async function handleApiRequest(
       mapsLocationUrl: `https://www.google.com/maps?q=${coords.lat},${coords.lng}`,
       locationVerified: true,
       coordinates: coords,
-      name: sanitizeSingleLine(raw.name, 120) || "Kunde (Telefonisch)",
-      phone: sanitizeSingleLine(raw.phone, 30) || "0541 ",
-      email: sanitizeSingleLine(raw.email, 160),
+      name,
+      phone,
+      email,
       photoName: null,
       ...(ticketMpId ? { marketplaceItemId: ticketMpId } : {}),
       ...(ticketMpTitle ? { marketplaceItemTitle: ticketMpTitle } : {}),
@@ -1210,15 +1280,28 @@ export async function handleApiRequest(
           ? buildSingleGrossInvoiceItems(
               raw.totalGross,
               sanitizeText(raw.technicianNotes, 200, true) ||
-                `Elektrohaushaltsgerät / Original-Ersatzteil (${brand} ${device})`
+                `Elektrohaushaltsgerät / Original-Ersatzteil (${deviceDisplay})`
             )
           : Array.isArray(raw.invoiceItems)
-          ? (raw.invoiceItems as AdminInvoiceItem[])
+          ? raw.invoiceItems
+              .slice(0, 20)
+              .map((item: unknown, i: number): AdminInvoiceItem => {
+                const obj = (item && typeof item === "object" ? item : {}) as Record<
+                  string,
+                  unknown
+                >;
+                return {
+                  id: sanitizeSingleLine(obj.id, 30) || String(i + 1),
+                  description: sanitizeSingleLine(obj.description, 200) || "Position",
+                  quantity: Math.max(0, Math.min(100, Number(obj.quantity) || 1)),
+                  unitPriceNet: Math.max(0, Math.min(20000, Number(obj.unitPriceNet) || 0)),
+                };
+              })
           : [],
       completionDetails: sanitizeCompletionDetails(raw.completionDetails),
     };
 
-    const tickets = (await loadTicketsEdge(env)).filter((t) => t.id !== newTicket.id);
+    const tickets = existingTickets.filter((t) => t.id !== newTicket.id);
     await persistTicketsEdge([newTicket, ...tickets], env);
     return jsonResponse({ ok: true, ticket: newTicket }, 201);
   }
@@ -1309,10 +1392,10 @@ export async function handleApiRequest(
         createdAt: sanitizeSingleLine(baseRaw.createdAt, 60) || new Date().toISOString(),
         updatedAt: new Date().toISOString(),
         inquiryMode: baseRaw.inquiryMode === "question" ? "question" : "repair",
-        visitType: baseRaw.visitType === "workshop" ? "workshop" : "home_visit",
+        visitType: baseRaw.visitType === "home_visit" ? "home_visit" : "workshop",
         device: sanitizeSingleLine(baseRaw.device, 120) || "Hausgerät",
         customDevice: sanitizeSingleLine(baseRaw.customDevice, 120),
-        brand: sanitizeSingleLine(baseRaw.brand, 120) || "Miele",
+        brand: sanitizeSingleLine(baseRaw.brand, 120),
         model: sanitizeSingleLine(baseRaw.model, 120),
         problem: sanitizeText(baseRaw.problem, 1500, true) || "Kundenauftrag",
         urgency:
@@ -1322,14 +1405,17 @@ export async function handleApiRequest(
         callbackTime:
           sanitizeSingleLine(baseRaw.callbackTime, 120) || "Jederzeit erreichbar",
         zip,
-        streetAddress: sanitizeSingleLine(baseRaw.streetAddress, 200),
+        streetAddress:
+          baseRaw.visitType === "home_visit"
+            ? sanitizeSingleLine(baseRaw.streetAddress, 200)
+            : "",
         mapsLocationUrl: isSafeGoogleMapsUrl(baseRaw.mapsLocationUrl)
           ? String(baseRaw.mapsLocationUrl).trim()
           : `https://www.google.com/maps?q=${coords.lat},${coords.lng}`,
         locationVerified: Boolean(baseRaw.locationVerified),
         coordinates: coords,
         name: sanitizeSingleLine(baseRaw.name, 120) || "Kunde",
-        phone: sanitizeSingleLine(baseRaw.phone, 30) || "0541",
+        phone: sanitizeSingleLine(baseRaw.phone, 30),
         email: sanitizeSingleLine(baseRaw.email, 160),
         photoName: null,
         status: "new",
@@ -1377,6 +1463,36 @@ export async function handleApiRequest(
         ? raw.visitType
         : current.visitType;
 
+    const nextPhone =
+      typeof raw.phone === "string"
+        ? sanitizeSingleLine(raw.phone, 30)
+        : current.phone;
+    if (
+      typeof raw.phone === "string" &&
+      nextPhone &&
+      (!/^[+\d\s()./-]{6,30}$/.test(nextPhone) || nextPhone.replace(/\D/g, "").length < 6)
+    ) {
+      return jsonResponse(
+        { ok: false, error: "Bitte eine gültige Telefonnummer eingeben." },
+        400
+      );
+    }
+
+    const nextEmail =
+      typeof raw.email === "string"
+        ? sanitizeSingleLine(raw.email, 160)
+        : current.email;
+    if (
+      typeof raw.email === "string" &&
+      nextEmail &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(nextEmail)
+    ) {
+      return jsonResponse(
+        { ok: false, error: "Bitte eine gültige E-Mail-Adresse eingeben." },
+        400
+      );
+    }
+
     let nextInvoiceItems = current.invoiceItems;
     if (Array.isArray(raw.invoiceItems)) {
       nextInvoiceItems = raw.invoiceItems
@@ -1421,18 +1537,14 @@ export async function handleApiRequest(
         typeof raw.name === "string" && raw.name.trim().length > 0
           ? sanitizeSingleLine(raw.name, 120)
           : current.name,
-      phone:
-        typeof raw.phone === "string" && raw.phone.trim().length > 0
-          ? sanitizeSingleLine(raw.phone, 30)
-          : current.phone,
-      email:
-        typeof raw.email === "string" ? sanitizeSingleLine(raw.email, 160) : current.email,
+      phone: nextPhone,
+      email: nextEmail,
       device:
         typeof raw.device === "string" && raw.device.trim().length > 0
           ? sanitizeSingleLine(raw.device, 120)
           : current.device,
       brand:
-        typeof raw.brand === "string" && raw.brand.trim().length > 0
+        typeof raw.brand === "string"
           ? sanitizeSingleLine(raw.brand, 120)
           : current.brand,
       model:

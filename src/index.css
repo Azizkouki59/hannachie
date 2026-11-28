@@ -30,33 +30,33 @@
   --color-crimson: #c92a42;
   --color-crimson-dark: #a11e33;
   --color-crimson-light: #e86a7d;
-  --color-background: #f4f7fb;
-  --color-surface: #f4f7fb;
+  --color-background: #f6f8fb;
+  --color-surface: #f6f8fb;
   --color-surface-card: #ffffff;
-  --color-surface-muted: #edf2f8;
-  --color-ink: #10213e;
-  --color-ink-muted: #4b5d78;
-  --color-ink-faint: #647692;
+  --color-surface-muted: #eef2f7;
+  --color-ink: #0f172a;
+  --color-ink-muted: #475569;
+  --color-ink-faint: #64748b;
 
   --color-navy: #0f1e3a;
   --color-navy-dark: #071126;
   --color-amber: #1974b8;
   --color-amber-deep: #135a91;
-  --color-paper: #f5f7fb;
-  --color-slate-muted: #4b5d78;
+  --color-paper: #f6f8fb;
+  --color-slate-muted: #475569;
 
   --font-sans: "Plus Jakarta Sans", var(--font-jakarta), system-ui, sans-serif;
 
-  --shadow-card: 0 1px 3px 0 rgba(13,30,61,.05), 0 4px 14px -2px rgba(13,30,61,.045);
-  --shadow-card-hover: 0 10px 24px -4px rgba(13,30,61,.09), 0 20px 38px -8px rgba(25,116,184,.18), 0 0 0 1px rgba(25,116,184,.24), 0 0 24px -2px rgba(201,42,66,.09);
-  --shadow-glow: 0 0 0 3px rgba(25,116,184,.25);
-  --shadow-glow-lg: 0 0 50px 15px rgba(25,116,184,.10);
-  --shadow-inner-top: inset 0 1px 0 rgba(255,255,255,.08);
+  --shadow-card: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 4px 14px -6px rgba(15, 23, 42, 0.06);
+  --shadow-card-hover: 0 8px 22px -10px rgba(15, 23, 42, 0.1), 0 2px 8px -4px rgba(25, 116, 184, 0.08);
+  --shadow-glow: 0 0 0 2px rgba(25, 116, 184, 0.2);
+  --shadow-glow-lg: 0 0 40px 10px rgba(25, 116, 184, 0.08);
+  --shadow-inner-top: inset 0 1px 0 rgba(255, 255, 255, 0.1);
 
   --background-image-hero-gradient: linear-gradient(135deg, #071126 0%, #102447 58%, #133560 100%);
   --background-image-accent-gradient: linear-gradient(135deg, #1974b8 0%, #135a91 100%);
   --background-image-dark-gradient: linear-gradient(180deg, #071126 0%, #0d1b38 100%);
-  --background-image-surface-gradient: linear-gradient(180deg, #f4f7fb 0%, #edf2f8 100%);
+  --background-image-surface-gradient: linear-gradient(180deg, #f6f8fb 0%, #eef2f7 100%);
 
   --animate-brand-ticker: brand-ticker 34s linear infinite;
 }
@@ -76,8 +76,8 @@
     --color-ink-muted: #9eb0c9;
     --color-ink-faint: #8498b5;
     --color-slate-muted: #9eb0c9;
-    --shadow-card: 0 1px 3px 0 rgba(4, 10, 24, 0.34), 0 4px 14px -2px rgba(4, 10, 24, 0.36);
-    --shadow-card-hover: 0 12px 28px -4px rgba(4, 10, 24, 0.5), 0 18px 38px -8px rgba(25, 116, 184, 0.2), 0 0 0 1px rgba(100, 181, 236, 0.3), 0 0 24px -2px rgba(232, 106, 125, 0.11);
+    --shadow-card: 0 1px 3px 0 rgba(4, 10, 24, 0.28), 0 4px 12px -4px rgba(4, 10, 24, 0.3);
+    --shadow-card-hover: 0 10px 24px -8px rgba(4, 10, 24, 0.45), 0 4px 12px -4px rgba(25, 116, 184, 0.14);
   }
 
   html {
@@ -128,7 +128,7 @@
   .bg-hero-gradient { background-image: linear-gradient(135deg, #071126 0%, #102447 58%, #133560 100%); }
   .bg-accent-gradient { background-image: linear-gradient(135deg, #1974b8 0%, #135a91 100%); }
   .bg-dark-gradient { background-image: linear-gradient(180deg, #071126 0%, #0d1b38 100%); }
-  .bg-surface-gradient { background-image: linear-gradient(180deg, #f5f7fb 0%, #edf2f8 100%); }
+  .bg-surface-gradient { background-image: linear-gradient(180deg, #f6f8fb 0%, #eef2f7 100%); }
   .dark .bg-surface-gradient { background-image: linear-gradient(180deg, #0f1c36 0%, #071126 100%); }
 
   .container-page { @apply mx-auto w-full px-4 sm:px-6 lg:px-8; max-width: 76rem; }
@@ -143,7 +143,7 @@
   }
   .btn:active { transform: translate3d(0, 1px, 0) scale(0.975); }
   .btn-primary {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 sm:px-6 py-3 sm:py-3.5 text-[15px] font-semibold bg-accent text-white shadow-sm hover:bg-accent-dark hover:shadow-[0_6px_22px_rgba(14,165,233,.36)] hover:-translate-y-0.5;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 sm:px-6 py-3 sm:py-3.5 text-[15px] font-semibold bg-accent text-white shadow-xs hover:bg-accent-dark hover:shadow-sm hover:-translate-y-px;
     transition:
       transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -151,7 +151,7 @@
   }
   .btn-primary:active { transform: translate3d(0, 1px, 0) scale(0.975); }
   .btn-ghost {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 sm:px-6 py-3 sm:py-3.5 text-[15px] font-semibold border border-primary/20 dark:border-white/20 text-primary dark:text-slate-100 hover:border-accent hover:text-accent hover:-translate-y-px;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 sm:px-6 py-3 sm:py-3.5 text-[15px] font-semibold border border-slate-200 dark:border-white/15 bg-white dark:bg-slate-900 text-primary dark:text-slate-100 hover:border-accent/50 hover:text-accent hover:-translate-y-px;
     transition:
       transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
       border-color 160ms ease,
@@ -159,107 +159,47 @@
   }
   .btn-ghost:active { transform: translate3d(0, 1px, 0) scale(0.975); }
   .btn-ghost-light {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 sm:px-6 py-3 sm:py-3.5 text-[15px] font-semibold border border-white/25 text-white hover:border-white/60 hover:bg-white/10 hover:-translate-y-px;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 sm:px-6 py-3 sm:py-3.5 text-[15px] font-semibold border border-white/20 text-white hover:border-white/50 hover:bg-white/10 hover:-translate-y-px;
     transition:
       transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
       background-color 160ms ease,
       border-color 160ms ease;
   }
   .btn-ghost-light:active { transform: translate3d(0, 1px, 0) scale(0.975); }
-  .section { @apply py-8 sm:py-16 lg:py-20; }
+  .section { @apply py-9 sm:py-12 lg:py-16; }
 
-  /* Studio-grade spotlight card: cursor radial glow, hairline rim highlight & crisp -2px lift */
+  /* Calm, studio-grade crisp card: GPU-composited -1.5px lift & soft hairline rim */
   .card {
-    @apply rounded-2xl border border-primary/10 dark:border-white/10 bg-white dark:bg-slate-900 shadow-card;
+    @apply rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 shadow-card;
     position: relative;
-    isolation: isolate;
     --lift-y: 0px;
     --card-scale: 1;
-    --sheen-x: 50%;
-    --sheen-y: 50%;
-    --sheen-opacity: 0;
     transform: translate3d(0, var(--lift-y), 0) scale(var(--card-scale));
     transition:
-      transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 220ms ease,
-      background-color 200ms ease;
-  }
-
-  /* Subtle calm Hannachi blue-to-crimson cursor radial spotlight */
-  .card::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    z-index: 2;
-    opacity: var(--sheen-opacity);
-    background: radial-gradient(
-      340px circle at var(--sheen-x) var(--sheen-y),
-      rgba(25, 116, 184, 0.085),
-      rgba(201, 42, 66, 0.03) 44%,
-      transparent 72%
-    );
-    transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .dark .card::before {
-    background: radial-gradient(
-      360px circle at var(--sheen-x) var(--sheen-y),
-      rgba(100, 181, 236, 0.12),
-      rgba(232, 106, 125, 0.045) 42%,
-      transparent 72%
-    );
-  }
-
-  /* Crisp hairline border glow tracking cursor position along the rim */
-  .card::after {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    padding: 1px;
-    pointer-events: none;
-    z-index: 2;
-    opacity: var(--sheen-opacity);
-    background: radial-gradient(
-      240px circle at var(--sheen-x) var(--sheen-y),
-      rgba(25, 116, 184, 0.48),
-      rgba(201, 42, 66, 0.16) 46%,
-      transparent 74%
-    );
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .dark .card::after {
-    background: radial-gradient(
-      240px circle at var(--sheen-x) var(--sheen-y),
-      rgba(100, 181, 236, 0.54),
-      rgba(232, 106, 125, 0.17) 46%,
-      transparent 74%
-    );
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 180ms ease,
+      background-color 180ms ease;
   }
 
   @media (hover: hover) and (pointer: fine) {
     .card:hover,
     .card[data-card-reveal="visible"]:hover,
     .card[data-card-reveal="done"]:hover {
-      --lift-y: -2px;
+      --lift-y: -1.5px;
       --card-scale: 1;
       box-shadow:
-        0 10px 26px -10px rgba(15, 42, 74, 0.14),
-        0 4px 12px -4px rgba(2, 132, 199, 0.12);
-      border-color: rgba(2, 132, 199, 0.32);
+        0 8px 22px -10px rgba(15, 23, 42, 0.1),
+        0 2px 8px -4px rgba(25, 116, 184, 0.08);
+      border-color: rgba(25, 116, 184, 0.28);
     }
     .dark .card:hover,
     .dark .card[data-card-reveal="visible"]:hover,
     .dark .card[data-card-reveal="done"]:hover {
       box-shadow:
-        0 14px 32px -10px rgba(2, 6, 23, 0.65),
-        0 4px 16px -4px rgba(56, 189, 248, 0.16);
-      border-color: rgba(56, 189, 248, 0.38);
+        0 10px 26px -10px rgba(2, 6, 23, 0.5),
+        0 2px 10px -4px rgba(56, 189, 248, 0.12);
+      border-color: rgba(100, 181, 236, 0.3);
     }
     /* Prevent duplicate lift when SpotlightCard / Spatial3DCard already wraps the surface */
     [data-spatial-3d="true"] .card,
@@ -292,7 +232,7 @@
     button.card:active {
       --card-scale: 0.988;
       --lift-y: 0px;
-      border-color: rgba(2, 132, 199, 0.36);
+      border-color: rgba(25, 116, 184, 0.3);
       transition:
         transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
         border-color 140ms ease;
@@ -302,18 +242,18 @@
   @media (prefers-reduced-motion: no-preference) {
     .card[data-card-reveal="pending"] {
       opacity: 0;
-      --lift-y: 16px;
-      --card-scale: 0.99;
+      --lift-y: 12px;
+      --card-scale: 0.992;
     }
     .card[data-card-reveal="visible"] {
       opacity: 1;
       --lift-y: 0px;
       --card-scale: 1;
       transition:
-        opacity 420ms cubic-bezier(0.16, 1, 0.3, 1),
-        transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 220ms ease;
+        opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 400ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 180ms ease;
     }
   }
 
@@ -321,7 +261,7 @@
   .badge { @apply inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-3 py-1 text-xs font-semibold text-accent; }
 
   /* Section label — calm dual-tone blue eyebrow text above headings */
-  .eyebrow { @apply text-xs font-bold uppercase tracking-[0.18em] text-accent dark:text-accent-light; }
+  .eyebrow { @apply text-xs font-semibold tracking-wide text-accent dark:text-accent-light; }
 
   /* Glass surface */
   .glass { @apply rounded-2xl border border-white/10 bg-white/10 backdrop-blur-xl; }
@@ -494,12 +434,115 @@
   50% { opacity: 0.92; transform: scaleX(1.04); }
 }
 
+/* ── Silky 120fps GPU-composited Hannachi Banner Crest & Wordmark Animations ──
+   Uses pure compositor-thread transforms (rotate3d / translate3d) with zero SVG
+   stroke-dashoffset rasterization and zero per-frame filter repaints. */
+@keyframes hannachi-orbit-cw {
+  from { transform: rotate3d(0, 0, 1, 0deg); }
+  to { transform: rotate3d(0, 0, 1, 360deg); }
+}
+
+@keyframes hannachi-orbit-ccw {
+  from { transform: rotate3d(0, 0, 1, 360deg); }
+  to { transform: rotate3d(0, 0, 1, 0deg); }
+}
+
+@keyframes hannachi-bar-sheen {
+  0%, 30% {
+    transform: translate3d(-135%, 0, 0);
+    opacity: 0;
+  }
+  44% {
+    opacity: 0.95;
+  }
+  72% {
+    transform: translate3d(340%, 0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(340%, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes hannachi-crest-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes hannachi-letter-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 7px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-hairline-glide {
+  0% {
+    transform: translate3d(-260px, 0, 0);
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.85;
+  }
+  60% {
+    transform: translate3d(115vw, 0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(115vw, 0, 0);
+    opacity: 0;
+  }
+}
+
+.hannachi-orbit-cw {
+  animation: hannachi-orbit-cw 5.2s linear infinite;
+  will-change: transform;
+  transform-origin: center;
+}
+
+.hannachi-orbit-ccw {
+  animation: hannachi-orbit-ccw 6.8s linear infinite;
+  will-change: transform;
+  transform-origin: center;
+}
+
+.hannachi-bar-sheen {
+  animation: hannachi-bar-sheen 5.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.hannachi-crest-enter {
+  animation: hannachi-crest-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hannachi-letter-enter {
+  animation: hannachi-letter-enter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-hairline-glide {
+  animation: hero-hairline-glide 9.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
 .hero-aperture-cw {
-  animation: hero-ring-spin 54s linear infinite;
+  animation: hannachi-orbit-cw 84s linear infinite;
+  transform-origin: center;
   will-change: transform;
 }
 .hero-aperture-ccw {
-  animation: hero-ring-spin 76s linear infinite reverse;
+  animation: hannachi-orbit-ccw 112s linear infinite;
+  transform-origin: center;
   will-change: transform;
 }
 .hero-horizon-glint {
@@ -507,49 +550,23 @@
   transform-origin: center;
 }
 
-/* Interactive cursor-tracked specular glass console inside Hero */
+/* Automatically pause off-screen backdrop animations for 0% idle GPU/CPU drain */
+[data-offscreen="true"] .hero-aperture-cw,
+[data-offscreen="true"] .hero-aperture-ccw,
+[data-offscreen="true"] .hero-hairline-glide,
+[data-offscreen="true"] .hero-horizon-glint {
+  animation-play-state: paused !important;
+}
+
+/* Clean high-contrast console frame inside Hero (zero mousemove repaint overhead) */
 .hero-glass-console {
-  --console-x: 50%;
-  --console-y: 50%;
-  --console-glow: 0;
   position: relative;
-  isolation: isolate;
+  transition: border-color 220ms ease, box-shadow 220ms ease;
 }
-.hero-glass-console::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  pointer-events: none;
-  z-index: 0;
-  opacity: var(--console-glow);
-  background: radial-gradient(
-    280px circle at var(--console-x) var(--console-y),
-    rgba(125, 211, 252, 0.65),
-    rgba(56, 189, 248, 0.18) 42%,
-    transparent 74%
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.hero-glass-console::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 0;
-  opacity: var(--console-glow);
-  background: radial-gradient(
-    340px circle at var(--console-x) var(--console-y),
-    rgba(56, 189, 248, 0.11),
-    rgba(255, 255, 255, 0.03) 42%,
-    transparent 72%
-  );
-  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+@media (hover: hover) and (pointer: fine) {
+  .hero-glass-console:hover {
+    border-color: rgba(125, 211, 252, 0.32);
+  }
 }
 
 /* Responsive hover-only specular light glide for primary Hero CTA */
@@ -1129,6 +1146,12 @@
   .active-border-beam-rotor,
   .status-live-ring,
   .animate-brand-ticker,
+  .hannachi-orbit-cw,
+  .hannachi-orbit-ccw,
+  .hannachi-bar-sheen,
+  .hannachi-crest-enter,
+  .hannachi-letter-enter,
+  .hero-hairline-glide,
   .hero-orb-float-1,
   .hero-orb-float-2,
   .hero-ring-cw,
@@ -1154,9 +1177,9 @@
 
 
 /* ── Performance on phones & tablets ───────────────────────────────────────
-   Backdrop blur over scrolling content and permanently running decorative
-   animations are the main causes of scroll jank on mobile GPUs. All affected
-   surfaces already use (almost) opaque backgrounds, so the look stays the same. */
+   Backdrop blur over scrolling content and heavy background animations are
+   the main causes of scroll jank on mobile GPUs. The Hannachi banner crest
+   uses pure GPU-composited transforms so it remains buttery-smooth on phones. */
 @media (hover: none), (max-width: 1023px) {
   [class*="backdrop-blur"] {
     -webkit-backdrop-filter: none !important;
@@ -1166,7 +1189,7 @@
   .hero-orb-float-1, .hero-orb-float-2, .hero-ring-cw, .hero-ring-ccw,
   .hero-wave-slide, .hero-pulse-node, .hero-wrench-swing, .hero-coil-pulse,
   .hero-van-route, .hero-ambient-sheen, .hero-aperture-cw, .hero-aperture-ccw,
-  .hero-horizon-glint, .text-gradient-shimmer,
+  .hero-horizon-glint, .hero-hairline-glide, .text-gradient-shimmer,
   .ambient-mesh-a, .ambient-mesh-b, .ambient-mesh-c,
   .btn-shimmer-beam::before, .active-border-beam-rotor,
   .contact-frosted-aura, .contact-light-sweep {

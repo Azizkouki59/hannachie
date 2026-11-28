@@ -46,11 +46,11 @@ export default function Impressum() {
         readTime="Stand: 2026 · Osnabrück"
       />
 
-      <section className="section bg-white dark:bg-slate-950 text-primary dark:text-slate-100">
+      <section className="section bg-surface dark:bg-slate-950 text-primary dark:text-slate-100">
         <div className="container-page">
           <div className="mx-auto max-w-3xl space-y-8 leading-relaxed">
             {/* Meta & Jump Anchor Bar */}
-            <div className="space-y-3 border-b border-primary/10 dark:border-white/10 pb-4">
+            <div className="space-y-3 border-b border-slate-200/80 dark:border-white/10 pb-4">
               <div className="flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-ink-muted dark:text-slate-400">
                 <div className="inline-flex items-center gap-2 font-semibold text-primary dark:text-slate-200">
                   <Clock3 size={16} className="text-accent shrink-0" aria-hidden="true" />
@@ -104,7 +104,7 @@ export default function Impressum() {
             {/* 1. Unternehmensangaben & Kontakt (§ 5 DDG) */}
             <section
               id="anbieter"
-              className="scroll-mt-24 card rounded-2xl border border-primary/10 dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-8 space-y-5"
+              className="scroll-mt-24 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 p-6 sm:p-8 space-y-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
             >
               <div className="flex items-center gap-2 text-accent">
                 <Building2 size={20} aria-hidden="true" />
@@ -115,10 +115,10 @@ export default function Impressum() {
 
               <div className="grid gap-6 sm:grid-cols-2 text-sm sm:text-base">
                 <div className="space-y-1.5">
-                  <p className="text-xs font-bold uppercase tracking-wider text-ink-faint">
+                  <p className="text-xs font-semibold text-ink-faint">
                     Unternehmen &amp; Rechtsform
                   </p>
-                  <p className="font-extrabold text-base sm:text-lg text-primary dark:text-white">
+                  <p className="font-bold text-base sm:text-lg text-primary dark:text-white">
                     <NoTx>{business.name}</NoTx> {business.tagline}
                   </p>
                   <p className="text-ink-muted dark:text-slate-300">
@@ -134,7 +134,7 @@ export default function Impressum() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <p className="text-xs font-bold uppercase tracking-wider text-ink-faint">
+                  <p className="text-xs font-semibold text-ink-faint">
                     Ladungsfähige Geschäftsanschrift
                   </p>
                   <address className="not-italic text-ink-muted dark:text-slate-300 flex items-start gap-2">
@@ -156,18 +156,18 @@ export default function Impressum() {
                 </div>
               </div>
 
-              <div className="border-t border-primary/10 dark:border-white/10 pt-5 grid gap-4 sm:grid-cols-2 text-sm sm:text-base">
+              <div className="border-t border-slate-200/80 dark:border-white/10 pt-5 grid gap-4 sm:grid-cols-2 text-sm sm:text-base">
                 <div className="flex items-start gap-2.5">
                   <Phone size={16} className="text-accent shrink-0 mt-1" aria-hidden="true" />
                   <div>
-                    <span className="block text-xs font-bold uppercase tracking-wider text-ink-faint">
+                    <span className="block text-xs font-semibold text-ink-faint">
                       Telefon &amp; <NoTx>WhatsApp</NoTx>
                     </span>
                     <a
                       href={business.phoneHref}
                       dir="ltr"
                       translate="no"
-                      className="notranslate inline-block font-bold text-primary dark:text-white hover:text-accent transition-colors tabular-nums"
+                      className="notranslate inline-block font-semibold text-primary dark:text-white hover:text-accent transition-colors tabular-nums"
                     >
                       {business.phoneDisplay}
                     </a>
@@ -180,7 +180,7 @@ export default function Impressum() {
                 <div className="flex items-start gap-2.5">
                   <Mail size={16} className="text-accent shrink-0 mt-1" aria-hidden="true" />
                   <div>
-                    <span className="block text-xs font-bold uppercase tracking-wider text-ink-faint">
+                    <span className="block text-xs font-semibold text-ink-faint">
                       Elektronische Post (E-Mail)
                     </span>
                     <a
@@ -199,7 +199,7 @@ export default function Impressum() {
               </div>
 
               {/* Gewerbeanmeldung, Kammer & Umsatzsteuer */}
-              <div className="border-t border-primary/10 dark:border-white/10 pt-5 space-y-2.5 text-xs sm:text-sm text-ink-muted dark:text-slate-300">
+              <div className="border-t border-slate-200/80 dark:border-white/10 pt-5 space-y-2.5 text-xs sm:text-sm text-ink-muted dark:text-slate-300">
                 <p>
                   <strong className="font-semibold text-primary dark:text-slate-100">
                     Gewerbeanmeldung (<NoTx>§ 14 GewO</NoTx>):
@@ -245,7 +245,7 @@ export default function Impressum() {
             {/* 2. Gewerbeart & Abgrenzung zur Handwerksordnung (HwO) */}
             <section
               id="gewerbe"
-              className="scroll-mt-24 card space-y-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.05] dark:bg-emerald-500/[0.09] p-6 sm:p-7"
+              className="scroll-mt-24 space-y-3 rounded-2xl border border-emerald-500/25 bg-emerald-50/70 dark:bg-emerald-500/[0.08] p-6 sm:p-7 shadow-[0_1px_3px_rgba(15,23,42,0.03)]"
             >
               <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
                 <ShieldCheck size={20} aria-hidden="true" />
@@ -276,7 +276,7 @@ export default function Impressum() {
             {/* 3. Gesetzliche Gewährleistung (§ 476 BGB) & Schriftliche Verkäufergarantie (§ 479 BGB) */}
             <section
               id="garantie"
-              className="scroll-mt-24 card space-y-4 rounded-2xl border border-primary/10 dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-7"
+              className="scroll-mt-24 space-y-4 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 p-6 sm:p-7 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
             >
               <div className="flex items-center gap-2 text-accent">
                 <Scale size={20} aria-hidden="true" />
@@ -293,8 +293,8 @@ export default function Impressum() {
                   {legal.usedGoodsBgb476Note}
                 </p>
 
-                <div className="rounded-xl border border-primary/10 dark:border-white/10 bg-white dark:bg-slate-950 p-4 sm:p-5 space-y-2.5 text-xs sm:text-sm">
-                  <p className="font-bold text-primary dark:text-white">
+                <div className="rounded-xl border border-slate-200/80 dark:border-white/10 bg-surface dark:bg-slate-950/60 p-4 sm:p-5 space-y-2.5 text-xs sm:text-sm">
+                  <p className="font-semibold text-primary dark:text-white">
                     Pflichtangaben zur freiwilligen schriftlichen Verkäufergarantie (<NoTx>§ 479 BGB</NoTx>)
                   </p>
                   <p className="font-semibold text-primary dark:text-slate-100">
@@ -333,7 +333,7 @@ export default function Impressum() {
             {/* 4. Hinweise nach ElektroG (§ 17 ElektroG) */}
             <section
               id="elektrog"
-              className="scroll-mt-24 card space-y-3 rounded-2xl border border-primary/10 dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-7"
+              className="scroll-mt-24 space-y-3 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 p-6 sm:p-7 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
             >
               <div className="flex items-center gap-2 text-accent">
                 <Recycle size={20} aria-hidden="true" />
@@ -405,7 +405,7 @@ export default function Impressum() {
             </section>
 
             {/* 8. Haftung für Inhalte, Links, Fremdbewertungen & Urheberrecht */}
-            <div className="space-y-4 border-t border-primary/10 dark:border-white/10 pt-6 text-xs sm:text-sm text-ink-muted dark:text-slate-400">
+            <div className="space-y-4 border-t border-slate-200/80 dark:border-white/10 pt-6 text-xs sm:text-sm text-ink-muted dark:text-slate-400">
               <div>
                 <h3 className="font-bold text-primary dark:text-slate-200">
                   Haftung für Inhalte &amp; externe Links

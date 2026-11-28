@@ -420,10 +420,6 @@ function extractAdminTokenWithSource(
   return { token: "", source: "none" };
 }
 
-function extractAdminToken(req: Request): string {
-  return extractAdminTokenWithSource(req).token;
-}
-
 function isSameOriginMutation(req: Request): boolean {
   const method = req.method.toUpperCase();
   if (method === "GET" || method === "HEAD" || method === "OPTIONS") {
@@ -477,10 +473,14 @@ function isAuthorizedAdminRequest(req: Request): boolean {
   return true;
 }
 
-// ── In-memory sliding-window rate limiter for POST /api/repair-request ──────────
+// ── In-memory sliding-window rate limiters ──────────────────────────────────────
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 const RATE_LIMIT_MAX_REQUESTS = 15;
 const rateLimitStore = new Map<string, number[]>();
+
+const GEOCODE_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+const GEOCODE_RATE_LIMIT_MAX_REQUESTS = 40;
+const geocodeRateLimitStore = new Map<string, number[]>();
 
 const cleanupTimer = setInterval(() => {
   const now = Date.now();
@@ -491,6 +491,15 @@ const cleanupTimer = setInterval(() => {
       rateLimitStore.delete(ip);
     } else {
       rateLimitStore.set(ip, valid);
+    }
+  }
+  const geocodeCutoff = now - GEOCODE_RATE_LIMIT_WINDOW_MS;
+  for (const [ip, timestamps] of geocodeRateLimitStore.entries()) {
+    const valid = timestamps.filter((t) => t > geocodeCutoff);
+    if (valid.length === 0) {
+      geocodeRateLimitStore.delete(ip);
+    } else {
+      geocodeRateLimitStore.set(ip, valid);
     }
   }
   const loginCutoff = now - ADMIN_LOGIN_WINDOW_MS;
@@ -520,28 +529,51 @@ function getClientIp(req: Request): string {
   return req.ip || req.socket.remoteAddress || "unknown";
 }
 
-function isRateLimited(ip: string): boolean {
+function checkSlidingWindowLimit(
+  store: Map<string, number[]>,
+  ip: string,
+  windowMs: number,
+  maxRequests: number
+): boolean {
   const now = Date.now();
-  const cutoff = now - RATE_LIMIT_WINDOW_MS;
-  if (rateLimitStore.size > 2000) {
-    for (const [k, tsList] of rateLimitStore.entries()) {
+  const cutoff = now - windowMs;
+  if (store.size > 2000) {
+    for (const [k, tsList] of store.entries()) {
       const active = tsList.filter((ts) => ts > cutoff);
-      if (active.length === 0) rateLimitStore.delete(k);
-      else rateLimitStore.set(k, active);
+      if (active.length === 0) store.delete(k);
+      else store.set(k, active);
     }
-    if (rateLimitStore.size > 2000) {
-      const oldestKey = rateLimitStore.keys().next().value;
-      if (oldestKey) rateLimitStore.delete(oldestKey);
+    if (store.size > 2000) {
+      const oldestKey = store.keys().next().value;
+      if (oldestKey) store.delete(oldestKey);
     }
   }
-  const recent = (rateLimitStore.get(ip) || []).filter((ts) => ts > cutoff);
-  if (recent.length >= RATE_LIMIT_MAX_REQUESTS) {
-    rateLimitStore.set(ip, recent);
+  const recent = (store.get(ip) || []).filter((ts) => ts > cutoff);
+  if (recent.length >= maxRequests) {
+    store.set(ip, recent);
     return true;
   }
   recent.push(now);
-  rateLimitStore.set(ip, recent);
+  store.set(ip, recent);
   return false;
+}
+
+function isRateLimited(ip: string): boolean {
+  return checkSlidingWindowLimit(
+    rateLimitStore,
+    ip,
+    RATE_LIMIT_WINDOW_MS,
+    RATE_LIMIT_MAX_REQUESTS
+  );
+}
+
+function isGeocodeRateLimited(ip: string): boolean {
+  return checkSlidingWindowLimit(
+    geocodeRateLimitStore,
+    ip,
+    GEOCODE_RATE_LIMIT_WINDOW_MS,
+    GEOCODE_RATE_LIMIT_MAX_REQUESTS
+  );
 }
 
 // ── Server-side Zod schema for repair & question intake ──────────────────────
@@ -857,6 +889,18 @@ async function createApp() {
       return;
     }
 
+    if (forceRefresh && isGeocodeRateLimited(getClientIp(req))) {
+      if (cached) {
+        res.status(200).json({ ...cached.payload, cached: true });
+        return;
+      }
+      res.status(429).json({
+        ok: false,
+        error: "Zu viele Aktualisierungen. Bitte warten Sie einen Moment.",
+      });
+      return;
+    }
+
     const apiKey = (
       process.env.GOOGLE_MAPS_API_KEY ||
       process.env.VITE_GOOGLE_MAPS_API_KEY ||
@@ -896,13 +940,13 @@ async function createApp() {
       });
 
       res.status(200).json(payload);
-    } catch (err) {
+    } catch {
       res.status(200).json({
         ok: false,
         source: "fallback",
         reason: "network_error",
         quotaExceeded: false,
-        error: err instanceof Error ? err.message : "Failed to fetch live Google place data",
+        error: "Live-Daten konnten derzeit nicht geladen werden.",
         place: cached ? cached.payload.place : null,
       });
     }
@@ -1001,6 +1045,13 @@ async function createApp() {
 
   app.get("/api/reverse-geocode", async (req: Request, res: Response) => {
     res.setHeader("Cache-Control", "no-store");
+    if (isGeocodeRateLimited(getClientIp(req))) {
+      res.status(429).json({
+        ok: false,
+        error: "Zu viele Standortabfragen. Bitte warten Sie einen Moment.",
+      });
+      return;
+    }
     const lat = Number(req.query.lat);
     const lng = Number(req.query.lng);
     if (
@@ -1245,6 +1296,13 @@ async function createApp() {
 
   app.get("/api/geocode", async (req: Request, res: Response) => {
     res.setHeader("Cache-Control", "no-store");
+    if (isGeocodeRateLimited(getClientIp(req))) {
+      res.status(429).json({
+        ok: false,
+        error: "Zu viele Adressabfragen. Bitte warten Sie einen Moment.",
+      });
+      return;
+    }
     const rawQuery = typeof req.query.q === "string" ? sanitizeSingleLine(req.query.q, 160) : "";
     if (rawQuery.length < 2) {
       res.status(400).json({ ok: false, error: "Bitte geben Sie einen Ort, eine PLZ oder Straße ein." });
@@ -1605,20 +1663,18 @@ async function createApp() {
       visitType: parsed.data.visitType,
       device: parsed.data.device,
       customDevice: parsed.data.customDevice || "",
-      brand: parsed.data.brand || "Nach Rücksprache",
+      brand: parsed.data.brand || "",
       model: parsed.data.model || "",
       problem: parsed.data.problem,
       urgency: parsed.data.urgency,
       callbackTime: parsed.data.callbackTime || "Jederzeit erreichbar",
       zip: isHomeVisit ? parsed.data.zip : "49082 Osnabrück",
-      streetAddress: isHomeVisit
-        ? parsed.data.streetAddress || ""
-        : "Iburger Straße 5, Im Hof",
+      streetAddress: isHomeVisit ? parsed.data.streetAddress || "" : "",
       mapsLocationUrl: safeMapsLocationUrl,
       locationVerified: Boolean(parsed.data.locationVerified),
       coordinates: resolvedCoords,
       name: parsed.data.name || "Interessent (Osnabrück)",
-      phone: parsed.data.phone,
+      phone: parsed.data.phone || "",
       email: parsed.data.email || "",
       photoName: parsed.data.photoName || null,
       ...(marketplaceItemId ? { marketplaceItemId } : {}),
@@ -1705,7 +1761,11 @@ async function createApp() {
 
   app.post("/api/admin/logout", (req: Request, res: Response) => {
     res.setHeader("Cache-Control", "no-store");
-    const token = extractAdminToken(req);
+    const { token, source } = extractAdminTokenWithSource(req);
+    if (source === "cookie" && !isSameOriginMutation(req)) {
+      res.status(403).json({ ok: false, error: "Ungültige Herkunft." });
+      return;
+    }
     if (token) {
       activeAdminTokens.delete(hashSessionToken(token));
       persistAdminSessions();
@@ -1733,16 +1793,44 @@ async function createApp() {
 
     const raw = (req.body || {}) as Record<string, unknown>;
     const nowIso = new Date().toISOString();
+    const existingTickets = loadStoredTickets();
+    const existingIds = new Set(existingTickets.map((t) => t.id));
     const requestedId = sanitizeSingleLine(raw.id, 20);
-    const referenceId = /^HN-\d{4}$/.test(requestedId)
-      ? requestedId
-      : `HN-${crypto.randomInt(1000, 10000)}`;
-    const visitType = raw.visitType === "workshop" ? "workshop" : "home_visit";
+    let referenceId =
+      /^HN-\d{4}$/.test(requestedId) && requestedId !== "HN-0000"
+        ? requestedId
+        : `HN-${crypto.randomInt(1000, 10000)}`;
+    if (!requestedId) {
+      while (existingIds.has(referenceId)) {
+        referenceId = `HN-${crypto.randomInt(1000, 10000)}`;
+      }
+    }
+    const visitType = raw.visitType === "home_visit" ? "home_visit" : "workshop";
     const zip = sanitizeSingleLine(raw.zip, 80) || "49082 Osnabrück";
-    const streetAddress = sanitizeSingleLine(raw.streetAddress, 200);
+    const streetAddress =
+      visitType === "home_visit" ? sanitizeSingleLine(raw.streetAddress, 200) : "";
     const coords = resolveDefaultCoordsForZip(zip, null);
-    const device = sanitizeSingleLine(raw.device, 120) || "Waschmaschine";
-    const brand = sanitizeSingleLine(raw.brand, 120) || "Miele";
+    const name = sanitizeSingleLine(raw.name, 120);
+    if (!name) {
+      res.status(400).json({ ok: false, error: "Bitte geben Sie einen Kundennamen an." });
+      return;
+    }
+    const phone = sanitizeSingleLine(raw.phone, 30);
+    if (phone && (!/^[+\d\s()./-]{6,30}$/.test(phone) || phone.replace(/\D/g, "").length < 6)) {
+      res.status(400).json({ ok: false, error: "Bitte eine gültige Telefonnummer eingeben." });
+      return;
+    }
+    const email = sanitizeSingleLine(raw.email, 160);
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      res.status(400).json({ ok: false, error: "Bitte eine gültige E-Mail-Adresse eingeben." });
+      return;
+    }
+    const device = sanitizeSingleLine(raw.device, 120) || "Hausgerät";
+    const brand = sanitizeSingleLine(raw.brand, 120);
+    const deviceDisplay =
+      brand && !device.toLowerCase().includes(brand.toLowerCase())
+        ? `${brand} ${device}`
+        : device;
 
     const ticketMpId = sanitizeSingleLine(raw.marketplaceItemId, 60);
     const ticketMpTitle = sanitizeSingleLine(raw.marketplaceItemTitle, 160);
@@ -1757,7 +1845,7 @@ async function createApp() {
       customDevice: sanitizeSingleLine(raw.customDevice, 120),
       brand,
       model: sanitizeSingleLine(raw.model, 120),
-      problem: sanitizeText(raw.problem, 1500, true) || "Telefonische Geräte- / Ersatzteilanfrage",
+      problem: sanitizeText(raw.problem, 1500, true) || "Kundenanfrage",
       urgency:
         raw.urgency === "notfall" || raw.urgency === "express"
           ? raw.urgency
@@ -1768,9 +1856,9 @@ async function createApp() {
       mapsLocationUrl: `https://www.google.com/maps?q=${coords.lat},${coords.lng}`,
       locationVerified: true,
       coordinates: coords,
-      name: sanitizeSingleLine(raw.name, 120) || "Kunde (Telefonisch)",
-      phone: sanitizeSingleLine(raw.phone, 30) || "0541 ",
-      email: sanitizeSingleLine(raw.email, 160),
+      name,
+      phone,
+      email,
       photoName: null,
       ...(ticketMpId ? { marketplaceItemId: ticketMpId } : {}),
       ...(ticketMpTitle ? { marketplaceItemTitle: ticketMpTitle } : {}),
@@ -1788,15 +1876,28 @@ async function createApp() {
           ? buildSingleGrossInvoiceItems(
               raw.totalGross,
               sanitizeText(raw.technicianNotes, 200, true) ||
-                `Elektrohaushaltsgerät / Original-Ersatzteil (${brand} ${device})`
+                `Elektrohaushaltsgerät / Original-Ersatzteil (${deviceDisplay})`
             )
           : Array.isArray(raw.invoiceItems)
-          ? (raw.invoiceItems as AdminInvoiceItem[])
+          ? raw.invoiceItems
+              .slice(0, 20)
+              .map((item: unknown, i: number): AdminInvoiceItem => {
+                const obj = (item && typeof item === "object" ? item : {}) as Record<
+                  string,
+                  unknown
+                >;
+                return {
+                  id: sanitizeSingleLine(obj.id, 30) || String(i + 1),
+                  description: sanitizeSingleLine(obj.description, 200) || "Position",
+                  quantity: Math.max(0, Math.min(100, Number(obj.quantity) || 1)),
+                  unitPriceNet: Math.max(0, Math.min(20000, Number(obj.unitPriceNet) || 0)),
+                };
+              })
           : [],
       completionDetails: sanitizeCompletionDetails(raw.completionDetails),
     };
 
-    const tickets = loadStoredTickets().filter((t) => t.id !== newTicket.id);
+    const tickets = existingTickets.filter((t) => t.id !== newTicket.id);
     persistStoredTickets([newTicket, ...tickets]);
     res.status(201).json({ ok: true, ticket: newTicket });
   });
@@ -1878,10 +1979,10 @@ async function createApp() {
         createdAt: sanitizeSingleLine(baseRaw.createdAt, 60) || new Date().toISOString(),
         updatedAt: new Date().toISOString(),
         inquiryMode: baseRaw.inquiryMode === "question" ? "question" : "repair",
-        visitType: baseRaw.visitType === "workshop" ? "workshop" : "home_visit",
+        visitType: baseRaw.visitType === "home_visit" ? "home_visit" : "workshop",
         device: sanitizeSingleLine(baseRaw.device, 120) || "Hausgerät",
         customDevice: sanitizeSingleLine(baseRaw.customDevice, 120),
-        brand: sanitizeSingleLine(baseRaw.brand, 120) || "Miele",
+        brand: sanitizeSingleLine(baseRaw.brand, 120),
         model: sanitizeSingleLine(baseRaw.model, 120),
         problem: sanitizeText(baseRaw.problem, 1500, true) || "Kundenauftrag",
         urgency:
@@ -1890,14 +1991,17 @@ async function createApp() {
             : "normal",
         callbackTime: sanitizeSingleLine(baseRaw.callbackTime, 120) || "Jederzeit erreichbar",
         zip,
-        streetAddress: sanitizeSingleLine(baseRaw.streetAddress, 200),
+        streetAddress:
+          baseRaw.visitType === "home_visit"
+            ? sanitizeSingleLine(baseRaw.streetAddress, 200)
+            : "",
         mapsLocationUrl: isSafeGoogleMapsUrl(baseRaw.mapsLocationUrl)
           ? String(baseRaw.mapsLocationUrl).trim()
           : `https://www.google.com/maps?q=${coords.lat},${coords.lng}`,
         locationVerified: Boolean(baseRaw.locationVerified),
         coordinates: coords,
         name: sanitizeSingleLine(baseRaw.name, 120) || "Kunde",
-        phone: sanitizeSingleLine(baseRaw.phone, 30) || "0541",
+        phone: sanitizeSingleLine(baseRaw.phone, 30),
         email: sanitizeSingleLine(baseRaw.email, 160),
         photoName: null,
         status: "new",
@@ -1948,14 +2052,30 @@ async function createApp() {
         : current.name;
 
     const nextPhone =
-      typeof raw.phone === "string" && raw.phone.trim().length > 0
+      typeof raw.phone === "string"
         ? sanitizeSingleLine(raw.phone, 30)
         : current.phone;
+    if (
+      typeof raw.phone === "string" &&
+      nextPhone &&
+      (!/^[+\d\s()./-]{6,30}$/.test(nextPhone) || nextPhone.replace(/\D/g, "").length < 6)
+    ) {
+      res.status(400).json({ ok: false, error: "Bitte eine gültige Telefonnummer eingeben." });
+      return;
+    }
 
     const nextEmail =
       typeof raw.email === "string"
         ? sanitizeSingleLine(raw.email, 160)
         : current.email;
+    if (
+      typeof raw.email === "string" &&
+      nextEmail &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(nextEmail)
+    ) {
+      res.status(400).json({ ok: false, error: "Bitte eine gültige E-Mail-Adresse eingeben." });
+      return;
+    }
 
     const nextDevice =
       typeof raw.device === "string" && raw.device.trim().length > 0
@@ -1963,7 +2083,7 @@ async function createApp() {
         : current.device;
 
     const nextBrand =
-      typeof raw.brand === "string" && raw.brand.trim().length > 0
+      typeof raw.brand === "string"
         ? sanitizeSingleLine(raw.brand, 120)
         : current.brand;
 

@@ -159,13 +159,13 @@ function VerifiedReviewCard({
   return (
     <article
       aria-hidden={isDuplicate || undefined}
-      className="card flex h-full flex-col justify-between rounded-2xl border border-primary/10 dark:border-white/10 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs transition-colors hover:border-accent/35"
+      className="card flex h-full flex-col justify-between rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 p-4 sm:p-5 transition-colors hover:border-accent/30"
     >
       <div>
         <div className="flex items-start justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <div
-              className={`relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-bold text-white ${avatarBg}`}
+              className={`relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-semibold text-white ${avatarBg}`}
               aria-hidden="true"
             >
               {review.authorPhotoUri && isSafeHttpsUrl(review.authorPhotoUri) && !avatarError ? (
@@ -187,12 +187,12 @@ function VerifiedReviewCard({
                   target="_blank"
                   rel="noopener noreferrer"
                   tabIndex={dupTabIndex}
-                  className="block truncate text-sm font-extrabold text-primary dark:text-slate-100 hover:text-accent transition-colors"
+                  className="block truncate text-sm font-semibold text-primary dark:text-slate-100 hover:text-accent transition-colors"
                 >
                   <span translate="no" className="notranslate">{review.author}</span>
                 </a>
               ) : (
-                <p translate="no" className="notranslate truncate text-sm font-extrabold text-primary dark:text-slate-100">
+                <p translate="no" className="notranslate truncate text-sm font-semibold text-primary dark:text-slate-100">
                   {review.author}
                 </p>
               )}
@@ -320,6 +320,7 @@ function DesktopReviewTicker({
   const isPausedRef = useRef(isPaused);
   const reducedMotionRef = useRef(prefersReducedMotion);
   const lastStepSeqRef = useRef(0);
+  const wakeTickerRef = useRef<(() => void) | null>(null);
 
   isPausedRef.current = isPaused;
   reducedMotionRef.current = prefersReducedMotion;
@@ -335,11 +336,19 @@ function DesktopReviewTicker({
     }
   }, [reviewsKey]);
 
+  // Wake ticker whenever user unpauses or toggles reduced-motion
+  useEffect(() => {
+    if (!isPaused && !prefersReducedMotion) {
+      wakeTickerRef.current?.();
+    }
+  }, [isPaused, prefersReducedMotion]);
+
   // Queue manual Prev / Next stepping cleanly without breaking seamless loop
   useEffect(() => {
     if (stepSignal.seq === 0 || stepSignal.seq === lastStepSeqRef.current) return;
     lastStepSeqRef.current = stepSignal.seq;
     nudgeRef.current += stepSignal.delta * TICKER_CARD_STEP_PX;
+    wakeTickerRef.current?.();
   }, [stepSignal]);
 
   useEffect(() => {
@@ -349,9 +358,22 @@ function DesktopReviewTicker({
     let rafId = 0;
     let lastTime = performance.now();
     let isVisible = false;
+    let isScrolling = false;
+    let scrollTimer: number | null = null;
+
+    const shouldRun = () => {
+      if (!isVisible || document.hidden || isScrolling) return false;
+      const hasNudge = Math.abs(nudgeRef.current) > 0.05;
+      const canAutoDrift =
+        !isPausedRef.current &&
+        !isHoveredRef.current &&
+        !isFocusedRef.current &&
+        !reducedMotionRef.current;
+      return hasNudge || canAutoDrift;
+    };
 
     const start = () => {
-      if (rafId || !isVisible || document.hidden) return;
+      if (rafId || !shouldRun()) return;
       lastTime = performance.now();
       rafId = window.requestAnimationFrame(tick);
     };
@@ -359,6 +381,7 @@ function DesktopReviewTicker({
       if (rafId) window.cancelAnimationFrame(rafId);
       rafId = 0;
     };
+    wakeTickerRef.current = start;
 
     // Only animate while the ticker is on screen and the tab is visible.
     const io =
@@ -371,8 +394,22 @@ function DesktopReviewTicker({
         : null;
     if (io) io.observe(track);
     else isVisible = true;
+
     const onVisibility = () => (document.hidden ? stop() : start());
     document.addEventListener("visibilitychange", onVisibility);
+
+    const onWindowScroll = () => {
+      if (!isVisible) return;
+      isScrolling = true;
+      stop();
+      if (scrollTimer !== null) window.clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(() => {
+        scrollTimer = null;
+        isScrolling = false;
+        start();
+      }, 120);
+    };
+    window.addEventListener("scroll", onWindowScroll, { passive: true });
 
     // Cache the loop width instead of forcing a layout read every frame.
     let halfWidth = track.scrollWidth / 2;
@@ -385,6 +422,7 @@ function DesktopReviewTicker({
     ro?.observe(track);
 
     const tick = (now: number) => {
+      rafId = 0;
       const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
       lastTime = now;
 
@@ -423,15 +461,20 @@ function DesktopReviewTicker({
         }
       }
 
-      rafId = window.requestAnimationFrame(tick);
+      if (shouldRun()) {
+        rafId = window.requestAnimationFrame(tick);
+      }
     };
 
     if (!io) start();
     return () => {
+      wakeTickerRef.current = null;
+      if (scrollTimer !== null) window.clearTimeout(scrollTimer);
       stop();
       io?.disconnect();
       ro?.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("scroll", onWindowScroll);
     };
   }, [reviewsKey]);
 
@@ -444,6 +487,7 @@ function DesktopReviewTicker({
       }}
       onPointerLeave={() => {
         isHoveredRef.current = false;
+        wakeTickerRef.current?.();
       }}
       onFocusCapture={() => {
         isFocusedRef.current = true;
@@ -451,6 +495,7 @@ function DesktopReviewTicker({
       onBlurCapture={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
           isFocusedRef.current = false;
+          wakeTickerRef.current?.();
         }
       }}
     >
@@ -598,12 +643,12 @@ export function GoogleReviewsSection({
     <section
       id="kundenstimmen"
       aria-labelledby="google-reviews-heading"
-      className="cv-auto relative overflow-hidden border-t border-primary/8 dark:border-white/10 bg-surface dark:bg-slate-950 py-10 sm:py-14"
+      className="cv-auto relative overflow-hidden border-t border-slate-200/80 dark:border-white/10 bg-surface dark:bg-slate-950 py-9 sm:py-12"
     >
       <SectionAmbientMesh variant="reviews" />
       <div className="container-page relative z-10">
         {isLoading && allVerifiedReviews.length === 0 ? (
-          <div className="space-y-6">
+          <div className="space-y-5">
             <GoogleReviewsSummarySkeleton />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <GoogleReviewCardSkeleton />
@@ -615,31 +660,31 @@ export function GoogleReviewsSection({
           <div className="space-y-5 sm:space-y-6">
             {/* Compact Unified Summary & Direct Google Action Header */}
             <FadeUp>
-              <div className="rounded-2xl border border-primary/10 dark:border-white/10 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-xs">
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                  <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-primary/10 dark:border-white/10 bg-surface dark:bg-slate-800 shadow-2xs">
-                      <GoogleGLogo className="h-6 w-6" />
+              <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-slate-800">
+                      <GoogleGLogo className="h-5 w-5" />
                     </div>
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <h2
                           id="google-reviews-heading"
-                          className="text-lg sm:text-xl font-extrabold text-primary dark:text-white tracking-tight"
+                          className="text-base sm:text-lg font-bold text-primary dark:text-white tracking-tight"
                         >
                           <span translate="no" className="notranslate">Google</span>-Bewertungen
                         </h2>
-                        <span translate="no" className="notranslate inline-flex items-center gap-1 rounded-lg bg-amber-400/15 border border-amber-400/30 px-2 py-0.5 text-xs font-extrabold text-amber-700 dark:text-amber-300 tabular-nums">
-                          <Star size={12} className="fill-[#fbbc04] text-[#fbbc04]" aria-hidden="true" />
+                        <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
+                          ·
+                        </span>
+                        <span translate="no" className="notranslate inline-flex items-center gap-1 text-sm font-bold text-primary dark:text-white tabular-nums">
+                          <Star size={14} className="fill-[#fbbc04] text-[#fbbc04]" aria-hidden="true" />
                           <span>{ratingFormatted}</span>
                         </span>
                       </div>
-                      <p className="mt-0.5 text-xs sm:text-sm text-ink-muted">
+                      <p className="mt-0.5 text-xs text-ink-muted">
                         {place.userRatingCount} Bewertungen auf{" "}
-                        <span translate="no" className="notranslate">Google Maps</span> für{" "}
-                        <span translate="no" className="notranslate font-semibold text-primary dark:text-slate-200">
-                          {business.name} · {business.city}
-                        </span>
+                        <span translate="no" className="notranslate">Google Maps</span>
                       </p>
                     </div>
                   </div>
@@ -652,7 +697,7 @@ export function GoogleReviewsSection({
                       rel="noopener noreferrer"
                       onClick={() => triggerHapticFeedback(30)}
                       data-compact-label="true"
-                      className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-accent hover:bg-accent-dark px-2.5 sm:px-3.5 py-2 text-[11.5px] sm:text-xs font-extrabold text-white transition-colors sm:whitespace-nowrap min-w-0"
+                      className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-accent hover:bg-accent-dark px-3 sm:px-3.5 py-2 text-[11.5px] sm:text-xs font-semibold text-white transition-colors sm:whitespace-nowrap min-w-0"
                     >
                       <MessageSquarePlus size={14} className="shrink-0" aria-hidden="true" />
                       <span className="truncate">
@@ -665,7 +710,7 @@ export function GoogleReviewsSection({
                       target="_blank"
                       rel="noopener noreferrer"
                       data-compact-label="true"
-                      className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-primary/15 dark:border-white/15 bg-surface dark:bg-slate-800 px-2.5 sm:px-3.5 py-2 text-[11.5px] sm:text-xs font-bold text-primary dark:text-slate-100 hover:border-accent transition-colors sm:whitespace-nowrap min-w-0"
+                      className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-slate-800 px-3 sm:px-3.5 py-2 text-[11.5px] sm:text-xs font-semibold text-primary dark:text-slate-100 hover:border-accent/50 transition-colors sm:whitespace-nowrap min-w-0"
                     >
                       <span className="truncate">
                         Alle {place.userRatingCount} auf{" "}
@@ -681,7 +726,7 @@ export function GoogleReviewsSection({
                           void refresh();
                         }}
                         aria-label="Google-Bewertungen aktualisieren"
-                        className="col-span-2 sm:col-span-1 inline-flex h-[42px] sm:w-[42px] items-center justify-center gap-1.5 rounded-xl border border-primary/12 dark:border-white/12 bg-surface dark:bg-slate-800 text-xs font-bold text-ink-muted hover:text-accent hover:border-accent transition-colors cursor-pointer"
+                        className="col-span-2 sm:col-span-1 inline-flex h-[42px] sm:w-[42px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/12 bg-slate-50 dark:bg-slate-800 text-xs font-semibold text-ink-muted hover:text-accent hover:border-accent/50 transition-colors cursor-pointer"
                       >
                         <RefreshCw size={14} aria-hidden="true" />
                         <span className="sm:hidden">Aktualisieren</span>
@@ -690,7 +735,8 @@ export function GoogleReviewsSection({
                   </div>
                 </div>
 
-                {/* Compact Filter Bar (Native Horizontal Snap Rail on Mobile) */}
+                {/* Filter & Controls Bar (Full page shows topic filters + search; compact homepage stays ultra-clean) */}
+                {mode === "full" ? (
                 <div className="mt-4 pt-3.5 border-t border-primary/8 dark:border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-3">
                   <div
                     role="tablist"
@@ -741,8 +787,7 @@ export function GoogleReviewsSection({
                     })}
                   </div>
 
-                  {mode === "full" ? (
-                    <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                       <div className="relative flex-1 sm:flex-none sm:w-52">
                         <Search
                           size={14}
@@ -770,10 +815,15 @@ export function GoogleReviewsSection({
                         <option value="highest">Beste zuerst</option>
                         <option value="newest">Neueste zuerst</option>
                       </select>
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-between md:justify-end gap-2">
-                      {/* Desktop Ticker Controls (Pause / Play + Prev / Next) */}
+                  </div>
+                </div>
+                ) : (
+                  <div className="mt-3 pt-2.5 border-t border-primary/8 dark:border-white/10 flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-medium text-ink-faint">
+                      Echte Stimmen aus{" "}
+                      <span translate="no" className="notranslate">Osnabrück</span>
+                    </span>
+                    <div className="flex items-center gap-1.5">
                       {useDesktopTicker && (
                         <div className="hidden lg:inline-flex items-center gap-1.5">
                           <button
@@ -791,12 +841,12 @@ export function GoogleReviewsSection({
                             className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-primary/12 dark:border-white/12 bg-surface dark:bg-slate-800 px-2.5 text-[11px] font-bold text-primary dark:text-slate-200 hover:border-accent transition-colors cursor-pointer"
                           >
                             {effectiveTickerPaused ? (
-                              <span key="ticker-play" className="inline-flex items-center gap-1.5">
+                              <span key="ticker-play" className="inline-flex items-center gap-1">
                                 <Play size={12} aria-hidden="true" />
                                 <span>Weiter</span>
                               </span>
                             ) : (
-                              <span key="ticker-pause" className="inline-flex items-center gap-1.5">
+                              <span key="ticker-pause" className="inline-flex items-center gap-1">
                                 <Pause size={12} aria-hidden="true" />
                                 <span>Pause</span>
                               </span>
@@ -808,7 +858,7 @@ export function GoogleReviewsSection({
                               triggerHapticFeedback(20);
                               setTickerStep((s) => ({ delta: -1, seq: s.seq + 1 }));
                             }}
-                            aria-label="Vorherige Bewertung im Laufband"
+                            aria-label="Vorherige Bewertung"
                             className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-primary/12 dark:border-white/12 bg-surface dark:bg-slate-800 text-primary dark:text-slate-200 hover:border-accent transition-colors cursor-pointer"
                           >
                             <ChevronLeft size={15} />
@@ -819,7 +869,7 @@ export function GoogleReviewsSection({
                               triggerHapticFeedback(20);
                               setTickerStep((s) => ({ delta: 1, seq: s.seq + 1 }));
                             }}
-                            aria-label="Nächste Bewertung im Laufband"
+                            aria-label="Nächste Bewertung"
                             className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-primary/12 dark:border-white/12 bg-surface dark:bg-slate-800 text-primary dark:text-slate-200 hover:border-accent transition-colors cursor-pointer"
                           >
                             <ChevronRight size={15} />
@@ -827,43 +877,40 @@ export function GoogleReviewsSection({
                         </div>
                       )}
 
-                      {/* Mobile / Tablet (or < 3 items) Paginated Controls */}
                       <div
-                        className={`flex items-center justify-between md:justify-end gap-2 w-full md:w-auto ${
+                        className={`flex items-center gap-1.5 ${
                           useDesktopTicker ? "lg:hidden" : ""
                         }`}
                       >
-                        <span className="text-xs font-medium text-ink-faint tabular-nums">
-                          Seite {safePage + 1} / {totalCompactPages}
+                        <span className="text-[11px] font-medium text-ink-faint tabular-nums">
+                          {safePage + 1}/{totalCompactPages}
                         </span>
-                        <div className="inline-flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              triggerHapticFeedback(20);
-                              setPage((p) => (p > 0 ? p - 1 : totalCompactPages - 1));
-                            }}
-                            aria-label="Vorherige Bewertungen"
-                            className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] sm:h-9 sm:w-9 sm:min-h-[36px] sm:min-w-[36px] items-center justify-center rounded-xl sm:rounded-lg border border-primary/12 dark:border-white/12 bg-surface dark:bg-slate-800 text-primary dark:text-slate-200 hover:border-accent active:scale-95 transition-all cursor-pointer"
-                          >
-                            <ChevronLeft size={16} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              triggerHapticFeedback(20);
-                              setPage((p) => (p + 1) % totalCompactPages);
-                            }}
-                            aria-label="Nächste Bewertungen"
-                            className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] sm:h-9 sm:w-9 sm:min-h-[36px] sm:min-w-[36px] items-center justify-center rounded-xl sm:rounded-lg border border-primary/12 dark:border-white/12 bg-surface dark:bg-slate-800 text-primary dark:text-slate-200 hover:border-accent active:scale-95 transition-all cursor-pointer"
-                          >
-                            <ChevronRight size={16} />
-                          </button>
-                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            triggerHapticFeedback(20);
+                            setPage((p) => (p > 0 ? p - 1 : totalCompactPages - 1));
+                          }}
+                          aria-label="Vorherige Bewertungen"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-primary/12 dark:border-white/12 bg-surface dark:bg-slate-800 text-primary dark:text-slate-200 hover:border-accent transition-colors cursor-pointer"
+                        >
+                          <ChevronLeft size={15} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            triggerHapticFeedback(20);
+                            setPage((p) => (p + 1) % totalCompactPages);
+                          }}
+                          aria-label="Nächste Bewertungen"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-primary/12 dark:border-white/12 bg-surface dark:bg-slate-800 text-primary dark:text-slate-200 hover:border-accent transition-colors cursor-pointer"
+                        >
+                          <ChevronRight size={15} />
+                        </button>
                       </div>
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
             </FadeUp>
 
@@ -945,17 +992,16 @@ export function GoogleReviewsSection({
                 </div>
               ) : (
                 <p className="text-[11px] text-ink-faint">
-                  Auszüge aus öffentlichen <span translate="no" className="notranslate">Google</span>-Bewertungen. Die Bewertungen werden von{" "}
-                  <span translate="no" className="notranslate">Google</span> veröffentlicht; wir prüfen nicht, ob die Verfasser unser Angebot genutzt haben.
+                  Öffentliche <span translate="no" className="notranslate">Google</span>-Bewertungen (nicht durch uns geprüft).
                 </p>
               )}
 
               {showViewAllLink && (
                 <Link
                   href="/kundenbewertungen"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 text-xs sm:text-sm font-extrabold text-accent hover:underline"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 text-xs sm:text-sm font-semibold text-accent hover:underline"
                 >
-                  <span>Alle Kundenbewertungen ansehen</span>
+                  <span>Alle Bewertungen</span>
                   <ArrowRight size={14} aria-hidden="true" />
                 </Link>
               )}

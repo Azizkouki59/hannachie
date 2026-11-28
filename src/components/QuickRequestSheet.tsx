@@ -45,7 +45,7 @@ export function useQuickRequest() {
   return useContext(QuickRequestContext);
 }
 
-const DEFAULT_DEVICE = "Waschmaschine";
+const DEFAULT_DEVICE = "";
 
 export function QuickRequestProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -92,7 +92,7 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
     }
 
     const firstField = container.querySelector<HTMLElement>(
-      '[data-field="problem"]:not([disabled]), [data-field="device"]:not([disabled]), input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled])'
+      '[data-field="firstName"]:not([disabled]), [data-field="device"]:not([disabled]), [data-field="problem"]:not([disabled]), input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled])'
     );
 
     if (firstField) {
@@ -197,7 +197,7 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
       const container = formBodyRef.current;
       if (!container) return;
       const firstInput = container.querySelector<HTMLElement>(
-        '[data-field="problem"]:not([disabled]), [data-field="device"]:not([disabled]), input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), button[type="button"]:not([disabled])'
+        '[data-field="firstName"]:not([disabled]), [data-field="device"]:not([disabled]), [data-field="problem"]:not([disabled]), input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), button[type="button"]:not([disabled])'
       );
       if (firstInput) {
         firstInput.focus({ preventScroll: true });
@@ -234,7 +234,7 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={closeQuickRequest}
-              className="h-full w-full bg-black/65 backdrop-blur-sm touch-none overscroll-none"
+              className="h-full w-full bg-slate-950/55 backdrop-blur-xs touch-none overscroll-none"
             />
           </motion.div>
 
@@ -315,13 +315,13 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
                   <div className="min-w-0">
                     <p
                       key={mode}
-                      className="text-xs sm:text-sm font-extrabold leading-tight truncate"
+                      className="text-xs sm:text-sm font-semibold leading-tight truncate"
                     >
-                      {mode === "question" ? "Direkte Frage" : "Kurze Anfrage"}
+                      {mode === "question" ? "Direkte Frage per WhatsApp" : "Kurze Anfrage per WhatsApp"}
                     </p>
                     <p className="text-[11px] text-white/65 truncate">
                       <span translate="no" className="notranslate">
-                        Osnabrück
+                        {business.owner} · {business.city}
                       </span>{" "}
                       · Termine nach Vereinbarung
                     </p>
@@ -338,7 +338,7 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
                     onClick={() => triggerHapticFeedback(50)}
                     aria-label={`Jetzt anrufen: ${business.phoneDisplay}`}
                     title={`Direkt anrufen: ${business.phoneDisplay}`}
-                    className="flex h-11 min-h-[44px] min-w-[44px] px-3 items-center justify-center gap-1.5 rounded-xl border border-emerald-400/30 bg-emerald-500/15 text-xs font-extrabold text-emerald-300 hover:bg-emerald-500/25 transition-colors"
+                    className="flex h-11 min-h-[44px] min-w-[44px] px-3 items-center justify-center gap-1.5 rounded-xl border border-emerald-400/25 bg-emerald-500/15 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition-colors"
                   >
                     <Phone size={15} className="text-emerald-400 shrink-0" />
                     <span className="hidden min-[380px]:inline">Anrufen</span>

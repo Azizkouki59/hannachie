@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import {
   Phone,
-  Mail,
+  MessageCircle,
   MapPin,
   Clock,
   Sliders,
@@ -22,19 +22,19 @@ export default function Footer() {
           aria-hidden="true"
           className="pointer-events-none absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#64B5EC]/55 via-45% to-[#E86A7D]/48"
         />
-        <div className="container-page grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-7 sm:gap-8 lg:gap-10 py-10 sm:py-14">
+        <div className="container-page grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 py-10 sm:py-12">
           {/* Brand & Legal Positioning */}
           <div className="sm:col-span-2 lg:col-span-4">
             <div className="flex flex-col items-start gap-1.5">
-              <p translate="no" className="notranslate text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+              <p translate="no" className="notranslate text-xl sm:text-2xl font-bold tracking-tight text-white">
                 {business.name}
               </p>
               <div className="flex items-center gap-2.5">
                 <span
                   aria-hidden="true"
-                  className="h-[2px] w-7 rounded-full bg-gradient-to-r from-[#64B5EC] to-[#E86A7D]"
+                  className="h-[2px] w-6 rounded-full bg-gradient-to-r from-[#64B5EC] to-[#E86A7D] opacity-85"
                 />
-                <p className="text-[11px] font-semibold tracking-wide text-sky-300/90">
+                <p className="text-[11px] font-medium tracking-wide text-sky-300/85">
                   {business.tagline}
                 </p>
               </div>
@@ -51,7 +51,7 @@ export default function Footer() {
                   E-Nr.
                 </span>
               </strong>{" "}
-              &amp; ausgewählte Markengeräte auf Anfrage. Inhaber{" "}
+              &amp; ausgewählte Markengeräte auf Anfrage — direkt und persönlich von Inhaber{" "}
               <span translate="no" className="notranslate">
                 {business.owner}
               </span>
@@ -77,8 +77,8 @@ export default function Footer() {
 
             {/* Social Media Section */}
             <div className="mt-5 pt-4 border-t border-white/10 max-w-sm">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-white/55 mb-2.5">
-                Social Media &amp; Aktuelle Einblicke
+              <p className="text-xs font-medium text-white/55 mb-2.5">
+                Social Media &amp; Einblicke
               </p>
               <a
                 href={business.facebookUrl}
@@ -86,14 +86,14 @@ export default function Footer() {
                 rel="noopener noreferrer"
                 aria-label="Hannachi Elektrohaushaltsgeräte & Ersatzteile auf Facebook besuchen"
                 data-testid="footer-facebook-link"
-                className="group inline-flex w-full sm:w-auto min-h-[46px] items-center justify-between sm:justify-start gap-2.5 rounded-xl border border-sky-400/30 bg-[#1877F2]/15 hover:bg-[#1877F2] px-3.5 py-2 text-xs font-bold text-white transition-all shadow-sm"
+                className="group inline-flex w-full sm:w-auto min-h-[46px] items-center justify-between sm:justify-start gap-2.5 rounded-xl border border-white/12 bg-white/[0.05] hover:bg-[#1877F2] hover:border-[#1877F2] px-3.5 py-2 text-xs font-semibold text-white transition-all"
               >
                 <span className="flex items-center gap-2.5 min-w-0">
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#1877F2] text-white group-hover:bg-white group-hover:text-[#1877F2] transition-colors">
                     <FacebookIcon className="h-4 w-4" />
                   </span>
                   <span className="leading-tight min-w-0">
-                    <span className="block font-extrabold text-white truncate">
+                    <span className="block font-semibold text-white truncate">
                       Auf{" "}
                       <span translate="no" className="notranslate">
                         Facebook
@@ -103,7 +103,7 @@ export default function Footer() {
                     <span
                       dir="ltr"
                       translate="no"
-                      className="notranslate block text-[11px] font-medium text-sky-200 group-hover:text-white/90 truncate"
+                      className="notranslate block text-[11px] font-normal text-sky-200/85 group-hover:text-white/90 truncate"
                     >
                       @{business.facebookHandle}
                     </span>
@@ -111,7 +111,7 @@ export default function Footer() {
                 </span>
                 <ExternalLink
                   size={13}
-                  className="ml-1 shrink-0 text-sky-300 group-hover:text-white transition-colors"
+                  className="ml-1 shrink-0 text-white/55 group-hover:text-white transition-colors"
                   aria-hidden="true"
                 />
               </a>
@@ -156,7 +156,7 @@ export default function Footer() {
 
           {/* Contact */}
           <div className="sm:col-span-2 lg:col-span-3">
-            <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-white/90">
+            <h2 className="text-xs font-semibold text-white/90">
               Kontakt &amp; Termine
             </h2>
             <address className="mt-4 space-y-3 text-[13px] sm:text-[14px] not-italic leading-relaxed">
@@ -189,14 +189,17 @@ export default function Footer() {
                 </a>
               </p>
               <p className="flex items-center gap-2">
-                <Mail size={15} className="shrink-0 text-accent" aria-hidden="true" />
+                <MessageCircle size={15} className="shrink-0 text-emerald-400" aria-hidden="true" />
                 <a
-                  href={`mailto:${business.email}`}
-                  dir="ltr"
-                  translate="no"
-                  className="notranslate inline-flex min-h-[44px] sm:min-h-0 items-center hover:text-accent transition-colors font-medium text-white/90 break-all"
+                  href={business.whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] sm:min-h-0 items-center hover:text-emerald-300 transition-colors font-semibold text-emerald-200"
                 >
-                  {business.email}
+                  <span translate="no" className="notranslate">
+                    WhatsApp
+                  </span>
+                  <span className="ml-1 font-normal text-white/75">(Direkt &amp; Schnell)</span>
                 </a>
               </p>
               <div className="flex items-start gap-2 text-white/60 text-xs">
@@ -320,10 +323,10 @@ function FooterCol({
         type="button"
         onClick={() => setOpenOnMobile((prev) => !prev)}
         aria-expanded={openOnMobile}
-        className="flex min-h-[44px] sm:min-h-0 w-full items-center justify-between text-left text-xs font-bold uppercase tracking-[0.14em] text-white/90 sm:pointer-events-none cursor-pointer sm:cursor-default"
+        className="flex min-h-[44px] sm:min-h-0 w-full items-center justify-between text-left text-xs font-semibold text-white/90 sm:pointer-events-none cursor-pointer sm:cursor-default"
       >
         <span>{title}</span>
-        <span className="text-sm font-bold text-accent-light sm:hidden">
+        <span className="text-sm font-semibold text-accent-light sm:hidden">
           {openOnMobile ? <span key="f-minus">−</span> : <span key="f-plus">+</span>}
         </span>
       </button>

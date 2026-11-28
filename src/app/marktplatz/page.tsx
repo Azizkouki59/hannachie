@@ -157,16 +157,24 @@ export default function MarktplatzPage() {
   }, [publicItems, category, searchQuery]);
 
   const getItemWhatsAppUrl = (item: MarketplaceItem): string => {
+    const cleanTitle = item.title?.trim() || "";
+    const cleanBrand = item.brand?.trim() || "";
+    const cleanSku = item.skuOrEnr?.trim() || "";
+    const brandSkuLine =
+      cleanBrand && cleanSku
+        ? `Marke / E-Nr.: ${cleanBrand} (${cleanSku})`
+        : cleanBrand
+          ? `Marke: ${cleanBrand}`
+          : cleanSku
+            ? `E-Nr.: ${cleanSku}`
+            : "";
+
     const msg = [
-      `⭐ *Bestandsanfrage · Hannachi Osnabrück*`,
-      `Hallo Herr Hannachi,`,
-      ``,
-      `⚙️ *Artikel:* ${item.title}`,
-      `ℹ️ *Marke / E-Nr.:* ${item.brand} · ${item.skuOrEnr}`,
-      `✅ *Zustand:* ${item.conditionBadge}`,
-      `➡️ *Region:* Osnabrück`,
-      ``,
-      `Ist der Artikel noch verfügbar und wann wäre eine persönliche Übergabe oder Besichtigung möglich?`,
+      "Hallo Herr Hannachi,",
+      "",
+      ...(cleanTitle ? [`Artikel: ${cleanTitle}`] : []),
+      ...(brandSkuLine ? [brandSkuLine] : []),
+      "Ist dieser Artikel noch verfügbar?",
     ].join("\n");
     return buildWhatsAppDirectUrl(msg);
   };
@@ -191,26 +199,27 @@ export default function MarktplatzPage() {
             </div>
           ) : publicItems.length === 0 ? (
             /* Honest Real-Stock-Only Empty State (Zero Fake Listings) */
-            <div className="mx-auto max-w-3xl rounded-2xl border border-primary/10 dark:border-white/10 bg-white dark:bg-slate-900 p-6 sm:p-9 shadow-xs text-center space-y-5">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/12 text-accent border border-accent/20">
+            <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 p-6 sm:p-9 shadow-[0_1px_3px_rgba(15,23,42,0.04)] text-center space-y-5">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/10 text-accent border border-accent/15">
                 <Package size={26} aria-hidden="true" />
               </div>
               <div className="space-y-2">
-                <p className="text-xs font-bold uppercase tracking-wider text-accent">
+                <p className="eyebrow">
                   <span translate="no" className="notranslate">
                     Osnabrück
                   </span>{" "}
                   · Persönliche Bestandsprüfung
                 </p>
-                <h2 className="text-xl sm:text-2xl font-extrabold text-primary dark:text-white tracking-tight">
+                <h2 className="text-xl sm:text-2xl font-bold text-primary dark:text-white tracking-tight">
                   Aktuell alle Geräte &amp; Originalteile auf persönliche Anfrage
                 </h2>
                 <p className="mx-auto max-w-xl text-sm text-ink-muted leading-relaxed">
-                  Unser Bestand an geprüften Markengeräten und Original-Ersatzteilen (
+                  Der Bestand an geprüften Markengeräten und Original-Ersatzteilen (
                   <span translate="no" className="notranslate">
                     Miele, Bosch, Siemens, AEG, Liebherr
                   </span>
-                  ) wechselt täglich. Senden Sie uns kurz Ihr Wunschgerät oder ein Foto vom Typenschild.{" "}
+                  ) wechselt täglich. Schreiben Sie kurz per{" "}
+                  <span translate="no" className="notranslate">WhatsApp</span> oder rufen Sie an —{" "}
                   <span translate="no" className="notranslate">
                     Herr Hannachi
                   </span>{" "}
@@ -224,7 +233,7 @@ export default function MarktplatzPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => triggerHapticFeedback(35)}
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-2.5 text-xs font-extrabold text-white transition-colors"
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white transition-colors"
                 >
                   <MessageCircle size={15} className="shrink-0" aria-hidden="true" />
                   <span>
@@ -239,16 +248,16 @@ export default function MarktplatzPage() {
                   type="button"
                   onClick={() => {
                     triggerHapticFeedback(35);
-                    openQuickRequest("Waschmaschine", "Gerät auf Anfrage", "", "repair");
+                    openQuickRequest("", "Gerät auf Anfrage", "", "repair");
                   }}
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-accent hover:bg-accent-dark px-4 py-2.5 text-xs font-extrabold text-white transition-colors cursor-pointer"
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-accent hover:bg-accent-dark px-4 py-2.5 text-xs font-semibold text-white transition-colors cursor-pointer"
                 >
                   <Sparkles size={15} className="shrink-0" aria-hidden="true" />
                   <span>Bestand anfragen</span>
                 </button>
                 <a
                   href={place.phoneHref}
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-primary/15 dark:border-white/15 bg-surface dark:bg-slate-800 px-4 py-2.5 text-xs font-bold text-primary dark:text-slate-100 hover:border-accent transition-colors tabular-nums"
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-slate-800 px-4 py-2.5 text-xs font-semibold text-primary dark:text-slate-100 hover:border-accent/50 transition-colors tabular-nums"
                 >
                   <Phone size={15} className="text-accent shrink-0" aria-hidden="true" />
                   <span dir="ltr" translate="no" className="notranslate">
@@ -354,17 +363,17 @@ export default function MarktplatzPage() {
                     return (
                       <article
                         key={item.id}
-                        className="card group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-primary/10 dark:border-white/10 bg-white dark:bg-slate-900 shadow-xs transition-all hover:border-accent/45 hover:shadow-md"
+                        className="card group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 transition-all hover:border-accent/35"
                       >
                         <div>
                           <div className="relative">
                             <ProductCardGallery item={item} compact />
                             <div className="pointer-events-none absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
-                              <span className="rounded-lg bg-slate-950/82 px-2.5 py-1 text-[11px] font-extrabold text-white backdrop-blur-xs">
+                              <span className="rounded-lg bg-slate-950/80 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
                                 {item.conditionBadge}
                               </span>
                               {sold && (
-                                <span className="rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-extrabold text-white">
+                                <span className="rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white">
                                   Verkauft
                                 </span>
                               )}
@@ -373,7 +382,7 @@ export default function MarktplatzPage() {
 
                           <div className="p-4 sm:p-5 space-y-2.5">
                             <div className="flex items-center justify-between gap-2 text-[11px]">
-                              <span className="font-bold text-accent uppercase tracking-wider truncate">
+                              <span className="font-semibold text-accent truncate">
                                 <span translate="no" className="notranslate">
                                   {item.brand}
                                 </span>{" "}
@@ -384,7 +393,7 @@ export default function MarktplatzPage() {
                               </span>
                             </div>
 
-                            <h2 dir="auto" className="text-base font-extrabold text-primary dark:text-white leading-snug line-clamp-2">
+                            <h2 dir="auto" className="text-base font-bold text-primary dark:text-white leading-snug line-clamp-2">
                               {item.title}
                             </h2>
 
@@ -394,7 +403,7 @@ export default function MarktplatzPage() {
 
                             <div className="pt-1 flex items-center justify-between gap-2 text-xs">
                               <span
-                                className={`inline-flex items-center gap-1 font-bold ${
+                                className={`inline-flex items-center gap-1 font-semibold ${
                                   sold
                                     ? "text-rose-600 dark:text-rose-400"
                                     : "text-emerald-700 dark:text-emerald-400"
@@ -403,21 +412,21 @@ export default function MarktplatzPage() {
                                 <CheckCircle2 size={13} aria-hidden="true" />
                                 <span>{item.availability}</span>
                               </span>
-                              <span className="font-extrabold text-primary dark:text-slate-100">
+                              <span className="font-bold text-primary dark:text-slate-100">
                                 {item.priceLabel}
                               </span>
                             </div>
                           </div>
                         </div>
 
-                        <div className="p-4 pt-3 border-t border-primary/8 dark:border-white/10 grid grid-cols-2 gap-2">
+                        <div className="p-4 pt-3 border-t border-slate-200/70 dark:border-white/10 grid grid-cols-2 gap-2">
                           <button
                             type="button"
                             onClick={() => {
                               triggerHapticFeedback(25);
                               setSelectedItem(item);
                             }}
-                            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-primary/15 dark:border-white/15 bg-surface dark:bg-slate-800 px-3 py-2 text-xs font-bold text-primary dark:text-slate-100 hover:border-accent active:scale-[0.97] transition-all cursor-pointer"
+                            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-primary dark:text-slate-100 hover:border-accent/50 active:scale-[0.97] transition-all cursor-pointer"
                           >
                             <span>Details</span>
                           </button>
@@ -426,7 +435,7 @@ export default function MarktplatzPage() {
                               key="mp-sold"
                               type="button"
                               disabled
-                              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-slate-300 dark:bg-slate-700 px-3 py-2 text-xs font-extrabold text-white cursor-not-allowed"
+                              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-slate-300 dark:bg-slate-700 px-3 py-2 text-xs font-semibold text-white cursor-not-allowed"
                             >
                               <MessageCircle size={13} aria-hidden="true" />
                               <span>Vergriffen</span>
@@ -438,7 +447,7 @@ export default function MarktplatzPage() {
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={() => triggerHapticFeedback(35)}
-                              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.97] px-3 py-2 text-xs font-extrabold text-white transition-all"
+                              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.97] px-3 py-2 text-xs font-semibold text-white transition-all"
                             >
                               <MessageCircle size={13} aria-hidden="true" />
                               <span>Anfragen</span>
@@ -548,7 +557,7 @@ export default function MarktplatzPage() {
                 <div aria-hidden="true" className="mx-auto mb-2 h-1.5 w-11 rounded-full bg-primary/20 dark:bg-white/25 sm:hidden" />
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-accent truncate">
+                    <p className="text-xs font-semibold text-accent truncate">
                       <span translate="no" className="notranslate">
                         {selectedItem.brand}
                       </span>{" "}
@@ -585,13 +594,16 @@ export default function MarktplatzPage() {
                   <ProductCardGallery item={selectedItem} compact />
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-accent/12 px-2.5 py-1 font-bold text-accent">
-                    <Tag size={12} aria-hidden="true" />
+                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                  <span className="inline-flex items-center gap-1.5 text-accent">
+                    <Tag size={13} aria-hidden="true" />
                     <span>{selectedItem.conditionBadge}</span>
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/12 px-2.5 py-1 font-bold text-emerald-700 dark:text-emerald-300">
-                    <ShieldCheck size={12} aria-hidden="true" />
+                  <span aria-hidden="true" className="text-primary/25 dark:text-white/25">
+                    ·
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
+                    <ShieldCheck size={13} aria-hidden="true" />
                     <span>{selectedItem.warrantyBadge}</span>
                   </span>
                 </div>

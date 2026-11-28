@@ -48,7 +48,7 @@ export const HOMEPAGE_FAQ_ITEMS: FaqItem[] = [
   {
     question: "Für welche Marken und Haushaltsgeräte bietet Hannachi Beratung und Ersatzteile an?",
     answer:
-      "Als unabhängiger Fachhandel seit 1990 beraten wir zu Waschmaschinen, Geschirrspülern, Kühl- und Gefriergeräten, Backöfen, Herden, Wäschetrocknern und Kaffeevollautomaten aller gängigen Hersteller wie Miele, Bosch, Siemens, AEG, Bauknecht, Liebherr, Neff, Constructa, Jura und DeLonghi.",
+      "Als unabhängiger Fachhandel seit 1990 berät Kamal Hannachi persönlich zu Waschmaschinen, Geschirrspülern, Kühl- und Gefriergeräten, Backöfen, Herden, Wäschetrocknern und Kaffeevollautomaten aller gängigen Hersteller wie Miele, Bosch, Siemens, AEG, Bauknecht, Liebherr, Neff, Constructa, Jura und DeLonghi.",
   },
   {
     question: "Wie hilft mir der interaktive 3D-Ersatzteil-Explorer auf hannachi.de?",
@@ -58,12 +58,12 @@ export const HOMEPAGE_FAQ_ITEMS: FaqItem[] = [
   {
     question: "Bietet Hannachi auch ausgewählte Markengeräte mit Garantie an?",
     answer:
-      "Ja. Neben Original- und Qualitäts-Ersatzteilen führen wir auf Anfrage ausgewählte, geprüfte Markengeräte nach aktuellem Bestand. Jedes abgegebene Gerät enthält eine transparente Beratung durch den Inhaber sowie eine schriftliche Verkäufergarantie gemäß unseren Bedingungen im Impressum.",
+      "Ja. Neben Original- und Qualitäts-Ersatzteilen bietet Kamal Hannachi auf Anfrage ausgewählte, geprüfte Markengeräte nach aktuellem Bestand. Jedes abgegebene Gerät enthält eine transparente persönliche Beratung sowie eine schriftliche Verkäufergarantie gemäß den Bedingungen im Impressum.",
   },
   {
     question: "Wie erreiche ich Kamal Hannachi und wie laufen Termine in Osnabrück ab?",
     answer:
-      "Wir arbeiten persönlich und nach vorheriger Terminvereinbarung für Osnabrück und Umgebung (Mo. bis Sa., 08:00 bis 18:00 Uhr). Sie erreichen Kamal Hannachi direkt telefonisch unter 0170 3493494, per WhatsApp oder über das Anfrageformular auf dieser Website.",
+      "Kamal Hannachi arbeitet persönlich allein und nach vorheriger Terminvereinbarung für Osnabrück und Umgebung (Mo. bis Sa., 08:00 bis 18:00 Uhr). Am schnellsten erreichen Sie ihn direkt per Telefon unter 0170 3493494 oder per WhatsApp.",
   },
 ];
 

@@ -7,18 +7,17 @@ import {
   AlertCircle,
   ArrowDown,
   ArrowRight,
-  CheckCircle2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Eye,
   Layers,
-  MapPin,
   MessageCircle,
   Move3d,
   RotateCcw,
+  RotateCw,
   SlidersHorizontal,
-  Sparkles,
-  Tag,
   X,
   ZoomIn,
   ZoomOut,
@@ -27,7 +26,6 @@ import {
   EXPLORER_APPLIANCES,
   getApplianceMeta,
   type ExplorerApplianceId,
-  type PartFailureFrequency,
 } from "@/components/explorer3d/types";
 import { FadeUp, RevealText } from "@/components/animations";
 import {
@@ -47,29 +45,13 @@ export interface SparePartsExplorer3DProps {
   onRequestOtherDevice: () => void;
 }
 
-const TOTAL_PARTS_COUNT = EXPLORER_APPLIANCES.reduce(
-  (sum, app) => sum + app.parts.length,
-  0,
-);
-
-function getFrequencyBadgeClass(freq: PartFailureFrequency): string {
-  switch (freq) {
-    case "Sehr häufig":
-      return "border-amber-500/30 bg-amber-500/12 text-amber-800 dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-300";
-    case "Häufig":
-      return "border-accent/25 bg-accent/10 text-accent-dark dark:border-sky-400/30 dark:bg-sky-500/15 dark:text-sky-300";
-    default:
-      return "border-primary/15 bg-slate-100 text-primary/80 dark:border-white/15 dark:bg-slate-800 dark:text-slate-300";
-  }
-}
-
 function StudioFallbackPoster({ label }: { label: string }) {
   return (
     <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-slate-100 via-slate-100 to-slate-200/80 dark:from-primary-dark dark:via-[#0b203a] dark:to-slate-950 px-6 text-center">
       <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-900 text-accent shadow-sm">
         <Layers size={22} aria-hidden="true" />
       </div>
-      <p className="mt-3 text-xs font-extrabold uppercase tracking-[0.16em] text-accent">
+      <p className="mt-3 text-xs font-bold text-accent">
         3D-Bauteilansicht · {label}
       </p>
       <p className="mt-1 text-xs text-ink-muted">
@@ -89,16 +71,18 @@ export default function SparePartsExplorer3D({
   const sectionRef = useRef<HTMLElement>(null);
   const detailDrawerRef = useRef<HTMLDivElement>(null);
 
+  const stageContainerRef = useRef<HTMLDivElement>(null);
+
   // Lazy-mount WebGL only once section nears viewport (protects Hero 0ms LCP)
   const [shouldMountWebGL, setShouldMountWebGL] = useState(false);
 
-  // Start slightly exploded so internal spare parts are immediately legible
-  const [explodePct, setExplodePct] = useState<number>(38);
+  // Start slightly exploded so internal spare parts are immediately legible while keeping everything compact & centered
+  const [explodePct, setExplodePct] = useState<number>(30);
   const [xrayMode, setXrayMode] = useState<boolean>(false);
   const [selectedPartId, setSelectedPartId] = useState<string | null>(null);
   const [activeSymptomId, setActiveSymptomId] = useState<string | null>(null);
   const [dockCollapsed, setDockCollapsed] = useState<boolean>(false);
-  const [hasInteracted, setHasInteracted] = useState<boolean>(false);
+  const [is3DInteractive, setIs3DInteractive] = useState<boolean>(false);
   const [cameraPreset, setCameraPreset] = useState<{
     mode: "overview" | "interior" | "reset";
     seq: number;
@@ -107,12 +91,29 @@ export default function SparePartsExplorer3D({
     dir: "in" | "out";
     seq: number;
   }>({ dir: "in", seq: 0 });
+  const [rotateAction, setRotateAction] = useState<{
+    dir: "left" | "right";
+    seq: number;
+  }>({ dir: "left", seq: 0 });
 
   useEffect(() => {
     if (typeof window !== "undefined" && window.innerWidth < 640) {
-      setExplodePct(30);
+      setExplodePct(26);
     }
   }, []);
+
+  // Automatically return to standby when user taps outside the #3d-explorer section
+  useEffect(() => {
+    if (!is3DInteractive) return;
+    const handleOutsidePointerDown = (e: PointerEvent) => {
+      const secEl = sectionRef.current;
+      if (secEl && !secEl.contains(e.target as Node)) {
+        setIs3DInteractive(false);
+      }
+    };
+    document.addEventListener("pointerdown", handleOutsidePointerDown, { passive: true });
+    return () => document.removeEventListener("pointerdown", handleOutsidePointerDown);
+  }, [is3DInteractive]);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -163,9 +164,9 @@ export default function SparePartsExplorer3D({
   const handleSelectPart = (partId: string | null) => {
     if (partId) {
       hapticTap();
-      setHasInteracted(true);
-      if (explodePct < 42) {
-        setExplodePct(58);
+      setIs3DInteractive(true);
+      if (explodePct < 36) {
+        setExplodePct(42);
       }
       if (activeSymptom && !activeSymptom.partIds.includes(partId)) {
         setActiveSymptomId(null);
@@ -176,9 +177,32 @@ export default function SparePartsExplorer3D({
     setSelectedPartId(partId);
   };
 
+  const handleStepPart = (delta: -1 | 1) => {
+    hapticTap();
+    const parts = activeMeta.parts;
+    if (parts.length === 0) return;
+    setIs3DInteractive(true);
+    if (explodePct < 36) {
+      setExplodePct(42);
+    }
+    const currentIndex = parts.findIndex((p) => p.id === selectedPartId);
+    const nextIndex =
+      currentIndex === -1
+        ? delta > 0
+          ? 0
+          : parts.length - 1
+        : (currentIndex + delta + parts.length) % parts.length;
+    const nextPart = parts[nextIndex];
+    if (nextPart) {
+      if (activeSymptom && !activeSymptom.partIds.includes(nextPart.id)) {
+        setActiveSymptomId(null);
+      }
+      setSelectedPartId(nextPart.id);
+    }
+  };
+
   const handleSelectSymptom = (symptomId: string) => {
     hapticTap();
-    setHasInteracted(true);
     if (activeSymptomId === symptomId) {
       setActiveSymptomId(null);
       setSelectedPartId(null);
@@ -186,8 +210,9 @@ export default function SparePartsExplorer3D({
     }
     const shortcut = activeMeta.symptomShortcuts.find((s) => s.id === symptomId);
     if (!shortcut || shortcut.partIds.length === 0) return;
+    setIs3DInteractive(true);
     setActiveSymptomId(symptomId);
-    setExplodePct((prev) => Math.max(prev, 64));
+    setExplodePct((prev) => Math.max(prev, 46));
     setSelectedPartId(shortcut.partIds[0]);
   };
 
@@ -201,14 +226,15 @@ export default function SparePartsExplorer3D({
 
   const triggerPreset = (mode: "overview" | "interior" | "reset") => {
     hapticTap();
-    setHasInteracted(true);
     if (mode === "reset") {
       setSelectedPartId(null);
       setActiveSymptomId(null);
       setXrayMode(false);
-      setExplodePct(typeof window !== "undefined" && window.innerWidth < 640 ? 30 : 38);
+      setIs3DInteractive(false);
+      setExplodePct(typeof window !== "undefined" && window.innerWidth < 640 ? 26 : 30);
     } else if (mode === "interior") {
-      setExplodePct((prev) => Math.max(prev, 72));
+      setIs3DInteractive(true);
+      setExplodePct((prev) => Math.max(prev, 48));
     } else if (mode === "overview") {
       setSelectedPartId(null);
       setActiveSymptomId(null);
@@ -219,20 +245,28 @@ export default function SparePartsExplorer3D({
 
   const triggerZoom = (dir: "in" | "out") => {
     hapticTap();
-    setHasInteracted(true);
+    setIs3DInteractive(true);
     setZoomAction((prev) => ({ dir, seq: prev.seq + 1 }));
+  };
+
+  const triggerRotate = (dir: "left" | "right") => {
+    hapticTap();
+    setIs3DInteractive(true);
+    setRotateAction((prev) => ({ dir, seq: prev.seq + 1 }));
   };
 
   const handleToggleXray = () => {
     hapticTap();
-    setHasInteracted(true);
     setXrayMode((prev) => !prev);
   };
 
   const handleInquiryPart = () => {
     if (!selectedPart) return;
     triggerHapticFeedback(40);
-    onRequestPart(activeMeta.formDeviceValue, selectedPart.inquirySymptom);
+    const problemText = activeSymptom
+      ? `Originalteil: ${selectedPart.name} (Problem: ${activeSymptom.label})`
+      : `Originalteil: ${selectedPart.name}`;
+    onRequestPart(activeMeta.formDeviceValue, problemText);
   };
 
   return (
@@ -243,25 +277,21 @@ export default function SparePartsExplorer3D({
       className="section relative scroll-mt-16 lg:scroll-mt-20 border-b border-primary/8 dark:border-white/10 bg-surface dark:bg-slate-950"
     >
       <div className="container-page">
-        {/* Clean Editorial Section Header */}
+        {/* Clean Minimal Section Header */}
         <FadeUp>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-5 sm:mb-7">
-            <div className="max-w-2xl">
-              <p className="eyebrow">
-                Interaktiver 3D-Bauteil-Explorer · {EXPLORER_APPLIANCES.length} Gerätearten ·{" "}
-                {TOTAL_PARTS_COUNT} Original-Ersatzteile
-              </p>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between mb-4">
+            <div>
+              <p className="eyebrow">3D-Ersatzteil-Finder</p>
               <h2
                 id="explorer-3d-heading"
-                className="mt-1.5 text-2xl font-extrabold text-primary dark:text-slate-100 sm:text-3xl lg:text-[34px] text-balance"
+                className="mt-1 text-2xl font-extrabold text-primary dark:text-slate-100 sm:text-3xl text-balance"
               >
                 <RevealText
-                  segments={[{ text: "Benötigtes Ersatzteil im 3D-Modell sicher erkennen" }]}
+                  segments={[{ text: "Ersatzteil im 3D-Modell wählen" }]}
                 />
               </h2>
-              <p className="mt-1.5 text-xs sm:text-sm text-ink-muted">
-                Gerät wählen, Symptom antippen oder frei in 360° drehen. Wir prüfen das passende
-                Originalteil genau nach Ihrem Typenschild.
+              <p className="mt-1 text-xs sm:text-sm text-ink-muted">
+                Gerät drehen, Bauteil antippen und direkt anfragen.
               </p>
             </div>
 
@@ -271,9 +301,9 @@ export default function SparePartsExplorer3D({
                 hapticTap();
                 onRequestOtherDevice();
               }}
-              className="group inline-flex self-start sm:self-auto min-h-[44px] sm:min-h-[40px] items-center gap-1.5 text-xs font-extrabold text-accent hover:text-accent-dark dark:text-accent-light transition-colors cursor-pointer touch-manipulation shrink-0"
+              className="group inline-flex self-start sm:self-auto min-h-[40px] items-center gap-1.5 text-xs font-extrabold text-accent hover:text-accent-dark dark:text-accent-light transition-colors cursor-pointer touch-manipulation shrink-0"
             >
-              <span>Anderes Gerät? Direkt anfragen</span>
+              <span>Anderes Gerät?</span>
               <ArrowRight
                 size={14}
                 aria-hidden="true"
@@ -330,7 +360,7 @@ export default function SparePartsExplorer3D({
             <div className="border-t border-primary/6 dark:border-white/8 bg-slate-50/70 dark:bg-slate-900/60 px-3 py-2.5 sm:px-5 sm:py-3">
               <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-3">
                 <div className="flex items-center justify-between gap-2 shrink-0">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-primary dark:text-slate-200">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary dark:text-slate-200">
                     <AlertCircle size={13} className="text-accent shrink-0" aria-hidden="true" />
                     <span>Welches Problem tritt auf?</span>
                   </span>
@@ -420,7 +450,10 @@ export default function SparePartsExplorer3D({
           </div>
 
           {/* Interactive 3D WebGL Stage (Unobstructed center viewport across every screen size) */}
-          <div className="relative h-[clamp(310px,47dvh,395px)] sm:h-[410px] md:h-[460px] lg:h-[530px] xl:h-[570px] w-full bg-slate-100 dark:bg-primary-dark">
+          <div
+            ref={stageContainerRef}
+            className="relative h-[clamp(310px,47dvh,395px)] sm:h-[410px] md:h-[460px] lg:h-[530px] xl:h-[570px] w-full bg-slate-100 dark:bg-primary-dark"
+          >
             {shouldMountWebGL ? (
               <Suspense fallback={<StudioFallbackPoster label={activeMeta.label} />}>
                 <LazyExplorer3DCanvas
@@ -429,27 +462,58 @@ export default function SparePartsExplorer3D({
                   selectedPartId={selectedPartId}
                   secondaryPartIds={secondaryPartIds}
                   xrayMode={xrayMode}
+                  isInteractive={is3DInteractive}
                   cameraPreset={cameraPreset}
                   zoomAction={zoomAction}
+                  rotateAction={rotateAction}
                   prefersReducedMotion={prefersReducedMotion}
                   onSelectPart={handleSelectPart}
-                  onUserInteract={() => setHasInteracted(true)}
+                  onActivateInteractive={() => {
+                    hapticTap();
+                    setIs3DInteractive(true);
+                  }}
                 />
               </Suspense>
             ) : (
               <StudioFallbackPoster label={activeMeta.label} />
             )}
 
-            {/* Top-Left Minimal Context Chip (strictly clear of top-right toolbar at every viewport) */}
-            <div className="pointer-events-none absolute top-3 left-3 z-20 max-w-[calc(100%-202px)] sm:max-w-[calc(100%-276px)] md:max-w-[calc(100%-312px)]">
-              <div className="inline-flex max-w-full items-center gap-2 rounded-xl border border-primary/12 dark:border-white/15 bg-white/95 dark:bg-slate-900/95 px-2.5 sm:px-3 py-2 sm:py-1.5 text-[11px] font-extrabold text-primary dark:text-white shadow-sm min-w-0">
-                <Move3d size={13} className="text-accent shrink-0" aria-hidden="true" />
+            {/* Top-Left Interactive Mode Toggle Chip (strictly clear of top-right toolbar at every viewport) */}
+            <div className="absolute top-3 left-3 z-20 max-w-[calc(100%-202px)] sm:max-w-[calc(100%-276px)] md:max-w-[calc(100%-312px)]">
+              <button
+                type="button"
+                onClick={() => {
+                  hapticTap();
+                  setIs3DInteractive((prev) => !prev);
+                }}
+                aria-pressed={is3DInteractive}
+                className={`inline-flex max-w-full min-h-[40px] sm:min-h-[34px] items-center gap-2 rounded-xl border px-2.5 sm:px-3 py-1.5 text-[11px] font-extrabold shadow-sm min-w-0 transition-all active:scale-95 cursor-pointer touch-manipulation ${
+                  is3DInteractive
+                    ? "border-accent bg-accent text-white"
+                    : "border-primary/12 dark:border-white/15 bg-white/95 dark:bg-slate-900/95 text-primary dark:text-white hover:border-accent"
+                }`}
+              >
+                <Move3d
+                  size={13}
+                  className={is3DInteractive ? "text-white shrink-0" : "text-accent shrink-0"}
+                  aria-hidden="true"
+                />
                 <span className="truncate">{activeMeta.label}</span>
-                <span className="hidden lg:inline text-primary/25 dark:text-white/25 shrink-0">·</span>
-                <span className="hidden lg:inline font-semibold text-ink-muted dark:text-slate-300 truncate">
-                  360° frei drehen · Bauteil antippen
+                <span
+                  className={`hidden sm:inline shrink-0 ${
+                    is3DInteractive ? "text-white/40" : "text-primary/25 dark:text-white/25"
+                  }`}
+                >
+                  ·
                 </span>
-              </div>
+                <span
+                  className={`hidden sm:inline font-semibold truncate ${
+                    is3DInteractive ? "text-white/95" : "text-ink-muted dark:text-slate-300"
+                  }`}
+                >
+                  {is3DInteractive ? "3D aktiv · Tippen zum Sperren" : "Antippen für 3D-Steuerung"}
+                </span>
+              </button>
             </div>
 
             {/* Top-Right Unified Studio Viewport Toolbar (Zero backdrop-filter, crisp grouped bar) */}
@@ -505,7 +569,7 @@ export default function SparePartsExplorer3D({
               </button>
             </div>
 
-            {/* Mobile Instant Selected-Part Pill OR Clean Gesture Hint inside 3D Viewport */}
+            {/* Mobile Instant Selected-Part Pill OR Tap-to-Enter 3D Prompt Pill inside 3D Viewport */}
             {selectedPart ? (
               <div className="md:hidden absolute inset-x-3 bottom-3 z-20 flex justify-center pointer-events-none">
                 <button
@@ -523,14 +587,33 @@ export default function SparePartsExplorer3D({
                   </span>
                 </button>
               </div>
+            ) : !is3DInteractive ? (
+              <div className="lg:hidden pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    hapticTap();
+                    setIs3DInteractive(true);
+                  }}
+                  className="pointer-events-auto inline-flex min-h-[40px] max-w-full items-center gap-2 truncate rounded-xl border border-accent/35 bg-white/96 dark:bg-slate-900/96 px-3.5 py-1.5 text-[11px] font-extrabold text-primary dark:text-white shadow-sm active:scale-95 transition-transform cursor-pointer touch-manipulation"
+                >
+                  <Move3d size={13} className="text-accent shrink-0" aria-hidden="true" />
+                  <span className="truncate">Antippen zum 3D-Zoom &amp; Drehen</span>
+                </button>
+              </div>
             ) : (
-              !hasInteracted && (
-                <div className="lg:hidden pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-center">
-                  <span className="max-w-full truncate rounded-full border border-primary/12 dark:border-white/15 bg-white/95 dark:bg-slate-900/95 px-3 py-1.5 text-[10px] min-[375px]:text-[10.5px] font-bold text-primary/85 dark:text-slate-200 shadow-xs">
-                    360° frei ziehen · 2 Finger zum Zoomen · Teil antippen
-                  </span>
-                </div>
-              )
+              <div className="lg:hidden pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    hapticTap();
+                    setIs3DInteractive(false);
+                  }}
+                  className="pointer-events-auto inline-flex min-h-[38px] max-w-full items-center gap-1.5 truncate rounded-xl border border-primary/15 dark:border-white/20 bg-white/95 dark:bg-slate-900/95 px-3 py-1 text-[10.5px] font-bold text-primary/85 dark:text-slate-200 shadow-xs active:scale-95 transition-transform cursor-pointer touch-manipulation"
+                >
+                  <span>3D aktiv · Quer wischen dreht · Hoch/Runter scrollt</span>
+                </button>
+              </div>
             )}
 
             {/* Desktop Sleek Minimal Collapsible Bottom Pill (ONLY Explosion + Presets — zero crowding!) */}
@@ -557,7 +640,6 @@ export default function SparePartsExplorer3D({
                         step={1}
                         value={explodePct}
                         onChange={(e) => {
-                          setHasInteracted(true);
                           setExplodePct(Number(e.target.value));
                         }}
                         aria-label="Explosionsansicht einstellen"
@@ -605,143 +687,167 @@ export default function SparePartsExplorer3D({
             </div>
           </div>
 
-          {/* Compact Mobile & Tablet Explosion Controls (< 1024px: clean single-purpose strip) */}
-          <div className="lg:hidden border-t border-primary/10 dark:border-white/10 bg-slate-50/70 dark:bg-slate-900/90 px-3 py-2.5 sm:px-5 sm:py-3">
-            <div className="space-y-2 sm:space-y-0 sm:flex sm:items-center sm:gap-4">
-              <label className="flex w-full sm:flex-1 items-center gap-3 min-h-[40px] text-xs font-bold text-primary dark:text-slate-200">
-                <span className="shrink-0">Explosionsansicht</span>
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  step={1}
-                  value={explodePct}
-                  onChange={(e) => {
-                    setHasInteracted(true);
-                    setExplodePct(Number(e.target.value));
-                  }}
-                  aria-label="Explosionsansicht einstellen"
-                  className="h-7 flex-1 cursor-pointer accent-accent touch-pan-x"
-                />
-                <span className="w-9 text-right font-mono text-xs font-extrabold text-accent tabular-nums">
-                  {explodePct}%
-                </span>
-              </label>
+          {/* Compact Mobile & Tablet 3D Controls (< 1024px: 1-Thumb Rotate, Part Stepper & Explosion) */}
+          <div className="lg:hidden border-t border-primary/10 dark:border-white/10 bg-slate-50/75 dark:bg-slate-900/90 px-3 py-2.5 sm:px-5 sm:py-3">
+            <div className="space-y-2.5">
+              {/* Row 1: Easy 1-Thumb 3D Rotation + Quick Part Stepper */}
+              <div className="grid grid-cols-4 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => triggerRotate("left")}
+                  aria-label="3D-Modell nach links drehen"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-1 rounded-xl border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-800 px-2 text-[11.5px] font-extrabold text-primary dark:text-slate-100 hover:border-accent hover:text-accent active:scale-95 transition-all cursor-pointer touch-manipulation"
+                >
+                  <RotateCcw size={13} className="text-accent shrink-0" aria-hidden="true" />
+                  <span className="truncate">Links</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => triggerRotate("right")}
+                  aria-label="3D-Modell nach rechts drehen"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-1 rounded-xl border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-800 px-2 text-[11.5px] font-extrabold text-primary dark:text-slate-100 hover:border-accent hover:text-accent active:scale-95 transition-all cursor-pointer touch-manipulation"
+                >
+                  <span className="truncate">Rechts</span>
+                  <RotateCw size={13} className="text-accent shrink-0" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleStepPart(-1)}
+                  aria-label="Vorheriges Bauteil im 3D-Modell wählen"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-0.5 rounded-xl border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-800 px-2 text-[11.5px] font-extrabold text-primary dark:text-slate-100 hover:border-accent hover:text-accent active:scale-95 transition-all cursor-pointer touch-manipulation"
+                >
+                  <ChevronLeft size={14} className="text-accent shrink-0" aria-hidden="true" />
+                  <span className="truncate">Teil</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleStepPart(1)}
+                  aria-label="Nächstes Bauteil im 3D-Modell wählen"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-0.5 rounded-xl border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-800 px-2 text-[11.5px] font-extrabold text-primary dark:text-slate-100 hover:border-accent hover:text-accent active:scale-95 transition-all cursor-pointer touch-manipulation"
+                >
+                  <span className="truncate">Teil</span>
+                  <ChevronRight size={14} className="text-accent shrink-0" aria-hidden="true" />
+                </button>
+              </div>
 
-              <div className="grid grid-cols-2 sm:inline-flex items-center gap-2 sm:gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => triggerPreset("overview")}
-                  className="min-h-[44px] sm:min-h-[36px] rounded-xl sm:rounded-lg border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-800 px-3 text-xs sm:text-[11px] font-bold text-primary dark:text-slate-200 hover:border-accent hover:text-accent transition-all active:scale-[0.98] cursor-pointer touch-manipulation"
-                >
-                  Gesamtansicht
-                </button>
-                <button
-                  type="button"
-                  onClick={() => triggerPreset("interior")}
-                  className="min-h-[44px] sm:min-h-[36px] rounded-xl sm:rounded-lg border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-800 px-3 text-xs sm:text-[11px] font-bold text-primary dark:text-slate-200 hover:border-accent hover:text-accent transition-all active:scale-[0.98] cursor-pointer touch-manipulation"
-                >
-                  Innenleben
-                </button>
+              {/* Row 2: Explosion Slider + Quick Presets */}
+              <div className="space-y-2 sm:space-y-0 sm:flex sm:items-center sm:gap-4">
+                <label className="flex w-full sm:flex-1 items-center gap-3 min-h-[38px] text-xs font-bold text-primary dark:text-slate-200">
+                  <span className="shrink-0">Explosionsansicht</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={explodePct}
+                    onChange={(e) => {
+                      setExplodePct(Number(e.target.value));
+                    }}
+                    aria-label="Explosionsansicht einstellen"
+                    className="h-7 flex-1 cursor-pointer accent-accent touch-pan-x"
+                  />
+                  <span className="w-9 text-right font-mono text-xs font-extrabold text-accent tabular-nums">
+                    {explodePct}%
+                  </span>
+                </label>
+
+                <div className="grid grid-cols-2 sm:inline-flex items-center gap-2 sm:gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => triggerPreset("overview")}
+                    className="min-h-[40px] sm:min-h-[36px] rounded-xl sm:rounded-lg border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-800 px-3 text-xs sm:text-[11px] font-bold text-primary dark:text-slate-200 hover:border-accent hover:text-accent transition-all active:scale-[0.98] cursor-pointer touch-manipulation"
+                  >
+                    Gesamtansicht
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => triggerPreset("interior")}
+                    className="min-h-[40px] sm:min-h-[36px] rounded-xl sm:rounded-lg border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-800 px-3 text-xs sm:text-[11px] font-bold text-primary dark:text-slate-200 hover:border-accent hover:text-accent transition-all active:scale-[0.98] cursor-pointer touch-manipulation"
+                  >
+                    Innenleben
+                  </button>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Spare Parts Catalog Grid + Pro Diagnostic Inspector Panel */}
-          <div className="border-t border-primary/10 dark:border-white/10 bg-white dark:bg-slate-900 px-3 py-3.5 sm:px-5 sm:py-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.11em] text-primary/70 dark:text-slate-300">
-                Bauteile im Modell · {activeMeta.label} ({activeMeta.parts.length})
-              </p>
-              <p className="hidden sm:block text-[11px] font-medium text-ink-faint">
-                {activeMeta.subtitle}
-              </p>
-            </div>
-
-            {/* Clean Symmetric Part Selection Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
-              {activeMeta.parts.map((part, idx) => {
+          {/* Compact Spare Parts Strip + Sleek 1-Bar Part Action Card */}
+          <div className="border-t border-primary/10 dark:border-white/10 bg-white dark:bg-slate-900 px-3 py-2.5 sm:px-4 sm:py-3">
+            {/* Single-row horizontal scroll on mobile, clean compact wrap on tablet/desktop */}
+            <div
+              role="group"
+              aria-label={`Bauteile für ${activeMeta.label}`}
+              className="-mx-3 px-3 sm:mx-0 sm:px-0 flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto sm:overflow-visible snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {activeMeta.parts.map((part) => {
                 const isSelected = selectedPartId === part.id;
                 const isSecondary = !isSelected && secondaryPartIds.includes(part.id);
-                const isOddLastMobile =
-                  activeMeta.parts.length % 2 === 1 && idx === activeMeta.parts.length - 1;
                 return (
                   <button
                     key={part.id}
                     type="button"
                     onClick={() => handleSelectPart(isSelected ? null : part.id)}
                     aria-pressed={isSelected}
-                    className={`${
-                      isOddLastMobile ? "col-span-2 sm:col-span-1" : ""
-                    } group inline-flex min-h-[44px] sm:min-h-[40px] items-center justify-start gap-1.5 sm:gap-2 rounded-xl border px-2 sm:px-2.5 py-2 sm:py-1.5 text-left text-[11.5px] sm:text-xs font-bold transition-all active:scale-[0.98] cursor-pointer touch-manipulation min-w-0 ${
+                    className={`snap-start shrink-0 inline-flex min-h-[38px] sm:min-h-[34px] items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-left text-xs font-bold transition-all active:scale-[0.98] cursor-pointer touch-manipulation whitespace-nowrap ${
                       isSelected
-                        ? "border-emerald-500 bg-emerald-600 text-white shadow-sm"
+                        ? "border-emerald-500 bg-emerald-600 text-white shadow-xs"
                         : isSecondary
-                          ? "border-amber-500 bg-amber-50 dark:bg-amber-500/15 text-amber-900 dark:text-amber-200 ring-1 ring-amber-400/50"
-                          : "border-primary/10 dark:border-white/10 bg-slate-50/80 dark:bg-slate-800/80 text-primary dark:text-slate-100 hover:border-accent/60 hover:bg-white dark:hover:bg-slate-800 hover:text-accent"
+                          ? "border-amber-500 bg-amber-50 dark:bg-amber-500/15 text-amber-900 dark:text-amber-200"
+                          : "border-primary/10 dark:border-white/10 bg-slate-50/90 dark:bg-slate-800/80 text-primary dark:text-slate-100 hover:border-accent/60 hover:bg-white dark:hover:bg-slate-800 hover:text-accent"
                     }`}
                   >
                     <span
                       data-compact-label="true"
                       dir="ltr"
                       translate="no"
-                      className={`notranslate inline-flex h-5 w-5 items-center justify-center rounded-md font-mono text-[10px] font-black tabular-nums shrink-0 ${
+                      className={`notranslate inline-flex h-4.5 w-4.5 items-center justify-center rounded font-mono text-[10px] font-black tabular-nums shrink-0 ${
                         isSelected
                           ? "bg-white/22 text-white"
                           : isSecondary
                             ? "bg-amber-500 text-white"
-                            : "bg-white dark:bg-slate-900 text-accent dark:text-sky-300 border border-primary/8 dark:border-white/10"
+                            : "bg-white dark:bg-slate-900 text-accent dark:text-sky-300"
                       }`}
                     >
                       {part.code}
                     </span>
-                    <span className="min-w-0 truncate flex-1">{part.shortLabel}</span>
-                    {!isSelected && part.frequency === "Sehr häufig" && (
-                      <span
-                        title="Sehr häufiges Verschleißteil"
-                        className="text-[10px] font-black text-amber-600 dark:text-amber-400 shrink-0"
-                        aria-hidden="true"
-                      >
-                        ★
-                      </span>
-                    )}
+                    <span>{part.shortLabel}</span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Selected Part Pro Diagnostic Inspector Drawer */}
+            {/* Sleek Compact Inspector Bar (only shown when a part is active) */}
             <div ref={detailDrawerRef} className="scroll-mt-20">
               <AnimatePresence initial={false} mode="wait">
-                {selectedPart ? (
+                {selectedPart && (
                   <motion.div
                     key={`${activeAppliance}-${selectedPart.id}`}
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
-                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    className="mt-4 overflow-hidden rounded-2xl border border-emerald-500/30 dark:border-emerald-400/25 bg-gradient-to-br from-emerald-50/65 via-white to-slate-50/70 dark:from-emerald-950/30 dark:via-slate-900 dark:to-slate-900 shadow-sm"
+                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                    className="mt-2.5 rounded-2xl border border-emerald-500/25 dark:border-emerald-400/20 bg-emerald-50/40 dark:bg-slate-800/70 p-3 sm:px-4 sm:py-3"
                   >
-                    <div className="grid gap-4 p-4 sm:p-5 lg:grid-cols-12 lg:items-start lg:gap-6">
-                      {/* Left 8 Columns: Complete German Technical Diagnosis */}
-                      <div className="lg:col-span-8 min-w-0 space-y-3">
-                        {/* Title Row */}
-                        <div className="flex items-start justify-between gap-2">
+                    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                      {/* Left: Concise Part Summary (Name + Location + Key Symptoms) */}
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2 min-w-0">
-                            <span dir="ltr" translate="no" className="notranslate inline-flex items-center rounded-lg bg-emerald-600 px-2 py-0.5 font-mono text-[11px] font-black text-white tabular-nums shrink-0">
+                            <span
+                              dir="ltr"
+                              translate="no"
+                              className="notranslate inline-flex items-center rounded-md bg-emerald-600 px-1.5 py-0.5 font-mono text-[10.5px] font-black text-white tabular-nums shrink-0"
+                            >
                               {selectedPart.code}
                             </span>
-                            <h3 className="text-base sm:text-lg font-extrabold text-primary dark:text-white leading-snug">
+                            <h3 className="text-sm sm:text-base font-extrabold text-primary dark:text-white truncate">
                               {selectedPart.name}
                             </h3>
-                            <span
-                              className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10.5px] font-bold ${getFrequencyBadgeClass(
-                                selectedPart.frequency,
-                              )}`}
-                            >
-                              {selectedPart.frequency}
+                            <span className="text-xs font-medium text-ink-muted dark:text-slate-300">
+                              · {selectedPart.location}
                             </span>
                           </div>
+
                           <button
                             type="button"
                             onClick={() => {
@@ -749,127 +855,89 @@ export default function SparePartsExplorer3D({
                               setActiveSymptomId(null);
                             }}
                             aria-label="Bauteil-Auswahl schließen"
-                            className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] sm:h-9 sm:w-9 sm:min-h-[36px] sm:min-w-[36px] shrink-0 items-center justify-center rounded-xl border border-primary/10 dark:border-white/10 bg-white dark:bg-slate-800 text-ink-muted hover:text-primary dark:hover:text-white active:scale-95 transition-all cursor-pointer touch-manipulation"
+                            className="lg:hidden inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-primary/10 dark:border-white/10 bg-white dark:bg-slate-800 text-ink-muted hover:text-primary dark:hover:text-white active:scale-95 transition-all cursor-pointer touch-manipulation"
                           >
-                            <X size={16} aria-hidden="true" />
+                            <X size={14} aria-hidden="true" />
                           </button>
                         </div>
 
-                        {/* Mounting Location & Technical Alias */}
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-ink-muted dark:text-slate-300">
-                          <span className="inline-flex items-center gap-1.5 font-semibold text-primary/90 dark:text-slate-200">
-                            <MapPin size={13} className="text-accent shrink-0" aria-hidden="true" />
-                            <span>Einbauort: {selectedPart.location}</span>
-                          </span>
-                          {selectedPart.aka && (
-                            <span className="inline-flex items-center gap-1.5">
-                              <Tag size={12} className="text-ink-faint shrink-0" aria-hidden="true" />
-                              <span>Auch bekannt als: {selectedPart.aka}</span>
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Concise Explanation */}
-                        <p className="text-xs sm:text-[13.5px] leading-relaxed text-ink-muted dark:text-slate-300">
-                          {selectedPart.description}
+                        <p className="text-xs text-ink-muted dark:text-slate-300 line-clamp-1">
+                          <span className="font-semibold text-primary/85 dark:text-slate-200">
+                            Typische Anzeichen:
+                          </span>{" "}
+                          {selectedPart.symptoms.join(" · ")}
                         </p>
 
-                        {/* Failure Symptoms Checklist */}
-                        <div className="rounded-xl border border-primary/8 dark:border-white/10 bg-white/90 dark:bg-slate-950/50 p-3">
-                          <p className="text-[10.5px] font-extrabold uppercase tracking-[0.09em] text-primary/70 dark:text-slate-400 mb-2">
-                            Typische Anzeichen für einen Defekt
-                          </p>
-                          <ul className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                            {selectedPart.symptoms.map((sym) => (
-                              <li
-                                key={sym}
-                                className="inline-flex items-start gap-1.5 text-xs font-medium text-primary dark:text-slate-200 leading-snug"
-                              >
-                                <CheckCircle2
-                                  size={14}
-                                  className="mt-0.5 text-emerald-600 dark:text-emerald-400 shrink-0"
-                                  aria-hidden="true"
-                                />
-                                <span>{sym}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-
-                        {/* Secondary Candidate Quick-Jump */}
                         {secondaryParts.length > 0 && (
-                          <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                            <span className="text-xs font-bold text-amber-800 dark:text-amber-300">
-                              Bei diesem Problem ebenfalls häufig betroffen:
+                          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                            <span className="text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+                              Auch prüfen:
                             </span>
                             {secondaryParts.map((altPart) => (
                               <button
                                 key={altPart.id}
                                 type="button"
                                 onClick={() => handleSelectPart(altPart.id)}
-                                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/12 hover:bg-amber-500 hover:text-white px-3 py-1 text-xs font-extrabold text-amber-900 dark:text-amber-200 transition-colors cursor-pointer touch-manipulation"
+                                className="inline-flex items-center gap-1 rounded-lg border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500 hover:text-white px-2 py-0.5 text-[11px] font-bold text-amber-900 dark:text-amber-200 transition-colors cursor-pointer touch-manipulation"
                               >
-                                <span dir="ltr" translate="no" className="notranslate font-mono text-[10px]">{altPart.code}</span>
-                                <span>{altPart.shortLabel} prüfen</span>
-                                <ArrowRight size={12} aria-hidden="true" />
+                                <span dir="ltr" translate="no" className="notranslate font-mono text-[10px]">
+                                  {altPart.code}
+                                </span>
+                                <span>{altPart.shortLabel}</span>
                               </button>
                             ))}
                           </div>
                         )}
-
-                        {/* Typeplate Guide */}
-                        <p className="inline-flex items-start gap-1.5 text-xs font-semibold text-accent dark:text-accent-light leading-snug">
-                          <Sparkles size={13} aria-hidden="true" className="mt-0.5 shrink-0" />
-                          <span>
-                            {selectedPart.enrHint} Typenschild: {activeMeta.typeplateLocation}.
-                          </span>
-                        </p>
                       </div>
 
-                      {/* Right 4 Columns: Dedicated Pro Action Panel */}
-                      <div className="lg:col-span-4 rounded-xl border border-primary/10 dark:border-white/10 bg-white/95 dark:bg-slate-950/60 p-3.5 sm:p-4 space-y-2.5">
-                        <p className="text-[11px] font-extrabold uppercase tracking-[0.09em] text-primary/70 dark:text-slate-300">
-                          Originalteil direkt anfragen
-                        </p>
-                        <div className="grid grid-cols-2 lg:grid-cols-1 gap-2">
+                      {/* Right: Direct Inquiry & WhatsApp Actions */}
+                      <div className="flex flex-col items-stretch lg:items-end gap-1 shrink-0">
+                        <div className="flex items-center gap-2">
                           <button
                             type="button"
                             onClick={handleInquiryPart}
-                            className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-accent hover:bg-accent-dark px-3.5 py-2.5 text-xs font-extrabold text-white shadow-sm transition-all active:scale-[0.98] cursor-pointer touch-manipulation"
+                            className="inline-flex min-h-[40px] flex-1 lg:flex-initial items-center justify-center gap-1.5 rounded-xl bg-accent hover:bg-accent-dark px-3.5 py-2 text-xs font-extrabold text-white shadow-xs transition-all active:scale-[0.98] cursor-pointer touch-manipulation whitespace-nowrap"
                           >
-                            <span className="truncate">Teil anfragen</span>
-                            <ArrowRight size={14} aria-hidden="true" className="shrink-0" />
+                            <span>Teil anfragen</span>
+                            <ArrowRight size={13} aria-hidden="true" className="shrink-0" />
                           </button>
 
                           <a
                             href={buildWhatsAppDirectUrl(
                               formatQuickWhatsAppMessage({
-                                title: "Ersatzteil-Anfrage (3D-Explorer)",
                                 device: activeMeta.label,
                                 part: selectedPart.name,
-                                detail: activeSymptom
-                                  ? `Problem: ${activeSymptom.label}. ${selectedPart.enrHint}`
-                                  : selectedPart.enrHint,
-                                photoHint: true,
+                                symptom: activeSymptom ? activeSymptom.label : undefined,
                                 closingLine:
-                                  "Können Sie bitte prüfen, ob das passende Originalteil verfügbar ist?",
+                                  "Können Sie bitte prüfen, ob das passende Original-Ersatzteil verfügbar ist?",
                               }),
                             )}
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() => triggerHapticFeedback(45)}
-                            className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-3.5 py-2.5 text-xs font-extrabold text-white shadow-sm transition-all active:scale-[0.98] touch-manipulation"
+                            className="inline-flex min-h-[40px] flex-1 lg:flex-initial items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-3.5 py-2 text-xs font-extrabold text-white shadow-xs transition-all active:scale-[0.98] touch-manipulation whitespace-nowrap"
                           >
-                            <MessageCircle size={14} aria-hidden="true" className="shrink-0" />
-                            <span className="truncate">
-                              Per <span translate="no" className="notranslate">WhatsApp</span>
+                            <MessageCircle size={13} aria-hidden="true" className="shrink-0" />
+                            <span translate="no" className="notranslate">
+                              WhatsApp
                             </span>
                           </a>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedPartId(null);
+                              setActiveSymptomId(null);
+                            }}
+                            aria-label="Bauteil-Auswahl schließen"
+                            className="hidden lg:inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/10 dark:border-white/10 bg-white dark:bg-slate-900 text-ink-muted hover:text-primary dark:hover:text-white active:scale-95 transition-all cursor-pointer touch-manipulation"
+                          >
+                            <X size={15} aria-hidden="true" />
+                          </button>
                         </div>
 
-                        {/* Required quiet 1-line GDPR notice directly beneath the WhatsApp button */}
-                        <p className="text-center text-[11px] leading-snug text-ink-faint">
-                          Freiwillige Weiterleitung zu{" "}
+                        <p className="text-center lg:text-right text-[10.5px] leading-tight text-ink-faint">
+                          Weiterleitung zu{" "}
                           <span translate="no" className="notranslate">WhatsApp</span> (
                           <span translate="no" className="notranslate">Meta</span>) ·{" "}
                           <Link
@@ -881,23 +949,6 @@ export default function SparePartsExplorer3D({
                         </p>
                       </div>
                     </div>
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="explorer-idle-hint"
-                    initial={prefersReducedMotion ? false : { opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={prefersReducedMotion ? undefined : { opacity: 0 }}
-                    transition={{ duration: 0.16 }}
-                    className="mt-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4 rounded-xl border border-primary/8 dark:border-white/8 bg-slate-50/80 dark:bg-slate-800/50 px-3.5 py-2.5 text-xs text-ink-muted"
-                  >
-                    <span>
-                      Tippen Sie ein Problem oder ein Bauteil an, um Einbauort, Defekt-Anzeichen
-                      und Originalteil-Anfrage direkt anzuzeigen.
-                    </span>
-                    <span className="text-[11px] font-semibold text-accent shrink-0">
-                      Typenschild: {activeMeta.typeplateLocation}
-                    </span>
                   </motion.div>
                 )}
               </AnimatePresence>

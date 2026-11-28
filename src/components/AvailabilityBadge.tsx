@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Clock } from "lucide-react";
 
 // Phone/WhatsApp availability: Mon–Sat 08:00–18:00 (Europe/Berlin).
 const OPEN_MIN = 8 * 60;
@@ -47,13 +48,17 @@ export default function AvailabilityBadge({ className = "", tone = "dark" }: { c
   }, []);
 
   if (!status) return null;
-  const text = tone === "dark" ? (status.open ? "text-emerald-300" : "text-white/75") : status.open ? "text-emerald-700 dark:text-emerald-400" : "text-ink-muted";
+  const text =
+    tone === "dark"
+      ? status.open
+        ? "text-emerald-300"
+        : "text-white/75"
+      : status.open
+      ? "text-emerald-700 dark:text-emerald-400"
+      : "text-ink-muted";
   return (
     <span className={`inline-flex items-center gap-1.5 font-semibold ${text} ${className}`} role="status">
-      <span
-        aria-hidden="true"
-        className={`h-2 w-2 shrink-0 rounded-full ${status.open ? "bg-emerald-400" : "bg-slate-400"}`}
-      />
+      <Clock size={12} aria-hidden="true" className="shrink-0 opacity-85" />
       <span key={status.label}>
         {status.label}
         {status.hasWhatsAppHint && (

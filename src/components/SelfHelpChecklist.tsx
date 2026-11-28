@@ -451,8 +451,9 @@ export default function SelfHelpChecklist() {
                         Perfekt, Ihr Gerät funktioniert wieder!
                       </p>
                       <p className="mt-0.5 text-xs text-ink-muted">
-                        Schön, dass unser Kurz-Check geholfen hat. Bei Bedarf an Original-Ersatzteilen oder einem geprüften Ersatzgerät in{" "}
-                        <span translate="no" className="notranslate">Osnabrück</span> helfen wir Ihnen jederzeit weiter.
+                        Schön, dass der Kurz-Check geholfen hat. Bei Bedarf an Original-Ersatzteilen oder einem geprüften Ersatzgerät in{" "}
+                        <span translate="no" className="notranslate">Osnabrück</span> hilft{" "}
+                        <span translate="no" className="notranslate">Kamal Hannachi</span> jederzeit persönlich weiter.
                       </p>
                     </div>
                   </div>
@@ -482,8 +483,8 @@ export default function SelfHelpChecklist() {
                         : `Hat ein Check bei „${activeGroup.label}“ geholfen?`}
                     </p>
                     <p className="mt-0.5 text-xs text-ink-muted">
-                      Falls der Fehler weiter besteht, übernehmen wir Ihre geprüften Schritte direkt in
-                      Ihre Ersatzteil- oder Beratungsanfrage.{" "}
+                      Falls der Fehler weiter besteht, werden Ihre geprüften Schritte direkt in
+                      Ihre Ersatzteil- oder Beratungsanfrage übernommen.{" "}
                       <span translate="no" className="notranslate">Herr Hannachi</span> sieht sofort, was bereits ausgeschlossen wurde.
                     </p>
                   </div>

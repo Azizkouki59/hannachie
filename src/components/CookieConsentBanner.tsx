@@ -84,7 +84,7 @@ export default function CookieConsentBanner() {
               ? { duration: 0.12 }
               : { type: "spring", stiffness: 380, damping: 32 }
           }
-          className="pointer-events-auto mx-auto max-w-4xl max-h-[calc(100dvh-8.75rem-env(safe-area-inset-bottom))] lg:max-h-[85dvh] overflow-y-auto overscroll-contain rounded-2xl border border-sky-400/25 bg-primary-dark/95 dark:bg-slate-900/95 p-3.5 sm:p-6 text-white shadow-[0_20px_50px_rgba(2,6,23,0.65)] backdrop-blur-2xl ring-1 ring-white/10 will-change-transform"
+          className="pointer-events-auto mx-auto max-w-4xl max-h-[calc(100dvh-8.75rem-env(safe-area-inset-bottom))] lg:max-h-[85dvh] overflow-y-auto overscroll-contain rounded-2xl border border-sky-400/25 bg-primary-dark/98 dark:bg-slate-900/98 p-3.5 sm:p-6 text-white shadow-[0_20px_50px_rgba(2,6,23,0.65)] ring-1 ring-white/10"
         >
           {/* Mobile Swipe-Down Handle */}
           <div

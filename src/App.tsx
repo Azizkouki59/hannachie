@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, type ComponentType, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import ServiceNoticeBanner from "@/components/ServiceNoticeBanner";
@@ -26,17 +26,39 @@ import { useLocationState } from "@/shims/next-navigation";
 import { CardScrollRevealObserver } from "@/components/animations";
 
 import Home from "@/app/page";
-const MarktplatzPage = lazy(() => import("@/app/marktplatz/page"));
-const LeistungenPage = lazy(() => import("@/app/leistungen/page"));
-const ServicePage = lazy(() => import("@/app/leistungen/[slug]/page"));
-const AnfragePage = lazy(() => import("@/app/anfrage/page"));
-const UeberUns = lazy(() => import("@/app/ueber-uns/page"));
-const Kundenbewertungen = lazy(() => import("@/app/kundenbewertungen/page"));
-const Kontakt = lazy(() => import("@/app/kontakt/page"));
-const Impressum = lazy(() => import("@/app/impressum/page"));
-const Datenschutz = lazy(() => import("@/app/datenschutz/page"));
-const AdminPage = lazy(() => import("@/app/admin/page"));
 import NotFound from "@/app/not-found";
+
+// Resilient lazy loader: retries transient dynamic import errors automatically
+// instead of throwing into ErrorBoundary during dev/deploy refreshes.
+function lazyWithRetry<P extends object>(
+  importer: () => Promise<{ default: ComponentType<P> }>
+) {
+  return lazy(async () => {
+    let lastError: unknown;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        return await importer();
+      } catch (err) {
+        lastError = err;
+        if (attempt < 2) {
+          await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)));
+        }
+      }
+    }
+    throw lastError;
+  });
+}
+
+const MarktplatzPage = lazyWithRetry(() => import("@/app/marktplatz/page"));
+const LeistungenPage = lazyWithRetry(() => import("@/app/leistungen/page"));
+const ServicePage = lazyWithRetry(() => import("@/app/leistungen/[slug]/page"));
+const AnfragePage = lazyWithRetry(() => import("@/app/anfrage/page"));
+const UeberUns = lazyWithRetry(() => import("@/app/ueber-uns/page"));
+const Kundenbewertungen = lazyWithRetry(() => import("@/app/kundenbewertungen/page"));
+const Kontakt = lazyWithRetry(() => import("@/app/kontakt/page"));
+const Impressum = lazyWithRetry(() => import("@/app/impressum/page"));
+const Datenschutz = lazyWithRetry(() => import("@/app/datenschutz/page"));
+const AdminPage = lazyWithRetry(() => import("@/app/admin/page"));
 
 function LiveBusinessJsonLd({ cleanPath }: { cleanPath: string }) {
   const { place } = useGoogleLivePlace();
@@ -285,7 +307,7 @@ const antigravityEase = [0.22, 1, 0.36, 1] as const;
 
 const pageSlideVariants = {
   enter: {
-    y: 6,
+    y: 4,
     opacity: 0,
   },
   center: {
@@ -297,7 +319,7 @@ const pageSlideVariants = {
   },
   exit: {
     opacity: 0,
-    transition: { duration: 0.08, ease: "easeIn" as const },
+    transition: { duration: 0.06, ease: "easeIn" as const },
   },
 };
 
@@ -434,36 +456,53 @@ export default function App() {
               {!isAdminRoute && <Navbar />}
               <main id="main" className="flex-1 overflow-x-hidden relative">
                 <ErrorBoundary resetKey={cleanPath}>
-                  <AnimatePresence
-                    mode="wait"
-                    custom={direction}
-                    initial={false}
-                    onExitComplete={() => {
-                      if (!hash) {
-                        window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-                      }
-                    }}
-                  >
-                    <motion.div
-                      key={cleanPath}
-                      variants={prefersReducedMotion ? undefined : pageSlideVariants}
-                      initial={prefersReducedMotion ? { opacity: 0 } : "enter"}
-                      animate={prefersReducedMotion ? { opacity: 1 } : "center"}
-                      exit={prefersReducedMotion ? { opacity: 0 } : "exit"}
-                      transition={
-                        prefersReducedMotion
-                          ? { duration: 0.06 }
-                          : {
-                              duration: 0.16,
-                              ease: antigravityEase,
-                            }
+                  {isAdminRoute ? (
+                    <Suspense
+                      fallback={
+                        <div
+                          className="min-h-screen bg-surface dark:bg-slate-950 flex items-center justify-center p-6"
+                          aria-busy="true"
+                        >
+                          <div className="text-sm font-medium text-ink-muted">
+                            Auftragsbuch wird geladen…
+                          </div>
+                        </div>
                       }
                     >
-                      <Suspense fallback={<div className="min-h-[70vh]" aria-busy="true" />}>
-                        {renderRoute()}
-                      </Suspense>
-                    </motion.div>
-                  </AnimatePresence>
+                      <AdminPage />
+                    </Suspense>
+                  ) : (
+                    <AnimatePresence
+                      mode="wait"
+                      custom={direction}
+                      initial={false}
+                      onExitComplete={() => {
+                        if (!hash) {
+                          window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+                        }
+                      }}
+                    >
+                      <motion.div
+                        key={cleanPath}
+                        variants={prefersReducedMotion ? undefined : pageSlideVariants}
+                        initial={prefersReducedMotion ? { opacity: 0 } : "enter"}
+                        animate={prefersReducedMotion ? { opacity: 1 } : "center"}
+                        exit={prefersReducedMotion ? { opacity: 0 } : "exit"}
+                        transition={
+                          prefersReducedMotion
+                            ? { duration: 0.06 }
+                            : {
+                                duration: 0.16,
+                                ease: antigravityEase,
+                              }
+                        }
+                      >
+                        <Suspense fallback={<div className="min-h-[70vh]" aria-busy="true" />}>
+                          {renderRoute()}
+                        </Suspense>
+                      </motion.div>
+                    </AnimatePresence>
+                  )}
                 </ErrorBoundary>
               </main>
               {!isAdminRoute && <Footer />}

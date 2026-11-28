@@ -86,7 +86,7 @@ const TROUBLESHOOTING_FAQS: TroubleshootingFaqItem[] = [
       "Bei E15: Der Schwimmerschalter in der Bodenwanne hat ausgelöst. Bitte Wasserhahn schließen und das Gerät nicht einfach schräg kippen, da sonst Elektronikteile nass werden können.",
     ],
     proTip:
-      "Bei Fehler E15 ist häufig die Pumpentopf-Dichtung undicht. Anhand Ihres Typenschilds (E-Nr.) nennen wir Ihnen gerne den passenden Dichtungssatz aus unserem Ersatzteil-Sortiment.",
+      "Bei Fehler E15 ist häufig die Pumpentopf-Dichtung undicht. Anhand Ihres Typenschilds (E-Nr.) nennt Kamal Hannachi Ihnen gerne den passenden Dichtungssatz aus dem Ersatzteil-Sortiment.",
     keywords: ["e15", "e24", "wasserhahn", "aquastop", "geschirrspüler", "spülmaschine"],
   },
   {
@@ -122,7 +122,7 @@ const TROUBLESHOOTING_FAQS: TroubleshootingFaqItem[] = [
       "Klemmen Sie ein Blatt Papier in die geschlossene Türdichtung: Lässt es sich ohne Widerstand herausziehen, strömt feuchte Raumluft ein und gefriert an der Rückwand.",
     ],
     proTip:
-      "Läuft der Kompressor dauerhaft durch oder kühlt das Gerät nicht mehr, liefern wir Ihnen auf Wunsch das passende Thermostat- bzw. NTC-Fühler-Ersatzteil nach Typenschild oder beraten Sie zu einem geprüften Ersatzgerät mit Garantie.",
+      "Läuft der Kompressor dauerhaft durch oder kühlt das Gerät nicht mehr, liefert Kamal Hannachi auf Wunsch das passende Thermostat- bzw. NTC-Fühler-Ersatzteil nach Typenschild oder berät Sie zu einem geprüften Ersatzgerät mit Garantie.",
     keywords: ["kühlschrank", "wasser", "gemüsefach", "eis", "abtauen", "dichtung"],
   },
   {
@@ -140,7 +140,7 @@ const TROUBLESHOOTING_FAQS: TroubleshootingFaqItem[] = [
       "Testen Sie kurz Ober-/Unterhitze im Vergleich zu Umluft: Wird Ober-/Unterhitze warm, Umluft aber nicht, ist lediglich der Ringheizkörper durchgebrannt.",
     ],
     proTip:
-      "Passende Original-Ringheizkörper für Umluft und Heißluft erhalten Sie bei uns genau passend anhand Ihrer E-Nr.",
+      "Passende Original-Ringheizkörper für Umluft und Heißluft erhalten Sie bei Hannachi genau passend anhand Ihrer E-Nr.",
     keywords: ["backofen", "herd", "heizt nicht", "uhrzeit", "sicherung", "umluft", "ringheizkörper"],
   },
   {
@@ -158,7 +158,7 @@ const TROUBLESHOOTING_FAQS: TroubleshootingFaqItem[] = [
       "Feuchtigkeitssensor-Metallstreifen im Inneren der Trommel (direkt hinter dem Türsieb) mit einem Essig-Tuch von Kalkbelägen befreien.",
     ],
     proTip:
-      "Benötigen Sie für Ihren Trockner eine neue Kondensatpumpe, ein Türschloss oder ein Flusensieb? Anhand des Typenschilds (E-Nr.) finden wir schnell das passende Originalteil.",
+      "Benötigen Sie für Ihren Trockner eine neue Kondensatpumpe, ein Türschloss oder ein Flusensieb? Anhand des Typenschilds (E-Nr.) findet Kamal Hannachi schnell das passende Originalteil.",
     keywords: ["trockner", "behälter voll", "trocknet nicht", "wärmepumpe", "kondensator"],
   },
   {
@@ -171,11 +171,11 @@ const TROUBLESHOOTING_FAQS: TroubleshootingFaqItem[] = [
     shortAnswer:
       "Sobald die Sicherung / der FI-Schutzschalter auslöst, es verschmort riecht, laute Mahlgeräusche auftreten oder Wasser aus dem Geräteboden austritt.",
     proTip:
-      "Für ältere oder stärker beschädigte Geräte kann ein geprüftes Ersatzgerät aus unserem Bestand inklusive schriftlicher Verkäufergarantie wirtschaftlicher sein als eine Fremdreparatur.",
+      "Für ältere oder stärker beschädigte Geräte kann ein geprüftes Ersatzgerät aus dem Bestand inklusive schriftlicher Verkäufergarantie wirtschaftlicher sein als eine Fremdreparatur.",
     steps: [
       "FI-Schutzschalter fliegt heraus: Meist liegt ein Isolationsfehler am Heizstab oder Motor vor. Bitte das Gerät ausgesteckt lassen.",
       "Lautes Rumpeln beim Schleudern oder metallisches Schleifen: Hinweis auf Trommellager, Stoßdämpfer oder einen eingezogenen Fremdkörper.",
-      "Elektronik-Totalausfall: Lassen Sie defekte Starkstrom- oder Elektronikkomponenten ausschließlich durch den Hersteller-Kundendienst oder einen eingetragenen Handwerksbetrieb begutachten. Alternativ bieten wir Ihnen ein geprüftes Ersatzgerät mit Garantie.",
+      "Elektronik-Totalausfall: Lassen Sie defekte Starkstrom- oder Elektronikkomponenten ausschließlich durch den Hersteller-Kundendienst oder einen eingetragenen Handwerksbetrieb begutachten. Alternativ berät Kamal Hannachi Sie gerne zu einem geprüften Ersatzgerät mit Garantie.",
     ],
     keywords: ["fi", "kurzschluss", "platine", "lager", "laut", "techniker", "kosten"],
   },
@@ -320,7 +320,7 @@ export default function SimulatorFaqSection() {
                 <button
                   type="button"
                   onClick={() =>
-                    openQuickRequest("Waschmaschine", searchQuery, "", "question")
+                    openQuickRequest("", searchQuery, "", "question")
                   }
                   className="rounded-xl bg-accent px-4 py-2 text-xs font-bold text-white hover:bg-accent-dark cursor-pointer"
                 >
@@ -501,7 +501,7 @@ export default function SimulatorFaqSection() {
             type="button"
             onClick={() =>
               openQuickRequest(
-                "Waschmaschine",
+                "",
                 "Selbsthilfe geprüft: Anfrage nach Ersatzteil oder Ersatzgerät mit Garantie",
                 "",
                 "repair"

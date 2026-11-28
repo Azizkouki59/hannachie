@@ -200,9 +200,9 @@ export default function SideContactWidget({
     triggerHapticFeedback(50);
     setOpen(false);
     openQuickRequest(
-      savedDraft.values.device || "Waschmaschine",
-      "",
-      "",
+      savedDraft.values.customDevice || savedDraft.values.device || "",
+      savedDraft.values.problem || "",
+      savedDraft.values.brand || "",
       savedDraft.values.inquiryMode === "question" ? "question" : "repair"
     );
   };
@@ -241,7 +241,7 @@ export default function SideContactWidget({
                       opacity: { duration: 0.16, ease: [0.16, 1, 0.3, 1] },
                     }
               }
-              className="pointer-events-auto origin-bottom-right relative mb-3 w-[min(calc(100vw-2rem),22.5rem)] max-h-[calc(100dvh-6.75rem)] overflow-y-auto overflow-x-hidden overscroll-contain rounded-2xl border border-white/15 bg-primary-dark/98 dark:bg-slate-900/98 p-4 sm:p-5 text-white shadow-[0_24px_60px_rgba(2,6,23,0.7)] backdrop-blur-2xl"
+              className="pointer-events-auto origin-bottom-right relative mb-3 w-[min(calc(100vw-2rem),22.5rem)] max-h-[calc(100dvh-6.75rem)] overflow-y-auto overflow-x-hidden overscroll-contain rounded-2xl border border-white/15 bg-primary-dark/98 dark:bg-slate-900/98 p-4 sm:p-5 text-white shadow-[0_24px_60px_rgba(2,6,23,0.7)]"
             >
               {/* Soft Sky-Blue Sheen inside Expanded Panel */}
               <div
@@ -360,7 +360,7 @@ export default function SideContactWidget({
                   onClick={() => {
                     triggerHapticFeedback(50);
                     setOpen(false);
-                    openQuickRequest("Waschmaschine", "", "", "repair");
+                    openQuickRequest("", "", "", "repair");
                   }}
                   className="btn-shimmer-beam flex min-h-[48px] w-full items-center justify-between gap-2.5 rounded-xl bg-accent px-3.5 py-3 text-xs font-bold text-white shadow-sm hover:bg-accent-dark transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
                 >
@@ -442,7 +442,7 @@ export default function SideContactWidget({
                           triggerHapticFeedback(35);
                           window.setTimeout(() => setOpen(false), 450);
                         }}
-                        className="flex min-h-[32px] items-center justify-center rounded-lg border border-emerald-400/20 bg-emerald-500/10 px-2 py-1 text-[11px] font-bold text-emerald-200 hover:bg-emerald-600 hover:text-white active:scale-[0.97] transition-all"
+                        className="flex min-h-[40px] items-center justify-center rounded-lg border border-emerald-400/20 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-bold text-emerald-200 hover:bg-emerald-600 hover:text-white active:scale-[0.96] transition-all"
                       >
                         {quick.label}
                       </a>

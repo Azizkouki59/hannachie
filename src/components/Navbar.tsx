@@ -7,9 +7,6 @@ import {
   AnimatePresence,
   useDragControls,
   useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
   type PanInfo,
   type Variants,
 } from "framer-motion";
@@ -72,13 +69,6 @@ export default function Navbar() {
   const { isDark, toggleTheme } = useTheme();
   const prefersReducedMotion = useReducedMotion();
   const drawerDragControls = useDragControls();
-  const { scrollYProgress } = useScroll();
-  const smoothScrollProgress = useSpring(scrollYProgress, {
-    stiffness: 280,
-    damping: 32,
-    restDelta: 0.001,
-  });
-  const logoLineScaleX = useTransform(smoothScrollProgress, [0, 1], [0.16, 1]);
 
   const mobileDrawerPages = [
     {
@@ -203,207 +193,192 @@ export default function Navbar() {
           )}
         </AnimatePresence>
 
-      {/* Top Navigation Bar (Heroic 84px mobile / 108px desktop flagship banner) */}
+      {/* Top Navigation Bar (Heroic 84px mobile / 108px desktop flagship banner, zero heavy backdrop-blur over opaque navy) */}
       <div
-        className={`relative z-30 h-[84px] sm:h-[96px] lg:h-[108px] border-b border-white/[0.08] bg-[#071126]/98 lg:bg-[#071126]/95 lg:backdrop-blur-2xl transition-[box-shadow,background-color] duration-200 ${
+        className={`relative z-30 h-[84px] sm:h-[96px] lg:h-[108px] border-b border-white/[0.08] bg-[#071126]/[0.98] transition-shadow duration-200 ${
           isPinned
-            ? "bg-[#060f22]/98 shadow-[0_14px_34px_-14px_rgba(2,6,23,0.78)]"
+            ? "shadow-[0_14px_34px_-14px_rgba(2,6,23,0.78)]"
             : ""
         }`}
       >
         <div className="container-page relative flex h-full items-center justify-between gap-2.5 sm:gap-5 lg:gap-4 xl:grid xl:grid-cols-[1fr_auto_1fr] xl:items-center xl:gap-8">
-          {/* Zone 1: Oversized Flagship Hannachi Wordmark with Continuous Rotating Blue Orbital H-Crest */}
+          {/* Zone 1: Silky 120fps GPU-Composited Hannachi Wordmark & Orbital Sapphire H-Crest */}
           <div className="flex flex-1 min-w-0 max-w-full h-full items-center lg:flex-initial xl:justify-self-start">
             <Link
               href="/"
               onClick={() => triggerHapticFeedback(35)}
-              className="group relative inline-flex items-center whitespace-nowrap pl-[14px] min-[375px]:pl-[16px] sm:pl-[22px] lg:pl-[26px] pr-2 py-1 focus-visible:outline-offset-4 rounded-xl"
-              aria-label="Hannachi: zur Startseite"
+              className="group relative inline-flex items-center whitespace-nowrap pl-[14px] min-[375px]:pl-[16px] sm:pl-[22px] lg:pl-[26px] pr-2.5 py-1 focus-visible:outline-offset-4 rounded-xl"
+              aria-label="Hannachi Elektrohaushaltsgeräte & Ersatzteile: zur Startseite"
             >
+              {/* Soft static radial ambient glow behind crest & wordmark (zero blur filter cost) */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-x-4 -inset-y-2 rounded-2xl bg-[radial-gradient(ellipse_48%_70%_at_18%_50%,rgba(56,189,248,0.22),transparent_70%),radial-gradient(ellipse_55%_65%_at_68%_50%,rgba(244,63,94,0.22),transparent_72%)] opacity-90 transition-opacity duration-300 group-hover:opacity-100"
+              />
+
               <span
                 aria-hidden="true"
                 dir="ltr"
                 translate="no"
-                className="notranslate inline-flex flex-col items-stretch overflow-visible"
+                className="notranslate relative z-10 inline-flex flex-col items-stretch overflow-visible"
               >
                 <span className="inline-flex items-baseline overflow-visible">
-                  {/* Integrated Complete Cobalt-Sapphire Medallion with Continuous Rotating Blue Orbits around H */}
-                  <motion.span
-                    initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.92 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    whileHover={prefersReducedMotion ? undefined : { scale: 1.03 }}
-                    whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
-                    transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                    className="relative inline-flex items-baseline select-none font-sans text-[35px] min-[375px]:text-[39px] sm:text-[48px] lg:text-[52px] xl:text-[58px] font-black tracking-[-0.03em] leading-none overflow-visible"
-                  >
-                    <svg
-                      viewBox="0 0 92 78"
-                      className="pointer-events-none absolute -left-[0.58em] top-[51%] -translate-y-1/2 w-[1.86em] h-[1.58em] overflow-visible drop-shadow-[0_6px_20px_rgba(25,116,184,0.44)]"
+                  {/* Integrated Cobalt-Sapphire Medallion with Pure GPU-Composited Rotating Orbits */}
+                  <span className="hannachi-crest-enter relative inline-flex items-baseline select-none font-sans text-[33px] min-[375px]:text-[37px] sm:text-[46px] lg:text-[50px] xl:text-[56px] font-black tracking-[-0.03em] leading-none overflow-visible transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035] active:scale-[0.97]">
+                    {/* Elliptical Crest Stage: circular GPU-rotated layers scaled smoothly to oval (0% CPU SVG repaint) */}
+                    <span
                       aria-hidden="true"
+                      className="pointer-events-none absolute -left-[0.58em] top-[51%] -translate-y-1/2 w-[1.86em] h-[1.58em] flex items-center justify-center overflow-visible"
                     >
-                      <defs>
-                        <radialGradient id="navCrestCore" cx="38%" cy="28%" r="76%">
-                          <stop offset="0%" stopColor="#1E5FD9" />
-                          <stop offset="48%" stopColor="#0C2E7A" />
-                          <stop offset="100%" stopColor="#051336" />
-                        </radialGradient>
-                        <linearGradient id="navCrestArc" x1="0%" y1="100%" x2="100%" y2="0%">
-                          <stop offset="0%" stopColor="#1974B8" stopOpacity="0.45" />
-                          <stop offset="55%" stopColor="#38BDF8" />
-                          <stop offset="100%" stopColor="#BAE6FD" />
-                        </linearGradient>
-                      </defs>
+                      {/* Static Medallion Base SVG (painted once, cached permanently on GPU) */}
+                      <svg
+                        viewBox="0 0 92 78"
+                        className="absolute inset-0 h-full w-full overflow-visible"
+                        aria-hidden="true"
+                      >
+                        <defs>
+                          <radialGradient id="navCrestGlow" cx="50%" cy="50%" r="50%">
+                            <stop offset="56%" stopColor="#38BDF8" stopOpacity="0.34" />
+                            <stop offset="82%" stopColor="#1974B8" stopOpacity="0.12" />
+                            <stop offset="100%" stopColor="#071126" stopOpacity="0" />
+                          </radialGradient>
+                          <radialGradient id="navCrestCore" cx="38%" cy="28%" r="76%">
+                            <stop offset="0%" stopColor="#256CE8" />
+                            <stop offset="48%" stopColor="#0E348A" />
+                            <stop offset="100%" stopColor="#051336" />
+                          </radialGradient>
+                        </defs>
+                        <ellipse cx="46.5" cy="39" rx="39" ry="36" fill="url(#navCrestGlow)" />
+                        <ellipse cx="46.5" cy="39" rx="28" ry="26" fill="url(#navCrestCore)" />
+                        <ellipse
+                          cx="46.5"
+                          cy="39"
+                          rx="25.6"
+                          ry="23.8"
+                          fill="none"
+                          stroke="#03091B"
+                          strokeWidth="1.2"
+                          strokeOpacity="0.58"
+                        />
+                        <ellipse
+                          cx="46.5"
+                          cy="24.2"
+                          rx="19.5"
+                          ry="9.2"
+                          fill="#FFFFFF"
+                          fillOpacity="0.18"
+                        />
+                        <ellipse
+                          cx="46.5"
+                          cy="39"
+                          rx="28"
+                          ry="26"
+                          fill="none"
+                          stroke="#7DD3FC"
+                          strokeWidth="1.35"
+                          strokeOpacity="0.52"
+                        />
+                      </svg>
 
-                      {/* Complete closed deep cobalt medallion centered around H */}
-                      <ellipse
-                        cx="46.5"
-                        cy="39"
-                        rx="28"
-                        ry="26"
-                        fill="url(#navCrestCore)"
-                      />
-                      {/* Engraved inner depth shadow ring */}
-                      <ellipse
-                        cx="46.5"
-                        cy="39"
-                        rx="25.6"
-                        ry="23.8"
-                        fill="none"
-                        stroke="#03091B"
-                        strokeWidth="1.2"
-                        strokeOpacity="0.58"
-                      />
-                      {/* Top dimensional glass highlight */}
-                      <ellipse
-                        cx="46.5"
-                        cy="24.2"
-                        rx="19.5"
-                        ry="9.2"
-                        fill="#FFFFFF"
-                        fillOpacity="0.14"
-                      />
-                      {/* Complete closed sapphire metallic base rim */}
-                      <ellipse
-                        cx="46.5"
-                        cy="39"
-                        rx="28"
-                        ry="26"
-                        fill="none"
-                        stroke="#64B5EC"
-                        strokeWidth="1.2"
-                        strokeOpacity="0.42"
-                      />
+                      {/* Elliptical projection container so circular GPU rotations trace exact oval orbits at 120fps */}
+                      <span
+                        className="relative block w-[1.34em] h-[1.34em] shrink-0"
+                        style={{ transform: "scaleY(0.928)" }}
+                      >
+                        {/* Inner counter-rotating sky-blue orbital arc (100% GPU compositor thread) */}
+                        <svg
+                          viewBox="0 0 80 80"
+                          className="hannachi-orbit-ccw absolute inset-0 h-full w-full overflow-visible"
+                          aria-hidden="true"
+                        >
+                          <circle
+                            cx="40"
+                            cy="40"
+                            r="29.4"
+                            fill="none"
+                            stroke="#38BDF8"
+                            strokeWidth="2.1"
+                            strokeLinecap="round"
+                            strokeOpacity="0.76"
+                            strokeDasharray="52 134"
+                          />
+                        </svg>
 
-                      {/* Inner counter-rotating electric sky-blue orbit ring behind H */}
-                      <motion.ellipse
-                        cx="46.5"
-                        cy="39"
-                        rx="23.2"
-                        ry="21.4"
-                        fill="none"
-                        stroke="#38BDF8"
-                        strokeWidth="1.7"
-                        strokeLinecap="round"
-                        strokeOpacity="0.68"
-                        pathLength={100}
-                        strokeDasharray="28 72"
-                        animate={prefersReducedMotion ? undefined : { strokeDashoffset: [0, 100] }}
-                        transition={
-                          prefersReducedMotion
-                            ? undefined
-                            : { duration: 5.2, repeat: Infinity, ease: "linear" }
-                        }
-                      />
+                        {/* Outer rotating luminous sapphire sweep arc + bright cyan leading tip (100% GPU compositor thread) */}
+                        <svg
+                          viewBox="0 0 80 80"
+                          className="hannachi-orbit-cw absolute inset-0 h-full w-full overflow-visible"
+                          aria-hidden="true"
+                        >
+                          <defs>
+                            <linearGradient id="navOrbitArcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                              <stop offset="0%" stopColor="#1974B8" stopOpacity="0.45" />
+                              <stop offset="55%" stopColor="#38BDF8" />
+                              <stop offset="100%" stopColor="#E0F2FE" />
+                            </linearGradient>
+                          </defs>
+                          <circle
+                            cx="40"
+                            cy="40"
+                            r="35.4"
+                            fill="none"
+                            stroke="url(#navOrbitArcGrad)"
+                            strokeWidth="3.8"
+                            strokeLinecap="round"
+                            strokeDasharray="96 128"
+                          />
+                          <circle
+                            cx="40"
+                            cy="40"
+                            r="35.4"
+                            fill="none"
+                            stroke="#F0F9FF"
+                            strokeWidth="3.8"
+                            strokeLinecap="round"
+                            strokeOpacity="0.96"
+                            strokeDasharray="24 200"
+                            strokeDashoffset="-72"
+                          />
+                        </svg>
+                      </span>
+                    </span>
 
-                      {/* Outer continuously rotating luminous sapphire sweep arc */}
-                      <motion.ellipse
-                        cx="46.5"
-                        cy="39"
-                        rx="28"
-                        ry="26"
-                        fill="none"
-                        stroke="url(#navCrestArc)"
-                        strokeWidth="3.2"
-                        strokeLinecap="round"
-                        pathLength={100}
-                        strokeDasharray="46 54"
-                        animate={prefersReducedMotion ? undefined : { strokeDashoffset: [0, -100] }}
-                        transition={
-                          prefersReducedMotion
-                            ? undefined
-                            : { duration: 4.2, repeat: Infinity, ease: "linear" }
-                        }
-                      />
-
-                      {/* Synchronized bright cyan specular tip leading the outer rotating orbit */}
-                      <motion.ellipse
-                        cx="46.5"
-                        cy="39"
-                        rx="28"
-                        ry="26"
-                        fill="none"
-                        stroke="#E0F2FE"
-                        strokeWidth="3.2"
-                        strokeLinecap="round"
-                        strokeOpacity="0.92"
-                        pathLength={100}
-                        strokeDasharray="13 87"
-                        initial={{ strokeDashoffset: -33 }}
-                        animate={prefersReducedMotion ? undefined : { strokeDashoffset: [-33, -133] }}
-                        transition={
-                          prefersReducedMotion
-                            ? undefined
-                            : { duration: 4.2, repeat: Infinity, ease: "linear" }
-                        }
-                      />
-                    </svg>
-
-                    {/* Real H letter centered cleanly inside the rotating cobalt medallion */}
-                    <span className="relative z-10 inline-block bg-gradient-to-b from-[#FF9CA9] via-[#E8425C] to-[#C92A42] bg-clip-text text-transparent pb-[2px] drop-shadow-[0_2px_7px_rgba(3,8,24,0.96)]">
+                    {/* Luminous H letter centered cleanly inside the rotating cobalt medallion */}
+                    <span className="relative z-10 inline-block bg-gradient-to-b from-[#FFFFFF] via-[#FF8DA1] to-[#E12D4B] bg-clip-text text-transparent pb-[1px]">
                       H
                     </span>
-                  </motion.span>
+                  </span>
 
-                  {/* Trailing "annachi" letters tucked flush right against the outer oval edge */}
+                  {/* Trailing "annachi" letters with crisp GPU entrance & high-contrast specular rose-crimson finish */}
                   <span className="ml-[0.18em] inline-flex items-baseline">
                     {ANNACHI_LETTERS.map((char, idx) => (
-                      <motion.span
+                      <span
                         key={`${char}-${idx}`}
-                        initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={
-                          prefersReducedMotion
-                            ? { duration: 0.01 }
-                            : {
-                                duration: 0.42,
-                                delay: 0.09 + idx * 0.044,
-                                ease: [0.22, 1, 0.36, 1],
-                              }
-                        }
-                        className="inline-block font-sans text-[35px] min-[375px]:text-[39px] sm:text-[48px] lg:text-[52px] xl:text-[58px] font-black tracking-[-0.03em] leading-none bg-gradient-to-b from-[#FF96A5] via-[#E53E58] to-[#C92A42] bg-clip-text text-transparent pb-[2px] will-change-transform"
+                        style={{ animationDelay: `${60 + idx * 32}ms` }}
+                        className="hannachi-letter-enter inline-block font-sans text-[33px] min-[375px]:text-[37px] sm:text-[46px] lg:text-[50px] xl:text-[56px] font-black tracking-[-0.03em] leading-none bg-gradient-to-b from-[#FFF5F7] via-[#FF647F] to-[#D92341] bg-clip-text text-transparent pb-[1px]"
                       >
                         {char}
-                      </motion.span>
+                      </span>
                     ))}
                   </span>
                 </span>
 
-                {/* Scroll-driven ruby accent line directly underneath unified Hannachi wordmark */}
-                <motion.span
-                  initial={prefersReducedMotion ? false : { opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={
-                    prefersReducedMotion
-                      ? { duration: 0.01 }
-                      : { duration: 0.4, delay: 0.22, ease: [0.22, 1, 0.36, 1] }
-                  }
-                  className="relative z-10 mt-[4px] h-[3.5px] w-full rounded-full bg-white/[0.1]"
-                >
-                  <motion.span
-                    style={prefersReducedMotion ? undefined : { scaleX: logoLineScaleX }}
-                    className="absolute inset-0 origin-left rounded-full bg-gradient-to-r from-[#A11E33] via-[#C92A42] to-[#FF96A5] shadow-[0_0_10px_rgba(201,42,66,0.62)] will-change-transform"
-                  />
-                </motion.span>
+                {/* Glowing ruby-rose accent bar with pure GPU-composited light sheen */}
+                <span className="relative z-10 mt-[3px] h-[3px] w-full overflow-hidden rounded-full bg-white/[0.14]">
+                  <span className="absolute inset-0 rounded-full bg-gradient-to-r from-[#C92A42] via-[#FF5E78] to-[#FFE4E9]" />
+                  {!prefersReducedMotion && (
+                    <span
+                      aria-hidden="true"
+                      className="hannachi-bar-sheen absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/95 to-transparent"
+                    />
+                  )}
+                </span>
+
+                {/* Crisp high-contrast signature sublabel for immediate brand recognition */}
+                <span className="relative z-10 mt-[3px] flex items-center justify-between gap-1.5 text-[8.5px] min-[375px]:text-[9px] sm:text-[9.5px] lg:text-[10px] font-extrabold uppercase tracking-[0.18em] leading-none text-sky-200/90">
+                  <span className="sm:hidden">Hausgeräte · Seit {business.founded}</span>
+                  <span className="hidden sm:inline">Elektrohaushaltsgeräte · Osnabrück</span>
+                </span>
               </span>
             </Link>
           </div>
@@ -465,7 +440,7 @@ export default function Navbar() {
               type="button"
               onClick={() => openQuickRequest()}
               aria-expanded={isQuickRequestOpen}
-              className="hero-cta-specular group hidden lg:inline-flex h-10 min-h-[40px] items-center gap-2 rounded-xl border border-[#E86A7D]/45 bg-gradient-to-b from-[#C92A42] to-[#A11E33] px-5 text-[13.5px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_8px_20px_-6px_rgba(201,42,66,0.48)] transition-all duration-150 hover:from-[#D4334C] hover:to-[#AE2238] hover:-translate-y-px whitespace-nowrap shrink-0 cursor-pointer"
+              className="group hidden lg:inline-flex h-10 min-h-[40px] items-center gap-2 rounded-xl border border-[#E86A7D]/35 bg-[#C92A42] hover:bg-[#b52239] px-5 text-[13.5px] font-semibold text-white shadow-xs transition-all duration-150 hover:-translate-y-px whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Anfragen</span>
               <ArrowRight size={14} className="transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
@@ -532,7 +507,7 @@ export default function Navbar() {
               className="container-page pt-3.5 sm:pt-5 pb-2 max-w-2xl"
             >
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-bold uppercase tracking-wider text-accent-light">
+                <span className="font-semibold text-accent-light">
                   Hausgeräte-Spezialist · Osnabrück
                 </span>
                 <span className="text-[11px] font-medium text-white/55">Seit {business.founded}</span>
@@ -563,7 +538,7 @@ export default function Navbar() {
                         aria-current={active ? "page" : undefined}
                         className={`flex min-h-[54px] sm:min-h-[58px] items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 transition-colors ${
                           active
-                            ? "border-accent bg-accent text-white shadow-md shadow-accent/25"
+                            ? "border-accent bg-accent text-white shadow-xs"
                             : "border-white/10 bg-white/[0.04] text-white hover:bg-white/10"
                         }`}
                       >
@@ -576,7 +551,7 @@ export default function Navbar() {
                             <Icon size={18} />
                           </div>
                           <div className="min-w-0">
-                            <p className="text-sm font-extrabold truncate">{p.label}</p>
+                            <p className="text-sm font-semibold truncate">{p.label}</p>
                             <p
                               className={`text-xs truncate ${
                                 active ? "text-white/90" : "text-white/60"
@@ -602,7 +577,7 @@ export default function Navbar() {
                     whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
                     href={place.phoneHref}
                     onClick={() => triggerHapticFeedback(50)}
-                    className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/8 px-3 py-2.5 text-xs font-extrabold text-white hover:bg-white/15 transition-colors min-w-0"
+                    className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/8 px-3 py-2.5 text-xs font-semibold text-white hover:bg-white/15 transition-colors min-w-0"
                   >
                     <Phone size={15} className="text-emerald-400 shrink-0" />
                     <span dir="ltr" translate="no" className="notranslate truncate">
@@ -618,7 +593,7 @@ export default function Navbar() {
                       triggerHapticFeedback(50);
                       setOpen(false);
                     }}
-                    className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-xs font-extrabold text-white shadow-sm hover:bg-emerald-700 transition-colors whitespace-nowrap min-w-0"
+                    className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700 transition-colors whitespace-nowrap min-w-0"
                   >
                     <MessageCircle size={15} className="shrink-0" />
                     <span className="truncate">

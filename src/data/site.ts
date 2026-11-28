@@ -204,7 +204,7 @@ export const services: Service[] = [
       "Markengerät auf Anfrage",
     ],
     approach:
-      "Typenschild per WhatsApp senden, wir klären Teil oder Gerätewunsch direkt persönlich.",
+      "Typenschild per WhatsApp senden oder anrufen — Kamal Hannachi klärt Teil oder Gerätewunsch direkt persönlich.",
     customerNote: {
       quote: "Sehr freundlich, unkomplizierte Abstimmung per WhatsApp und schnelle Terminvereinbarung.",
       author: "Pia B (Google Maps)",

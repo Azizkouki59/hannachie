@@ -32,17 +32,19 @@ export interface Explorer3DCanvasProps {
   selectedPartId: string | null;
   secondaryPartIds?: string[];
   xrayMode?: boolean;
+  isInteractive?: boolean;
   cameraPreset: { mode: "overview" | "interior" | "reset"; seq: number };
   zoomAction?: { dir: "in" | "out"; seq: number };
+  rotateAction?: { dir: "left" | "right"; seq: number };
   prefersReducedMotion: boolean;
   onSelectPart: (partId: string | null) => void;
   onUserInteract?: () => void;
+  onActivateInteractive?: () => void;
 }
 
 // Pre-allocated scratch math objects (zero per-frame GC allocations)
 const _raycaster = new THREE.Raycaster();
 const _pointerNdc = new THREE.Vector2();
-const _vec3A = new THREE.Vector3();
 const _vec3B = new THREE.Vector3();
 const _projVec = new THREE.Vector3();
 const _emissiveTarget = new THREE.Color();
@@ -185,17 +187,17 @@ function computeResponsiveRadius(
   const safeAspect = Math.max(aspect, 0.56);
   const tanHalfH = TAN_HALF_VFOV * safeAspect;
 
-  // Comfortable breathing room around the model on every viewport ratio
-  const fillH = viewportW >= 1024 ? 0.76 : 0.82;
-  const fillW = viewportW < 640 ? 0.84 : 0.8;
+  // Keep the model comfortably far back and centered so no detail is ever hidden or clipped
+  const fillH = viewportW >= 1024 ? 0.64 : 0.68;
+  const fillW = viewportW < 640 ? 0.68 : 0.66;
 
-  const zPadV = 0.38 + ex * 0.2;
-  const zPadH = 0.48 + ex * 0.26;
+  const zPadV = 0.68 + ex * 0.36;
+  const zPadH = 0.78 + ex * 0.42;
 
   const distV = hy / (TAN_HALF_VFOV * fillH) + zPadV;
   const distH = hx / (tanHalfH * fillW) + zPadH;
 
-  return clamp(Math.max(distV, distH), 3.75, 8.8);
+  return clamp(Math.max(distV, distH), 4.45, 9.6);
 }
 
 interface ProjectedPinSlot {
@@ -221,11 +223,14 @@ export default function Explorer3DCanvas({
   selectedPartId,
   secondaryPartIds = [],
   xrayMode = false,
+  isInteractive = false,
   cameraPreset,
   zoomAction,
+  rotateAction,
   prefersReducedMotion,
   onSelectPart,
   onUserInteract,
+  onActivateInteractive,
 }: Explorer3DCanvasProps) {
   const outerRef = useRef<HTMLDivElement>(null);
   const canvasMountRef = useRef<HTMLDivElement>(null);
@@ -242,9 +247,11 @@ export default function Explorer3DCanvas({
     selectedPartId,
     secondaryPartIds,
     xrayMode,
+    isInteractive,
     prefersReducedMotion,
     onSelectPart,
     onUserInteract,
+    onActivateInteractive,
   });
   propsRef.current = {
     applianceId,
@@ -252,9 +259,11 @@ export default function Explorer3DCanvas({
     selectedPartId,
     secondaryPartIds,
     xrayMode,
+    isInteractive,
     prefersReducedMotion,
     onSelectPart,
     onUserInteract,
+    onActivateInteractive,
   };
 
   // Camera & wake control ref so React effects & keyboard handlers can trigger smooth transitions
@@ -262,6 +271,7 @@ export default function Explorer3DCanvas({
     applyPreset: (mode: "overview" | "interior" | "reset") => void;
     focusPart: (partId: string | null) => void;
     switchAppliance: (id: ExplorerApplianceId) => void;
+    setInteractiveMode: (active: boolean) => void;
     zoomBy: (factor: number) => void;
     nudgeOrbit: (dTheta: number, dPhi: number) => void;
     wake: () => void;
@@ -277,12 +287,12 @@ export default function Explorer3DCanvas({
     const isSoftwareGl = detectSoftwareWebGL();
     const isCoarsePointer = () =>
       window.matchMedia?.("(pointer: coarse)").matches ?? false;
-    // Mobile touch GPU sweet spot: 1.25x DPR on phones keeps edges crisp while cutting fragment fill-rate
+    // Balanced GPU sweet spot: sharp anti-aliased edges without 4K fragment fill-rate spikes
     const getDprCap = () => {
       if (isSoftwareGl) return 1;
       if (window.innerWidth < 640 && isCoarsePointer()) return 1.25;
-      if (isCoarsePointer() || window.innerWidth < 768) return 1.4;
-      return 2;
+      if (isCoarsePointer() || window.innerWidth < 768) return 1.35;
+      return 1.5;
     };
 
     // Track every GPU resource for deterministic cleanup
@@ -332,9 +342,9 @@ export default function Explorer3DCanvas({
     domEl.style.display = "block";
     domEl.style.width = "100%";
     domEl.style.height = "100%";
-    // Full-freedom 360° + elevation touch orbit & 2-finger pinch directly on the 3D stage
-    // (the page around the viewport retains 100% native vertical scrolling).
-    domEl.style.touchAction = "none";
+    // Always keep pan-y so vertical touch scrolling over the 3D stage never gets trapped on mobile!
+    // Horizontal drag rotates 360°, 2-finger pinch zooms, and single tap activates gentle focus.
+    domEl.style.touchAction = "pan-y";
     domEl.style.setProperty("-webkit-tap-highlight-color", "transparent");
     domEl.style.userSelect = "none";
     domEl.style.cursor = "grab";
@@ -564,19 +574,23 @@ export default function Explorer3DCanvas({
         ex,
       );
 
-    // Safe zoom bounds: NEVER clips into the appliance shell AND never shrinks to a tiny dot
-    const getSafeRadiusBounds = (ex: number, hasSelectedPart: boolean) => {
+    // Safe zoom bounds: NEVER clips or hides any detail of the appliance shell or exploded parts
+    const getSafeRadiusBounds = (ex: number, _hasSelectedPart: boolean) => {
       const ideal = getIdealRadius(ex);
       const b = APPLIANCE_BOUNDS[activeAssemblyId];
-      if (hasSelectedPart) {
-        return {
-          minR: 2.15,
-          maxR: Math.max(5.8, ideal * 1.18),
-        };
+      const minSafe = Math.max(b.minRadiusBase + 1.15 + ex * 0.5, ideal * 0.85);
+      const maxSafe = Math.min(10.5, ideal * 1.32);
+      return { minR: minSafe, maxR: Math.max(minSafe + 1.1, maxSafe) };
+    };
+
+    const getBaseZoomMultiplier = () => {
+      if (interiorZoomActive || propsRef.current.selectedPartId) {
+        return 0.91 * userZoomScale;
       }
-      const minSafe = Math.max(b.minRadiusBase + ex * 0.45, ideal * 0.58);
-      const maxSafe = Math.min(9.6, ideal * 1.44);
-      return { minR: minSafe, maxR: Math.max(minSafe + 1.2, maxSafe) };
+      if (propsRef.current.isInteractive) {
+        return 0.94 * userZoomScale;
+      }
+      return 1.04 * userZoomScale;
     };
 
     const getIdealLookAtY = (ex: number) => {
@@ -601,6 +615,24 @@ export default function Explorer3DCanvas({
     let dragVelTheta = 0;
     let dragVelPhi = 0;
 
+    // Pre-allocated pin slots (10 slots) for zero-GC 2D collision avoidance + dirty-checked DOM writes
+    const pinSlots: ProjectedPinSlot[] = Array.from({ length: MAX_PIN_SLOTS }, () => ({
+      el: null,
+      x: 0,
+      y: 0,
+      w: 132,
+      h: 28,
+      fade: 0,
+      visible: false,
+      lastEl: null,
+      lastX: -9999,
+      lastY: -9999,
+      lastFade: -1,
+      lastVisible: false,
+    }));
+
+    let needPinMeasure = true;
+
     // ── Sizing, Orientation & DPR Sync ──
     const syncSize = (snapCamera = false) => {
       const rect = mountEl.getBoundingClientRect();
@@ -613,21 +645,22 @@ export default function Explorer3DCanvas({
       renderer.setSize(width, height, false);
       bgUniforms.uResolution.value.set(width, height);
 
-      if (!propsRef.current.selectedPartId) {
-        const mult = interiorZoomActive ? 0.78 * userZoomScale : userZoomScale;
-        const { minR, maxR } = getSafeRadiusBounds(propsRef.current.explode, false);
-        targetRadius = clamp(getIdealRadius(propsRef.current.explode) * mult, minR, maxR);
-        targetLookAt.y = getIdealLookAtY(propsRef.current.explode);
-        targetPhi = clamp(
-          targetPhi,
-          MIN_PHI,
-          computeSafeMaxPhi(targetLookAt.y, targetRadius),
-        );
-        if (snapCamera) {
-          curRadius = targetRadius;
-          curPhi = targetPhi;
-          curLookAt.copy(targetLookAt);
-        }
+      const mult = getBaseZoomMultiplier();
+      const { minR, maxR } = getSafeRadiusBounds(
+        propsRef.current.explode,
+        Boolean(propsRef.current.selectedPartId),
+      );
+      targetRadius = clamp(getIdealRadius(propsRef.current.explode) * mult, minR, maxR);
+      targetLookAt.set(0, getIdealLookAtY(propsRef.current.explode), 0);
+      targetPhi = clamp(
+        targetPhi,
+        MIN_PHI,
+        computeSafeMaxPhi(targetLookAt.y, targetRadius),
+      );
+      if (snapCamera) {
+        curRadius = targetRadius;
+        curPhi = targetPhi;
+        curLookAt.copy(targetLookAt);
       }
       needPinMeasure = true;
       markActive(14);
@@ -647,24 +680,6 @@ export default function Explorer3DCanvas({
       }, 140);
     };
     window.addEventListener("orientationchange", onOrientationChange);
-
-    // Pre-allocated pin slots (10 slots) for zero-GC 2D collision avoidance + dirty-checked DOM writes
-    const pinSlots: ProjectedPinSlot[] = Array.from({ length: MAX_PIN_SLOTS }, () => ({
-      el: null,
-      x: 0,
-      y: 0,
-      w: 132,
-      h: 28,
-      fade: 0,
-      visible: false,
-      lastEl: null,
-      lastX: -9999,
-      lastY: -9999,
-      lastFade: -1,
-      lastVisible: false,
-    }));
-
-    let needPinMeasure = true;
 
     // Hover state tracked inside closure + reflected sparsely to React for pin styling
     let localHoveredPartId: string | null = null;
@@ -734,15 +749,12 @@ export default function Explorer3DCanvas({
     const applyZoomFactor = (factor: number) => {
       const hasSel = Boolean(propsRef.current.selectedPartId);
       const { minR, maxR } = getSafeRadiusBounds(propsRef.current.explode, hasSel);
-      if (hasSel) {
-        targetRadius = clamp(targetRadius * factor, minR, maxR);
-      } else {
-        const nextRadius = clamp(targetRadius * factor, minR, maxR);
-        const ideal = getIdealRadius(propsRef.current.explode);
-        const baseMult = interiorZoomActive ? 0.78 : 1;
-        userZoomScale = clamp(nextRadius / Math.max(ideal * baseMult, 0.5), 0.58, 1.44);
-        targetRadius = nextRadius;
-      }
+      const nextRadius = clamp(targetRadius * factor, minR, maxR);
+      const ideal = getIdealRadius(propsRef.current.explode);
+      const baseMult =
+        interiorZoomActive || hasSel ? 0.91 : propsRef.current.isInteractive ? 0.94 : 1.04;
+      userZoomScale = clamp(nextRadius / Math.max(ideal * baseMult, 0.5), 0.88, 1.24);
+      targetRadius = nextRadius;
       targetPhi = clamp(
         targetPhi,
         MIN_PHI,
@@ -764,7 +776,11 @@ export default function Explorer3DCanvas({
           interiorZoomActive = false;
           targetTheta = nearestAngle(curTheta, DEFAULT_THETA);
           targetLookAt.set(0, getIdealLookAtY(propsRef.current.explode), 0);
-          targetRadius = clamp(getIdealRadius(propsRef.current.explode), minR, maxR);
+          targetRadius = clamp(
+            getIdealRadius(propsRef.current.explode) * getBaseZoomMultiplier(),
+            minR,
+            maxR,
+          );
           targetPhi = clamp(
             DEFAULT_PHI,
             MIN_PHI,
@@ -772,11 +788,15 @@ export default function Explorer3DCanvas({
           );
         } else if (mode === "interior") {
           interiorZoomActive = true;
-          targetTheta = nearestAngle(curTheta, 0.28);
-          targetLookAt.set(0, getIdealLookAtY(propsRef.current.explode) + 0.04, 0.1);
-          targetRadius = clamp(getIdealRadius(propsRef.current.explode) * 0.78, minR, maxR);
+          targetTheta = nearestAngle(curTheta, 0.34);
+          targetLookAt.set(0, getIdealLookAtY(propsRef.current.explode), 0);
+          targetRadius = clamp(
+            getIdealRadius(propsRef.current.explode) * 0.91,
+            minR,
+            maxR,
+          );
           targetPhi = clamp(
-            1.3,
+            1.26,
             MIN_PHI,
             computeSafeMaxPhi(targetLookAt.y, targetRadius),
           );
@@ -790,12 +810,19 @@ export default function Explorer3DCanvas({
         dragVelPhi = 0;
         const asm = ensureAssembly(activeAssemblyId);
         const part = findPartById(asm, partId);
+        const ex = propsRef.current.explode;
+        const { minR, maxR } = getSafeRadiusBounds(ex, Boolean(part));
+        // Always keep lookAt centered on the whole appliance so no detail is pushed off-screen
+        targetLookAt.set(0, getIdealLookAtY(ex), 0);
+
         if (!part) {
           interiorZoomActive = false;
           userZoomScale = 1;
-          const { minR, maxR } = getSafeRadiusBounds(propsRef.current.explode, false);
-          targetLookAt.set(0, getIdealLookAtY(propsRef.current.explode), 0);
-          targetRadius = clamp(getIdealRadius(propsRef.current.explode), minR, maxR);
+          targetRadius = clamp(
+            getIdealRadius(ex) * getBaseZoomMultiplier(),
+            minR,
+            maxR,
+          );
           targetPhi = clamp(
             targetPhi,
             MIN_PHI,
@@ -805,25 +832,18 @@ export default function Explorer3DCanvas({
           ensureRunning();
           return;
         }
-        const ex = propsRef.current.explode;
-        _vec3A.copy(part.basePosition).addScaledVector(part.explodeOffset, ex);
-        targetLookAt.copy(_vec3A);
 
-        // Aspect-aware, collision-free viewing distance using shortest angular arc
+        // Gentle rotation toward the part's side + subtle light zoom (0.91x) without cropping the machine
         _vec3B.copy(part.focusOffset);
-        const aspect = width / Math.max(height, 1);
-        const aspectFactor = aspect < 1.15 ? 1.15 / Math.max(aspect, 0.68) : 1;
-        const { minR, maxR } = getSafeRadiusBounds(ex, true);
-        const dist = clamp(_vec3B.length() * aspectFactor * 1.08, minR + 0.25, Math.min(maxR, 5.1));
         const rawTheta = Math.atan2(_vec3B.x, _vec3B.z);
         const rawPhi = Math.acos(
-          clamp(_vec3B.y / Math.max(_vec3B.length(), 0.001), -0.9, 0.9),
+          clamp(_vec3B.y / Math.max(_vec3B.length(), 0.001), -0.85, 0.85),
         );
         targetTheta = nearestAngle(curTheta, rawTheta);
-        targetRadius = dist;
-        targetPhi = clamp(rawPhi, 0.62, computeSafeMaxPhi(targetLookAt.y, targetRadius));
+        targetRadius = clamp(getIdealRadius(ex) * 0.91, minR, maxR);
+        targetPhi = clamp(rawPhi, 0.72, computeSafeMaxPhi(targetLookAt.y, targetRadius));
         lastUserInteractMs = performance.now();
-        markActive(60);
+        markActive(55);
         ensureRunning();
       },
       switchAppliance: (id) => {
@@ -849,7 +869,11 @@ export default function Explorer3DCanvas({
         interiorZoomActive = false;
         const { minR, maxR } = getSafeRadiusBounds(propsRef.current.explode, false);
         targetLookAt.set(0, getIdealLookAtY(propsRef.current.explode), 0);
-        targetRadius = clamp(getIdealRadius(propsRef.current.explode), minR, maxR);
+        targetRadius = clamp(
+          getIdealRadius(propsRef.current.explode) * getBaseZoomMultiplier(),
+          minR,
+          maxR,
+        );
         targetTheta = nearestAngle(curTheta, DEFAULT_THETA);
         targetPhi = clamp(
           DEFAULT_PHI,
@@ -859,6 +883,25 @@ export default function Explorer3DCanvas({
         localHoveredPartId = null;
         setHoveredPartId(null);
         markActive(50);
+        ensureRunning();
+      },
+      setInteractiveMode: (active) => {
+        domEl.style.touchAction = "pan-y";
+        domEl.style.cursor = "grab";
+        if (!active) {
+          userZoomScale = 1;
+          interiorZoomActive = false;
+          dragVelTheta = 0;
+          dragVelPhi = 0;
+        }
+        const ex = propsRef.current.explode;
+        const { minR, maxR } = getSafeRadiusBounds(
+          ex,
+          Boolean(propsRef.current.selectedPartId),
+        );
+        targetLookAt.set(0, getIdealLookAtY(ex), 0);
+        targetRadius = clamp(getIdealRadius(ex) * getBaseZoomMultiplier(), minR, maxR);
+        markActive(45);
         ensureRunning();
       },
       zoomBy: (factor) => {
@@ -883,16 +926,19 @@ export default function Explorer3DCanvas({
       },
     };
 
-    // ── Butter-Smooth Multi-Touch + Mouse + Trackpad-Pinch Orbit Engine ──
+    // ── Smart Conflict-Free Mobile Touch (pan-y vertical scroll + horizontal 360° orbit) & Desktop Mouse Engine ──
     const activeTouches = new Map<number, { x: number; y: number }>();
     let lastPinchDist = 0;
     let activePointerId: number | null = null;
     let activePointerType = "mouse";
+    let startX = 0;
+    let startY = 0;
     let lastX = 0;
     let lastY = 0;
     let lastMoveMs = 0;
     let totalTravel = 0;
     let isPinching = false;
+    let touchGestureLock: "undecided" | "orbit" | "scroll" = "undecided";
     let interactedNotified = false;
     let lastTapMs = 0;
     let lastTapX = 0;
@@ -918,16 +964,20 @@ export default function Explorer3DCanvas({
       activeTouches.clear();
       activePointerId = null;
       isPinching = false;
+      touchGestureLock = "undecided";
       lastPinchDist = 0;
       dragVelTheta = 0;
       dragVelPhi = 0;
       domEl.style.cursor = "grab";
     };
 
-    // Guard native browser pinch-zoom & rubber-band scroll ONLY inside the 3D canvas
+    // Only block browser touchmove when 2-finger pinching or once locked into horizontal 3D spin;
+    // vertical single-finger swipes ALWAYS pass through to native page scrolling!
     const onTouchMoveGuard = (e: TouchEvent) => {
-      if (e.cancelable) {
-        e.preventDefault();
+      if (e.touches.length >= 2 || touchGestureLock === "orbit") {
+        if (e.cancelable) {
+          e.preventDefault();
+        }
       }
     };
 
@@ -935,6 +985,7 @@ export default function Explorer3DCanvas({
       if (e.touches.length === 0 && (activeTouches.size > 0 || activePointerId !== null)) {
         activeTouches.clear();
         isPinching = false;
+        touchGestureLock = "undecided";
         lastPinchDist = 0;
         if (activePointerType === "touch") {
           activePointerId = null;
@@ -946,7 +997,10 @@ export default function Explorer3DCanvas({
     const onWheel = (e: WheelEvent) => {
       if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
-      const factor = clamp(1 + e.deltaY * 0.0045, 0.88, 1.12);
+      if (!propsRef.current.isInteractive) {
+        propsRef.current.onActivateInteractive?.();
+      }
+      const factor = clamp(1 + e.deltaY * 0.0045, 0.9, 1.1);
       applyZoomFactor(factor);
       notifyInteractOnce();
     };
@@ -956,10 +1010,14 @@ export default function Explorer3DCanvas({
         activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (activeTouches.size >= 2) {
           isPinching = true;
+          touchGestureLock = "orbit";
           lastPinchDist = computePinchDistance();
           dragVelTheta = 0;
           dragVelPhi = 0;
           totalTravel = 999; // prevent accidental tap on pinch release
+          if (!propsRef.current.isInteractive) {
+            propsRef.current.onActivateInteractive?.();
+          }
           notifyInteractOnce();
           markActive(30);
           ensureRunning();
@@ -972,6 +1030,8 @@ export default function Explorer3DCanvas({
 
       activePointerId = e.pointerId;
       activePointerType = e.pointerType;
+      startX = e.clientX;
+      startY = e.clientY;
       lastX = e.clientX;
       lastY = e.clientY;
       lastMoveMs = performance.now();
@@ -979,16 +1039,17 @@ export default function Explorer3DCanvas({
       dragVelTheta = 0;
       dragVelPhi = 0;
       isPinching = false;
+      touchGestureLock = e.pointerType === "mouse" ? "orbit" : "undecided";
       markActive(24);
       ensureRunning();
 
       if (e.pointerType === "mouse") {
         domEl.style.cursor = "grabbing";
-      }
-      try {
-        domEl.setPointerCapture(e.pointerId);
-      } catch {
-        // Ignore capture failures
+        try {
+          domEl.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore capture failures
+        }
       }
     };
 
@@ -997,9 +1058,10 @@ export default function Explorer3DCanvas({
         activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (activeTouches.size >= 2) {
           isPinching = true;
+          touchGestureLock = "orbit";
           const dist = computePinchDistance();
           if (lastPinchDist > 12 && dist > 12) {
-            const ratio = clamp(lastPinchDist / dist, 0.88, 1.12);
+            const ratio = clamp(lastPinchDist / dist, 0.9, 1.1);
             applyZoomFactor(ratio);
           }
           lastPinchDist = dist;
@@ -1028,29 +1090,59 @@ export default function Explorer3DCanvas({
 
       if (e.pointerId !== activePointerId || isPinching) return;
 
-      const now = performance.now();
-      const stepDt = Math.max(0.008, Math.min(0.06, (now - lastMoveMs) / 1000));
-      lastMoveMs = now;
-
       const stepDx = e.clientX - lastX;
       const stepDy = e.clientY - lastY;
       lastX = e.clientX;
       lastY = e.clientY;
       totalTravel += Math.hypot(stepDx, stepDy);
 
+      // On touch devices, decide between vertical page scroll and horizontal 3D spin within first 8px
+      if (activePointerType === "touch") {
+        if (touchGestureLock === "scroll") {
+          return;
+        }
+        if (touchGestureLock === "undecided") {
+          const totalDx = Math.abs(e.clientX - startX);
+          const totalDy = Math.abs(e.clientY - startY);
+          if (totalDx + totalDy < 7) {
+            return;
+          }
+          if (totalDy > totalDx * 1.05) {
+            // Vertical swipe -> let browser scroll the page smoothly!
+            touchGestureLock = "scroll";
+            dragVelTheta = 0;
+            dragVelPhi = 0;
+            return;
+          }
+          // Horizontal drag -> rotate the 3D appliance smoothly!
+          touchGestureLock = "orbit";
+          if (!propsRef.current.isInteractive) {
+            propsRef.current.onActivateInteractive?.();
+          }
+        }
+      } else if (!propsRef.current.isInteractive && totalTravel > 5) {
+        propsRef.current.onActivateInteractive?.();
+      }
+
+      const now = performance.now();
+      const stepDt = Math.max(0.008, Math.min(0.06, (now - lastMoveMs) / 1000));
+      lastMoveMs = now;
+
       // Viewport-normalized sensitivity: feels equally fluid on 320px phones and 2560px monitors!
       const refDim = Math.max(260, Math.min(width, height));
-      const sensitivity = activePointerType === "touch" ? 4.3 : 3.7;
+      const sensitivity = activePointerType === "touch" ? 4.2 : 3.6;
       const dTheta = (-stepDx / refDim) * sensitivity;
-      const dPhi = (-stepDy / refDim) * (sensitivity * 0.72);
+      // Gentle vertical tilt during horizontal orbit on touch, full tilt on mouse
+      const tiltScale = activePointerType === "touch" ? 0.38 : 0.7;
+      const dPhi = (-stepDy / refDim) * (sensitivity * tiltScale);
 
       const safeMaxPhi = computeSafeMaxPhi(targetLookAt.y, targetRadius);
       targetTheta += dTheta;
       targetPhi = clamp(targetPhi + dPhi, MIN_PHI, safeMaxPhi);
 
       // Smoothed velocity estimate for silk-smooth inertial glide on release (zero spikes!)
-      const instVelTheta = clamp(dTheta / stepDt, -6.5, 6.5);
-      const instVelPhi = clamp(dPhi / stepDt, -3.2, 3.2);
+      const instVelTheta = clamp(dTheta / stepDt, -6.0, 6.0);
+      const instVelPhi = clamp(dPhi / stepDt, -2.5, 2.5);
       dragVelTheta = THREE.MathUtils.lerp(dragVelTheta, instVelTheta, 0.45);
       dragVelPhi = THREE.MathUtils.lerp(dragVelPhi, instVelPhi, 0.45);
 
@@ -1073,8 +1165,12 @@ export default function Explorer3DCanvas({
 
       if (e.pointerId !== activePointerId) return;
       const isTouch = activePointerType === "touch";
-      const tapThreshold = isTouch ? 12 : 8;
-      const wasTap = !isCancel && totalTravel < tapThreshold && !isPinching;
+      const tapThreshold = isTouch ? 18 : 10;
+      const wasTap =
+        !isCancel &&
+        totalTravel < tapThreshold &&
+        !isPinching &&
+        touchGestureLock !== "scroll";
 
       try {
         if (domEl.hasPointerCapture(e.pointerId)) {
@@ -1089,15 +1185,26 @@ export default function Explorer3DCanvas({
 
       // If pointer stopped moving for > 90ms before lift, zero inertia so it parks crisply where held
       const sinceLastMove = performance.now() - lastMoveMs;
-      if (wasTap || isCancel || isPinching || sinceLastMove > 90) {
+      if (
+        wasTap ||
+        isCancel ||
+        isPinching ||
+        touchGestureLock === "scroll" ||
+        sinceLastMove > 90
+      ) {
         dragVelTheta = 0;
         dragVelPhi = 0;
       }
 
       activePointerId = null;
+      touchGestureLock = "undecided";
 
       if (wasTap) {
         notifyInteractOnce();
+        if (!propsRef.current.isInteractive) {
+          propsRef.current.onActivateInteractive?.();
+        }
+
         const hitId = raycastAtClientPoint(e.clientX, e.clientY, isTouch);
         if (hitId) {
           propsRef.current.onSelectPart(hitId);
@@ -1105,8 +1212,8 @@ export default function Explorer3DCanvas({
         } else {
           const now = performance.now();
           const isDoubleTap =
-            now - lastTapMs < 300 &&
-            Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 28;
+            now - lastTapMs < 320 &&
+            Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 30;
           lastTapMs = now;
           lastTapX = e.clientX;
           lastTapY = e.clientY;
@@ -1119,7 +1226,7 @@ export default function Explorer3DCanvas({
             propsRef.current.onSelectPart(null);
           }
         }
-        markActive(45);
+        markActive(50);
         ensureRunning();
       }
     };
@@ -1251,22 +1358,13 @@ export default function Explorer3DCanvas({
       // Active assembly reference (built lazily on demand)
       const asm = ensureAssembly(activeAssemblyId);
 
-      // Keep camera centered on either the full appliance OR the selected part as Explosion changes
+      // Keep camera ALWAYS centered on the full appliance at a comfortable distance
       const selId = propsRef.current.selectedPartId;
       const secondaryIds = propsRef.current.secondaryPartIds;
-      if (!selId) {
-        const mult = interiorZoomActive ? 0.78 * userZoomScale : userZoomScale;
-        const { minR, maxR } = getSafeRadiusBounds(curExplode, false);
-        targetRadius = clamp(getIdealRadius(curExplode) * mult, minR, maxR);
-        targetLookAt.y = getIdealLookAtY(curExplode);
-      } else {
-        const focusedPart = findPartById(asm, selId);
-        if (focusedPart) {
-          targetLookAt
-            .copy(focusedPart.basePosition)
-            .addScaledVector(focusedPart.explodeOffset, curExplode);
-        }
-      }
+      const mult = getBaseZoomMultiplier();
+      const { minR, maxR } = getSafeRadiusBounds(curExplode, Boolean(selId));
+      targetRadius = clamp(getIdealRadius(curExplode) * mult, minR, maxR);
+      targetLookAt.set(0, getIdealLookAtY(curExplode), 0);
 
       // Smooth decaying inertial glide after mouse/touch flick
       const safeMaxPhi = computeSafeMaxPhi(targetLookAt.y, targetRadius);
@@ -1353,14 +1451,14 @@ export default function Explorer3DCanvas({
         }
       }
 
-      // Desktop/tablet floating pins only on >= 768px so phones stay 100% clean & zero-overhead
-      const isDesktopPinsViewport = width >= 768;
-      const pinThreshold = curXray > 0.5 ? 0.08 : 0.22;
-      const showDesktopPins = isDesktopPinsViewport && effectiveCutaway >= pinThreshold;
+      // Floating 3D part pins on ALL viewports (compact numbered pills on mobile, full labels on tablet/desktop)
+      const isDesktopPinsViewport = true;
+      const pinThreshold = curXray > 0.5 ? 0.08 : 0.18;
+      const showDesktopPins = effectiveCutaway >= pinThreshold;
       // Strict HUD safe zone boundaries (keeps pins completely clear of top toolbar & bottom dock)
-      const pinTopMargin = 74;
-      const pinBottomMargin = width >= 1024 ? height - 80 : height - 28;
-      const pinFade = clamp((effectiveCutaway - pinThreshold) / 0.16, 0, 1);
+      const pinTopMargin = width < 640 ? 62 : 74;
+      const pinBottomMargin = width >= 1024 ? height - 80 : width < 640 ? height - 62 : height - 28;
+      const pinFade = clamp((effectiveCutaway - pinThreshold) / 0.14, 0, 1);
 
       const leaderNeedsUpdate =
         Math.abs(curExplode - lastLeaderExplode) > 0.0004 ||
@@ -1438,7 +1536,6 @@ export default function Explorer3DCanvas({
           }
         }
 
-        // Skip all 2D pin math on mobile (<768px) for zero wasted CPU work
         if (isDesktopPinsViewport) {
           const slot = pinSlots[i];
           const pinEl = pinRefs.current[part.meta.id] ?? null;
@@ -1448,7 +1545,8 @@ export default function Explorer3DCanvas({
 
           // Cache real rendered box dimensions once per element mount or resize (zero per-frame layout thrash)
           if (pinEl && (pinEl !== slot.lastEl || needPinMeasure)) {
-            slot.w = clamp(Math.ceil(pinEl.offsetWidth || 132), 88, 170);
+            const minPinW = width < 640 ? 34 : 88;
+            slot.w = clamp(Math.ceil(pinEl.offsetWidth || minPinW), minPinW, 170);
             slot.h = clamp(Math.ceil(pinEl.offsetHeight || 28), 24, 36);
           }
 
@@ -1458,7 +1556,7 @@ export default function Explorer3DCanvas({
             _projVec.project(camera);
 
             if (_projVec.z > -1 && _projVec.z < 1) {
-              const halfW = slot.w * 0.5 + 12;
+              const halfW = slot.w * 0.5 + 10;
               const minX = Math.min(width * 0.5, halfW);
               const maxX = Math.max(minX + 10, width - halfW);
               slot.x = clamp((_projVec.x * 0.5 + 0.5) * width, minX, maxX);
@@ -1609,12 +1707,11 @@ export default function Explorer3DCanvas({
         !emissiveStillChanging;
 
       const canSleepWhileReading =
-        isCoarsePointer() &&
-        selId !== null &&
         activePointerId === null &&
         activeTouches.size === 0 &&
         needsRenderFrames === 0 &&
-        camSettled;
+        camSettled &&
+        (selId !== null || reduced || curExplode > 0.48);
 
       if (canSleepWhileReading) {
         rafId = null;
@@ -1625,6 +1722,7 @@ export default function Explorer3DCanvas({
     };
 
     let compileReady = false;
+
     const ensureRunning = () => {
       if (
         disposed ||
@@ -1738,6 +1836,10 @@ export default function Explorer3DCanvas({
   }, [selectedPartId]);
 
   useEffect(() => {
+    cameraCmdRef.current?.setInteractiveMode(isInteractive);
+  }, [isInteractive]);
+
+  useEffect(() => {
     cameraCmdRef.current?.wake();
   }, [explode, xrayMode, secondaryPartIds]);
 
@@ -1749,9 +1851,18 @@ export default function Explorer3DCanvas({
 
   useEffect(() => {
     if (zoomAction && zoomAction.seq > 0) {
-      cameraCmdRef.current?.zoomBy(zoomAction.dir === "in" ? 0.84 : 1.19);
+      cameraCmdRef.current?.zoomBy(zoomAction.dir === "in" ? 0.9 : 1.11);
     }
   }, [zoomAction?.dir, zoomAction?.seq]);
+
+  useEffect(() => {
+    if (rotateAction && rotateAction.seq > 0) {
+      cameraCmdRef.current?.nudgeOrbit(
+        rotateAction.dir === "left" ? 0.52 : -0.52,
+        0,
+      );
+    }
+  }, [rotateAction?.dir, rotateAction?.seq]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const cmd = cameraCmdRef.current;
@@ -1815,10 +1926,10 @@ export default function Explorer3DCanvas({
         }`}
       />
 
-      {/* Desktop/Tablet projected 3D spare-part hotspot pins (hidden on <768px for collision-free mobile UX) */}
+      {/* Projected 3D spare-part hotspot pins (compact numbered badges on phones, full labels on tablet/desktop) */}
       <div
         aria-label="Anklickbare Bauteile im 3D-Modell"
-        className="pointer-events-none absolute inset-0 z-10 hidden md:block overflow-hidden"
+        className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
       >
         {activeMeta.parts.map((part) => {
           const isSelected = selectedPartId === part.id;
@@ -1831,7 +1942,10 @@ export default function Explorer3DCanvas({
                 pinRefs.current[part.id] = el;
               }}
               type="button"
-              onClick={() => onSelectPart(isSelected ? null : part.id)}
+              onClick={() => {
+                onActivateInteractive?.();
+                onSelectPart(isSelected ? null : part.id);
+              }}
               style={{
                 opacity: 0,
                 pointerEvents: "none",
@@ -1839,7 +1953,7 @@ export default function Explorer3DCanvas({
               }}
               aria-pressed={isSelected}
               title={`${part.code} · ${part.name}`}
-              className={`group absolute top-0 left-0 inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-[10.5px] lg:text-[11px] font-extrabold whitespace-nowrap shadow-[0_6px_18px_-6px_rgba(15,23,42,0.55)] transition-colors duration-150 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+              className={`group absolute top-0 left-0 inline-flex min-h-[30px] sm:min-h-[28px] items-center gap-1 sm:gap-1.5 rounded-full border px-1.5 sm:px-2 py-1 text-[10px] lg:text-[11px] font-extrabold whitespace-nowrap shadow-[0_6px_18px_-6px_rgba(15,23,42,0.55)] transition-colors duration-150 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                 isSelected
                   ? "border-emerald-400 bg-emerald-600 text-white z-20"
                   : isSecondary
@@ -1850,7 +1964,7 @@ export default function Explorer3DCanvas({
               }`}
             >
               <span
-                className={`inline-flex h-4 w-4 items-center justify-center rounded-full font-mono text-[9.5px] font-black tabular-nums shrink-0 ${
+                className={`inline-flex h-4 w-4 sm:h-4 sm:w-4 items-center justify-center rounded-full font-mono text-[9.5px] font-black tabular-nums shrink-0 ${
                   isSelected || isSecondary || isHovered
                     ? "bg-white/20 text-white"
                     : "bg-primary/10 dark:bg-white/12 text-accent dark:text-sky-300 group-hover:bg-white/20 group-hover:text-white"
@@ -1858,7 +1972,13 @@ export default function Explorer3DCanvas({
               >
                 {part.code}
               </span>
-              <span className="max-w-[104px] lg:max-w-[118px] truncate pr-0.5">{part.shortLabel}</span>
+              <span
+                className={`${
+                  isSelected ? "inline" : "hidden sm:inline"
+                } max-w-[78px] sm:max-w-[104px] lg:max-w-[118px] truncate pr-0.5`}
+              >
+                {part.shortLabel}
+              </span>
             </button>
           );
         })}
