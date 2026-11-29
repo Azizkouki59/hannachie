@@ -235,10 +235,16 @@ export default function Explorer3DCanvas({
   const outerRef = useRef<HTMLDivElement>(null);
   const canvasMountRef = useRef<HTMLDivElement>(null);
   const pinRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  // Bumped whenever a pin grows/shrinks (label opens on hover/selection) so the
+  // render loop re-measures pin boxes once instead of every frame.
+  const pinLayoutVersionRef = useRef(0);
 
   const [webglUnavailable, setWebglUnavailable] = useState(false);
   const [canvasReady, setCanvasReady] = useState(false);
   const [hoveredPartId, setHoveredPartId] = useState<string | null>(null);
+  useEffect(() => {
+    pinLayoutVersionRef.current += 1;
+  }, [hoveredPartId, selectedPartId, secondaryPartIds]);
 
   // Latest React props mirrored into refs for zero-reinit rAF reading
   const propsRef = useRef({
@@ -632,6 +638,7 @@ export default function Explorer3DCanvas({
     }));
 
     let needPinMeasure = true;
+    let pinLayoutSeen = -1;
 
     // ── Sizing, Orientation & DPR Sync ──
     const syncSize = (snapCamera = false) => {
@@ -1288,6 +1295,13 @@ export default function Explorer3DCanvas({
         ? glCtx
         : null;
 
+    const coarsePointer = isCoarsePointer();
+    let lastPageScrollMs = -Infinity;
+    const onPageScroll = () => {
+      lastPageScrollMs = performance.now();
+    };
+    window.addEventListener("scroll", onPageScroll, { passive: true });
+
     const scheduleNextFrame = (afterDrawFn: FrameRequestCallback) => {
       if (disposed || !isVisibleInViewport || !isTabVisible || contextLost) {
         rafId = null;
@@ -1315,13 +1329,42 @@ export default function Explorer3DCanvas({
               if (!disposed && isVisibleInViewport && isTabVisible && !contextLost) {
                 rafId = window.requestAnimationFrame(afterDrawFn);
               }
-            }, 80);
+            }, performance.now() - lastPageScrollMs < 220 ? 240 : 80);
           };
           rafId = window.requestAnimationFrame(waitFence);
           return;
         }
       }
-      rafId = window.requestAnimationFrame(afterDrawFn);
+      // Adaptive frame pacing (hardware GL): while nobody touches the model,
+      // the idle motion does not need 60 fps. On phones it runs at ~30 fps,
+      // and while the page itself is being scrolled the canvas yields to the
+      // scroll (~15 fps) so scrolling stays fluid. Interaction is always 60 fps.
+      const interacting = activePointerId !== null || activeTouches.size > 0;
+      const minFrameGap = interacting
+        ? 0
+        : performance.now() - lastPageScrollMs < 220
+          ? 66
+          : coarsePointer
+            ? 32
+            : 0;
+      if (minFrameGap === 0) {
+        rafId = window.requestAnimationFrame(afterDrawFn);
+        return;
+      }
+      const gateStart = performance.now();
+      const gate: FrameRequestCallback = (ts) => {
+        if (disposed || !isVisibleInViewport || !isTabVisible || contextLost) {
+          rafId = null;
+          return;
+        }
+        const nowInteracting = activePointerId !== null || activeTouches.size > 0;
+        if (!nowInteracting && ts - gateStart < minFrameGap - 4) {
+          rafId = window.requestAnimationFrame(gate);
+          return;
+        }
+        afterDrawFn(ts);
+      };
+      rafId = window.requestAnimationFrame(gate);
     };
 
     const tick = (nowMs: number) => {
@@ -1544,8 +1587,8 @@ export default function Explorer3DCanvas({
           slot.fade = pinFade;
 
           // Cache real rendered box dimensions once per element mount or resize (zero per-frame layout thrash)
-          if (pinEl && (pinEl !== slot.lastEl || needPinMeasure)) {
-            const minPinW = width < 640 ? 34 : 88;
+          if (pinEl && (pinEl !== slot.lastEl || needPinMeasure || pinLayoutSeen !== pinLayoutVersionRef.current)) {
+            const minPinW = 34;
             slot.w = clamp(Math.ceil(pinEl.offsetWidth || minPinW), minPinW, 170);
             slot.h = clamp(Math.ceil(pinEl.offsetHeight || 28), 24, 36);
           }
@@ -1569,6 +1612,9 @@ export default function Explorer3DCanvas({
             }
           }
         }
+      }
+      if (isDesktopPinsViewport && partCount > 0) {
+        pinLayoutSeen = pinLayoutVersionRef.current;
       }
       if (isDesktopPinsViewport && needPinMeasure && partCount > 0) {
         needPinMeasure = false;
@@ -1800,6 +1846,7 @@ export default function Explorer3DCanvas({
       window.removeEventListener("orientationchange", onOrientationChange);
       window.removeEventListener("blur", resetAllTouchState);
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("scroll", onPageScroll);
 
       domEl.removeEventListener("touchmove", onTouchMoveGuard);
       domEl.removeEventListener("touchend", onTouchEndSafety);
@@ -1926,7 +1973,7 @@ export default function Explorer3DCanvas({
         }`}
       />
 
-      {/* Projected 3D spare-part hotspot pins (compact numbered badges on phones, full labels on tablet/desktop) */}
+      {/* Projected 3D spare-part hotspot pins: calm numbered badges; the name opens on hover, focus or selection so the model stays visible */}
       <div
         aria-label="Anklickbare Bauteile im 3D-Modell"
         className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
@@ -1952,6 +1999,7 @@ export default function Explorer3DCanvas({
                 transform: "translate3d(-999px, -999px, 0)",
               }}
               aria-pressed={isSelected}
+              aria-label={`${part.code} ${part.name}`}
               title={`${part.code} · ${part.name}`}
               className={`group absolute top-0 left-0 inline-flex min-h-[30px] sm:min-h-[28px] items-center gap-1 sm:gap-1.5 rounded-full border px-1.5 sm:px-2 py-1 text-[10px] lg:text-[11px] font-extrabold whitespace-nowrap shadow-[0_6px_18px_-6px_rgba(15,23,42,0.55)] transition-colors duration-150 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                 isSelected
@@ -1974,7 +2022,9 @@ export default function Explorer3DCanvas({
               </span>
               <span
                 className={`${
-                  isSelected ? "inline" : "hidden sm:inline"
+                  isSelected || isSecondary || isHovered
+                    ? "inline"
+                    : "hidden group-hover:inline group-focus-visible:inline"
                 } max-w-[78px] sm:max-w-[104px] lg:max-w-[118px] truncate pr-0.5`}
               >
                 {part.shortLabel}
