@@ -750,7 +750,7 @@ export default function AdminMarketplaceManager({
             type="button"
             onClick={openCreateModal}
             data-testid="admin-add-marketplace-item-btn"
-            className="col-span-2 sm:col-span-1 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-sky-600 px-3 sm:px-3.5 py-2 text-xs font-extrabold text-white hover:bg-sky-500 cursor-pointer whitespace-nowrap"
+            className="col-span-2 sm:col-span-1 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-sky-700 px-3 sm:px-3.5 py-2 text-xs font-extrabold text-white hover:bg-sky-800 cursor-pointer whitespace-nowrap"
           >
             <Plus size={15} className="shrink-0" />
             <span>Neuer Artikel + Fotos</span>
@@ -1254,7 +1254,7 @@ export default function AdminMarketplaceManager({
                                 {isPrimary ? (
                                   <span
                                     key="prim"
-                                    className="inline-flex items-center gap-1 text-[11px] font-extrabold text-sky-600 dark:text-sky-400"
+                                    className="inline-flex items-center gap-1 text-[11px] font-extrabold text-sky-700 dark:text-sky-400"
                                   >
                                     <Star size={12} className="fill-current" />
                                     <span>Titelbild</span>

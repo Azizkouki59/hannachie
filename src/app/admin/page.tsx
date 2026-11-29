@@ -4137,7 +4137,7 @@ export default function AdminPage() {
                         );
                       }}
                       data-testid="share-ticket-mobile-btn"
-                      className="min-h-[44px] px-3 sm:px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                      className="min-h-[44px] px-3 sm:px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
                     >
                       <Share2 className="w-4 h-4 shrink-0" />
                       <span>Teilen (Handy)</span>
@@ -4161,7 +4161,7 @@ export default function AdminPage() {
                     {buildAdminEmailReplyUrl(printTickets[0]) && (
                       <a
                         href={buildAdminEmailReplyUrl(printTickets[0])}
-                        className="min-h-[44px] px-3 sm:px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="min-h-[44px] px-3 sm:px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <Mail className="w-4 h-4 shrink-0" />
                         <span>Per E-Mail senden</span>

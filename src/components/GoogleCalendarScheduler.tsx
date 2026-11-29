@@ -462,7 +462,7 @@ export default function GoogleCalendarScheduler({
             <Calendar className="w-5 h-5" />
           </div>
           <div>
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-400">
               <span>
                 <span translate="no" className="notranslate">Google Calendar</span>{" "}
                 Integration
