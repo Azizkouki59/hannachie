@@ -1,221 +1,62 @@
 "use client";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   AlertCircle,
   ArrowRight,
   Check,
   CheckCircle2,
-  ChevronDown,
   Copy,
+  ExternalLink,
   Loader2,
+  LocateFixed,
+  Map as MapIcon,
   MapPin,
   MessageCircle,
-  Navigation,
   Phone,
-  Shield,
-  ShieldCheck,
-  Star,
-  PackageSearch,
+  X,
 } from "lucide-react";
 import { business } from "@/data/site";
+import GoogleMapsPinModal from "@/components/GoogleMapsPinModal";
 import {
+  clearRepairDraft,
   emptyValues,
-  hasMeaningfulDraftContent,
-  loadRepairDraft,
   osnabrueckServiceAreas,
-  popularBrands,
   prepareImmediateWhatsAppHandoff,
   resolveVerifiedFallbackLocation,
   reverseGeocodePosition,
-  saveRepairDraft,
-  clearRepairDraft,
   submitRepairRequest,
-  toWhatsAppInput,
-  validate,
   type InquiryMode,
-  type RepairErrors,
   type RepairValues,
   type VerifiedLocationInfo,
 } from "@/lib/repairRequest";
-import GoogleMapsPinModal from "@/components/GoogleMapsPinModal";
-import ValidationToast from "@/components/ValidationToast";
-import WhatsAppPreview from "@/components/WhatsAppPreview";
-import ApplianceLogo from "@/components/ApplianceLogo";
-import { getBrowserPositionWithFallback } from "@/lib/geolocation";
-import { hapticSuccess, hapticTap, triggerHapticFeedback } from "@/lib/haptics";
-import {
-  buildWhatsAppWebUrl,
-  createHannachiWhatsAppPayload,
-  type WhatsAppValidationErrors,
-  type WhatsAppValidationField,
-} from "@/utils/whatsapp";
-
-type Status = "idle" | "loading" | "completing" | "success" | "error";
+import { hapticSuccess, triggerHapticFeedback } from "@/lib/haptics";
 
 export type RequestTypeId = "check_parts" | "replacement_offer" | "warranty";
 
-type RequestTypeOption = {
-  id: RequestTypeId;
-  shortLabel: string;
-  tagPrefix: string;
-  placeholder: string;
-  quickHints: string[];
-  icon: typeof PackageSearch;
-};
-
-const REQUEST_TYPES: RequestTypeOption[] = [
-  {
-    id: "check_parts",
-    shortLabel: "Beratung & Teile",
-    tagPrefix: "[Beratung & Teile]",
-    placeholder: "Kurz beschreiben oder E-Nr. vom Typenschild eingeben…",
-    quickHints: [
-      "Persönliche Beratung",
-      "Originalteil (E-Nr.)",
-      "Pumpe / Dichtung / Teil",
-      "Termin vereinbaren",
-    ],
-    icon: PackageSearch,
-  },
-  {
-    id: "replacement_offer",
-    shortLabel: "Gerät auf Anfrage",
-    tagPrefix: "[Gerät auf Anfrage]",
-    placeholder: "Gesuchtes Markengerät kurz nennen (z. B. Miele, Bosch)…",
-    quickHints: [
-      "Markengerät auf Anfrage",
-      "Verfügbarkeit prüfen",
-      "Mit Verkäufergarantie",
-    ],
-    icon: ShieldCheck,
-  },
-  {
-    id: "warranty",
-    shortLabel: "Garantie",
-    tagPrefix: "[Garantie]",
-    placeholder: "Kaufdatum & kurzes Anliegen (bei Hannachi gekauft)…",
-    quickHints: [
-      "Bei Hannachi gekauft",
-      "Garantiebeleg liegt vor",
-      "Kurze Rückfrage",
-    ],
-    icon: Shield,
-  },
+const DEVICE_SUGGESTIONS = [
+  "Waschmaschine",
+  "Geschirrspüler",
+  "Kühlschrank / Gefriergerät",
+  "Backofen / Herd",
+  "Wäschetrockner",
+  "Kaffeevollautomat",
+  "Ceranfeld / Induktion",
+  "Dunstabzugshaube",
+  "Mikrowelle",
 ];
 
-const CORE_DEVICES = [
-  { label: "Waschmaschine", value: "Waschmaschine", badgeClass: "bg-sky-500/12 text-sky-600 dark:text-sky-400" },
-  { label: "Kühlschrank", value: "Kühlschrank / Gefriergerät", badgeClass: "bg-cyan-500/12 text-cyan-600 dark:text-cyan-400" },
-  { label: "Geschirrspüler", value: "Geschirrspüler", badgeClass: "bg-teal-500/12 text-teal-600 dark:text-teal-400" },
-  { label: "Herd / Backofen", value: "Backofen / Herd", badgeClass: "bg-amber-500/12 text-amber-600 dark:text-amber-400" },
-  { label: "Sonstiges", value: "Sonstiges", badgeClass: "bg-indigo-500/12 text-indigo-600 dark:text-indigo-400" },
+const QUICK_DEVICE_CHIPS = [
+  { label: "Waschmaschine", value: "Waschmaschine" },
+  { label: "Geschirrspüler", value: "Geschirrspüler" },
+  { label: "Kühlschrank", value: "Kühlschrank / Gefriergerät" },
+  { label: "Backofen / Herd", value: "Backofen / Herd" },
+  { label: "Trockner", value: "Wäschetrockner" },
+  { label: "Kaffeevollautomat", value: "Kaffeevollautomat" },
+  { label: "Ceranfeld / Induktion", value: "Ceranfeld / Induktion" },
+  { label: "Dunstabzug", value: "Dunstabzugshaube" },
 ] as const;
-
-const CONFETTI_COLORS = [
-  "#10b981",
-  "#0ea5e9",
-  "#f59e0b",
-  "#3b82f6",
-  "#14b8a6",
-  "#34d399",
-];
-
-interface ConfettiParticle {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  size: number;
-  color: string;
-  rotation: number;
-  rotationSpeed: number;
-  tiltAngle: number;
-  tiltSpeed: number;
-  opacity: number;
-  decay: number;
-}
-
-function CelebrationConfetti({ triggerKey = 0 }: { triggerKey?: number }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const rect = canvas.getBoundingClientRect();
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const particles: ConfettiParticle[] = [];
-    const width = canvas.width / dpr;
-    const height = canvas.height / dpr;
-
-    for (let i = 0; i < 65; i++) {
-      const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 0.85;
-      const speed = 4.5 + Math.random() * 8.5;
-      particles.push({
-        x: width * (0.2 + Math.random() * 0.6),
-        y: height * 0.25,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 1.5,
-        size: 5 + Math.random() * 5,
-        color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
-        rotation: Math.random() * Math.PI * 2,
-        rotationSpeed: (Math.random() - 0.5) * 0.2,
-        tiltAngle: Math.random() * Math.PI * 2,
-        tiltSpeed: 0.08 + Math.random() * 0.12,
-        opacity: 1,
-        decay: 0.008 + Math.random() * 0.006,
-      });
-    }
-
-    let rafId = 0;
-    const render = () => {
-      ctx.clearRect(0, 0, width, height);
-      let active = 0;
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        if (p.opacity <= 0.02 || p.y > height + 30) continue;
-        active++;
-        p.vx *= 0.985;
-        p.vy = p.vy * 0.985 + 0.23;
-        p.x += p.vx + Math.sin(p.tiltAngle) * 0.4;
-        p.y += p.vy;
-        p.rotation += p.rotationSpeed;
-        p.tiltAngle += p.tiltSpeed;
-        p.opacity = Math.max(0, p.opacity - p.decay);
-
-        ctx.save();
-        ctx.globalAlpha = p.opacity;
-        ctx.fillStyle = p.color;
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rotation);
-        ctx.fillRect(-p.size / 2, -p.size / 2, p.size * 1.2, p.size * 0.65);
-        ctx.restore();
-      }
-      if (active > 0) {
-        rafId = window.requestAnimationFrame(render);
-      }
-    };
-
-    rafId = window.requestAnimationFrame(render);
-    return () => window.cancelAnimationFrame(rafId);
-  }, [triggerKey]);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-20 h-full w-full"
-    />
-  );
-}
 
 export function resolveInitialDevice(input: string): { device: string; custom: string } {
   if (!input) return { device: "", custom: "" };
@@ -233,73 +74,43 @@ export function resolveInitialDevice(input: string): { device: string; custom: s
   if (clean.includes("ofen") || clean.includes("herd") || clean.includes("back")) {
     return { device: "Backofen / Herd", custom: "" };
   }
+  if (clean.includes("trockner")) {
+    return { device: "Wäschetrockner", custom: "" };
+  }
+  if (clean.includes("kaffee") || clean.includes("jura") || clean.includes("delonghi")) {
+    return { device: "Kaffeevollautomat", custom: "" };
+  }
   if (clean === "sonstiges" || clean.includes("anderes")) {
-    return { device: "Sonstiges", custom: "" };
+    return { device: "", custom: "" };
   }
-
-  return { device: "Sonstiges", custom: input.trim() };
+  return { device: input.trim(), custom: "" };
 }
 
-const PHONE_ALLOWED_REGEX = /^[+()\d\s/-]*$/;
-const PHONE_VALID_REGEX = /^[+()\d\s/-]{6,30}$/;
+type SimpleFormErrors = {
+  firstName?: string;
+  lastName?: string;
+  device?: string;
+  problem?: string;
+  email?: string;
+  privacy?: string;
+};
 
-function validatePhoneRealtime(rawPhone: string): string | undefined {
-  const trimmed = rawPhone.trim();
-  if (!trimmed) {
-    return undefined;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function launchWhatsAppDirectly(url: string) {
+  if (typeof document === "undefined" || !url) return;
+  try {
+    const link = document.createElement("a");
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  } catch {
+    // Fallback button on the confirmation card handles manual opening
   }
-  if (!PHONE_ALLOWED_REGEX.test(trimmed)) {
-    return "Nur Ziffern sowie +, -, ( ) verwenden.";
-  }
-  const digitCount = trimmed.replace(/\D/g, "").length;
-  if (digitCount < 6 || !PHONE_VALID_REGEX.test(trimmed)) {
-    const remaining = Math.max(0, 6 - digitCount);
-    return remaining > 0
-      ? `Noch ${remaining} ${remaining === 1 ? "Ziffer" : "Ziffern"}.`
-      : "Bitte gültige Nummer eingeben.";
-  }
-  return undefined;
-}
-
-function validateRepairValuesRealtime(v: RepairValues): RepairErrors {
-  const nextErrors: RepairErrors = {};
-  const cleanDevice = v.device.trim();
-  const cleanCustom = v.customDevice?.trim() || "";
-  const cleanProblem = v.problem.trim();
-  const cleanZip = v.zip.trim();
-
-  if (!cleanDevice) {
-    nextErrors.device = "Bitte Gerät wählen.";
-  } else if (
-    (cleanDevice === "Sonstiges" || cleanDevice.includes("Anderes")) &&
-    cleanCustom.length < 2
-  ) {
-    nextErrors.customDevice = "Bitte Gerät kurz nennen (z. B. Trockner).";
-  }
-
-  if (cleanProblem.length < 3) {
-    nextErrors.problem = "Bitte Anliegen antippen oder kurz eingeben.";
-  }
-
-  if (cleanZip.length < 3) {
-    nextErrors.zip = "Bitte PLZ / Ort angeben.";
-  }
-
-  const phoneErr = validatePhoneRealtime(v.phone);
-  if (phoneErr) {
-    nextErrors.phone = phoneErr;
-  }
-
-  return nextErrors;
-}
-
-function toToastErrors(errs: RepairErrors): WhatsAppValidationErrors | null {
-  const mapped: WhatsAppValidationErrors = {};
-  if (errs.device) mapped.device = errs.device;
-  if (errs.customDevice) mapped.customDevice = errs.customDevice;
-  if (errs.problem) mapped.symptom = errs.problem;
-  if (errs.phone) mapped.phone = errs.phone;
-  return Object.keys(mapped).length > 0 ? mapped : null;
 }
 
 export default function RepairForm({
@@ -307,10 +118,8 @@ export default function RepairForm({
   defaultSymptom = "",
   defaultBrand = "",
   defaultMode = "repair",
-  defaultRequestType = "check_parts",
   selectionSeq = 0,
   compact = false,
-  showPhotoGuideLink = false,
 }: {
   defaultDevice?: string;
   defaultSymptom?: string;
@@ -319,114 +128,64 @@ export default function RepairForm({
   defaultRequestType?: RequestTypeId;
   selectionSeq?: number;
   compact?: boolean;
-  showPhotoGuideLink?: boolean;
 }) {
   const uid = useId();
   const prefersReducedMotion = useReducedMotion();
-  const initial = resolveInitialDevice(defaultDevice);
-  const initialDraftRef = useRef<ReturnType<typeof loadRepairDraft> | undefined>(undefined);
-  if (initialDraftRef.current === undefined) {
-    initialDraftRef.current = loadRepairDraft();
-  }
-  const restoredDraft = initialDraftRef.current;
-
-  const inferRequestTypeFromSymptom = (symptomText?: string): RequestTypeId | null => {
-    if (!symptomText) return null;
-    const lower = symptomText.toLowerCase();
-    if (
-      lower.includes("garantie") ||
-      lower.includes("gewährleistung") ||
-      lower.includes("bei hannachi gekauft")
-    ) {
-      return "warranty";
-    }
-    if (
-      lower.includes("geprüft") ||
-      lower.includes("gebraucht") ||
-      lower.includes("ankauf") ||
-      lower.includes("ersatzgerät")
-    ) {
-      return "replacement_offer";
-    }
-    return "check_parts";
-  };
-
-  const [requestType, setRequestType] = useState<RequestTypeId>(
-    () => inferRequestTypeFromSymptom(defaultSymptom) ?? defaultRequestType
-  );
-  const [values, setValues] = useState<RepairValues>(() => {
-    const base: RepairValues = {
-      ...emptyValues,
-      inquiryMode: defaultMode,
-      visitType: "home_visit",
-      device: initial.device || "Waschmaschine",
-      customDevice: initial.custom,
-      brand: defaultBrand || "",
-      problem: defaultSymptom || "",
-      zip: emptyValues.zip || "49082 Osnabrück",
-    };
-    if (!restoredDraft) return base;
-    const restoredResolved = resolveInitialDevice(restoredDraft.values.device);
-    return {
-      ...base,
-      ...restoredDraft.values,
-      photo: null,
-      inquiryMode: defaultMode,
-      visitType: "home_visit",
-      device: defaultDevice
-        ? initial.device || "Waschmaschine"
-        : restoredResolved.device || "Waschmaschine",
-      customDevice: defaultDevice
-        ? initial.custom
-        : restoredDraft.values.customDevice || restoredResolved.custom,
-      brand: defaultBrand || restoredDraft.values.brand,
-      problem: defaultSymptom || restoredDraft.values.problem,
-      zip: restoredDraft.values.zip || "49082 Osnabrück",
-    };
-  });
-
-  const [showOptionalFields, setShowOptionalFields] = useState<boolean>(() =>
-    Boolean(
-      defaultBrand ||
-        restoredDraft?.values.brand ||
-        restoredDraft?.values.streetAddress ||
-        restoredDraft?.values.name
-    )
-  );
-  const [errors, setErrors] = useState<RepairErrors>({});
-  const [touched, setTouched] = useState<Partial<Record<keyof RepairValues, boolean>>>({});
-  const [toastErrors, setToastErrors] = useState<WhatsAppValidationErrors | null>(null);
-  const [status, setStatus] = useState<Status>("idle");
-  const [confettiBurstCount, setConfettiBurstCount] = useState(0);
-  const [referenceId, setReferenceId] = useState("");
-  const [whatsappUrl, setWhatsappUrl] = useState("");
-  const [sharedMapsUrl, setSharedMapsUrl] = useState("");
-  const [messageText, setMessageText] = useState("");
-  const [hasSentWhatsApp, setHasSentWhatsApp] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [gpsStatus, setGpsStatus] = useState<"idle" | "locating" | "shared" | "fallback">(
-    () => (restoredDraft ? restoredDraft.gpsStatus : "idle")
-  );
-  const [verifiedLocation, setVerifiedLocation] = useState<VerifiedLocationInfo | null>(
-    () => (restoredDraft ? restoredDraft.verifiedLocation : null)
-  );
-  const [isMapModalOpen, setIsMapModalOpen] = useState(false);
-  const [honeypot, setHoneypot] = useState("");
-  const [submitErrorMsg, setSubmitErrorMsg] = useState<string | null>(null);
-  const [serviceDoneRated, setServiceDoneRated] = useState(false);
-  const [privacyAccepted, setPrivacyAccepted] = useState(false);
-  const [privacyError, setPrivacyError] = useState<string | null>(null);
-
   const formRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
-  const prevDefaultsRef = useRef({
-    defaultDevice,
-    defaultSymptom,
-    defaultBrand,
-    defaultRequestType,
-    selectionSeq,
-  });
-  const isFirstSyncRef = useRef(true);
+  const deviceSliderRef = useRef<HTMLDivElement>(null);
+  const locationSliderRef = useRef<HTMLDivElement>(null);
+  const locationInputRef = useRef<HTMLInputElement>(null);
+  const dragStateRef = useRef<{
+    isDown: boolean;
+    startX: number;
+    scrollLeft: number;
+    moved: boolean;
+  }>({ isDown: false, startX: 0, scrollLeft: 0, moved: false });
+
+  const initialDevice = resolveInitialDevice(defaultDevice).device;
+
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [device, setDevice] = useState(() =>
+    defaultBrand && initialDevice
+      ? `${defaultBrand} ${initialDevice}`
+      : initialDevice || defaultBrand || ""
+  );
+  const [problem, setProblem] = useState(defaultSymptom || "");
+  const [email, setEmail] = useState("");
+  const [isLocationExpanded, setIsLocationExpanded] = useState(false);
+  const [isPinModalOpen, setIsPinModalOpen] = useState(false);
+  const [locationText, setLocationText] = useState("");
+  const [verifiedLocation, setVerifiedLocation] = useState<VerifiedLocationInfo | null>(null);
+  const [gpsStatus, setGpsStatus] = useState<
+    "idle" | "locating" | "shared" | "map-pin" | "region" | "error"
+  >("idle");
+  const [gpsNotice, setGpsNotice] = useState<string | null>(null);
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
+
+  const [errors, setErrors] = useState<SimpleFormErrors>({});
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [submitErrorMsg, setSubmitErrorMsg] = useState<string | null>(null);
+  const [whatsappUrl, setWhatsappUrl] = useState("");
+  const [messageText, setMessageText] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  const id = (field: string) => `${uid}-${field}`;
+
+  // Sync incoming pre-selections cleanly whenever a new trigger fires (without leaking stale values)
+  useEffect(() => {
+    if (selectionSeq === 0) return;
+    const resolved = resolveInitialDevice(defaultDevice).device;
+    const nextDevice =
+      defaultBrand && resolved
+        ? `${defaultBrand} ${resolved}`
+        : resolved || defaultBrand || "";
+    setDevice(nextDevice);
+    setProblem(defaultSymptom || "");
+    setErrors({});
+  }, [defaultDevice, defaultSymptom, defaultBrand, selectionSeq]);
 
   useEffect(() => {
     if (status === "success" && successRef.current) {
@@ -434,413 +193,263 @@ export default function RepairForm({
     }
   }, [status]);
 
-  useEffect(() => {
-    if (isFirstSyncRef.current) {
-      isFirstSyncRef.current = false;
-      return;
-    }
-    if (hasSentWhatsApp) {
-      clearRepairDraft();
-      return;
-    }
-    if (hasMeaningfulDraftContent(values, 1, [])) {
-      saveRepairDraft({
-        step: 1,
-        values,
-        selectedSymptoms: [],
-        verifiedLocation,
-        gpsStatus,
-      });
-    } else {
-      clearRepairDraft();
-    }
-  }, [values, verifiedLocation, gpsStatus, hasSentWhatsApp]);
+  function clearFieldError(field: keyof SimpleFormErrors) {
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  }
 
-  useEffect(() => {
-    if (prevDefaultsRef.current.defaultDevice === defaultDevice) return;
-    prevDefaultsRef.current.defaultDevice = defaultDevice;
-    if (defaultDevice) {
-      const resolved = resolveInitialDevice(defaultDevice);
-      setValues((prev) => ({
-        ...prev,
-        device: resolved.device || "Waschmaschine",
-        customDevice: resolved.custom,
-      }));
-      setStatus("idle");
-    }
-  }, [defaultDevice]);
+  // Smooth mouse-drag & wheel horizontal scrolling for single-row chip strips
+  function handleSliderMouseDown(
+    e: React.MouseEvent<HTMLDivElement>,
+    sliderEl: HTMLDivElement | null
+  ) {
+    if (!sliderEl) return;
+    dragStateRef.current = {
+      isDown: true,
+      startX: e.pageX - sliderEl.offsetLeft,
+      scrollLeft: sliderEl.scrollLeft,
+      moved: false,
+    };
+  }
 
-  useEffect(() => {
-    if (prevDefaultsRef.current.defaultSymptom === defaultSymptom) return;
-    const previousSymptom = prevDefaultsRef.current.defaultSymptom;
-    prevDefaultsRef.current.defaultSymptom = defaultSymptom;
-    if (defaultSymptom) {
-      const inferred = inferRequestTypeFromSymptom(defaultSymptom);
-      if (inferred) {
-        setRequestType(inferred);
-      }
-      setValues((prev) => ({ ...prev, problem: defaultSymptom }));
-      setStatus("idle");
-    } else if (previousSymptom) {
-      setValues((prev) =>
-        prev.problem === previousSymptom ? { ...prev, problem: "" } : prev
+  function handleSliderMouseMove(
+    e: React.MouseEvent<HTMLDivElement>,
+    sliderEl: HTMLDivElement | null
+  ) {
+    if (!dragStateRef.current.isDown || !sliderEl) return;
+    const x = e.pageX - sliderEl.offsetLeft;
+    const walk = x - dragStateRef.current.startX;
+    if (Math.abs(walk) > 4) {
+      dragStateRef.current.moved = true;
+      sliderEl.scrollLeft = dragStateRef.current.scrollLeft - walk;
+    }
+  }
+
+  function handleSliderMouseUp() {
+    dragStateRef.current.isDown = false;
+  }
+
+  function handleSliderWheel(
+    e: React.WheelEvent<HTMLDivElement>,
+    sliderEl: HTMLDivElement | null
+  ) {
+    if (!sliderEl) return;
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && sliderEl.scrollWidth > sliderEl.clientWidth) {
+      sliderEl.scrollLeft += e.deltaY;
+    }
+  }
+
+  async function detectGpsLocation() {
+    if (gpsStatus === "locating") return;
+    triggerHapticFeedback(25);
+    setIsLocationExpanded(true);
+
+    if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
+      setGpsStatus("error");
+      setGpsNotice(
+        "GPS wird vom Browser nicht unterstützt – Sie können Ihren Pin direkt auf der Karte setzen oder den Ort antippen."
       );
-    }
-  }, [defaultSymptom]);
-
-  useEffect(() => {
-    if (prevDefaultsRef.current.defaultBrand === defaultBrand) return;
-    prevDefaultsRef.current.defaultBrand = defaultBrand;
-    if (defaultBrand) {
-      setValues((prev) => ({ ...prev, brand: defaultBrand }));
-      setShowOptionalFields(true);
-      setStatus("idle");
-    }
-  }, [defaultBrand]);
-
-  useEffect(() => {
-    if (
-      prevDefaultsRef.current.defaultRequestType === defaultRequestType &&
-      prevDefaultsRef.current.selectionSeq === selectionSeq
-    ) {
       return;
     }
-    prevDefaultsRef.current.defaultRequestType = defaultRequestType;
-    prevDefaultsRef.current.selectionSeq = selectionSeq;
-    setRequestType(defaultRequestType);
-    setStatus("idle");
-  }, [defaultRequestType, selectionSeq]);
 
-  const id = (k: string) => `${uid}-${k}`;
-  const activeType = REQUEST_TYPES.find((t) => t.id === requestType) || REQUEST_TYPES[0];
-  const isSubmitting = status === "loading" || status === "completing";
-
-  const realtimeErrors = useMemo(() => validateRepairValuesRealtime(values), [values]);
-  const isCustomDeviceRequired =
-    values.device === "Sonstiges" || values.device.includes("Anderes");
-  const isDeviceReady = !realtimeErrors.device && !realtimeErrors.customDevice;
-  const isProblemReady = !realtimeErrors.problem;
-  const isZipReady = !realtimeErrors.zip;
-  const isPhoneEntered = values.phone.trim().length > 0;
-  const isPhoneValid = isPhoneEntered && !realtimeErrors.phone;
-  const isReadyForWhatsApp = Object.keys(realtimeErrors).length === 0;
-
-  const liveWhatsAppPayload = useMemo(() => {
-    if (!isReadyForWhatsApp) return null;
-    const cleanProblemBase = values.problem.trim();
-    const formattedProblem = cleanProblemBase.startsWith("[")
-      ? cleanProblemBase
-      : `${activeType.tagPrefix} ${cleanProblemBase}`;
-
-    const built = createHannachiWhatsAppPayload(
-      toWhatsAppInput({
-        ...values,
-        inquiryMode: "repair",
-        visitType: "home_visit",
-        device: values.device || "Waschmaschine",
-        customDevice: isCustomDeviceRequired ? values.customDevice?.trim() || "" : "",
-        brand: values.brand.trim(),
-        model: "",
-        problem: formattedProblem,
-        zip: values.zip.trim(),
-        streetAddress: values.streetAddress?.trim() || "",
-        name: values.name.trim() || "Interessent (Osnabrück)",
-        phone: values.phone.trim(),
-        preferredChannel: "whatsapp",
-      })
-    );
-
-    return built.valid ? built : null;
-  }, [isReadyForWhatsApp, values, activeType.tagPrefix, isCustomDeviceRequired]);
-
-  const set = <K extends keyof RepairValues>(k: K, val: RepairValues[K]) => {
-    const nextValues = { ...values, [k]: val };
-    setValues(nextValues);
-
-    const nextRealtime = validateRepairValuesRealtime(nextValues);
-
-    setErrors((prev) => {
-      const updated = { ...prev };
-      const isPhoneBadChars =
-        k === "phone" && typeof val === "string" && !PHONE_ALLOWED_REGEX.test(val.trim());
-
-      if (touched[k] || prev[k] || !nextRealtime[k] || isPhoneBadChars) {
-        updated[k] = nextRealtime[k];
-      }
-
-      if (k === "device" && val !== "Sonstiges") {
-        updated.customDevice = undefined;
-      } else if (
-        k === "customDevice" &&
-        (touched.customDevice || prev.customDevice || !nextRealtime.customDevice)
-      ) {
-        updated.customDevice = nextRealtime.customDevice;
-      }
-
-      if (toastErrors) {
-        setToastErrors(toToastErrors(updated));
-      }
-
-      return updated;
-    });
-  };
-
-  const handleBlur = <K extends keyof RepairValues>(k: K) => {
-    setTouched((prev) => ({ ...prev, [k]: true }));
-    const nextRealtime = validateRepairValuesRealtime(values);
-    setErrors((prev) => {
-      const updated = { ...prev, [k]: nextRealtime[k] };
-      if (toastErrors) {
-        setToastErrors(toToastErrors(updated));
-      }
-      return updated;
-    });
-  };
-
-  const focusField = (field: keyof RepairValues | WhatsAppValidationField) => {
-    const targetName = field === "symptom" ? "problem" : field;
-    if (
-      targetName === "brand" ||
-      targetName === "name" ||
-      targetName === "streetAddress"
-    ) {
-      setShowOptionalFields(true);
-    }
-    window.setTimeout(() => {
-      const el = formRef.current?.querySelector<HTMLElement>(`[data-field="${targetName}"]`);
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
-        el.focus({ preventScroll: true });
-      }
-    }, 60);
-  };
-
-  function toggleHint(hint: string) {
-    triggerHapticFeedback(30);
-    setTouched((prev) => ({ ...prev, problem: true }));
-    const parts = values.problem
-      .split(";")
-      .map((s) => s.trim())
-      .filter(Boolean);
-    const exists = parts.some((p) => p.toLowerCase() === hint.toLowerCase());
-    if (exists) {
-      const next = parts.filter((p) => p.toLowerCase() !== hint.toLowerCase()).join("; ");
-      set("problem", next);
-      return;
-    }
-    set("problem", [...parts, hint].join("; "));
-  }
-
-  function handleConfirmMapPin(verified: VerifiedLocationInfo) {
-    setVerifiedLocation(verified);
-    setGpsStatus("shared");
-    if (verified.streetAddress) {
-      setShowOptionalFields(true);
-    }
-    setValues((prev) => ({
-      ...prev,
-      visitType: "home_visit",
-      mapsLocationUrl: verified.mapsUrl,
-      zip: verified.zipAndCity || prev.zip || "49082 Osnabrück",
-      streetAddress: verified.streetAddress || prev.streetAddress || "",
-      locationVerified: true,
-      coordinates: {
-        lat: verified.lat,
-        lng: verified.lng,
-        accuracy: verified.accuracy,
-      },
-    }));
-    setErrors((prev) => ({ ...prev, zip: undefined }));
-    setIsMapModalOpen(false);
-  }
-
-  async function shareGpsLocation() {
-    triggerHapticFeedback(40);
     setGpsStatus("locating");
-
-    const applyFallback = () => {
-      const fallback = resolveVerifiedFallbackLocation(
-        values.zip || "49082 Osnabrück",
-        values.streetAddress
-      );
-      setVerifiedLocation(fallback);
-      setGpsStatus("fallback");
-      setValues((prev) => ({
-        ...prev,
-        mapsLocationUrl: fallback.mapsUrl,
-        zip: prev.zip.trim() ? prev.zip : fallback.zipAndCity,
-        streetAddress: prev.streetAddress?.trim()
-          ? prev.streetAddress
-          : fallback.streetAddress,
-        locationVerified: true,
-        coordinates: {
-          lat: fallback.lat,
-          lng: fallback.lng,
-          accuracy: fallback.accuracy,
-        },
-      }));
-      setErrors((prev) => ({ ...prev, zip: undefined }));
-    };
-
-    const result = await getBrowserPositionWithFallback();
-    if (!result.ok) {
-      applyFallback();
-      return;
-    }
+    setGpsNotice(null);
 
     try {
-      const info = await reverseGeocodePosition(
-        result.lat,
-        result.lng,
-        result.accuracy
-      );
-      setVerifiedLocation(info);
-      setGpsStatus("shared");
-      if (info.streetAddress) {
-        setShowOptionalFields(true);
-      }
-      setValues((prev) => ({
-        ...prev,
-        mapsLocationUrl: info.mapsUrl,
-        zip: info.zipAndCity || prev.zip || "49082 Osnabrück",
-        streetAddress: info.streetAddress || prev.streetAddress || "",
-        locationVerified: true,
-        coordinates: {
-          lat: info.lat,
-          lng: info.lng,
-          accuracy: info.accuracy,
-        },
-      }));
-      setErrors((prev) => ({ ...prev, zip: undefined }));
-    } catch {
-      applyFallback();
-    }
-  }
-
-  function launchWhatsAppAutomatically(url: string) {
-    if (!url || typeof document === "undefined") return;
-    try {
-      const link = document.createElement("a");
-      link.href = url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.style.display = "none";
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } catch {
-      // Fallback handled by the primary button on the confirmation screen
-    }
-  }
-
-  async function onSubmit(ev: React.FormEvent) {
-    ev.preventDefault();
-    if (isSubmitting) return;
-
-    const cleanDevice = values.device.trim() || "Waschmaschine";
-    const cleanCustomDevice =
-      cleanDevice === "Sonstiges" || cleanDevice.includes("Anderes")
-        ? values.customDevice?.trim() || ""
-        : "";
-    const cleanProblemBase = values.problem.trim();
-    const formattedProblem = cleanProblemBase.startsWith("[")
-      ? cleanProblemBase
-      : `${activeType.tagPrefix} ${cleanProblemBase}`;
-
-    const submissionPayload: RepairValues = {
-      ...values,
-      inquiryMode: "repair",
-      visitType: "home_visit",
-      device: cleanDevice,
-      customDevice: cleanCustomDevice,
-      brand: values.brand.trim(),
-      model: "",
-      problem: cleanProblemBase.length >= 3 ? formattedProblem : cleanProblemBase,
-      zip: values.zip.trim(),
-      streetAddress: values.streetAddress?.trim() || "",
-      name: values.name.trim() || "Interessent (Osnabrück)",
-      phone: values.phone.trim(),
-      preferredChannel: "whatsapp",
-    };
-
-    const validationErrors: RepairErrors = {
-      ...validate(submissionPayload),
-      ...validateRepairValuesRealtime(values),
-    };
-
-    if (Object.keys(validationErrors).length > 0) {
-      setTouched({
-        device: true,
-        customDevice: isCustomDeviceRequired,
-        problem: true,
-        zip: true,
-        phone: true,
+      const pos = await new Promise<GeolocationPosition>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: true,
+          timeout: 8000,
+          maximumAge: 60000,
+        });
       });
-      setErrors(validationErrors);
-      setToastErrors(toToastErrors(validationErrors));
-      const firstKey = Object.keys(validationErrors)[0] as keyof RepairValues | undefined;
-      if (firstKey) {
-        focusField(firstKey);
-      }
+
+      const info = await reverseGeocodePosition(
+        pos.coords.latitude,
+        pos.coords.longitude,
+        pos.coords.accuracy
+      );
+
+      const resolvedText =
+        info.formattedAddress ||
+        [info.streetAddress, info.zipAndCity].filter(Boolean).join(", ") ||
+        info.zipAndCity;
+
+      setVerifiedLocation(info);
+      setLocationText(resolvedText);
+      setGpsStatus("shared");
+      setGpsNotice(null);
+      hapticSuccess();
+    } catch {
+      setGpsStatus("error");
+      setGpsNotice(
+        "GPS-Zugriff im Browser blockiert – setzen Sie Ihren Pin direkt auf der Karte oder wählen Sie Ihren Ort."
+      );
+    }
+  }
+
+  function handleOpenPinModal() {
+    triggerHapticFeedback(30);
+    setIsLocationExpanded(true);
+    setIsPinModalOpen(true);
+  }
+
+  function handleConfirmMapPin(pinnedLocation: VerifiedLocationInfo) {
+    const formatted =
+      pinnedLocation.formattedAddress ||
+      [pinnedLocation.streetAddress, pinnedLocation.zipAndCity].filter(Boolean).join(", ") ||
+      pinnedLocation.zipAndCity;
+    setVerifiedLocation(pinnedLocation);
+    setLocationText(formatted);
+    setGpsStatus("map-pin");
+    setGpsNotice(null);
+    setIsLocationExpanded(true);
+    setIsPinModalOpen(false);
+    hapticSuccess();
+  }
+
+  function handleSelectAreaChip(areaValue: string) {
+    if (dragStateRef.current.moved) {
+      dragStateRef.current.moved = false;
       return;
     }
+    triggerHapticFeedback(20);
+    const fallbackLoc = resolveVerifiedFallbackLocation(areaValue);
+    setVerifiedLocation(fallbackLoc);
+    setLocationText(areaValue);
+    setGpsStatus("region");
+    setGpsNotice(null);
+  }
 
+  function handleRemoveAndCloseLocation() {
+    triggerHapticFeedback(20);
+    setLocationText("");
+    setVerifiedLocation(null);
+    setGpsStatus("idle");
+    setGpsNotice(null);
+    setIsLocationExpanded(false);
+  }
+
+  function validateForm(): SimpleFormErrors {
+    const next: SimpleFormErrors = {};
+    if (firstName.trim().length < 2) {
+      next.firstName = "Bitte Vorname eingeben.";
+    }
+    if (lastName.trim().length < 2) {
+      next.lastName = "Bitte Nachname eingeben.";
+    }
+    if (device.trim().length < 2) {
+      next.device = "Bitte Gerät angeben (z. B. Waschmaschine).";
+    }
+    if (problem.trim().length < 3) {
+      next.problem = "Bitte das Problem kurz beschreiben.";
+    }
+    if (!EMAIL_REGEX.test(email.trim())) {
+      next.email = "Bitte eine gültige E-Mail-Adresse eingeben.";
+    }
     if (!privacyAccepted) {
-      setPrivacyError(
-        "Bitte bestätigen Sie kurz den Datenschutzhinweis vor dem Absenden."
-      );
-      window.setTimeout(() => {
+      next.privacy = "Bitte kurz den Datenschutz bestätigen.";
+    }
+    return next;
+  }
+
+  async function handleSubmit(ev: React.FormEvent) {
+    ev.preventDefault();
+    if (status === "submitting") return;
+
+    const validationErrors = validateForm();
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      const firstKey = Object.keys(validationErrors)[0];
+      if (firstKey) {
         const el = formRef.current?.querySelector<HTMLElement>(
-          '[data-field="privacy"]'
+          `[data-field="${firstKey}"]`
         );
         el?.scrollIntoView({ behavior: "smooth", block: "center" });
         el?.focus({ preventScroll: true });
-      }, 60);
+      }
       return;
     }
 
-    setPrivacyError(null);
     setErrors({});
-    setToastErrors(null);
     setSubmitErrorMsg(null);
+
+    const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
+    const cleanLocation = locationText.trim();
+    const hasLocation =
+      isLocationExpanded && (cleanLocation.length >= 2 || verifiedLocation !== null);
+
+    const resolvedLoc =
+      hasLocation && !verifiedLocation && cleanLocation.length >= 3
+        ? resolveVerifiedFallbackLocation(cleanLocation)
+        : verifiedLocation;
+
+    const submissionPayload: RepairValues = {
+      ...emptyValues,
+      inquiryMode: defaultMode,
+      visitType: hasLocation ? "home_visit" : "workshop",
+      device: device.trim(),
+      customDevice: "",
+      brand: "",
+      model: "",
+      problem: problem.trim(),
+      urgency: "normal",
+      callbackTime: "Jederzeit erreichbar",
+      zip: hasLocation
+        ? resolvedLoc?.zipAndCity || cleanLocation || "49082 Osnabrück"
+        : "",
+      streetAddress: hasLocation
+        ? cleanLocation && cleanLocation !== (resolvedLoc?.zipAndCity || "")
+          ? cleanLocation
+          : resolvedLoc?.streetAddress || ""
+        : "",
+      mapsLocationUrl: hasLocation ? resolvedLoc?.mapsUrl || "" : "",
+      locationVerified: hasLocation ? Boolean(verifiedLocation) : false,
+      coordinates:
+        hasLocation && resolvedLoc
+          ? {
+              lat: resolvedLoc.lat,
+              lng: resolvedLoc.lng,
+              accuracy: resolvedLoc.accuracy,
+            }
+          : null,
+      name: fullName,
+      phone: "",
+      email: email.trim(),
+      preferredChannel: "whatsapp",
+    };
 
     const immediateHandoff = prepareImmediateWhatsAppHandoff(submissionPayload);
     if (!immediateHandoff.whatsappUrl) {
-      setSubmitErrorMsg(
-        "Bitte prüfen Sie Gerät, Anliegen, Ort & Telefonnummer."
-      );
+      setSubmitErrorMsg("Bitte prüfen Sie Ihre Angaben kurz und versuchen Sie es erneut.");
       setStatus("error");
       return;
     }
 
+    // Launch WhatsApp synchronously inside the submit gesture so mobile/desktop browsers allow it
     hapticSuccess();
-    launchWhatsAppAutomatically(immediateHandoff.whatsappUrl);
+    launchWhatsAppDirectly(immediateHandoff.whatsappUrl);
 
-    setReferenceId(immediateHandoff.referenceId);
     setWhatsappUrl(immediateHandoff.whatsappUrl);
-    setSharedMapsUrl(immediateHandoff.mapsLocationUrl);
     setMessageText(immediateHandoff.messageText);
-    setHasSentWhatsApp(true);
     clearRepairDraft();
-    setConfettiBurstCount((c) => c + 1);
     setStatus("success");
 
-    try {
-      const res = await submitRepairRequest(
-        submissionPayload,
-        honeypot,
-        immediateHandoff.referenceId
-      );
-      setReferenceId(res.referenceId);
-      setWhatsappUrl(res.whatsappUrl);
-      setSharedMapsUrl(res.mapsLocationUrl);
-      setMessageText(res.messageText);
-    } catch {
-      // WhatsApp was already opened with the complete message; keep success state active
-    }
+    // Persist inquiry in the background without blocking WhatsApp launch
+    void submitRepairRequest(
+      submissionPayload,
+      honeypot,
+      immediateHandoff.referenceId
+    ).catch(() => {
+      // WhatsApp was already opened with the full plain-text message
+    });
   }
 
-  async function copyMessage() {
+  async function handleCopyMessage() {
     if (!messageText) return;
     let didCopy = false;
     try {
@@ -851,198 +460,139 @@ export default function RepairForm({
     } catch {
       didCopy = false;
     }
-
-    if (!didCopy && typeof document !== "undefined") {
-      try {
-        const ta = document.createElement("textarea");
-        ta.value = messageText;
-        ta.setAttribute("readonly", "");
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        didCopy = document.execCommand("copy");
-        document.body.removeChild(ta);
-      } catch {
-        didCopy = false;
-      }
-    }
-
     if (didCopy) {
       setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+      window.setTimeout(() => setCopied(false), 2200);
     }
   }
 
-  function resetForm() {
-    setValues({
-      ...emptyValues,
-      inquiryMode: "repair",
-      visitType: "home_visit",
-      device: initial.device || "Waschmaschine",
-      customDevice: initial.custom,
-      brand: defaultBrand || "",
-      zip: "49082 Osnabrück",
-    });
-    setErrors({});
-    setTouched({});
-    setToastErrors(null);
-    setStatus("idle");
-    setReferenceId("");
-    setWhatsappUrl("");
-    setSharedMapsUrl("");
-    setMessageText("");
-    setHasSentWhatsApp(false);
-    setServiceDoneRated(false);
+  function handleReset() {
+    setFirstName("");
+    setLastName("");
+    setDevice("");
+    setProblem("");
+    setEmail("");
+    setIsLocationExpanded(false);
+    setIsPinModalOpen(false);
+    setLocationText("");
+    setVerifiedLocation(null);
+    setGpsStatus("idle");
+    setGpsNotice(null);
     setPrivacyAccepted(false);
-    setPrivacyError(null);
-    clearRepairDraft();
+    setErrors({});
+    setSubmitErrorMsg(null);
+    setWhatsappUrl("");
+    setMessageText("");
+    setCopied(false);
+    setStatus("idle");
   }
-
-  const optionalSummaryParts = [
-    values.brand.trim() && `Marke: ${values.brand.trim()}`,
-    values.name.trim() && values.name.trim(),
-    values.streetAddress?.trim() && values.streetAddress.trim(),
-    values.urgency === "express"
-      ? "Dringend"
-      : values.urgency === "notfall"
-      ? "Sehr dringend"
-      : "",
-  ].filter(Boolean);
-
-  const whatsappWebUrl = messageText ? buildWhatsAppWebUrl(messageText) : "";
 
   if (status === "success") {
     return (
       <div
         ref={successRef}
-        className="relative w-full max-w-full overflow-hidden rounded-2xl border border-emerald-500/35 bg-white dark:bg-slate-900 p-4 sm:p-7 shadow-lg"
+        className="w-full max-w-full rounded-2xl border border-emerald-500/30 bg-white dark:bg-slate-900 p-5 sm:p-7 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-5"
       >
-        <CelebrationConfetti triggerKey={confettiBurstCount} />
-        <div className="relative z-10 space-y-4 sm:space-y-5">
-          <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-              <CheckCircle2 size={24} />
-            </div>
-            <div className="min-w-0">
-              <span className="font-mono text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                Bereit · #{referenceId}
-              </span>
-              <h3 className="mt-0.5 text-base sm:text-xl font-extrabold text-primary dark:text-white">
-                In WhatsApp auf „Senden“ tippen
-              </h3>
-              <p className="mt-1 text-xs sm:text-sm text-ink-muted">
-                App nicht geöffnet? Direkt über die Buttons starten oder Text kopieren.
-              </p>
-            </div>
+        <div className="flex items-start gap-3.5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+            <CheckCircle2 size={22} aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <h3 className="text-lg sm:text-xl font-bold text-primary dark:text-white">
+              <span translate="no" className="notranslate">WhatsApp</span> wird geöffnet
+            </h3>
+            <p className="mt-1 text-xs sm:text-sm text-ink-muted leading-relaxed">
+              Vielen Dank, {firstName.trim()}! Falls sich{" "}
+              <span translate="no" className="notranslate">WhatsApp</span> nicht automatisch
+              geöffnet hat, tippen Sie einfach auf den Button unten.
+            </p>
           </div>
+        </div>
 
-          <div className="flex flex-col sm:flex-row flex-wrap gap-2">
-            {whatsappUrl && (
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => {
-                  triggerHapticFeedback(50);
-                  setHasSentWhatsApp(true);
-                  clearRepairDraft();
-                }}
-                className="flex-1 min-w-[200px] inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] px-4 sm:px-5 py-3 text-xs sm:text-sm font-extrabold text-white text-center shadow-md transition-all"
-              >
-                <MessageCircle size={18} className="shrink-0" />
-                <span>WhatsApp öffnen</span>
-                <ArrowRight size={15} className="shrink-0" />
-              </a>
-            )}
-            {whatsappWebUrl && (
-              <a
-                href={whatsappWebUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => triggerHapticFeedback(35)}
-                className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 active:scale-[0.98] transition-all shrink-0"
-              >
-                <MessageCircle size={15} className="shrink-0" />
-                <span>WhatsApp Web</span>
-              </a>
-            )}
-            <button
-              type="button"
-              onClick={copyMessage}
-              className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border border-primary/15 dark:border-white/15 bg-surface dark:bg-slate-800 px-4 py-3 text-xs font-bold text-primary dark:text-slate-100 hover:border-accent active:scale-[0.98] transition-all cursor-pointer shrink-0"
-            >
-              {copied ? (
-                <>
-                  <Check size={15} className="text-emerald-500" />
-                  <span>Kopiert</span>
-                </>
-              ) : (
-                <>
-                  <Copy size={15} />
-                  <span>Kopieren</span>
-                </>
-              )}
-            </button>
-          </div>
-
-          <div className="rounded-xl border border-primary/10 dark:border-white/10 bg-surface dark:bg-slate-950 p-3 text-xs text-ink-muted whitespace-pre-wrap break-words font-sans leading-relaxed max-h-40 sm:max-h-48 overflow-y-auto">
+        {messageText && (
+          <pre className="whitespace-pre-wrap break-words rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-slate-950 p-3.5 font-sans text-xs sm:text-sm leading-relaxed text-primary dark:text-slate-200">
             {messageText}
-          </div>
+          </pre>
+        )}
 
-          {sharedMapsUrl && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/10 dark:border-white/10 bg-surface dark:bg-slate-800/50 px-3 sm:px-3.5 py-2 text-xs">
-              <span className="inline-flex items-center gap-1.5 text-ink-muted min-w-0">
-                <MapPin size={14} className="text-accent shrink-0" />
-                <span className="truncate">{values.zip}</span>
-              </span>
-              <a
-                href={sharedMapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[40px] items-center font-bold text-accent hover:underline shrink-0"
-              >
-                Google Maps →
-              </a>
-            </div>
-          )}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <a
+            href={whatsappUrl || business.whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => triggerHapticFeedback(40)}
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-4 py-3 text-sm font-semibold text-white shadow-xs transition-colors"
+          >
+            <MessageCircle size={17} className="shrink-0" aria-hidden="true" />
+            <span>
+              <span translate="no" className="notranslate">WhatsApp</span> öffnen
+            </span>
+          </a>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-primary/10 dark:border-white/10 text-xs">
-            <a
-              href={business.mapsWriteReviewUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setServiceDoneRated(true)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-amber-600 dark:text-amber-400 hover:underline"
-            >
-              <Star size={14} />
-              <span>
-                {serviceDoneRated ? "Danke!" : "Auf Google bewerten"}
+          <button
+            type="button"
+            onClick={() => void handleCopyMessage()}
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-primary/15 dark:border-white/15 bg-surface dark:bg-slate-800 px-4 py-3 text-sm font-bold text-primary dark:text-slate-100 hover:border-accent transition-colors cursor-pointer"
+          >
+            {copied ? (
+              <span key="rf-copied" className="inline-flex items-center gap-1.5">
+                <Check size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                <span>Kopiert</span>
               </span>
-            </a>
-            <button
-              type="button"
-              onClick={resetForm}
-              className="inline-flex min-h-[44px] items-center font-bold text-accent hover:underline cursor-pointer"
-            >
-              Neue Anfrage →
-            </button>
-          </div>
+            ) : (
+              <span key="rf-copy" className="inline-flex items-center gap-1.5">
+                <Copy size={16} className="shrink-0" aria-hidden="true" />
+                <span>Text kopieren</span>
+              </span>
+            )}
+          </button>
+        </div>
+
+        <div className="pt-2 border-t border-primary/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <a
+            href={business.phoneHref}
+            onClick={() => triggerHapticFeedback(35)}
+            className="inline-flex min-h-[44px] items-center gap-1.5 font-bold text-primary dark:text-slate-200 hover:text-accent transition-colors"
+          >
+            <Phone size={14} className="text-accent shrink-0" aria-hidden="true" />
+            <span>
+              Lieber anrufen:{" "}
+              <span dir="ltr" translate="no" className="notranslate tabular-nums">
+                {business.phoneDisplay}
+              </span>
+            </span>
+          </a>
+
+          <button
+            type="button"
+            onClick={handleReset}
+            className="inline-flex min-h-[44px] items-center gap-1.5 font-bold text-accent hover:underline cursor-pointer"
+          >
+            <span>Neue Anfrage schreiben</span>
+            <ArrowRight size={14} aria-hidden="true" />
+          </button>
         </div>
       </div>
     );
   }
 
+  const isSubmitting = status === "submitting";
+  const previewLat = verifiedLocation?.lat ?? 52.2668;
+  const previewLng = verifiedLocation?.lng ?? 8.0498;
+  const previewZoom = verifiedLocation ? 15 : 6;
+  const mapPreviewEmbedUrl = `https://maps.google.com/maps?q=${previewLat},${previewLng}&z=${previewZoom}&hl=de&output=embed`;
+
   return (
     <>
       <form
         ref={formRef}
-        onSubmit={onSubmit}
+        onSubmit={handleSubmit}
         noValidate
-        className={`w-full max-w-full overflow-hidden rounded-2xl border border-primary/12 dark:border-white/12 bg-surface dark:bg-slate-950 text-primary dark:text-slate-100 shadow-sm ${
-          compact ? "p-3.5 sm:p-5" : "p-4 sm:p-6 lg:p-7"
+        className={`relative overflow-hidden w-full max-w-full rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 text-primary dark:text-slate-100 shadow-[0_1px_3px_rgba(15,23,42,0.04)] ${
+          compact ? "p-4 sm:p-5" : "p-5 sm:p-7"
         }`}
       >
+        {/* Honeypot field */}
         <input
           type="text"
           tabIndex={-1}
@@ -1053,612 +603,510 @@ export default function RepairForm({
           className="hidden"
         />
 
-        <fieldset
-          disabled={isSubmitting}
-          className="min-w-0 w-full max-w-full space-y-4 sm:space-y-5"
-        >
-          {/* STEP 1: Gerät & Anliegen */}
-          <div className="min-w-0 space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs sm:text-sm font-extrabold text-primary dark:text-white">
-                1. Gerät &amp; Anliegen wählen
-              </span>
-              <div
-                role="group"
-                aria-label="Art der Anfrage"
-                className="grid grid-cols-3 w-full sm:w-auto rounded-xl bg-white dark:bg-slate-900 p-1 border border-primary/10 dark:border-white/10 gap-1"
+        <fieldset disabled={isSubmitting} className="space-y-4">
+          {/* 1. Vorname & Nachname */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label
+                htmlFor={id("firstName")}
+                className="block text-xs sm:text-sm font-semibold text-primary dark:text-slate-100 mb-1.5"
               >
-                {REQUEST_TYPES.map((option) => {
-                  const Icon = option.icon;
-                  const active = requestType === option.id;
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      onClick={() => {
-                        hapticTap();
-                        setRequestType(option.id);
-                      }}
-                      aria-pressed={active}
-                      className={`relative inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] sm:text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                        active
-                          ? "text-white"
-                          : "text-ink-muted hover:text-primary dark:hover:text-white"
-                      }`}
-                    >
-                      {active && (
-                        <motion.span
-                          layoutId={`${uid}-request-type-pill`}
-                          transition={
-                            prefersReducedMotion
-                              ? { duration: 0.1 }
-                              : { type: "spring", stiffness: 460, damping: 32 }
-                          }
-                          aria-hidden="true"
-                          className="absolute inset-0 rounded-lg bg-accent shadow-xs"
-                        />
-                      )}
-                      <Icon size={13} aria-hidden="true" className="relative z-10 shrink-0" />
-                      <span className="relative z-10 truncate">{option.shortLabel}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div
-              data-field="device"
-              tabIndex={-1}
-              className="grid grid-cols-6 sm:grid-cols-5 gap-1.5 sm:gap-2"
-            >
-              {CORE_DEVICES.map((d, idx) => {
-                const isSelected = values.device === d.value;
-                return (
-                  <motion.button
-                    key={d.value}
-                    whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
-                    transition={{ type: "spring", stiffness: 520, damping: 25 }}
-                    type="button"
-                    onClick={() => {
-                      hapticTap();
-                      set("device", d.value);
-                    }}
-                    aria-pressed={isSelected}
-                    className={`${
-                      idx < 3 ? "col-span-2 sm:col-span-1" : "col-span-3 sm:col-span-1"
-                    } flex min-h-[60px] sm:min-h-[64px] w-full min-w-0 flex-col items-center justify-center text-center gap-1 rounded-xl border px-1.5 py-2 text-[11px] font-bold transition-all cursor-pointer ${
-                      isSelected
-                        ? "border-accent bg-accent text-white shadow-sm shadow-accent/20"
-                        : "border-primary/10 dark:border-white/10 bg-white dark:bg-slate-900 text-primary dark:text-slate-200 hover:border-accent/50"
-                    }`}
-                  >
-                    <span
-                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
-                        isSelected ? "bg-white/20 text-white" : d.badgeClass
-                      }`}
-                    >
-                      <ApplianceLogo device={d.value} size={18} />
-                    </span>
-                    <span className="w-full truncate tracking-[-0.01em]">{d.label}</span>
-                  </motion.button>
-                );
-              })}
-            </div>
-
-            <AnimatePresence>
-              {isCustomDeviceRequired && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="overflow-hidden"
-                >
-                  <div className="pt-0.5">
-                    <div className="relative">
-                      <input
-                        data-field="customDevice"
-                        type="text"
-                        enterKeyHint="next"
-                        aria-invalid={Boolean(errors.customDevice)}
-                        value={values.customDevice || ""}
-                        onChange={(e) => set("customDevice", e.target.value)}
-                        onBlur={() => handleBlur("customDevice")}
-                        placeholder="Welches Gerät? * (z. B. Trockner, Kaffeevollautomat)"
-                        className={`w-full min-h-[44px] rounded-xl border bg-white dark:bg-slate-900 px-3.5 pr-9 py-2 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:outline-none transition-colors ${
-                          errors.customDevice
-                            ? "border-red-500 focus:border-red-500"
-                            : !realtimeErrors.customDevice
-                            ? "border-emerald-500/60 focus:border-emerald-500"
-                            : "border-primary/15 dark:border-white/15 focus:border-accent"
-                        }`}
-                      />
-                      {!realtimeErrors.customDevice && (
-                        <CheckCircle2
-                          size={16}
-                          aria-hidden="true"
-                          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500"
-                        />
-                      )}
-                    </div>
-                    {errors.customDevice && (
-                      <p
-                        role="alert"
-                        className="mt-1 flex items-center gap-1 text-xs font-semibold text-red-500"
-                      >
-                        <AlertCircle size={13} />
-                        <span>{errors.customDevice}</span>
-                      </p>
-                    )}
-                  </div>
-                </motion.div>
+                Vorname <span className="text-accent">*</span>
+              </label>
+              <input
+                id={id("firstName")}
+                data-field="firstName"
+                type="text"
+                autoComplete="given-name"
+                enterKeyHint="next"
+                aria-invalid={Boolean(errors.firstName)}
+                value={firstName}
+                onChange={(e) => {
+                  setFirstName(e.target.value);
+                  clearFieldError("firstName");
+                }}
+                placeholder="Ihr Vorname"
+                className={`w-full min-h-[46px] rounded-xl border bg-slate-50/75 dark:bg-slate-950 px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all ${
+                  errors.firstName
+                    ? "border-red-500 focus:border-red-500 focus:ring-red-500/15"
+                    : "border-slate-200 dark:border-white/12 focus:border-accent focus:ring-accent/15"
+                }`}
+              />
+              {errors.firstName && (
+                <p role="alert" className="mt-1 flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400">
+                  <AlertCircle size={13} aria-hidden="true" />
+                  <span>{errors.firstName}</span>
+                </p>
               )}
-            </AnimatePresence>
+            </div>
+
+            <div>
+              <label
+                htmlFor={id("lastName")}
+                className="block text-xs sm:text-sm font-semibold text-primary dark:text-slate-100 mb-1.5"
+              >
+                Nachname <span className="text-accent">*</span>
+              </label>
+              <input
+                id={id("lastName")}
+                data-field="lastName"
+                type="text"
+                autoComplete="family-name"
+                enterKeyHint="next"
+                aria-invalid={Boolean(errors.lastName)}
+                value={lastName}
+                onChange={(e) => {
+                  setLastName(e.target.value);
+                  clearFieldError("lastName");
+                }}
+                placeholder="Ihr Nachname"
+                className={`w-full min-h-[46px] rounded-xl border bg-slate-50/75 dark:bg-slate-950 px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all ${
+                  errors.lastName
+                    ? "border-red-500 focus:border-red-500 focus:ring-red-500/15"
+                    : "border-slate-200 dark:border-white/12 focus:border-accent focus:ring-accent/15"
+                }`}
+              />
+              {errors.lastName && (
+                <p role="alert" className="mt-1 flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400">
+                  <AlertCircle size={13} aria-hidden="true" />
+                  <span>{errors.lastName}</span>
+                </p>
+              )}
+            </div>
           </div>
 
-          {/* STEP 2: Problem (1-Tap Chips + Short Text) */}
-          <div className="min-w-0 pt-3 border-t border-primary/8 dark:border-white/8 space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <label
-                htmlFor={id("problem")}
-                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-primary dark:text-white"
-              >
-                <span>2. Was benötigen Sie? *</span>
-                {isProblemReady && (
-                  <CheckCircle2 size={14} className="text-emerald-500 shrink-0" />
-                )}
-              </label>
-              <span className="text-[11px] text-ink-muted">Antippen reicht</span>
-            </div>
-
-            <div className="flex flex-wrap gap-1.5">
-              {activeType.quickHints.map((hint) => {
-                const isSelected = values.problem
-                  .toLowerCase()
-                  .includes(hint.toLowerCase());
+          {/* 2. Gerät (Single-row horizontal sliding strip for quick device chips) */}
+          <div className="min-w-0">
+            <label
+              htmlFor={id("device")}
+              className="block text-xs sm:text-sm font-semibold text-primary dark:text-slate-100 mb-1.5"
+            >
+              Gerät <span className="text-accent">*</span>
+            </label>
+            <div
+              ref={deviceSliderRef}
+              role="group"
+              aria-label="Gerät schnell wählen"
+              onMouseDown={(e) => handleSliderMouseDown(e, deviceSliderRef.current)}
+              onMouseMove={(e) => handleSliderMouseMove(e, deviceSliderRef.current)}
+              onMouseUp={handleSliderMouseUp}
+              onMouseLeave={handleSliderMouseUp}
+              onWheel={(e) => handleSliderWheel(e, deviceSliderRef.current)}
+              className="mb-2 flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar snap-x snap-mandatory py-0.5 touch-pan-x select-none cursor-grab active:cursor-grabbing"
+            >
+              {QUICK_DEVICE_CHIPS.map((chip) => {
+                const isSelected = device.trim().toLowerCase() === chip.value.toLowerCase();
                 return (
-                  <motion.button
-                    key={hint}
+                  <button
+                    key={chip.value}
                     type="button"
-                    whileHover={prefersReducedMotion ? undefined : { y: -1 }}
-                    whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
-                    transition={{ type: "spring", stiffness: 520, damping: 28 }}
-                    onClick={() => toggleHint(hint)}
+                    onClick={() => {
+                      if (dragStateRef.current.moved) {
+                        dragStateRef.current.moved = false;
+                        return;
+                      }
+                      triggerHapticFeedback(20);
+                      setDevice(chip.value);
+                      clearFieldError("device");
+                    }}
                     aria-pressed={isSelected}
-                    className={`inline-flex min-h-[38px] max-w-full items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold text-left leading-snug transition-colors cursor-pointer ${
+                    className={`inline-flex min-h-[34px] shrink-0 whitespace-nowrap snap-start items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
                       isSelected
-                        ? "border-emerald-500/60 bg-emerald-500/12 text-emerald-800 dark:text-emerald-300"
-                        : "border-primary/10 dark:border-white/10 bg-white dark:bg-slate-900 text-ink-muted hover:border-accent/50 hover:text-primary dark:hover:text-white"
+                        ? "border-accent bg-accent/10 text-accent dark:border-sky-400/60 dark:bg-sky-500/15 dark:text-sky-200"
+                        : "border-slate-200 dark:border-white/12 bg-slate-50/80 dark:bg-slate-950/70 text-ink-muted hover:border-accent/40 hover:bg-white dark:hover:bg-slate-800 hover:text-primary dark:hover:text-white"
                     }`}
                   >
-                    {isSelected && (
-                      <Check size={12} strokeWidth={3} className="shrink-0" />
-                    )}
-                    <span>{hint}</span>
-                  </motion.button>
+                    {isSelected && <Check size={12} className="shrink-0" aria-hidden="true" />}
+                    <span>{chip.label}</span>
+                  </button>
                 );
               })}
             </div>
+            <input
+              id={id("device")}
+              data-field="device"
+              type="text"
+              list={id("device-list")}
+              enterKeyHint="next"
+              aria-invalid={Boolean(errors.device)}
+              value={device}
+              onChange={(e) => {
+                setDevice(e.target.value);
+                clearFieldError("device");
+              }}
+              placeholder="z. B. Bosch Waschmaschine, Miele Geschirrspüler, Kühlschrank"
+              className={`w-full min-h-[46px] rounded-xl border bg-slate-50/75 dark:bg-slate-950 px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all ${
+                errors.device
+                  ? "border-red-500 focus:border-red-500 focus:ring-red-500/15"
+                  : "border-slate-200 dark:border-white/12 focus:border-accent focus:ring-accent/15"
+              }`}
+            />
+            <datalist id={id("device-list")}>
+              {DEVICE_SUGGESTIONS.map((item) => (
+                <option key={item} value={item} />
+              ))}
+            </datalist>
+            {errors.device && (
+              <p role="alert" className="mt-1 flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400">
+                <AlertCircle size={13} aria-hidden="true" />
+                <span>{errors.device}</span>
+              </p>
+            )}
+          </div>
 
+          {/* 3. Problem */}
+          <div>
+            <label
+              htmlFor={id("problem")}
+              className="block text-xs sm:text-sm font-semibold text-primary dark:text-slate-100 mb-1.5"
+            >
+              Problem <span className="text-accent">*</span>
+            </label>
             <textarea
               id={id("problem")}
               data-field="problem"
-              rows={2}
+              rows={3}
               aria-invalid={Boolean(errors.problem)}
-              value={values.problem}
-              onChange={(e) => set("problem", e.target.value)}
-              onBlur={() => handleBlur("problem")}
-              placeholder={activeType.placeholder}
-              className={`w-full min-h-[60px] rounded-xl border bg-white dark:bg-slate-900 px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:outline-none transition-colors resize-y ${
+              value={problem}
+              onChange={(e) => {
+                setProblem(e.target.value);
+                clearFieldError("problem");
+              }}
+              placeholder="Kurz beschreiben: Problem, gesuchtes Ersatzteil (gerne mit E-Nr.) oder Gerätewunsch…"
+              className={`w-full min-h-[88px] rounded-xl border bg-slate-50/75 dark:bg-slate-950 px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all resize-y ${
                 errors.problem
-                  ? "border-red-500 focus:border-red-500"
-                  : isProblemReady
-                  ? "border-emerald-500/60 focus:border-emerald-500"
-                  : "border-primary/15 dark:border-white/15 focus:border-accent"
+                  ? "border-red-500 focus:border-red-500 focus:ring-red-500/15"
+                  : "border-slate-200 dark:border-white/12 focus:border-accent focus:ring-accent/15"
               }`}
             />
             {errors.problem && (
-              <p
-                role="alert"
-                className="flex items-center gap-1 text-xs font-semibold text-red-500"
-              >
-                <AlertCircle size={13} />
+              <p role="alert" className="mt-1 flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400">
+                <AlertCircle size={13} aria-hidden="true" />
                 <span>{errors.problem}</span>
               </p>
             )}
           </div>
 
-          {/* STEP 3: Ort & Kontakt */}
-          <div className="min-w-0 pt-3 border-t border-primary/8 dark:border-white/8 space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs sm:text-sm font-extrabold text-primary dark:text-white">
-                3. Ort &amp; Rückruf <span className="font-semibold text-ink-faint">(Telefon optional)</span>
-              </span>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={shareGpsLocation}
-                  className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-primary dark:text-slate-200 hover:border-accent transition-colors cursor-pointer"
-                >
-                  <Navigation size={12} className="text-accent shrink-0" />
-                  <span>{gpsStatus === "locating" ? "Suche…" : "GPS"}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    triggerHapticFeedback(35);
-                    setIsMapModalOpen(true);
-                  }}
-                  className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-primary dark:text-slate-200 hover:border-accent transition-colors cursor-pointer"
-                >
-                  <MapPin size={12} className="text-accent shrink-0" />
-                  <span>Karte</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              {/* Optional Input: Phone / Callback */}
-              <div className="min-w-0">
-                <label
-                  htmlFor={id("phone")}
-                  className="flex items-center justify-between gap-2 text-[11px] font-bold text-ink-muted mb-1"
-                >
-                  <span>Telefon (optional)</span>
-                  {isPhoneValid && (
-                    <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
-                      <CheckCircle2 size={12} />
-                      <span>OK</span>
-                    </span>
-                  )}
-                </label>
-                <div className="relative">
-                  <Phone
-                    size={15}
-                    className={`pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 transition-colors ${
-                      errors.phone
-                        ? "text-red-500"
-                        : isPhoneValid
-                        ? "text-emerald-500"
-                        : "text-ink-faint"
-                    }`}
-                  />
-                  <input
-                    id={id("phone")}
-                    data-field="phone"
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    enterKeyHint="done"
-                    aria-invalid={Boolean(errors.phone)}
-                    value={values.phone}
-                    onChange={(e) => set("phone", e.target.value)}
-                    onBlur={() => handleBlur("phone")}
-                    placeholder="Für Rückruf (z. B. 0170…)"
-                    className={`w-full min-h-[48px] rounded-xl border bg-white dark:bg-slate-900 pl-10 pr-9 py-2 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:outline-none transition-colors ${
-                      errors.phone
-                        ? "border-red-500 focus:border-red-500"
-                        : isPhoneValid
-                        ? "border-emerald-500/60 focus:border-emerald-500"
-                        : "border-primary/15 dark:border-white/15 focus:border-accent"
-                    }`}
-                  />
-                  {isPhoneValid && (
-                    <CheckCircle2
-                      size={16}
-                      aria-hidden="true"
-                      className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500"
-                    />
-                  )}
-                </div>
-                {errors.phone ? (
-                  <p
-                    role="alert"
-                    className="mt-1 flex items-center gap-1 text-xs font-semibold text-red-500"
-                  >
-                    <AlertCircle size={13} />
-                    <span>{errors.phone}</span>
-                  </p>
-                ) : (
-                  isPhoneEntered &&
-                  !isPhoneValid && (
-                    <p className="mt-1 text-[11px] font-medium text-amber-600 dark:text-amber-400">
-                      {realtimeErrors.phone}
-                    </p>
-                  )
-                )}
-              </div>
-
-              {/* Pre-filled Location: PLZ / Ort */}
-              <div className="min-w-0">
-                <label
-                  htmlFor={id("zip")}
-                  className="flex items-center justify-between gap-2 text-[11px] font-bold text-ink-muted mb-1"
-                >
-                  <span>PLZ / Ort</span>
-                  {isZipReady && (
-                    <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
-                      <CheckCircle2 size={12} />
-                      <span>Aktiv</span>
-                    </span>
-                  )}
-                </label>
-                <input
-                  id={id("zip")}
-                  data-field="zip"
-                  type="text"
-                  autoComplete="postal-code"
-                  enterKeyHint="next"
-                  aria-invalid={Boolean(errors.zip)}
-                  value={values.zip}
-                  onChange={(e) => set("zip", e.target.value)}
-                  onBlur={() => handleBlur("zip")}
-                  placeholder="z. B. 49082 Osnabrück"
-                  className={`w-full min-h-[48px] rounded-xl border bg-white dark:bg-slate-900 px-3.5 py-2 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:outline-none transition-colors ${
-                    errors.zip
-                      ? "border-red-500 focus:border-red-500"
-                      : isZipReady
-                      ? "border-emerald-500/60 focus:border-emerald-500"
-                      : "border-primary/15 dark:border-white/15 focus:border-accent"
-                  }`}
-                />
-                {errors.zip && (
-                  <p
-                    role="alert"
-                    className="mt-1 flex items-center gap-1 text-xs font-semibold text-red-500"
-                  >
-                    <AlertCircle size={13} />
-                    <span>{errors.zip}</span>
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {/* Quick Area Pills */}
-            <div className="flex flex-wrap gap-1.5">
-              {osnabrueckServiceAreas.slice(0, 5).map((area) => {
-                const active =
-                  values.zip.includes(area.zip) ||
-                  values.zip.toLowerCase().includes(area.city.toLowerCase());
-                return (
-                  <motion.button
-                    key={area.zip}
-                    type="button"
-                    whileHover={prefersReducedMotion ? undefined : { y: -1 }}
-                    whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
-                    transition={{ type: "spring", stiffness: 520, damping: 28 }}
-                    onClick={() => {
-                      hapticTap();
-                      set("zip", area.value);
-                    }}
-                    className={`min-h-[34px] rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                      active
-                        ? "border-accent bg-accent/12 text-accent"
-                        : "border-primary/10 dark:border-white/10 bg-white dark:bg-slate-900 text-ink-muted hover:text-primary dark:hover:text-white"
-                    }`}
-                  >
-                    {area.label}
-                  </motion.button>
-                );
-              })}
-            </div>
-
-            {verifiedLocation && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
-                <span className="flex items-center gap-1.5 min-w-0">
-                  <Check size={13} className="shrink-0" />
-                  <span className="truncate">
-                    Standort:{" "}
-                    {verifiedLocation.streetAddress
-                      ? `${verifiedLocation.streetAddress}, `
-                      : ""}
-                    {verifiedLocation.zipAndCity}
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    triggerHapticFeedback(25);
-                    setIsMapModalOpen(true);
-                  }}
-                  className="shrink-0 underline underline-offset-2 hover:text-emerald-900 dark:hover:text-white cursor-pointer"
-                >
-                  Ändern
-                </button>
-              </div>
+          {/* 4. E-Mail */}
+          <div>
+            <label
+              htmlFor={id("email")}
+              className="block text-xs sm:text-sm font-semibold text-primary dark:text-slate-100 mb-1.5"
+            >
+              E-Mail <span className="text-accent">*</span>
+            </label>
+            <input
+              id={id("email")}
+              data-field="email"
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              enterKeyHint="done"
+              aria-invalid={Boolean(errors.email)}
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                clearFieldError("email");
+              }}
+              placeholder="name@beispiel.de"
+              className={`w-full min-h-[46px] rounded-xl border bg-slate-50/75 dark:bg-slate-950 px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all ${
+                errors.email
+                  ? "border-red-500 focus:border-red-500 focus:ring-red-500/15"
+                  : "border-slate-200 dark:border-white/12 focus:border-accent focus:ring-accent/15"
+              }`}
+            />
+            {errors.email && (
+              <p role="alert" className="mt-1 flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400">
+                <AlertCircle size={13} aria-hidden="true" />
+                <span>{errors.email}</span>
+              </p>
             )}
           </div>
 
-          {/* Optional Details Accordion (Marke, Name, Straße, Dringlichkeit) */}
-          <div className="pt-2 border-t border-primary/8 dark:border-white/8">
-            <button
-              type="button"
-              onClick={() => {
-                hapticTap();
-                setShowOptionalFields((prev) => !prev);
-              }}
-              aria-expanded={showOptionalFields}
-              className="flex min-h-[42px] w-full items-center justify-between gap-2 rounded-xl border border-primary/10 dark:border-white/10 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-ink-muted hover:text-primary dark:hover:text-white transition-colors cursor-pointer"
-            >
-              <span className="min-w-0 text-left truncate">
-                {showOptionalFields
-                  ? "Optionale Angaben ausblenden"
-                  : optionalSummaryParts.length > 0
-                  ? `Optional: ${optionalSummaryParts.join(" · ")}`
-                  : "+ Optional: Marke, Name & Straße ergänzen"}
+          {/* 5. Standort / GPS (optional) — appears ONLY when the user presses GPS or Map Pin */}
+          <div className="min-w-0">
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-primary dark:text-slate-100">
+                <MapPin size={14} className="text-accent shrink-0" aria-hidden="true" />
+                <span>Standort / Adresse</span>
+                <span className="text-xs font-normal text-ink-faint">(optional)</span>
               </span>
-              <ChevronDown
-                size={15}
-                className={`shrink-0 text-accent transition-transform duration-200 ${
-                  showOptionalFields ? "rotate-180" : ""
-                }`}
-              />
-            </button>
 
-            <AnimatePresence initial={false}>
-              {showOptionalFields && (
-                <motion.div
-                  initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={prefersReducedMotion ? undefined : { opacity: 0, height: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="overflow-hidden"
+              {isLocationExpanded && (
+                <button
+                  type="button"
+                  onClick={handleRemoveAndCloseLocation}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-muted hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer"
                 >
-                  <div className="mt-3 space-y-3 rounded-xl border border-primary/10 dark:border-white/10 bg-white dark:bg-slate-900 p-3 sm:p-4">
-                    {/* Optional Brand + Quick Chips */}
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <label
-                          htmlFor={id("brand")}
-                          className="text-[11px] font-bold text-ink-muted"
-                        >
-                          Marke / Modell (optional)
-                        </label>
-                        {showPhotoGuideLink && (
-                          <a
-                            href="#photo-anleitung"
-                            className="text-[11px] font-bold text-accent hover:underline"
-                          >
-                            E-Nr. finden ↓
-                          </a>
-                        )}
-                      </div>
-                      <input
-                        id={id("brand")}
-                        data-field="brand"
-                        type="text"
-                        enterKeyHint="next"
-                        value={values.brand}
-                        onChange={(e) => set("brand", e.target.value)}
-                        placeholder="z. B. Miele, Bosch Serie 6, Siemens..."
-                        className="w-full min-h-[42px] rounded-xl border border-primary/12 dark:border-white/12 bg-surface dark:bg-slate-950 px-3.5 py-2 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:border-accent focus:outline-none"
-                      />
-                      <div className="flex flex-wrap gap-1.5">
-                        {popularBrands.slice(0, 7).map((b) => {
-                          const active = values.brand
-                            .toLowerCase()
-                            .includes(b.toLowerCase());
-                          return (
-                            <button
-                              key={b}
-                              type="button"
-                              onClick={() => {
-                                hapticTap();
-                                set(
-                                  "brand",
-                                  active
-                                    ? ""
-                                    : values.brand.trim()
-                                    ? `${b} ${values.brand}`
-                                    : b
-                                );
-                              }}
-                              className={`min-h-[32px] rounded-lg border px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
-                                active
-                                  ? "border-accent bg-accent/15 text-accent"
-                                  : "border-primary/10 dark:border-white/10 bg-surface dark:bg-slate-950 text-ink-muted hover:text-primary dark:hover:text-white"
-                              }`}
-                            >
-                              {b}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
+                  <X size={12} aria-hidden="true" />
+                  <span>Ausblenden</span>
+                </button>
+              )}
+            </div>
 
-                    {/* Optional Name + Street */}
-                    <div className="grid gap-2.5 sm:grid-cols-2">
-                      <div className="min-w-0">
-                        <label
-                          htmlFor={id("name")}
-                          className="block text-[11px] font-bold text-ink-muted mb-1"
-                        >
-                          Ihr Name (optional)
-                        </label>
-                        <input
-                          id={id("name")}
-                          data-field="name"
-                          type="text"
-                          autoComplete="name"
-                          value={values.name}
-                          onChange={(e) => set("name", e.target.value)}
-                          placeholder="z. B. Max Mustermann"
-                          className="w-full min-h-[42px] rounded-xl border border-primary/12 dark:border-white/12 bg-surface dark:bg-slate-950 px-3.5 py-2 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:border-accent focus:outline-none"
-                        />
-                      </div>
+            {!isLocationExpanded ? (
+              /* Collapsed State: Only shown as 2 clean action buttons until the user clicks GPS or Map Pin */
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => void detectGpsLocation()}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-accent/35 bg-accent/[0.07] hover:bg-accent/[0.13] dark:border-sky-400/35 dark:bg-sky-500/12 dark:hover:bg-sky-500/20 px-3.5 py-2.5 text-xs sm:text-[13px] font-semibold text-accent dark:text-sky-200 transition-all cursor-pointer"
+                >
+                  <LocateFixed size={15} className="shrink-0" aria-hidden="true" />
+                  <span>Standort per GPS erkennen</span>
+                </button>
 
-                      <div className="min-w-0">
-                        <label
-                          htmlFor={id("streetAddress")}
-                          className="block text-[11px] font-bold text-ink-muted mb-1"
+                <button
+                  type="button"
+                  onClick={handleOpenPinModal}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50/80 hover:bg-white dark:bg-slate-950/70 dark:hover:bg-slate-800 px-3.5 py-2.5 text-xs sm:text-[13px] font-semibold text-primary dark:text-slate-200 hover:border-accent/45 transition-all cursor-pointer"
+                >
+                  <MapIcon size={15} className="text-red-600 dark:text-red-400 shrink-0" aria-hidden="true" />
+                  <span>Pin auf Karte setzen (Google Maps)</span>
+                </button>
+              </div>
+            ) : (
+              /* Expanded State: Appears after clicking GPS or Map Pin */
+              <AnimatePresence initial={false}>
+                <motion.div
+                  key="location-panel-expanded"
+                  initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                  className="rounded-xl border border-slate-200/90 dark:border-white/12 bg-slate-50/60 dark:bg-slate-950/50 p-3 space-y-2.5"
+                >
+                  {/* Single-row horizontal sliding strip: Auto-GPS + Map Pin + Osnabrück & Umgebung presets */}
+                  <div
+                    ref={locationSliderRef}
+                    role="group"
+                    aria-label="Standort per GPS, Karten-Pin oder Schnellwahl"
+                    onMouseDown={(e) => handleSliderMouseDown(e, locationSliderRef.current)}
+                    onMouseMove={(e) => handleSliderMouseMove(e, locationSliderRef.current)}
+                    onMouseUp={handleSliderMouseUp}
+                    onMouseLeave={handleSliderMouseUp}
+                    onWheel={(e) => handleSliderWheel(e, locationSliderRef.current)}
+                    className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar snap-x snap-mandatory py-0.5 touch-pan-x select-none cursor-grab active:cursor-grabbing"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (dragStateRef.current.moved) {
+                          dragStateRef.current.moved = false;
+                          return;
+                        }
+                        void detectGpsLocation();
+                      }}
+                      disabled={gpsStatus === "locating"}
+                      className={`inline-flex min-h-[34px] shrink-0 whitespace-nowrap snap-start items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
+                        gpsStatus === "shared"
+                          ? "border-emerald-500/50 bg-emerald-500/12 text-emerald-700 dark:border-emerald-400/50 dark:bg-emerald-500/18 dark:text-emerald-300"
+                          : "border-accent/45 bg-accent/10 text-accent hover:bg-accent/15 dark:border-sky-400/45 dark:bg-sky-500/15 dark:text-sky-200"
+                      }`}
+                    >
+                      {gpsStatus === "locating" ? (
+                        <Loader2 size={12} className="animate-spin shrink-0" aria-hidden="true" />
+                      ) : (
+                        <LocateFixed size={12} className="shrink-0" aria-hidden="true" />
+                      )}
+                      <span>
+                        {gpsStatus === "locating"
+                          ? "GPS erkennt…"
+                          : gpsStatus === "shared"
+                            ? "GPS erkannt"
+                            : "GPS automatisch"}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (dragStateRef.current.moved) {
+                          dragStateRef.current.moved = false;
+                          return;
+                        }
+                        handleOpenPinModal();
+                      }}
+                      className={`inline-flex min-h-[34px] shrink-0 whitespace-nowrap snap-start items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
+                        gpsStatus === "map-pin"
+                          ? "border-red-500/50 bg-red-500/12 text-red-700 dark:border-red-400/50 dark:bg-red-500/18 dark:text-red-300"
+                          : "border-slate-200 dark:border-white/15 bg-white dark:bg-slate-900 text-primary dark:text-slate-200 hover:border-red-500/50"
+                      }`}
+                    >
+                      <MapPin size={12} className="text-red-600 dark:text-red-400 shrink-0" aria-hidden="true" />
+                      <span>Pin auf Karte setzen</span>
+                    </button>
+
+                    {osnabrueckServiceAreas.map((area) => {
+                      const isAreaSelected =
+                        locationText.trim().toLowerCase() === area.value.toLowerCase() ||
+                        (verifiedLocation?.zipAndCity.toLowerCase() === area.value.toLowerCase() &&
+                          gpsStatus === "region");
+                      return (
+                        <button
+                          key={area.value}
+                          type="button"
+                          onClick={() => handleSelectAreaChip(area.value)}
+                          aria-pressed={isAreaSelected}
+                          className={`inline-flex min-h-[34px] shrink-0 whitespace-nowrap snap-start items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
+                            isAreaSelected
+                              ? "border-accent bg-accent/10 text-accent dark:border-sky-400/60 dark:bg-sky-500/15 dark:text-sky-200"
+                              : "border-slate-200 dark:border-white/12 bg-white/80 dark:bg-slate-900/70 text-ink-muted hover:border-accent/40 hover:text-primary dark:hover:text-white"
+                          }`}
                         >
-                          Straße &amp; Hausnummer (optional)
-                        </label>
-                        <input
-                          id={id("streetAddress")}
-                          data-field="streetAddress"
-                          type="text"
-                          value={values.streetAddress || ""}
-                          onChange={(e) => set("streetAddress", e.target.value)}
-                          placeholder="z. B. Musterstraße 12"
-                          className="w-full min-h-[42px] rounded-xl border border-primary/12 dark:border-white/12 bg-surface dark:bg-slate-950 px-3.5 py-2 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:border-accent focus:outline-none"
-                        />
-                      </div>
+                          {isAreaSelected && <Check size={12} className="shrink-0" aria-hidden="true" />}
+                          <span>{area.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Address Text Input */}
+                  <div className="relative">
+                    <input
+                      ref={locationInputRef}
+                      id={id("location")}
+                      data-field="location"
+                      type="text"
+                      autoComplete="street-address"
+                      enterKeyHint="done"
+                      value={locationText}
+                      onChange={(e) => {
+                        setLocationText(e.target.value);
+                        if (!e.target.value.trim()) {
+                          setVerifiedLocation(null);
+                          setGpsStatus("idle");
+                        }
+                      }}
+                      placeholder={
+                        gpsStatus === "locating"
+                          ? "GPS-Standort wird automatisch ermittelt…"
+                          : "Straße, Hausnr., PLZ oder Ort (optional)"
+                      }
+                      className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-white/12 bg-white dark:bg-slate-900 pl-3.5 pr-24 py-2 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 transition-all"
+                    />
+
+                    <div className="absolute inset-y-0 right-1.5 flex items-center gap-1">
+                      {locationText.trim() && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setLocationText("");
+                            setVerifiedLocation(null);
+                            setGpsStatus("idle");
+                          }}
+                          title="Eingabe leeren"
+                          aria-label="Eingabe leeren"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink-faint hover:bg-slate-200/70 dark:hover:bg-white/10 hover:text-primary dark:hover:text-white transition-colors cursor-pointer"
+                        >
+                          <X size={13} aria-hidden="true" />
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={handleOpenPinModal}
+                        title="Pin auf Deutschland-Karte / Google Maps setzen"
+                        aria-label="Pin auf Deutschland-Karte / Google Maps setzen"
+                        className="inline-flex h-7 items-center gap-1 rounded-lg bg-red-600/12 hover:bg-red-600/20 text-red-700 dark:bg-red-500/20 dark:text-red-300 px-2 text-[11px] font-semibold transition-colors cursor-pointer"
+                      >
+                        <MapPin size={11} className="shrink-0" aria-hidden="true" />
+                        <span>Karte</span>
+                      </button>
                     </div>
                   </div>
+
+                  {/* Interactive Germany / Google Maps Visual Map Preview Card */}
+                  <div className="relative overflow-hidden rounded-xl border border-slate-200/90 dark:border-white/12 bg-slate-100 dark:bg-slate-900">
+                    <div className="relative h-[136px] sm:h-[154px] w-full">
+                      <iframe
+                        title="Deutschland & Google Maps Standortvorschau"
+                        src={mapPreviewEmbedUrl}
+                        className="pointer-events-none h-full w-full border-0"
+                        loading="lazy"
+                        referrerPolicy="no-referrer-when-downgrade"
+                      />
+
+                      {/* Center Pin Overlay */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full"
+                      >
+                        <div className="flex flex-col items-center">
+                          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-600 text-white shadow-md ring-2 ring-white dark:ring-slate-900">
+                            <MapPin size={17} className="fill-red-600 text-white" />
+                          </div>
+                          <div className="h-2 w-2 -mt-1 rotate-45 bg-red-600" />
+                        </div>
+                      </div>
+
+                      {/* Full-card click target to open interactive Pin Picker Modal */}
+                      <button
+                        type="button"
+                        onClick={handleOpenPinModal}
+                        className="absolute inset-0 flex items-end justify-between gap-2 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent p-2.5 text-left transition-opacity hover:opacity-95 cursor-pointer"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-bold text-white truncate">
+                            {verifiedLocation
+                              ? locationText || verifiedLocation.zipAndCity
+                              : "Deutschland / Osnabrück – Karte antippen für genauen Pin"}
+                          </p>
+                          <p className="text-[10px] text-white/80 truncate">
+                            {verifiedLocation
+                              ? `Pin: ${verifiedLocation.formattedCoords}`
+                              : "Roten Pin auf Google Maps frei platzieren"}
+                          </p>
+                        </div>
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-red-600 px-2.5 py-1.5 text-[11px] font-bold text-white shadow-sm">
+                          <MapPin size={12} aria-hidden="true" />
+                          <span>{verifiedLocation ? "Pin ändern" : "Pin setzen"}</span>
+                        </span>
+                      </button>
+                    </div>
+
+                    {verifiedLocation?.mapsUrl && (
+                      <div className="flex items-center justify-between gap-2 border-t border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 px-3 py-1.5 text-[11px]">
+                        <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-300 truncate">
+                          <CheckCircle2 size={12} className="shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                          <span className="truncate">
+                            {gpsStatus === "shared"
+                              ? "GPS automatisch erkannt"
+                              : gpsStatus === "map-pin"
+                                ? "Karten-Pin übernommen"
+                                : "Ort übernommen"}
+                          </span>
+                        </span>
+                        <a
+                          href={verifiedLocation.mapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-semibold text-accent dark:text-sky-300 hover:underline shrink-0"
+                        >
+                          <span>In Google Maps öffnen</span>
+                          <ExternalLink size={11} aria-hidden="true" />
+                        </a>
+                      </div>
+                    )}
+                  </div>
+
+                  {gpsNotice && (
+                    <p className="text-[11px] text-amber-700 dark:text-amber-300 font-medium">
+                      {gpsNotice}
+                    </p>
+                  )}
                 </motion.div>
-              )}
-            </AnimatePresence>
+              </AnimatePresence>
+            )}
           </div>
 
-          {status === "error" && submitErrorMsg && (
-            <div
-              role="alert"
-              className="flex items-start gap-2 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-xs font-semibold text-red-600 dark:text-red-300"
-            >
-              <AlertCircle size={16} className="shrink-0 mt-0.5" />
-              <span>{submitErrorMsg}</span>
-            </div>
-          )}
-
-          {/* Compact Collapsible WhatsApp Preview */}
-          <WhatsAppPreview
-            device={values.device}
-            customDevice={values.customDevice}
-            brand={values.brand}
-            problem={values.problem}
-            urgency={values.urgency}
-            onUrgencyChange={(urgency) => set("urgency", urgency)}
-            zip={values.zip}
-            streetAddress={values.streetAddress}
-            locationVerified={values.locationVerified}
-            phone={values.phone}
-            formattedMessage={liveWhatsAppPayload?.valid ? liveWhatsAppPayload.message : null}
-            isReady={isReadyForWhatsApp}
-            readinessItems={[
-              {
-                label: "Gerät",
-                ready: isDeviceReady,
-                target: (realtimeErrors.customDevice
-                  ? "customDevice"
-                  : "device") as keyof RepairValues,
-              },
-              { label: "Anliegen", ready: isProblemReady, target: "problem" },
-              { label: "Ort", ready: isZipReady, target: "zip" },
-              ...(isPhoneEntered && !isPhoneValid
-                ? [{ label: "Telefon", ready: false, target: "phone" as keyof RepairValues }]
-                : []),
-            ]}
-            onFocusField={(field) => focusField(field)}
-          />
-
-          {/* GDPR & WhatsApp Consent Acknowledgement (Art. 13 DSGVO) */}
-          <div className="pt-1 space-y-1.5">
+          {/* Minimal Datenschutz Checkbox */}
+          <div>
             <label
               htmlFor={id("privacy")}
-              className={`flex items-start gap-2.5 rounded-xl border px-3 py-2.5 text-[11px] sm:text-xs leading-relaxed cursor-pointer transition-colors ${
-                privacyError
-                  ? "border-red-500/60 bg-red-500/[0.06] text-primary dark:text-slate-200"
-                  : "border-primary/10 dark:border-white/10 bg-white dark:bg-slate-900 text-ink-muted dark:text-slate-300"
+              className={`flex min-h-[46px] items-start gap-3 rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed cursor-pointer transition-colors ${
+                errors.privacy
+                  ? "border-red-500/60 bg-red-500/[0.05] text-primary dark:text-slate-200"
+                  : "border-slate-200/80 dark:border-white/10 bg-slate-50/60 dark:bg-slate-950/60 text-ink-muted"
               }`}
             >
               <input
@@ -1668,90 +1116,94 @@ export default function RepairForm({
                 checked={privacyAccepted}
                 onChange={(e) => {
                   setPrivacyAccepted(e.target.checked);
-                  if (e.target.checked) setPrivacyError(null);
+                  if (e.target.checked) clearFieldError("privacy");
                 }}
-                aria-invalid={Boolean(privacyError)}
-                className="mt-0.5 h-4 w-4 shrink-0 rounded accent-accent cursor-pointer"
+                aria-invalid={Boolean(errors.privacy)}
+                className="mt-0.5 h-5 w-5 sm:h-4 sm:w-4 shrink-0 rounded accent-accent cursor-pointer"
               />
               <span>
-                Ich habe die{" "}
+                Ich stimme der Verarbeitung meiner Angaben gemäß der{" "}
                 <Link
                   href="/datenschutz"
                   className="font-semibold text-accent underline underline-offset-2"
                 >
                   Datenschutzerklärung
                 </Link>{" "}
-                zur Verarbeitung meiner Angaben zur Bearbeitung meiner unverbindlichen Anfrage zur
-                Kenntnis genommen. Mit dem Klick öffnet freiwillig{" "}
+                und der freiwilligen Weiterleitung zu{" "}
                 <Link
                   href="/datenschutz#whatsapp"
                   className="font-semibold text-accent underline underline-offset-2"
                 >
-                  WhatsApp (Meta)
+                  <span translate="no" className="notranslate">WhatsApp</span>
                 </Link>{" "}
-                (Alternative: Telefon / E-Mail).
+                zu.
               </span>
             </label>
-            {privacyError && (
-              <p
-                role="alert"
-                className="flex items-center gap-1 text-xs font-semibold text-red-500"
-              >
+            {errors.privacy && (
+              <p role="alert" className="mt-1 flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400">
                 <AlertCircle size={13} aria-hidden="true" />
-                <span>{privacyError}</span>
+                <span>{errors.privacy}</span>
               </p>
             )}
           </div>
 
-          {/* Primary Submit CTA */}
-          <div className="pt-0.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-            <p className="text-[11px] text-ink-muted leading-snug">
-              {isReadyForWhatsApp && privacyAccepted
-                ? "Fertig · öffnet direkt im WhatsApp-Chat."
-                : "Kurz Anliegen antippen & Datenschutz bestätigen."}
-            </p>
+          {submitErrorMsg && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-xl border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-xs font-medium text-red-600 dark:text-red-400"
+            >
+              <AlertCircle size={15} className="shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{submitErrorMsg}</span>
+            </div>
+          )}
+
+          {/* Primary Direct WhatsApp Submit CTA */}
+          <div className="space-y-2">
             <motion.button
-              whileTap={prefersReducedMotion || isSubmitting ? undefined : { scale: 0.97 }}
-              transition={{ type: "spring", stiffness: 520, damping: 25 }}
+              whileTap={prefersReducedMotion || isSubmitting ? undefined : { scale: 0.98 }}
+              transition={{ type: "spring", stiffness: 520, damping: 26 }}
               type="submit"
               disabled={isSubmitting}
-              className={`inline-flex min-h-[50px] w-full sm:w-auto max-w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-extrabold text-white text-center shadow-md transition-colors disabled:opacity-60 cursor-pointer sm:whitespace-nowrap ${
-                isReadyForWhatsApp && privacyAccepted
-                  ? "btn-shimmer-beam bg-emerald-600 hover:bg-emerald-500 shadow-emerald-600/25"
-                  : "bg-slate-700 hover:bg-slate-600 shadow-slate-900/15"
-              }`}
+              className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-5 py-3 text-sm font-semibold text-white shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
             >
               {isSubmitting ? (
-                <>
-                  <Loader2 size={17} className="animate-spin" />
+                <span key="rf-submitting" className="inline-flex items-center gap-2">
+                  <Loader2 size={17} className="animate-spin" aria-hidden="true" />
                   <span>Wird geöffnet…</span>
-                </>
+                </span>
               ) : (
-                <>
-                  <MessageCircle size={18} className="shrink-0" />
-                  <span>Per WhatsApp senden</span>
-                  <ArrowRight size={15} className="shrink-0" />
-                </>
+                <span key="rf-idle" className="inline-flex items-center gap-2">
+                  <MessageCircle size={18} className="shrink-0" aria-hidden="true" />
+                  <span>
+                    Per <span translate="no" className="notranslate">WhatsApp</span> senden
+                  </span>
+                  <ArrowRight size={15} className="shrink-0" aria-hidden="true" />
+                </span>
               )}
             </motion.button>
+            <p className="text-center text-[11px] text-ink-faint">
+              Öffnet{" "}
+              <span translate="no" className="notranslate font-semibold">
+                WhatsApp
+              </span>{" "}
+              direkt mit Ihrer fertigen Nachricht an{" "}
+              <span translate="no" className="notranslate">
+                {business.owner}
+              </span>
+              .
+            </p>
           </div>
         </fieldset>
       </form>
 
-      <ValidationToast
-        errors={toastErrors}
-        mode="repair"
-        onDismiss={() => setToastErrors(null)}
-        onFieldSelect={(field) => focusField(field)}
-      />
-
+      {/* Interactive Germany & Google Maps Pin Picker Modal */}
       <GoogleMapsPinModal
-        isOpen={isMapModalOpen}
-        onClose={() => setIsMapModalOpen(false)}
-        initialLat={values.coordinates?.lat}
-        initialLng={values.coordinates?.lng}
-        initialZip={values.zip}
-        initialStreet={values.streetAddress}
+        isOpen={isPinModalOpen}
+        initialLat={verifiedLocation?.lat}
+        initialLng={verifiedLocation?.lng}
+        initialZip={verifiedLocation?.zipAndCity || locationText}
+        initialStreet={verifiedLocation?.streetAddress}
+        onClose={() => setIsPinModalOpen(false)}
         onConfirm={handleConfirmMapPin}
       />
     </>

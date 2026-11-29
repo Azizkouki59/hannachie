@@ -108,6 +108,57 @@ export function normalizePhoneKey(phone: string): string {
   return digits;
 }
 
+const PLACEHOLDER_BRAND_VALUES = new Set([
+  "",
+  "nach rücksprache",
+  "nach ruecksprache",
+  "unbekannt",
+  "vor ort",
+  "keine angabe",
+  "sonstige",
+  "-",
+  "—",
+]);
+
+export function cleanTicketBrand(brand?: string | null): string {
+  const trimmed = String(brand || "").trim();
+  if (!trimmed) return "";
+  return PLACEHOLDER_BRAND_VALUES.has(trimmed.toLowerCase()) ? "" : trimmed;
+}
+
+export function formatTicketDeviceLabel(
+  ticket: Pick<AdminRepairTicket, "brand" | "device" | "customDevice">
+): string {
+  const rawDevice = typeof ticket.device === "string" ? ticket.device.trim() : "";
+  const resolvedDevice = rawDevice.includes("Anderes")
+    ? (ticket.customDevice || "").trim() || "Hausgerät"
+    : rawDevice || "Hausgerät";
+  const brand = cleanTicketBrand(ticket.brand);
+  if (!brand) return resolvedDevice;
+  if (resolvedDevice.toLowerCase().includes(brand.toLowerCase())) {
+    return resolvedDevice;
+  }
+  return `${brand} · ${resolvedDevice}`;
+}
+
+export function hasCallablePhone(phone?: string | null): boolean {
+  const digits = String(phone || "").replace(/\D/g, "");
+  return digits.length >= 6;
+}
+
+export function getCustomerIdentityKey(
+  ticket: Pick<AdminRepairTicket, "phone" | "email">
+): string {
+  if (hasCallablePhone(ticket.phone)) {
+    return `phone:${normalizePhoneKey(ticket.phone)}`;
+  }
+  const email = String(ticket.email || "").trim().toLowerCase();
+  if (email && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    return `email:${email}`;
+  }
+  return "";
+}
+
 export function isMarketplaceTicket(ticket: AdminRepairTicket): boolean {
   if (ticket.marketplaceItemId || ticket.completionDetails?.outcome === "sold") {
     return true;
@@ -141,7 +192,7 @@ export const SIMPLE_STATUS_OPTIONS: Array<{
   {
     value: "new",
     label: "Neu",
-    description: "Neue Kundenanfrage – noch offen",
+    description: "Neue Kundenanfrage, noch offen",
   },
   {
     value: "in_progress",

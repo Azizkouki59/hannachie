@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   APIProvider,
@@ -33,8 +33,14 @@ import {
 } from "lucide-react";
 import { business } from "@/data/site";
 import { useGoogleLivePlace } from "@/lib/googlePlaceLive";
-import { getBrowserPositionWithFallback } from "@/lib/geolocation";
-import { osnabrueckServiceAreas } from "@/lib/repairRequest";
+import {
+  osnabrueckServiceAreas,
+  type VerifiedLocationInfo,
+} from "@/lib/repairRequest";
+import {
+  formatDetectedPlaceLabel,
+  useUserPlace,
+} from "@/lib/userPlace";
 import { triggerHapticFeedback } from "@/lib/haptics";
 
 export type ContactMapViewMode = "service-area" | "pin";
@@ -66,6 +72,8 @@ type UserLocationState =
       distanceFromHqKm: number;
       inServiceZone: boolean;
       nearestArea: ServiceAreaItem;
+      placeLabel: string;
+      detectedPlace: VerifiedLocationInfo;
     }
   | { status: "denied" | "unavailable" | "error"; message: string };
 
@@ -305,7 +313,7 @@ function MapLazyPlaceholder({
         ) : (
           <MapPin size={14} className="text-red-500 shrink-0" aria-hidden="true" />
         )}
-        <span>
+        <span key={mode}>
           {mode === "service-area"
             ? "Regionskarte (25 km) laden"
             : "Standort-Karte laden"}
@@ -328,7 +336,7 @@ function MapLoadingBackdrop({ mode }: { mode: ContactMapViewMode }) {
       />
       <div className="relative z-10 inline-flex items-center gap-2 rounded-xl border border-primary/10 dark:border-white/10 bg-white/90 dark:bg-slate-950/90 px-3.5 py-2 text-xs font-bold text-primary dark:text-slate-200 shadow-sm backdrop-blur-xs">
         <span className="h-2 w-2 rounded-full bg-sky-500 animate-pulse" aria-hidden="true" />
-        <span>
+        <span key={mode}>
           {mode === "service-area"
             ? "Regionskarte wird geladen …"
             : "Standortkarte wird geladen …"}
@@ -379,12 +387,28 @@ function MapTimeoutFallbackCard({
         <p className="text-xs font-extrabold text-primary dark:text-slate-100">
           Karte konnte nicht geladen werden
         </p>
-        <p className="mt-0.5 text-[11px] leading-snug text-ink-muted">
+        <p
+          key={mode === "service-area" ? (selectedArea ? selectedArea.value : "sa-all") : "pin"}
+          className="mt-0.5 text-[11px] leading-snug text-ink-muted"
+        >
           {mode === "service-area"
             ? selectedArea
-              ? `Lieferung & Übergabe in ${selectedArea.zip} ${selectedArea.city} (Region Osnabrück)`
-              : "Lieferung & Übergabe im 25 km Radius um Osnabrück & Landkreis"
-            : placeAddress}
+              ? (
+                <>
+                  Lieferung &amp; Übergabe in{" "}
+                  <span translate="no" className="notranslate">
+                    {selectedArea.zip} {selectedArea.city}
+                  </span>{" "}
+                  (Region <span translate="no" className="notranslate">Osnabrück</span>)
+                </>
+              )
+              : (
+                <>
+                  Lieferung &amp; Übergabe im 25 km Radius um{" "}
+                  <span translate="no" className="notranslate">Osnabrück</span> &amp; Landkreis
+                </>
+              )
+            : <span translate="no" className="notranslate">{placeAddress}</span>}
         </p>
 
         <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
@@ -403,7 +427,9 @@ function MapTimeoutFallbackCard({
             rel="noopener noreferrer"
             className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-xl border border-primary/15 dark:border-white/15 bg-surface px-2.5 py-1.5 text-[11px] font-bold text-primary dark:text-slate-100 hover:text-accent transition-colors"
           >
-            <span>Maps öffnen</span>
+            <span>
+              <span translate="no" className="notranslate">Maps</span> öffnen
+            </span>
             <ExternalLink size={11} aria-hidden="true" />
           </a>
         </div>
@@ -422,6 +448,8 @@ function InteractiveGoogleMapsView({
   areaInfoOpen,
   userCoordinates,
   userDistanceKm,
+  userPlaceLabel,
+  userInServiceZone,
   hqCoordinates,
   placeDisplayName,
   placeAddress,
@@ -442,6 +470,8 @@ function InteractiveGoogleMapsView({
   areaInfoOpen: boolean;
   userCoordinates: { lat: number; lng: number } | null;
   userDistanceKm: number | null;
+  userPlaceLabel: string | null;
+  userInServiceZone: boolean;
   hqCoordinates: { lat: number; lng: number };
   placeDisplayName: string;
   placeAddress: string;
@@ -626,13 +656,17 @@ function InteractiveGoogleMapsView({
           </InfoWindow>
         )}
 
-        {/* User's Current Position Marker (when located inside the Osnabrück service area) */}
+        {/* User's Current Position Marker (always shown when detected) */}
         {userCoordinates && (
           <>
             <AdvancedMarker
               ref={userMarkerRef}
               position={userCoordinates}
-              title="Ihr aktueller Standort"
+              title={
+                userPlaceLabel
+                  ? `Ihr Standort: ${userPlaceLabel}`
+                  : "Ihr aktueller Standort"
+              }
               onClick={() => setUserInfoOpen((prev) => !prev)}
             >
               <Pin
@@ -645,16 +679,24 @@ function InteractiveGoogleMapsView({
             {userInfoOpen && userMarker && (
               <InfoWindow
                 anchor={userMarker}
-                maxWidth={210}
+                maxWidth={230}
                 onCloseClick={() => setUserInfoOpen(false)}
               >
                 <div className="p-0.5 text-slate-900">
-                  <p className="text-xs font-extrabold">Ihr aktueller Standort</p>
+                  <p className="text-xs font-extrabold">
+                    {userPlaceLabel || "Ihr aktueller Standort"}
+                  </p>
                   <p className="text-[11px] text-slate-600 mt-0.5">
                     ca. {Math.max(1, userDistanceKm ?? 1)} km ab Osnabrück
                   </p>
-                  <p className="text-[11px] font-bold text-emerald-700 mt-1">
-                    In der Region Osnabrück (25 km)
+                  <p
+                    className={`text-[11px] font-bold mt-1 ${
+                      userInServiceZone ? "text-emerald-700" : "text-amber-700"
+                    }`}
+                  >
+                    {userInServiceZone
+                      ? "In der Region Osnabrück (25 km)"
+                      : "Außerhalb der 25-km-Region"}
                   </p>
                 </div>
               </InfoWindow>
@@ -893,11 +935,13 @@ export default function GoogleMapsEmbed({
   showModeToggle = false,
 }: GoogleMapsEmbedProps) {
   const { place } = useGoogleLivePlace();
+  const { detectedPlace, detectMyPlace } = useUserPlace();
   const hqCoordinates = place.coordinates;
   const placeAddress = place.shortFormattedAddress;
   const toggleGroupId = useId();
   const prefersReducedMotion = useReducedMotion();
   const mapContainerRef = useRef<HTMLDivElement>(null);
+  const lastSyncedPlaceKeyRef = useRef<string | null>(null);
   const [hasEnteredViewport, setHasEnteredViewport] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
     return typeof IntersectionObserver === "undefined";
@@ -914,7 +958,7 @@ export default function GoogleMapsEmbed({
     status: "idle",
   });
   const activeUserCoordinates =
-    userLocation.status === "located" && userLocation.inServiceZone
+    userLocation.status === "located"
       ? { lat: userLocation.lat, lng: userLocation.lng }
       : null;
 
@@ -975,6 +1019,36 @@ export default function GoogleMapsEmbed({
     return () => observer.disconnect();
   }, [hasEnteredViewport]);
 
+  // Sync previously detected/confirmed place across the website when in regional view
+  useEffect(() => {
+    if (!detectedPlace || activeMode !== "service-area") return;
+    const key = `${detectedPlace.lat.toFixed(5)},${detectedPlace.lng.toFixed(5)}`;
+    if (lastSyncedPlaceKeyRef.current === key) return;
+    lastSyncedPlaceKeyRef.current = key;
+
+    const exactKm = computeExactDistanceKm(
+      hqCoordinates.lat,
+      hqCoordinates.lng,
+      detectedPlace.lat,
+      detectedPlace.lng
+    );
+    const inServiceZone = exactKm <= SERVICE_RADIUS_KM;
+    setUserLocation({
+      status: "located",
+      lat: detectedPlace.lat,
+      lng: detectedPlace.lng,
+      distanceFromHqKm: Math.round(exactKm),
+      inServiceZone,
+      nearestArea: findNearestServiceArea(detectedPlace.lat, detectedPlace.lng),
+      placeLabel: formatDetectedPlaceLabel(detectedPlace),
+      detectedPlace,
+    });
+    setSelectedArea(null);
+    setAreaInfoOpen(false);
+    setZoom(inServiceZone ? 14 : 11);
+    setCameraCommandTick((t) => t + 1);
+  }, [detectedPlace, activeMode, hqCoordinates.lat, hqCoordinates.lng]);
+
   // Sync camera cleanly when controlled viewMode prop changes externally
   const prevActiveModeRef = useRef(activeMode);
   useEffect(() => {
@@ -983,7 +1057,7 @@ export default function GoogleMapsEmbed({
       if (activeMode === "pin") {
         setSelectedArea(null);
         setAreaInfoOpen(false);
-        if (userLocation.status === "located" && userLocation.inServiceZone) {
+        if (userLocation.status === "located") {
           setUserLocation({ status: "idle" });
         }
       }
@@ -1015,10 +1089,10 @@ export default function GoogleMapsEmbed({
     triggerHapticFeedback(25);
     setHasEnteredViewport(true);
     if (activeMode === "service-area" && (selectedArea || activeUserCoordinates)) {
-      // Re-fit active point first, or return cleanly to full 25 km overview
+      // Return cleanly to full 25 km overview
       setSelectedArea(null);
       setAreaInfoOpen(false);
-      if (userLocation.status === "located" && userLocation.inServiceZone) {
+      if (userLocation.status === "located") {
         setUserLocation({ status: "idle" });
       }
       setZoom(getOverviewZoom());
@@ -1048,7 +1122,7 @@ export default function GoogleMapsEmbed({
     triggerHapticFeedback(25);
     setHasEnteredViewport(true);
 
-    if (userLocation.status === "located" && userLocation.inServiceZone) {
+    if (userLocation.status === "located") {
       setUserLocation({ status: "idle" });
       setZoom(computeTargetZoom(activeMode, selectedArea, false));
       setCameraCommandTick((t) => t + 1);
@@ -1056,22 +1130,24 @@ export default function GoogleMapsEmbed({
     }
 
     setUserLocation({ status: "locating" });
-    const result = await getBrowserPositionWithFallback();
+    const outcome = await detectMyPlace();
 
-    if (!result.ok) {
+    if (!outcome.ok) {
       setUserLocation({
         status:
-          result.reason === "denied" || result.reason === "policy_blocked"
+          outcome.reason === "denied" || outcome.reason === "policy_blocked"
             ? "denied"
-            : result.reason === "unsupported"
+            : outcome.reason === "unsupported"
             ? "unavailable"
             : "error",
-        message: result.message,
+        message: outcome.message,
       });
       return;
     }
 
-    const { lat, lng } = result;
+    const detected = outcome.place;
+    const { lat, lng } = detected;
+    lastSyncedPlaceKeyRef.current = `${lat.toFixed(5)},${lng.toFixed(5)}`;
     const exactKm = computeExactDistanceKm(
       hqCoordinates.lat,
       hqCoordinates.lng,
@@ -1089,11 +1165,13 @@ export default function GoogleMapsEmbed({
       distanceFromHqKm,
       inServiceZone,
       nearestArea,
+      placeLabel: formatDetectedPlaceLabel(detected),
+      detectedPlace: detected,
     });
 
     setSelectedArea(null);
     setAreaInfoOpen(false);
-    setZoom(inServiceZone ? 14 : getOverviewZoom());
+    setZoom(inServiceZone ? 14 : 11);
     setCameraCommandTick((t) => t + 1);
   };
 
@@ -1105,7 +1183,7 @@ export default function GoogleMapsEmbed({
     if (next === "pin") {
       setSelectedArea(null);
       setAreaInfoOpen(false);
-      if (userLocation.status === "located" && userLocation.inServiceZone) {
+      if (userLocation.status === "located") {
         setUserLocation({ status: "idle" });
       }
     }
@@ -1165,7 +1243,7 @@ export default function GoogleMapsEmbed({
               onClick={() => setMode("service-area")}
               aria-pressed={activeMode === "service-area"}
               data-testid="map-toggle-service-area-btn"
-              className={`relative inline-flex min-h-[42px] sm:min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`relative inline-flex min-h-[42px] sm:min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 text-center text-xs font-extrabold leading-tight transition-colors cursor-pointer sm:whitespace-nowrap ${
                 activeMode === "service-area"
                   ? "text-white"
                   : "text-ink-muted hover:text-ink"
@@ -1191,7 +1269,7 @@ export default function GoogleMapsEmbed({
               onClick={() => setMode("pin")}
               aria-pressed={activeMode === "pin"}
               data-testid="map-toggle-pin-btn"
-              className={`relative inline-flex min-h-[42px] sm:min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`relative inline-flex min-h-[42px] sm:min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 text-center text-xs font-extrabold leading-tight transition-colors cursor-pointer sm:whitespace-nowrap ${
                 activeMode === "pin"
                   ? "text-white"
                   : "text-ink-muted hover:text-ink"
@@ -1252,6 +1330,16 @@ export default function GoogleMapsEmbed({
                   ? userLocation.distanceFromHqKm
                   : null
               }
+              userPlaceLabel={
+                userLocation.status === "located"
+                  ? userLocation.placeLabel
+                  : null
+              }
+              userInServiceZone={
+                userLocation.status === "located"
+                  ? userLocation.inServiceZone
+                  : true
+              }
               hqCoordinates={hqCoordinates}
               placeDisplayName={`${business.name} ${business.tagline}`}
               placeAddress={placeAddress}
@@ -1306,7 +1394,7 @@ export default function GoogleMapsEmbed({
                   aria-hidden="true"
                 />
                 <span className="truncate">
-                  Ihr Standort · ca. {Math.max(1, userLocation.distanceFromHqKm)} km ab Osnabrück
+                  <span translate="no" className="notranslate">{userLocation.placeLabel}</span> · ca. {Math.max(1, userLocation.distanceFromHqKm)} km
                 </span>
               </motion.span>
             ) : activeMode === "service-area" ? (
@@ -1333,9 +1421,15 @@ export default function GoogleMapsEmbed({
                   aria-hidden="true"
                 />
                 <span className="truncate">
-                  {selectedArea
-                    ? `${selectedArea.label} · ca. ${activeAreaDistance} km`
-                    : "Region Osnabrück · ca. 25 km"}
+                  {selectedArea ? (
+                    <>
+                      <span translate="no" className="notranslate">{selectedArea.label}</span> · ca. {activeAreaDistance} km
+                    </>
+                  ) : (
+                    <>
+                      Region <span translate="no" className="notranslate">Osnabrück</span> · ca. 25 km
+                    </>
+                  )}
                 </span>
               </motion.span>
             ) : (
@@ -1361,7 +1455,9 @@ export default function GoogleMapsEmbed({
                   className="text-red-500 shrink-0"
                   aria-hidden="true"
                 />
-                <span className="truncate">Standort-Pin · {business.city}</span>
+                <span className="truncate">
+                  Standort-Pin · <span translate="no" className="notranslate">{business.city}</span>
+                </span>
               </motion.span>
             )}
           </AnimatePresence>
@@ -1379,7 +1475,7 @@ export default function GoogleMapsEmbed({
             data-testid="map-touch-nav-toggle"
             title={
               touchNavUnlocked
-                ? "1-Finger-Kartensteuerung aktiv – tippen um Seitenscrollen wieder freizugeben"
+                ? "1-Finger-Kartensteuerung aktiv. Tippen, um Seitenscrollen wieder freizugeben."
                 : "Tippen für 1-Finger-Kartensteuerung (sonst 2 Finger zum Verschieben)"
             }
             className={`absolute bottom-2.5 left-2.5 z-10 inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] font-extrabold shadow-md backdrop-blur-xs active:scale-95 transition-all cursor-pointer touch-manipulation ${
@@ -1389,15 +1485,15 @@ export default function GoogleMapsEmbed({
             }`}
           >
             {touchNavUnlocked ? (
-              <>
+              <span key="map-nav-unlock" className="inline-flex items-center gap-1.5">
                 <Lock size={12} className="shrink-0" aria-hidden="true" />
                 <span>Scrollen</span>
-              </>
+              </span>
             ) : (
-              <>
+              <span key="map-nav-lock" className="inline-flex items-center gap-1.5">
                 <Hand size={12} className="text-sky-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
                 <span>1-Finger-Nav</span>
-              </>
+              </span>
             )}
           </button>
         )}
@@ -1470,16 +1566,29 @@ export default function GoogleMapsEmbed({
               className="flex items-center gap-1.5 text-xs font-bold text-primary dark:text-slate-100 min-w-0"
             >
               {activeUserCoordinates && userLocation.status === "located" ? (
-                <>
-                  <CheckCircle2
-                    size={14}
-                    className="text-emerald-600 dark:text-emerald-400 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span className="truncate">
-                    Lieferung &amp; Übergabe verfügbar (Nähe {userLocation.nearestArea.city})
-                  </span>
-                </>
+                userLocation.inServiceZone ? (
+                  <>
+                    <CheckCircle2
+                      size={14}
+                      className="text-emerald-600 dark:text-emerald-400 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">
+                      Lieferung &amp; Übergabe verfügbar · <span translate="no" className="notranslate">{userLocation.placeLabel}</span>
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Compass
+                      size={14}
+                      className="text-amber-600 dark:text-amber-400 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">
+                      <span translate="no" className="notranslate">{userLocation.placeLabel}</span> (ca. {userLocation.distanceFromHqKm} km ab <span translate="no" className="notranslate">Osnabrück</span>)
+                    </span>
+                  </>
+                )
               ) : activeMode === "service-area" ? (
                 <>
                   <CheckCircle2
@@ -1488,9 +1597,18 @@ export default function GoogleMapsEmbed({
                     aria-hidden="true"
                   />
                   <span className="truncate">
-                    {selectedArea
-                      ? `Lieferung & Übergabe in ${selectedArea.zip} ${selectedArea.city}`
-                      : "Osnabrück & Landkreis (12 Städte/Gemeinden)"}
+                    {selectedArea ? (
+                      <>
+                        Lieferung &amp; Übergabe in{" "}
+                        <span translate="no" className="notranslate">
+                          {selectedArea.zip} {selectedArea.city}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span translate="no" className="notranslate">Osnabrück</span> &amp; Landkreis (12 Städte/Gemeinden)
+                      </>
+                    )}
                   </span>
                 </>
               ) : (
@@ -1500,7 +1618,7 @@ export default function GoogleMapsEmbed({
                     className="text-red-500 shrink-0"
                     aria-hidden="true"
                   />
-                  <span className="truncate">{placeAddress}</span>
+                  <span translate="no" className="notranslate truncate">{placeAddress}</span>
                 </>
               )}
             </motion.div>
@@ -1515,31 +1633,34 @@ export default function GoogleMapsEmbed({
               aria-label="Meinen aktuellen Standort auf der Karte anzeigen"
               title="Karte auf meinen aktuellen Standort im Raum Osnabrück zentrieren"
               data-testid="map-show-my-location-btn"
-              className={`inline-flex min-h-[40px] sm:min-h-[36px] items-center justify-center gap-1.5 rounded-xl border px-2.5 sm:px-3 py-1.5 text-xs font-bold active:scale-95 transition-all cursor-pointer disabled:opacity-75 disabled:cursor-wait whitespace-nowrap ${
+              className={`inline-flex min-h-[40px] sm:min-h-[36px] items-center justify-center gap-1.5 rounded-xl border px-2.5 sm:px-3 py-1.5 text-center text-xs font-bold leading-tight active:scale-95 transition-all cursor-pointer disabled:opacity-75 disabled:cursor-wait sm:whitespace-nowrap ${
                 activeUserCoordinates
                   ? "border-sky-600 bg-sky-600 text-white hover:bg-sky-700"
                   : "border-primary/12 dark:border-white/15 bg-white dark:bg-slate-900 text-primary dark:text-slate-100 hover:border-sky-500/50 hover:text-sky-600 dark:hover:text-sky-400"
               }`}
             >
-              {userLocation.status === "locating" ? (
-                <Loader2 size={13} className="animate-spin shrink-0" aria-hidden="true" />
-              ) : (
-                <LocateFixed
-                  size={13}
-                  className={
-                    activeUserCoordinates
-                      ? "text-white shrink-0"
-                      : "text-sky-600 dark:text-sky-400 shrink-0"
-                  }
-                  aria-hidden="true"
-                />
-              )}
-              <span className="truncate">
-                {userLocation.status === "locating"
-                  ? "Suche …"
-                  : activeUserCoordinates
-                  ? "Mein Standort ✓"
-                  : "Mein Standort"}
+              <span
+                key={userLocation.status === "locating" ? "loc-ing" : activeUserCoordinates ? "loc-on" : "loc-off"}
+                className="inline-flex items-center gap-1.5 min-w-0"
+              >
+                {userLocation.status === "locating" ? (
+                  <Loader2 size={13} className="animate-spin shrink-0" aria-hidden="true" />
+                ) : activeUserCoordinates ? (
+                  <CheckCircle2 size={13} className="text-white shrink-0" aria-hidden="true" />
+                ) : (
+                  <LocateFixed
+                    size={13}
+                    className="text-sky-600 dark:text-sky-400 shrink-0"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="truncate">
+                  {userLocation.status === "locating"
+                    ? "Suche …"
+                    : activeUserCoordinates
+                    ? "Standort aktiv"
+                    : "Mein Standort"}
+                </span>
               </span>
             </button>
 
@@ -1547,13 +1668,20 @@ export default function GoogleMapsEmbed({
               href={mapsExternalHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] sm:min-h-[36px] items-center justify-center gap-1.5 rounded-xl border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-900 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-primary dark:text-slate-100 hover:border-accent/50 hover:text-accent active:scale-95 transition-all whitespace-nowrap"
+              className="inline-flex min-h-[40px] sm:min-h-[36px] items-center justify-center gap-1.5 rounded-xl border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-900 px-2.5 sm:px-3 py-1.5 text-center text-xs font-bold leading-tight text-primary dark:text-slate-100 hover:border-accent/50 hover:text-accent active:scale-95 transition-all sm:whitespace-nowrap"
             >
               <Navigation size={12} className="text-sky-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
-              <span className="truncate">
-                {activeMode === "service-area" && selectedArea && !activeUserCoordinates
-                  ? `${selectedArea.city} zeigen`
-                  : "Route öffnen"}
+              <span
+                key={activeMode === "service-area" && selectedArea && !activeUserCoordinates ? selectedArea.value : "route"}
+                className="truncate"
+              >
+                {activeMode === "service-area" && selectedArea && !activeUserCoordinates ? (
+                  <>
+                    <span translate="no" className="notranslate">{selectedArea.city}</span> zeigen
+                  </>
+                ) : (
+                  "Route öffnen"
+                )}
               </span>
               <ExternalLink size={11} className="shrink-0 opacity-75" aria-hidden="true" />
             </a>
@@ -1577,7 +1705,7 @@ export default function GoogleMapsEmbed({
                 <Compass size={14} className="text-amber-600 dark:text-amber-300 shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="min-w-0 flex-1 leading-snug">
                   <p className="font-extrabold">
-                    Außerhalb der 25-km-Region (ca. {userLocation.distanceFromHqKm} km)
+                    Ihr Standort: {userLocation.placeLabel} (ca. {userLocation.distanceFromHqKm} km ab Osnabrück)
                   </p>
                   <p className="mt-0.5 opacity-90">
                     Zeige Region Osnabrück · Nächster Ort:{" "}

@@ -18,9 +18,8 @@ import {
   useTransform,
   type PanInfo,
 } from "framer-motion";
-import { X, Phone } from "lucide-react";
+import { MessageCircle, X, Phone } from "lucide-react";
 import RepairForm from "@/components/RepairForm";
-import HannachiBrandLogo from "@/components/HannachiBrandLogo";
 import type { InquiryMode } from "@/lib/repairRequest";
 import { hapticDismiss, triggerHapticFeedback } from "@/lib/haptics";
 import { business } from "@/data/site";
@@ -46,7 +45,7 @@ export function useQuickRequest() {
   return useContext(QuickRequestContext);
 }
 
-const DEFAULT_DEVICE = "Waschmaschine";
+const DEFAULT_DEVICE = "";
 
 export function QuickRequestProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -93,7 +92,7 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
     }
 
     const firstField = container.querySelector<HTMLElement>(
-      '[data-field="problem"]:not([disabled]), [data-field="device"]:not([disabled]), input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled])'
+      '[data-field="firstName"]:not([disabled]), [data-field="device"]:not([disabled]), [data-field="problem"]:not([disabled]), input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled])'
     );
 
     if (firstField) {
@@ -198,7 +197,7 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
       const container = formBodyRef.current;
       if (!container) return;
       const firstInput = container.querySelector<HTMLElement>(
-        '[data-field="problem"]:not([disabled]), [data-field="device"]:not([disabled]), input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), button[type="button"]:not([disabled])'
+        '[data-field="firstName"]:not([disabled]), [data-field="device"]:not([disabled]), [data-field="problem"]:not([disabled]), input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), button[type="button"]:not([disabled])'
       );
       if (firstInput) {
         firstInput.focus({ preventScroll: true });
@@ -235,7 +234,7 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={closeQuickRequest}
-              className="h-full w-full bg-black/65 backdrop-blur-sm touch-none overscroll-none"
+              className="h-full w-full bg-slate-950/55 backdrop-blur-xs touch-none overscroll-none"
             />
           </motion.div>
 
@@ -307,13 +306,24 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
               />
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <HannachiBrandLogo size={36} />
+                  <span
+                    aria-hidden="true"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#60A5FA]/35 bg-[#0044B8]/25 text-[#60A5FA]"
+                  >
+                    <MessageCircle size={18} />
+                  </span>
                   <div className="min-w-0">
-                    <p className="text-xs sm:text-sm font-extrabold leading-tight truncate">
-                      {mode === "question" ? "Direkte Frage" : "Kurze Anfrage"}
+                    <p
+                      key={mode}
+                      className="text-xs sm:text-sm font-semibold leading-tight truncate"
+                    >
+                      {mode === "question" ? "Direkte Frage per WhatsApp" : "Kurze Anfrage per WhatsApp"}
                     </p>
                     <p className="text-[11px] text-white/65 truncate">
-                      Osnabrück · Termine nach Vereinbarung
+                      <span translate="no" className="notranslate">
+                        {business.owner} · {business.city}
+                      </span>{" "}
+                      · Termine nach Vereinbarung
                     </p>
                   </div>
                 </div>
@@ -328,7 +338,7 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
                     onClick={() => triggerHapticFeedback(50)}
                     aria-label={`Jetzt anrufen: ${business.phoneDisplay}`}
                     title={`Direkt anrufen: ${business.phoneDisplay}`}
-                    className="flex h-11 min-h-[44px] min-w-[44px] px-3 items-center justify-center gap-1.5 rounded-xl border border-emerald-400/30 bg-emerald-500/15 text-xs font-extrabold text-emerald-300 hover:bg-emerald-500/25 transition-colors"
+                    className="flex h-11 min-h-[44px] min-w-[44px] px-3 items-center justify-center gap-1.5 rounded-xl border border-emerald-400/25 bg-emerald-500/15 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition-colors"
                   >
                     <Phone size={15} className="text-emerald-400 shrink-0" />
                     <span className="hidden min-[380px]:inline">Anrufen</span>

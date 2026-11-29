@@ -19,8 +19,8 @@ export default function AnfragePage({
   return (
     <>
       <PageHeader
-        title="Direkt per WhatsApp anfragen"
-        intro="Gerät & Anliegen antippen – Ihre Nachricht öffnet direkt im WhatsApp-Chat."
+        title="Einfach anfragen"
+        intro="Kurz ausfüllen — Name, Gerät, Problem und E-Mail eingeben und direkt per WhatsApp senden."
       />
 
       <section className="py-8 sm:py-14 bg-surface dark:bg-slate-950">
@@ -32,30 +32,48 @@ export default function AnfragePage({
             defaultMode="repair"
           />
 
-          <div className="grid gap-3.5 sm:gap-5 sm:grid-cols-3">
-            <div className="card rounded-2xl border border-primary/10 dark:border-white/10 bg-white dark:bg-slate-900 p-4 sm:p-5 text-left">
+          <div className="grid gap-4 sm:gap-5 sm:grid-cols-3">
+            <div className="card rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 p-5 text-left">
               <MessageSquareText size={18} className="text-accent mb-2" aria-hidden="true" />
-              <p className="font-extrabold text-sm text-primary dark:text-slate-100">1. Beratung</p>
-              <p className="mt-1 text-xs text-ink-muted">Direkt mit Inhaber Kamal Hannachi.</p>
+              <p className="font-semibold text-sm text-primary dark:text-slate-100">1. Beratung</p>
+              <p className="mt-1 text-xs text-ink-muted leading-relaxed">
+                Direkt mit Inhaber{" "}
+                <span translate="no" className="notranslate">
+                  Kamal Hannachi
+                </span>
+                .
+              </p>
             </div>
-            <div className="card rounded-2xl border border-primary/10 dark:border-white/10 bg-white dark:bg-slate-900 p-4 sm:p-5 text-left">
+            <div className="card rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 p-5 text-left">
               <PackageSearch size={18} className="text-amber-500 mb-2" aria-hidden="true" />
-              <p className="font-extrabold text-sm text-primary dark:text-slate-100">2. Ersatzteilsuche</p>
-              <p className="mt-1 text-xs text-ink-muted">Passgenau nach Typenschild (E-Nr.).</p>
+              <p className="font-semibold text-sm text-primary dark:text-slate-100">2. Ersatzteilsuche</p>
+              <p className="mt-1 text-xs text-ink-muted leading-relaxed">
+                Passgenau nach Typenschild (
+                <span translate="no" className="notranslate">
+                  E-Nr.
+                </span>
+                ).
+              </p>
             </div>
-            <div className="card rounded-2xl border border-primary/10 dark:border-white/10 bg-white dark:bg-slate-900 p-4 sm:p-5 text-left">
-              <CalendarCheck size={18} className="text-emerald-500 mb-2" aria-hidden="true" />
-              <p className="font-extrabold text-sm text-primary dark:text-slate-100">3. Termin</p>
-              <p className="mt-1 text-xs text-ink-muted">Nach Vereinbarung in Osnabrück.</p>
+            <div className="card rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 p-5 text-left">
+              <CalendarCheck size={18} className="text-emerald-600 dark:text-emerald-400 mb-2" aria-hidden="true" />
+              <p className="font-semibold text-sm text-primary dark:text-slate-100">3. Termin</p>
+              <p className="mt-1 text-xs text-ink-muted leading-relaxed">
+                Nach Vereinbarung in{" "}
+                <span translate="no" className="notranslate">
+                  Osnabrück
+                </span>
+                .
+              </p>
             </div>
           </div>
 
           <div className="text-center pt-1">
             <Link
-              href="/#so-arbeiten-wir"
-              className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-bold text-accent dark:text-accent-light hover:underline"
+              href="/#3d-explorer"
+              className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold text-accent dark:text-accent-light hover:underline"
             >
-              <span>So arbeiten wir ansehen</span>
+              <span>Ersatzteil im 3D-Modell finden</span>
               <ArrowRight size={14} className="shrink-0" />
             </Link>
           </div>

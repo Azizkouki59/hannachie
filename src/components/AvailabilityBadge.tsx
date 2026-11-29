@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
+import { Clock } from "lucide-react";
 
 // Phone/WhatsApp availability: Mon–Sat 08:00–18:00 (Europe/Berlin).
 const OPEN_MIN = 8 * 60;
 const CLOSE_MIN = 18 * 60;
-const DAY_NAMES = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+const DAY_NAMES = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
 
-type Status = { open: boolean; label: string };
+type Status = { open: boolean; label: string; hasWhatsAppHint?: boolean };
 
 function berlinNow(): { day: number; minutes: number } {
   const parts = new Intl.DateTimeFormat("en-GB", {
@@ -33,7 +34,7 @@ export function getAvailability(): Status {
   let next = (day + 1) % 7;
   if (next === 0) next = 1;
   const when = next === (day + 1) % 7 ? "Morgen" : DAY_NAMES[next];
-  return { open: false, label: `${when} ab 08:00 Uhr erreichbar · WhatsApp jederzeit` };
+  return { open: false, label: `${when} ab 08:00 Uhr erreichbar`, hasWhatsAppHint: true };
 }
 
 export default function AvailabilityBadge({ className = "", tone = "dark" }: { className?: string; tone?: "dark" | "light" }) {
@@ -47,14 +48,29 @@ export default function AvailabilityBadge({ className = "", tone = "dark" }: { c
   }, []);
 
   if (!status) return null;
-  const text = tone === "dark" ? (status.open ? "text-emerald-300" : "text-white/75") : status.open ? "text-emerald-700 dark:text-emerald-400" : "text-ink-muted";
+  const text =
+    tone === "dark"
+      ? status.open
+        ? "text-emerald-300"
+        : "text-white/75"
+      : status.open
+      ? "text-emerald-700 dark:text-emerald-400"
+      : "text-ink-muted";
   return (
     <span className={`inline-flex items-center gap-1.5 font-semibold ${text} ${className}`} role="status">
-      <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-        {status.open && <span className="absolute inset-0 rounded-full bg-emerald-400 animate-live-ping" />}
-        <span className={`relative h-2 w-2 rounded-full ${status.open ? "bg-emerald-400" : "bg-slate-400"}`} />
+      <Clock size={12} aria-hidden="true" className="shrink-0 opacity-85" />
+      <span key={status.label}>
+        {status.label}
+        {status.hasWhatsAppHint && (
+          <>
+            {" · "}
+            <span translate="no" className="notranslate">
+              WhatsApp
+            </span>{" "}
+            jederzeit
+          </>
+        )}
       </span>
-      {status.label}
     </span>
   );
 }

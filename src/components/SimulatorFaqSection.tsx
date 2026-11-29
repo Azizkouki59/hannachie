@@ -40,9 +40,9 @@ const TROUBLESHOOTING_FAQS: TroubleshootingFaqItem[] = [
     device: "Waschmaschine",
     symptomPreset: "Pumpt nicht ab / Fehler E18 / F20 (Flusensieb bereits geprüft)",
     question:
-      "Waschmaschine zeigt Fehler E18 / F20 oder pumpt nicht ab – was kann ich vorab selbst prüfen?",
+      "Waschmaschine zeigt Fehler E18 / F20 oder pumpt nicht ab: Was kann ich vorab selbst prüfen?",
     shortAnswer:
-      "In rund 60 % der Fälle blockiert ein Fremdkörper (Münze, Knopf, BH-Bügel oder Flusen) das Flusensieb oder den Siphonanschluss – kein Pumpendefekt.",
+      "In rund 60 % der Fälle blockiert ein Fremdkörper (Münze, Knopf, BH-Bügel oder Flusen) das Flusensieb oder den Siphonanschluss, nicht die Pumpe.",
     steps: [
       "Netzstecker ziehen und unten an der Front die Wartungsklappe öffnen.",
       "Restwasser über den kleinen Not-Ablassschlauch in eine flache Schale ablassen.",
@@ -59,7 +59,7 @@ const TROUBLESHOOTING_FAQS: TroubleshootingFaqItem[] = [
     device: "Waschmaschine",
     symptomPreset: "Tür lässt sich nicht öffnen / Türverriegelung blockiert",
     question:
-      "Die Waschmaschinentür lässt sich nach dem Waschen nicht öffnen – wie entriegele ich sie sicher?",
+      "Die Waschmaschinentür lässt sich nach dem Waschen nicht öffnen: Wie entriegele ich sie sicher?",
     shortAnswer:
       "Das Bimetall-Türschloss benötigt nach Programmende oft 2 bis 3 Minuten zum Abkühlen. Zudem bleibt die Tür gesperrt, solange noch Restwasser in der Trommel steht.",
     steps: [
@@ -68,7 +68,7 @@ const TROUBLESHOOTING_FAQS: TroubleshootingFaqItem[] = [
       "Öffnet die Tür weiterhin nicht: Wartungsklappe unten öffnen und vorsichtig an der farbigen Notentriegelungslasche neben dem Flusensieb nach unten ziehen.",
     ],
     proTip:
-      "Ziehen Sie niemals mit Gewalt am Türgriff – ein abgebrochener Griff oder ein defektes Türschloss lässt sich sonst nur schwer öffnen.",
+      "Ziehen Sie niemals mit Gewalt am Türgriff. Ein abgebrochener Griff oder ein defektes Türschloss lässt sich sonst nur schwer öffnen.",
     keywords: ["tür", "öffnet nicht", "schloss", "notentriegelung", "bullauge"],
   },
   {
@@ -77,16 +77,16 @@ const TROUBLESHOOTING_FAQS: TroubleshootingFaqItem[] = [
     device: "Geschirrspüler",
     symptomPreset: "Fehlercode E15 / E24 oder Wasserhahn-Symbol blinkt",
     question:
-      "Geschirrspüler zeigt das Wasserhahn-Symbol oder Fehler E24 / E15 – was bedeuten diese Meldungen?",
+      "Geschirrspüler zeigt das Wasserhahn-Symbol oder Fehler E24 / E15: Was bedeuten diese Meldungen?",
     shortAnswer:
       "E24 weist meist auf einen blockierten Abfluss oder eine nicht eingerastete Pumpenabdeckung hin. E15 bedeutet hingegen, dass sich Wasser in der Bodenwanne gesammelt hat.",
     steps: [
       "Bei E24 / Abpump-Fehler: Bodensieb herausnehmen und prüfen, ob die kleine weiße Pumpenabdeckung im Pumpensumpf hörbar („Klick“) eingerastet ist.",
       "Bei blinkendem Wasserhahn-Symbol: Eckventil unter der Spüle voll aufdrehen und das feine Schmutzsieb im Aquastop-Schlauchanschluss unter fließendem Wasser abspülen.",
-      "Bei E15: Der Schwimmerschalter in der Bodenwanne hat ausgelöst – Wasserhahn schließen und Gerät nicht einfach schräg kippen, da sonst Elektronikteile nass werden können.",
+      "Bei E15: Der Schwimmerschalter in der Bodenwanne hat ausgelöst. Bitte Wasserhahn schließen und das Gerät nicht einfach schräg kippen, da sonst Elektronikteile nass werden können.",
     ],
     proTip:
-      "Bei Fehler E15 ist häufig die Pumpentopf-Dichtung undicht. Anhand Ihres Typenschilds (E-Nr.) nennen wir Ihnen gerne den passenden Dichtungssatz aus unserem Ersatzteil-Sortiment.",
+      "Bei Fehler E15 ist häufig die Pumpentopf-Dichtung undicht. Anhand Ihres Typenschilds (E-Nr.) nennt Kamal Hannachi Ihnen gerne den passenden Dichtungssatz aus dem Ersatzteil-Sortiment.",
     keywords: ["e15", "e24", "wasserhahn", "aquastop", "geschirrspüler", "spülmaschine"],
   },
   {
@@ -95,7 +95,7 @@ const TROUBLESHOOTING_FAQS: TroubleshootingFaqItem[] = [
     device: "Geschirrspüler",
     symptomPreset: "Geschirr bleibt nass / Wasser wird nicht warm",
     question:
-      "Geschirrspüler reinigt unsauber oder trocknet nicht mehr richtig – wie unterscheide ich Pflege- von Heizfehlern?",
+      "Geschirrspüler reinigt unsauber oder trocknet nicht mehr richtig: Wie unterscheide ich Pflege- von Heizfehlern?",
     shortAnswer:
       "Bleibt das Geschirr am Ende kalt und nass, heizt das Gerät nicht. Ist das Innere heiß, aber schlierig, liegt es meist an verstopften Sprüharmen oder fehlendem Klarspüler.",
     steps: [
@@ -104,7 +104,7 @@ const TROUBLESHOOTING_FAQS: TroubleshootingFaqItem[] = [
       "Bleibt das Wasser kalt (oft begleitet von Fehler E09 bei Bosch/Siemens/Neff): Die Heizpumpe oder das Heizrelais ist defekt.",
     ],
     proTip:
-      "Verwenden Sie im Eco-Programm zusätzlich separaten Klarspüler und Salz statt nur Multi-Tabs – das verbessert die Trocknung spürbar.",
+      "Verwenden Sie im Eco-Programm zusätzlich separaten Klarspüler und Salz statt nur Multi-Tabs. Das verbessert die Trocknung spürbar.",
     keywords: ["trocknet nicht", "e09", "kalt", "heizpumpe", "sprüharme", "salz"],
   },
   {
@@ -113,7 +113,7 @@ const TROUBLESHOOTING_FAQS: TroubleshootingFaqItem[] = [
     device: "Kühlschrank / Gefriergerät",
     symptomPreset: "Wasser im Innenraum oder starke Eisbildung trotz freiem Ablauf",
     question:
-      "Im Kühlschrank sammelt sich Wasser unter dem Gemüsefach oder die Rückwand vereist stark – warum?",
+      "Im Kühlschrank sammelt sich Wasser unter dem Gemüsefach oder die Rückwand vereist stark. Warum?",
     shortAnswer:
       "Steht Wasser im Kühlteil, ist fast immer die kleine Tauwasser-Ablaufrinne an der Rückwand verstopft. Starke Eisbildung entsteht oft durch eine undichte Türdichtung.",
     steps: [
@@ -122,7 +122,7 @@ const TROUBLESHOOTING_FAQS: TroubleshootingFaqItem[] = [
       "Klemmen Sie ein Blatt Papier in die geschlossene Türdichtung: Lässt es sich ohne Widerstand herausziehen, strömt feuchte Raumluft ein und gefriert an der Rückwand.",
     ],
     proTip:
-      "Läuft der Kompressor dauerhaft durch oder kühlt das Gerät nicht mehr, liefern wir Ihnen auf Wunsch das passende Thermostat- bzw. NTC-Fühler-Ersatzteil nach Typenschild oder beraten Sie zu einem geprüften Ersatzgerät mit Garantie.",
+      "Läuft der Kompressor dauerhaft durch oder kühlt das Gerät nicht mehr, liefert Kamal Hannachi auf Wunsch das passende Thermostat- bzw. NTC-Fühler-Ersatzteil nach Typenschild oder berät Sie zu einem geprüften Ersatzgerät mit Garantie.",
     keywords: ["kühlschrank", "wasser", "gemüsefach", "eis", "abtauen", "dichtung"],
   },
   {
@@ -131,16 +131,16 @@ const TROUBLESHOOTING_FAQS: TroubleshootingFaqItem[] = [
     device: "Backofen / Herd",
     symptomPreset: "Backofen heizt nicht (Uhrzeit & Sicherungen bereits geprüft)",
     question:
-      "Der Backofen leuchtet, wird aber überhaupt nicht warm – welche zwei Ursachen lassen sich sofort testen?",
+      "Der Backofen leuchtet, wird aber überhaupt nicht warm: Welche zwei Ursachen lassen sich sofort testen?",
     shortAnswer:
       "Nach einem kurzen Stromausfall sperrt die Elektronik die Heizung, solange die Uhrzeit blinkt. Alternativ ist im Sicherungskasten nur eine der drei Herd-Phasen ausgelöst.",
     steps: [
-      "Blicken Sie auf das Display am Backofen: Blinkt dort „00:00“ oder ein Uhrsymbol? Stellen Sie die Uhrzeit ein – erst danach schaltet das Freigaberelais die Heizstäbe frei.",
+      "Blicken Sie auf das Display am Backofen: Blinkt dort „00:00“ oder ein Uhrsymbol? Stellen Sie die Uhrzeit ein, erst danach schaltet das Freigaberelais die Heizstäbe frei.",
       "Prüfen Sie im Sicherungskasten alle drei nebeneinanderliegenden Herd-Sicherungen (LS-Schalter): Oft versorgt eine Phase das Licht, während die anderen beiden die Heizung speisen.",
       "Testen Sie kurz Ober-/Unterhitze im Vergleich zu Umluft: Wird Ober-/Unterhitze warm, Umluft aber nicht, ist lediglich der Ringheizkörper durchgebrannt.",
     ],
     proTip:
-      "Passende Original-Ringheizkörper für Umluft und Heißluft erhalten Sie bei uns genau passend anhand Ihrer E-Nr.",
+      "Passende Original-Ringheizkörper für Umluft und Heißluft erhalten Sie bei Hannachi genau passend anhand Ihrer E-Nr.",
     keywords: ["backofen", "herd", "heizt nicht", "uhrzeit", "sicherung", "umluft", "ringheizkörper"],
   },
   {
@@ -149,7 +149,7 @@ const TROUBLESHOOTING_FAQS: TroubleshootingFaqItem[] = [
     device: "Wäschetrockner",
     symptomPreset: "Trockner bricht ab / meldet Behälter voll obwohl Tank leer ist",
     question:
-      "Wäschetrockner bricht ab und meldet „Behälter voll“, obwohl der Wassertank leer ist – woran liegt das?",
+      "Wäschetrockner bricht ab und meldet „Behälter voll“, obwohl der Wassertank leer ist. Woran liegt das?",
     shortAnswer:
       "Flusen setzen mit der Zeit den Pumpensumpf der Kondensatpumpe zu, sodass der Schwimmerschalter unten im Gerät „Voll“ meldet, bevor das Wasser oben im Tank ankommt.",
     steps: [
@@ -158,7 +158,7 @@ const TROUBLESHOOTING_FAQS: TroubleshootingFaqItem[] = [
       "Feuchtigkeitssensor-Metallstreifen im Inneren der Trommel (direkt hinter dem Türsieb) mit einem Essig-Tuch von Kalkbelägen befreien.",
     ],
     proTip:
-      "Benötigen Sie für Ihren Trockner eine neue Kondensatpumpe, ein Türschloss oder ein Flusensieb? Anhand des Typenschilds (E-Nr.) finden wir schnell das passende Originalteil.",
+      "Benötigen Sie für Ihren Trockner eine neue Kondensatpumpe, ein Türschloss oder ein Flusensieb? Anhand des Typenschilds (E-Nr.) findet Kamal Hannachi schnell das passende Originalteil.",
     keywords: ["trockner", "behälter voll", "trocknet nicht", "wärmepumpe", "kondensator"],
   },
   {
@@ -171,11 +171,11 @@ const TROUBLESHOOTING_FAQS: TroubleshootingFaqItem[] = [
     shortAnswer:
       "Sobald die Sicherung / der FI-Schutzschalter auslöst, es verschmort riecht, laute Mahlgeräusche auftreten oder Wasser aus dem Geräteboden austritt.",
     proTip:
-      "Für ältere oder stärker beschädigte Geräte kann ein geprüftes Ersatzgerät aus unserem Bestand – inklusive schriftlicher Verkäufergarantie – wirtschaftlicher sein als eine Fremdreparatur.",
+      "Für ältere oder stärker beschädigte Geräte kann ein geprüftes Ersatzgerät aus dem Bestand inklusive schriftlicher Verkäufergarantie wirtschaftlicher sein als eine Fremdreparatur.",
     steps: [
-      "FI-Schutzschalter fliegt heraus: Meist liegt ein Isolationsfehler am Heizstab oder Motor vor – Gerät ausgesteckt lassen.",
+      "FI-Schutzschalter fliegt heraus: Meist liegt ein Isolationsfehler am Heizstab oder Motor vor. Bitte das Gerät ausgesteckt lassen.",
       "Lautes Rumpeln beim Schleudern oder metallisches Schleifen: Hinweis auf Trommellager, Stoßdämpfer oder einen eingezogenen Fremdkörper.",
-      "Elektronik-Totalausfall: Lassen Sie defekte Starkstrom- oder Elektronikkomponenten ausschließlich durch den Hersteller-Kundendienst oder einen eingetragenen Handwerksbetrieb begutachten – alternativ bieten wir Ihnen ein geprüftes Ersatzgerät mit Garantie.",
+      "Elektronik-Totalausfall: Lassen Sie defekte Starkstrom- oder Elektronikkomponenten ausschließlich durch den Hersteller-Kundendienst oder einen eingetragenen Handwerksbetrieb begutachten. Alternativ berät Kamal Hannachi Sie gerne zu einem geprüften Ersatzgerät mit Garantie.",
     ],
     keywords: ["fi", "kurzschluss", "platine", "lager", "laut", "techniker", "kosten"],
   },
@@ -232,7 +232,11 @@ export default function SimulatorFaqSection() {
             Häufig gestellte Fragen zur Selbsthilfe &amp; Ersatzteilwahl
           </h2>
           <p className="mt-3 text-sm sm:text-base text-ink-muted leading-relaxed">
-            Viele typische Fehlermeldungen (wie <strong className="text-primary dark:text-slate-200">E18, E24, blinkende Uhrzeit</strong> oder blockierte Türen) lassen sich ohne Werkzeug selbst lösen. Prüfen Sie hier die häufigsten Fälle zur Selbsthilfe:
+            Viele typische Fehlermeldungen (wie{" "}
+            <strong className="text-primary dark:text-slate-200">
+              <span dir="ltr" translate="no" className="notranslate">E18, E24</span>, blinkende Uhrzeit
+            </strong>{" "}
+            oder blockierte Türen) lassen sich ohne Werkzeug selbst lösen. Prüfen Sie hier die häufigsten Fälle zur Selbsthilfe:
           </p>
         </div>
 
@@ -248,7 +252,7 @@ export default function SimulatorFaqSection() {
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Fehlercode oder Frage suchen (z. B. E18, E24, Tür öffnet nicht, heizt nicht)..."
+              placeholder="Fehlercode oder Frage suchen (z. B. E18, E24, Tür öffnet nicht, heizt nicht)…"
               aria-label="Häufige Fragen durchsuchen"
               className="w-full rounded-2xl border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-900 pl-11 pr-10 py-3.5 text-xs sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:border-accent focus:outline-none shadow-xs"
             />
@@ -278,7 +282,7 @@ export default function SimulatorFaqSection() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                  className={`rounded-xl border px-3.5 py-2 text-center text-xs font-bold leading-tight transition-all cursor-pointer sm:whitespace-nowrap ${
                     active
                       ? "border-accent bg-accent text-white shadow-xs"
                       : "border-primary/10 dark:border-white/12 bg-white dark:bg-slate-900 text-primary dark:text-slate-200 hover:border-accent/50"
@@ -299,7 +303,8 @@ export default function SimulatorFaqSection() {
                 Keine passende Frage für „{searchQuery}“ gefunden.
               </p>
               <p className="mt-1 text-xs text-ink-muted">
-                Stellen Sie Ihre Frage direkt unverbindlich an Herrn Hannachi oder setzen Sie den Filter zurück.
+                Stellen Sie Ihre Frage direkt unverbindlich an{" "}
+                <span translate="no" className="notranslate">Herrn Hannachi</span> oder setzen Sie den Filter zurück.
               </p>
               <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
                 <button
@@ -315,7 +320,7 @@ export default function SimulatorFaqSection() {
                 <button
                   type="button"
                   onClick={() =>
-                    openQuickRequest("Waschmaschine", searchQuery, "", "question")
+                    openQuickRequest("", searchQuery, "", "question")
                   }
                   className="rounded-xl bg-accent px-4 py-2 text-xs font-bold text-white hover:bg-accent-dark cursor-pointer"
                 >
@@ -416,7 +421,9 @@ export default function SimulatorFaqSection() {
                               aria-hidden="true"
                             />
                             <p className="leading-relaxed">
-                              <strong className="font-bold">Hinweis von Herrn Hannachi:</strong>{" "}
+                              <strong className="font-bold">
+                                Hinweis von <span translate="no" className="notranslate">Herrn Hannachi</span>:
+                              </strong>{" "}
                               {faq.proTip}
                             </p>
                           </div>
@@ -437,14 +444,14 @@ export default function SimulatorFaqSection() {
                                 }
                                 className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${
                                   isResolved
-                                    ? "border-emerald-600 bg-emerald-600 text-white"
+                                    ? "border-emerald-600 bg-emerald-700 text-white"
                                     : "border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white"
                                 }`}
                               >
                                 <CheckCircle2 size={14} className="shrink-0" />
-                                <span>
+                                <span key={isResolved ? "faq-res" : "faq-unres"}>
                                   {isResolved
-                                    ? "Problem gelöst ✓"
+                                    ? "Problem gelöst"
                                     : "Ja, funktioniert wieder"}
                                 </span>
                               </button>
@@ -494,13 +501,13 @@ export default function SimulatorFaqSection() {
             type="button"
             onClick={() =>
               openQuickRequest(
-                "Waschmaschine",
-                "Selbsthilfe geprüft – Anfrage nach Ersatzteil (E-Nr.) oder Ersatzgerät mit Garantie",
+                "",
+                "Selbsthilfe geprüft: Anfrage nach Ersatzteil oder Ersatzgerät mit Garantie",
                 "",
                 "repair"
               )
             }
-            className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-xl bg-primary dark:bg-accent px-4 py-2.5 text-xs font-extrabold text-white hover:opacity-95 transition-opacity cursor-pointer whitespace-nowrap"
+            className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-xl bg-primary dark:bg-accent px-4 py-2.5 text-center text-xs font-extrabold text-white hover:opacity-95 transition-opacity cursor-pointer sm:whitespace-nowrap"
           >
             <span>Geprüfte Anfrage senden</span>
           </button>

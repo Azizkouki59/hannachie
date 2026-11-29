@@ -68,7 +68,7 @@ const CHECKLIST_GROUPS: ApplianceChecklistGroup[] = [
         description:
           "Prüfen, ob der Abwasserschlauch hinter dem Gerät geknickt oder der Siphonanschluss verstopft ist.",
         duration: "ca. 3 Min.",
-        hint: "Gerät beim Vorschieben vorsichtig bewegen – Stromstecker zuvor ziehen.",
+        hint: "Gerät beim Vorschieben vorsichtig bewegen und Stromstecker zuvor ziehen.",
       },
       {
         id: "wm-reset",
@@ -167,7 +167,7 @@ const CHECKLIST_GROUPS: ApplianceChecklistGroup[] = [
         id: "bo-fuse",
         title: "Sicherungen im Sicherungskasten prüfen",
         description:
-          "Herdanschlüsse laufen meist über drei gekoppelte Sicherungen – schon eine ausgelöste Phase stoppt Ofen oder Kochfeld.",
+          "Herdanschlüsse laufen meist über drei gekoppelte Sicherungen. Schon eine ausgelöste Phase stoppt Ofen oder Kochfeld.",
         duration: "ca. 2 Min.",
         hint: "Alle drei Herd-Sicherungen einmal sauber aus- und wieder einschalten.",
       },
@@ -237,8 +237,8 @@ export default function SelfHelpChecklist() {
 
     const symptomSummary =
       checkedTitles.length > 0
-        ? `Selbst-Checkliste vorab geprüft (${checkedTitles.join(", ")}) – Fehler besteht weiterhin.`
-        : "Einfache Fehler vorab geprüft – benötige fachliche Unterstützung.";
+        ? `Selbst-Checkliste vorab geprüft (${checkedTitles.join(", ")}), Fehler besteht weiterhin.`
+        : "Einfache Prüfpunkte vorab kontrolliert, benötige Beratung zu Ersatzteil oder Gerät.";
 
     openQuickRequest(activeGroup.key, symptomSummary, "", "repair");
   }
@@ -262,10 +262,10 @@ export default function SelfHelpChecklist() {
                 id="self-help-checklist-heading"
                 className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-slate-100"
               >
-                Bevor Sie eine Anfrage senden: Einfache Fehler selbst prüfen
+                Bevor Sie eine Anfrage senden: Einfache Prüfpunkte selbst kontrollieren
               </h2>
               <p className="mt-2 text-sm text-ink-muted leading-relaxed">
-                Oft lässt sich eine Störung in wenigen Minuten selbst beheben – z. B. durch
+                Oft lässt sich eine Störung in wenigen Minuten selbst beheben, z. B. durch
                 Reinigen des Flusensiebs oder Prüfen des Wasserzulaufs. Haken Sie die Schritte ab:
               </p>
             </div>
@@ -391,7 +391,7 @@ export default function SelfHelpChecklist() {
                         aria-hidden="true"
                         className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border transition-colors ${
                           isChecked
-                            ? "border-emerald-600 bg-emerald-600 text-white"
+                            ? "border-emerald-600 bg-emerald-700 text-white"
                             : "border-primary/25 dark:border-white/25 bg-surface dark:bg-slate-900 text-transparent group-hover:border-accent"
                         }`}
                       >
@@ -448,10 +448,12 @@ export default function SelfHelpChecklist() {
                     </span>
                     <div>
                       <p className="text-sm font-extrabold text-emerald-800 dark:text-emerald-300">
-                        Perfekt – Ihr Gerät funktioniert wieder!
+                        Perfekt, Ihr Gerät funktioniert wieder!
                       </p>
                       <p className="mt-0.5 text-xs text-ink-muted">
-                        Schön, dass unser Kurz-Check geholfen hat. Bei Bedarf an Original-Ersatzteilen oder einem geprüften Ersatzgerät in Osnabrück helfen wir Ihnen jederzeit weiter.
+                        Schön, dass der Kurz-Check geholfen hat. Bei Bedarf an Original-Ersatzteilen oder einem geprüften Ersatzgerät in{" "}
+                        <span translate="no" className="notranslate">Osnabrück</span> hilft{" "}
+                        <span translate="no" className="notranslate">Kamal Hannachi</span> jederzeit persönlich weiter.
                       </p>
                     </div>
                   </div>
@@ -472,14 +474,18 @@ export default function SelfHelpChecklist() {
                   className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div>
-                    <p className="text-sm font-extrabold text-primary dark:text-slate-100">
+                    <p
+                      key={completedCount > 0 ? "sh-some" : "sh-none"}
+                      className="text-sm font-extrabold text-primary dark:text-slate-100"
+                    >
                       {completedCount > 0
                         ? `${completedCount} von ${totalCount} Prüfpunkten bei „${activeGroup.label}“ erledigt`
                         : `Hat ein Check bei „${activeGroup.label}“ geholfen?`}
                     </p>
                     <p className="mt-0.5 text-xs text-ink-muted">
-                      Falls der Fehler weiter besteht, übernehmen wir Ihre geprüften Schritte direkt in
-                      Ihre Ersatzteil- oder Beratungsanfrage – Herr Hannachi sieht sofort, was bereits ausgeschlossen wurde.
+                      Falls der Fehler weiter besteht, werden Ihre geprüften Schritte direkt in
+                      Ihre Ersatzteil- oder Beratungsanfrage übernommen.{" "}
+                      <span translate="no" className="notranslate">Herr Hannachi</span> sieht sofort, was bereits ausgeschlossen wurde.
                     </p>
                   </div>
 
@@ -487,10 +493,10 @@ export default function SelfHelpChecklist() {
                     <button
                       type="button"
                       onClick={() => setResolvedSelf(true)}
-                      className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2.5 text-center text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white transition-colors cursor-pointer sm:whitespace-nowrap"
+                      className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2.5 text-center text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-700 hover:text-white transition-colors cursor-pointer sm:whitespace-nowrap"
                     >
                       <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />
-                      <span>Problem behoben ✓</span>
+                      <span>Problem behoben</span>
                     </button>
                     <button
                       type="button"
@@ -499,7 +505,7 @@ export default function SelfHelpChecklist() {
                       className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-center text-xs font-extrabold leading-snug text-white shadow-sm hover:bg-accent-dark transition-colors cursor-pointer sm:whitespace-nowrap"
                     >
                       <Sparkles size={14} className="shrink-0" aria-hidden="true" />
-                      <span>
+                      <span key={completedCount > 0 ? "sh-btn-some" : "sh-btn-none"}>
                         {completedCount > 0
                           ? "Mit Prüfergebnis anfragen"
                           : "Besteht weiterhin → Anfrage starten"}

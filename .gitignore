@@ -6,6 +6,4 @@ coverage/
 *.log
 .env*
 !.env.example
-
-# Runtime data (customer inquiries, admin sessions) must never be committed
 .data/

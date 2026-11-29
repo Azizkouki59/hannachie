@@ -1,6 +1,7 @@
 "use client";
 
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -20,9 +21,14 @@ import ApplianceLogo from "@/components/ApplianceLogo";
 import { serviceIcons } from "@/components/Illustrations";
 import { useQuickRequest } from "@/components/QuickRequestSheet";
 import { PageHeader, ReviewCard } from "@/components/ui";
+import { serviceImagesBySlug } from "@/data/images";
 import { business, services, sparePartsCategories } from "@/data/site";
 import { triggerHapticFeedback } from "@/lib/haptics";
 import { buildRouteMetadata } from "@/lib/seo";
+import {
+  buildWhatsAppDirectUrl,
+  formatQuickWhatsAppMessage,
+} from "@/utils/whatsapp";
 
 type Props = { params: { slug: string } };
 
@@ -40,6 +46,7 @@ export default function ServicePage({ params }: Props) {
   const service = services.find((s) => s.slug === params.slug);
   if (!service) notFound();
   const Icon = serviceIcons[service.slug];
+  const servicePhoto = serviceImagesBySlug[service.slug];
   const others = services.filter((s) => s.slug !== service.slug);
   const matchingPartsGroup = sparePartsCategories.find(
     (cat) => cat.appliance === service.slug
@@ -49,7 +56,7 @@ export default function ServicePage({ params }: Props) {
   return (
     <>
       <PageHeader
-        title={`${service.title} – Beratung & Original-Ersatzteile`}
+        title={`${service.title}: Beratung & Original-Ersatzteile`}
         intro={service.intro}
       />
 
@@ -65,21 +72,24 @@ export default function ServicePage({ params }: Props) {
               <span>Alle Geräte &amp; Ersatzteile</span>
             </Link>
             <span className="text-xs font-medium text-ink-faint">
-              {business.city} &amp; Umgebung · Termine nach Vereinbarung
+              <span translate="no" className="notranslate">
+                {business.city}
+              </span>{" "}
+              &amp; Umgebung · Termine nach Vereinbarung
             </span>
           </div>
 
           <div className="grid gap-8 lg:grid-cols-12 lg:gap-12 lg:items-start">
             {/* Main Column: Clickable 1-Tap Trade Topics + Spare Parts + Clear Approach */}
             <div className="min-w-0 lg:col-span-7">
-              <h2 className="text-xl font-extrabold text-primary dark:text-slate-100 sm:text-2xl lg:text-[28px] tracking-tight">
+              <h2 className="text-xl font-bold text-primary dark:text-slate-100 sm:text-2xl lg:text-[26px] tracking-tight">
                 Angebote, Ersatzteile &amp; Anliegen
               </h2>
               <p className="mt-1.5 text-xs sm:text-sm text-ink-muted">
                 Tippen Sie Ihr Anliegen direkt an, um Ihre vorausgefüllte Anfrage zu starten:
               </p>
 
-              <ul className="mt-4 divide-y divide-primary/10 dark:divide-white/10 border-y border-primary/10 dark:border-white/10">
+              <ul className="mt-4 divide-y divide-slate-200/80 dark:divide-white/10 border-y border-slate-200/80 dark:border-white/10">
                 {service.symptoms.map((symptom) => (
                   <li key={symptom}>
                     <button
@@ -98,7 +108,7 @@ export default function ServicePage({ params }: Props) {
                         />
                         <span className="leading-snug">{symptom}</span>
                       </span>
-                      <span className="inline-flex items-center gap-1 text-xs font-bold text-accent shrink-0 opacity-85 group-hover:opacity-100 transition-opacity">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-accent shrink-0 opacity-85 group-hover:opacity-100 transition-opacity">
                         <span className="hidden sm:inline">Anfragen</span>
                         <ChevronRight
                           size={15}
@@ -114,11 +124,11 @@ export default function ServicePage({ params }: Props) {
               {/* Matching Original Spare Parts (1-Tap Selection) */}
               {matchingPartsGroup && (
                 <div className="mt-8 sm:mt-10">
-                  <h2 className="text-lg font-extrabold text-primary dark:text-slate-100 sm:text-xl tracking-tight">
+                  <h2 className="text-lg font-bold text-primary dark:text-slate-100 sm:text-xl tracking-tight">
                     Original-Ersatzteile für {service.title}
                   </h2>
                   <p className="mt-1 text-xs sm:text-sm text-ink-muted">
-                    Passgenau nach Typenschild (E-Nr. / PNC) — Bauteil antippen zum Anfragen:
+                    Passgenau nach Typenschild: Bauteil einfach antippen zum Anfragen.
                   </p>
                   <div className="mt-3.5 grid gap-2 sm:grid-cols-2">
                     {matchingPartsGroup.parts.map((part) => (
@@ -134,7 +144,7 @@ export default function ServicePage({ params }: Props) {
                             "repair"
                           );
                         }}
-                        className="group flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-primary/10 dark:border-white/10 bg-surface/60 dark:bg-slate-900 px-3.5 py-2.5 text-left text-xs sm:text-[13px] font-semibold text-primary dark:text-slate-200 hover:border-accent/45 hover:text-accent transition-colors cursor-pointer"
+                        className="group flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-slate-200/80 dark:border-white/10 bg-surface dark:bg-slate-900 px-3.5 py-2.5 text-left text-xs sm:text-[13px] font-medium text-primary dark:text-slate-200 hover:border-accent/40 hover:text-accent transition-colors cursor-pointer"
                       >
                         <span className="truncate">{part}</span>
                         <ChevronRight
@@ -149,7 +159,7 @@ export default function ServicePage({ params }: Props) {
               )}
 
               <div className="mt-8 sm:mt-10">
-                <h2 className="text-xl font-extrabold text-primary dark:text-slate-100 sm:text-2xl lg:text-[28px] tracking-tight">
+                <h2 className="text-xl font-bold text-primary dark:text-slate-100 sm:text-2xl lg:text-[26px] tracking-tight">
                   Original-Ersatzteile &amp; Markengeräte auf Anfrage
                 </h2>
                 <p className="mt-3 max-w-xl text-sm sm:text-base leading-relaxed text-ink-muted">
@@ -168,7 +178,7 @@ export default function ServicePage({ params }: Props) {
                         Original-Ersatzteile per Typenschild
                       </span>
                       <span className="text-ink-muted">
-                        Passgenau nach E-Nr. / PNC für alle bekannten Marken im Verkauf.
+                        Passgenau nach Typenschild für alle bekannten Marken im Verkauf.
                       </span>
                     </div>
                   </div>
@@ -183,7 +193,11 @@ export default function ServicePage({ params }: Props) {
                         Schriftliche Verkäufergarantie
                       </span>
                       <span className="text-ink-muted">
-                        Für ausgewählte Markengeräte bei direktem Erwerb über Hannachi (
+                        Für ausgewählte Markengeräte bei direktem Erwerb über{" "}
+                        <span translate="no" className="notranslate">
+                          Hannachi
+                        </span>{" "}
+                        (
                         <Link
                           href="/impressum#garantie"
                           className="font-semibold text-accent underline underline-offset-2"
@@ -231,11 +245,33 @@ export default function ServicePage({ params }: Props) {
                   : "min-w-0 lg:col-span-5 lg:sticky lg:top-20 space-y-5"
               }
             >
-              <div className="card h-full flex flex-col justify-between rounded-2xl border border-primary/10 dark:border-white/10 bg-surface/70 dark:bg-slate-900 p-5 sm:p-6">
+              <div className="card h-full flex flex-col justify-between overflow-hidden rounded-2xl border border-primary/10 dark:border-white/10 bg-surface/70 dark:bg-slate-900">
+                {servicePhoto && (
+                  <div className="relative aspect-[3/2] w-full overflow-hidden border-b border-primary/8 dark:border-white/10 bg-slate-900">
+                    <Image
+                      src={servicePhoto}
+                      alt={`${service.title} – Beratung, Original-Ersatzteile & Markengeräte bei Hannachi Osnabrück`}
+                      fill
+                      quality={92}
+                      placeholder="blur"
+                      blurDataURL={servicePhoto.blurDataURL}
+                      sizes="(min-width: 1024px) 38vw, 96vw"
+                      className="object-cover object-center"
+                    />
+                  </div>
+                )}
+                <div className="p-5 sm:p-6 flex flex-1 flex-col justify-between">
                 <div className="flex items-center justify-between gap-3 pb-4 border-b border-primary/8 dark:border-white/10">
                   <div className="min-w-0">
                     <span className="text-xs font-bold text-accent block">
-                      Spezialist in Osnabrück seit {business.founded}
+                      Spezialist in{" "}
+                      <span translate="no" className="notranslate">
+                        Osnabrück
+                      </span>{" "}
+                      seit{" "}
+                      <span dir="ltr" translate="no" className="notranslate">
+                        {business.founded}
+                      </span>
                     </span>
                     <h3 className="mt-0.5 text-lg font-extrabold text-primary dark:text-slate-100 truncate">
                       {service.title}
@@ -258,7 +294,10 @@ export default function ServicePage({ params }: Props) {
                         Region &amp; Termine
                       </dt>
                       <dd className="text-ink-muted mt-0.5">
-                        {business.city} &amp; Umgebung · Termine nach Vereinbarung
+                        <span translate="no" className="notranslate">
+                          {business.city}
+                        </span>{" "}
+                        &amp; Umgebung · Termine nach Vereinbarung
                       </dd>
                     </div>
                   </div>
@@ -273,7 +312,11 @@ export default function ServicePage({ params }: Props) {
                         Beratung &amp; Angebot
                       </dt>
                       <dd className="text-ink-muted mt-0.5">
-                        Persönliche Fachberatung · Original-Ersatzteile nach E-Nr. · Ausgewählte Markengeräte auf Anfrage
+                        Persönliche Fachberatung · Original-Ersatzteile nach{" "}
+                        <span translate="no" className="notranslate">
+                          E-Nr.
+                        </span>{" "}
+                        · Ausgewählte Markengeräte auf Anfrage
                       </dd>
                     </div>
                   </div>
@@ -292,14 +335,14 @@ export default function ServicePage({ params }: Props) {
                   </div>
                 </dl>
 
-                <div className="mt-4 pt-4 border-t border-primary/8 dark:border-white/10 flex flex-col gap-2.5">
+                <div className="mt-4 pt-4 border-t border-slate-200/70 dark:border-white/10 flex flex-col gap-2.5">
                   <button
                     type="button"
                     onClick={() => {
                       triggerHapticFeedback(35);
                       openQuickRequest(service.title, "", "", "repair");
                     }}
-                    className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-xs sm:text-sm font-extrabold text-white hover:bg-accent-dark active:scale-[0.98] transition-all cursor-pointer"
+                    className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-accent-dark active:scale-[0.98] transition-all cursor-pointer"
                   >
                     <span>Jetzt für {service.title} anfragen</span>
                     <ArrowRight size={15} aria-hidden="true" />
@@ -310,18 +353,42 @@ export default function ServicePage({ params }: Props) {
                       className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-xs font-bold text-primary dark:text-slate-100 hover:border-accent/50 transition-colors"
                     >
                       <Phone size={14} className="text-accent shrink-0" aria-hidden="true" />
-                      <span className="tabular-nums truncate">{business.phoneDisplay}</span>
+                      <span dir="ltr" translate="no" className="notranslate tabular-nums truncate">
+                        {business.phoneDisplay}
+                      </span>
                     </a>
                     <a
-                      href={business.whatsappHref}
+                      href={buildWhatsAppDirectUrl(
+                        formatQuickWhatsAppMessage({
+                          device: service.title,
+                          closingLine:
+                            "Ich habe eine kurze Anfrage zu Beratung, Ersatzteil oder Markengerät.",
+                        }),
+                      )}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white transition-colors"
+                      className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-700 hover:text-white transition-colors"
                     >
                       <MessageCircle size={14} className="shrink-0" aria-hidden="true" />
-                      <span>WhatsApp</span>
+                      <span translate="no" className="notranslate">
+                        WhatsApp
+                      </span>
                     </a>
                   </div>
+                  <p className="text-[11px] leading-snug text-ink-faint text-center">
+                    Freiwillige Weiterleitung zu{" "}
+                    <span translate="no" className="notranslate">
+                      WhatsApp (Meta)
+                    </span>{" "}
+                    ·{" "}
+                    <Link
+                      href="/datenschutz#whatsapp"
+                      className="underline underline-offset-2 hover:text-accent"
+                    >
+                      Datenschutz
+                    </Link>
+                  </p>
+                </div>
                 </div>
               </div>
 
@@ -339,15 +406,15 @@ export default function ServicePage({ params }: Props) {
       </section>
 
       {/* Other Core Service Categories (Clean Icon Cards, No Photos) */}
-      <section className="section border-t border-primary/8 dark:border-white/10 bg-paper dark:bg-slate-900">
+      <section className="section border-t border-slate-200/80 dark:border-white/10 bg-surface dark:bg-slate-900">
         <div className="container-page">
           <div className="flex flex-wrap items-end justify-between gap-2">
-            <h2 className="text-xl font-extrabold text-primary dark:text-slate-100 sm:text-2xl tracking-tight">
+            <h2 className="text-xl font-bold text-primary dark:text-slate-100 sm:text-2xl tracking-tight">
               Weitere Gerätebereiche
             </h2>
             <Link
               href="/leistungen"
-              className="text-xs sm:text-sm font-bold text-accent hover:underline"
+              className="text-xs sm:text-sm font-semibold text-accent hover:underline"
             >
               Alle Geräte &amp; Ersatzteile ansehen →
             </Link>
@@ -358,14 +425,14 @@ export default function ServicePage({ params }: Props) {
               <Link
                 key={s.slug}
                 href={`/leistungen/${s.slug}`}
-                className="card h-full group rounded-2xl border border-primary/10 dark:border-white/10 bg-white dark:bg-slate-900 p-5 transition-colors hover:border-accent/45 flex flex-col justify-between gap-4"
+                className="card h-full group rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 p-5 transition-colors hover:border-accent/35 flex flex-col justify-between gap-4"
               >
                 <div>
                   <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent border border-accent/20">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/[0.08] text-accent border border-accent/15">
                       <ApplianceLogo device={s.title} size={20} />
                     </span>
-                    <span className="text-base font-extrabold text-primary dark:text-slate-100 group-hover:text-accent transition-colors">
+                    <span className="text-base font-bold text-primary dark:text-slate-100 group-hover:text-accent transition-colors">
                       {s.title}
                     </span>
                   </div>
@@ -373,7 +440,7 @@ export default function ServicePage({ params }: Props) {
                     {s.short}
                   </p>
                 </div>
-                <div className="pt-3 border-t border-primary/8 dark:border-white/10 flex items-center justify-between text-xs font-bold text-accent">
+                <div className="pt-3 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between text-xs font-semibold text-accent">
                   <span>Bereich öffnen</span>
                   <ArrowRight
                     size={14}

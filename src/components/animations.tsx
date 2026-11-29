@@ -4,28 +4,24 @@ import {
   motion,
   AnimatePresence,
   useInView,
-  useMotionTemplate,
-  useMotionValue,
   useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
   type Variants,
 } from "framer-motion";
-import { Phone, MessageCircle, PackageSearch, X, ArrowRight, Sparkles, Info, Clock } from "lucide-react";
+import { MessageCircle, PackageSearch, X, ArrowRight, Sparkles, Info, Clock } from "lucide-react";
 import { useQuickRequest } from "@/components/QuickRequestSheet";
 import { business, type ServiceNotice } from "@/data/site";
 
-/* ── Weightless Antigravity spring & settling curves ── */
+/* ── Crisp Studio Cubic-Bezier & Settling Curves (60–120fps GPU-composited) ── */
 const smooth = [0.22, 1, 0.36, 1] as const;
-const physicalSpring = {
-  type: "spring" as const,
-  stiffness: 195,
-  damping: 26,
-  mass: 0.85,
+const smoothRevealTransition = {
+  duration: 0.4,
+  ease: smooth,
 };
 
-/* ── Clean Spring Fade-Up on scroll (60fps GPU-composited, clears transform on settle) ── */
+/* ── Clean Fade-Up on scroll (60fps GPU-composited, clears transform on settle) ── */
 export function FadeUp({
   children,
   delay = 0,
@@ -41,20 +37,19 @@ export function FadeUp({
   return (
     <motion.div
       data-motion-reveal="true"
-      initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 14 }}
+      initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 12 }}
       whileInView={{
         opacity: 1,
         y: 0,
         transitionEnd: { transform: "none" },
       }}
-      viewport={{ once, amount: "some", margin: "0px 0px -20px 0px" }}
+      viewport={{ once, amount: "some", margin: "0px 0px -16px 0px" }}
       transition={
         prefersReduced
           ? { duration: 0.01 }
           : {
-              ...physicalSpring,
+              ...smoothRevealTransition,
               delay,
-              opacity: { duration: 0.36, delay, ease: smooth },
             }
       }
       className={className}
@@ -69,22 +64,19 @@ const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { staggerChildren: 0.065, delayChildren: 0.02 },
+    transition: { staggerChildren: 0.045, delayChildren: 0.01 },
   },
 };
 const itemVariants: Variants = {
   hidden: {
     opacity: 0,
-    y: 14,
+    y: 12,
   },
   visible: {
     opacity: 1,
     y: 0,
     transitionEnd: { transform: "none" },
-    transition: {
-      ...physicalSpring,
-      opacity: { duration: 0.36, ease: smooth },
-    },
+    transition: smoothRevealTransition,
   },
 };
 
@@ -109,7 +101,7 @@ export function StaggerContainer({
       variants={containerVariants}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: "some", margin: "0px 0px -18px 0px" }}
+      viewport={{ once: true, amount: "some", margin: "0px 0px -16px 0px" }}
       className={className}
     >
       {children}
@@ -150,17 +142,16 @@ export function ScrollRevealCard({
   return (
     <motion.div
       data-motion-reveal="true"
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y: 12 }}
       whileInView={{
         opacity: 1,
         y: 0,
         transitionEnd: { transform: "none" },
       }}
-      viewport={{ once: true, amount: "some", margin: "0px 0px -18px 0px" }}
+      viewport={{ once: true, amount: "some", margin: "0px 0px -16px 0px" }}
       transition={{
-        ...physicalSpring,
-        delay: (index % 4) * 0.055,
-        opacity: { duration: 0.36, delay: (index % 4) * 0.055, ease: smooth },
+        ...smoothRevealTransition,
+        delay: (index % 4) * 0.045,
       }}
       className={className}
     >
@@ -169,11 +160,10 @@ export function ScrollRevealCard({
   );
 }
 
-/* ── Studio Spotlight & Calibrated CSS 3D Micro-Tilt Card (Desktop Pointer Only) ── */
+/* ── Zero-Lag Studio Card Wrapper (CSS GPU-composited lift, desktop fine-pointer only) ── */
 export function Spatial3DCard({
   children,
   className = "",
-  maxTilt = 2.8,
 }: {
   children: ReactNode;
   className?: string;
@@ -181,105 +171,17 @@ export function Spatial3DCard({
   enableScrollTilt?: boolean;
   scrollYaw?: number;
 }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const prefersReduced = useReducedMotion();
-  // Cap tilt at a calm, studio-grade ±2.8deg maximum
-  const clampedMaxTilt = Math.min(Math.max(maxTilt, 0), 2.8);
-
-  const rawSpotX = useMotionValue(180);
-  const rawSpotY = useMotionValue(120);
-  const rawHover = useMotionValue(0);
-  const rawRotateX = useMotionValue(0);
-  const rawRotateY = useMotionValue(0);
-
-  const spotX = useSpring(rawSpotX, { stiffness: 260, damping: 28, mass: 0.5 });
-  const spotY = useSpring(rawSpotY, { stiffness: 260, damping: 28, mass: 0.5 });
-  const spotOpacity = useSpring(rawHover, { stiffness: 240, damping: 26 });
-  const rotateX = useSpring(rawRotateX, { stiffness: 240, damping: 26, mass: 0.65 });
-  const rotateY = useSpring(rawRotateY, { stiffness: 240, damping: 26, mass: 0.65 });
-
-  const surfaceSpotlight = useMotionTemplate`radial-gradient(320px circle at ${spotX}px ${spotY}px, rgba(2, 132, 199, 0.12), rgba(16, 185, 129, 0.04) 44%, transparent 74%)`;
-  const hairlineSpotlight = useMotionTemplate`radial-gradient(230px circle at ${spotX}px ${spotY}px, rgba(56, 189, 248, 0.65), rgba(16, 185, 129, 0.22) 48%, transparent 76%)`;
-
-  const updatePointer = (clientX: number, clientY: number) => {
-    const el = containerRef.current;
-    if (!el || prefersReduced) return;
-    const rect = el.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-    const localX = clientX - rect.left;
-    const localY = clientY - rect.top;
-    const nx = localX / rect.width - 0.5;
-    const ny = localY / rect.height - 0.5;
-    rawSpotX.set(localX);
-    rawSpotY.set(localY);
-    rawRotateY.set(nx * clampedMaxTilt * 2);
-    rawRotateX.set(-ny * clampedMaxTilt * 2);
-    rawHover.set(1);
-  };
-
-  const resetPointer = () => {
-    rawHover.set(0);
-    rawRotateX.set(0);
-    rawRotateY.set(0);
-  };
-
-  if (prefersReduced) {
-    return (
-      <div data-spatial-3d="true" className={`relative h-full ${className}`}>
-        {children}
-      </div>
-    );
-  }
-
   return (
-    <motion.div
-      ref={containerRef}
+    <div
       data-spatial-3d="true"
-      whileHover={{ y: -2 }}
-      style={{
-        rotateX,
-        rotateY,
-        transformPerspective: 1100,
-      }}
-      transition={{ type: "spring", stiffness: 420, damping: 30, mass: 0.75 }}
-      onPointerMove={(e) => {
-        if (e.pointerType === "mouse") {
-          updatePointer(e.clientX, e.clientY);
-        }
-      }}
-      onPointerLeave={resetPointer}
-      className={`relative h-full ${className}`}
+      className={`relative h-full transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hover:-translate-y-0.5 ${className}`}
     >
       {children}
-
-      {/* Aceternity-style cursor radial spotlight overlay (zero React re-renders) */}
-      <motion.div
-        aria-hidden="true"
-        style={{
-          background: surfaceSpotlight,
-          opacity: spotOpacity,
-        }}
-        className="pointer-events-none absolute inset-0 z-10 rounded-[inherit]"
-      />
-
-      {/* Crisp hairline border glow tracking cursor around the rim */}
-      <motion.div
-        aria-hidden="true"
-        style={{
-          background: hairlineSpotlight,
-          opacity: spotOpacity,
-          WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
-          WebkitMaskComposite: "xor",
-          maskComposite: "exclude",
-          padding: "1px",
-        }}
-        className="pointer-events-none absolute -inset-px z-20 rounded-[inherit]"
-      />
-    </motion.div>
+    </div>
   );
 }
 
-/* ── Recessed 3D Parallax Photography Frame (Works on BOTH Mobile & PC with Fallback) ── */
+/* ── Crisp Studio Photography Frame (Zero scroll listeners, zero curtain-wipe delay) ── */
 export function Spatial3DPhoto({
   src,
   alt,
@@ -297,72 +199,21 @@ export function Spatial3DPhoto({
   className?: string;
   children?: ReactNode;
 }) {
-  const frameRef = useRef<HTMLDivElement>(null);
-  const prefersReduced = useReducedMotion();
   const [imgFailed, setImgFailed] = useState(false);
-
-  const { scrollYProgress } = useScroll({
-    target: frameRef,
-    offset: ["start end", "end start"],
-  });
-  const smoothScroll = useSpring(scrollYProgress, {
-    stiffness: 145,
-    damping: 26,
-    mass: 0.55,
-  });
-  const imgY = useTransform(smoothScroll, [0, 1], [-14, 14]);
-  const sheenX = useTransform(smoothScroll, [0, 1], ["-35%", "135%"]);
 
   return (
     <div
-      ref={frameRef}
       className={`relative overflow-hidden bg-gradient-to-br ${fallbackGradient} ${aspectClass} ${className}`}
     >
       {!imgFailed && (
-        <motion.div
-          style={prefersReduced ? undefined : { y: imgY }}
-          className="absolute -inset-4 will-change-transform"
-        >
-          <motion.div
-            initial={prefersReduced ? false : { scale: 1.14 }}
-            whileInView={{ scale: 1 }}
-            viewport={{ once: true, amount: 0.35 }}
-            transition={{ duration: 1.25, ease: smooth }}
-            className="h-full w-full"
-          >
-          <img
-            src={src}
-            alt={alt}
-            referrerPolicy="no-referrer"
-            loading={priority ? "eager" : "lazy"}
-            decoding={priority ? "sync" : "async"}
-            onError={() => setImgFailed(true)}
-            className="h-full w-full object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
-          />
-          </motion.div>
-        </motion.div>
-      )}
-
-      {/* Premium curtain wipe that uncovers the photo once it scrolls into view */}
-      {!prefersReduced && (
-        <motion.div
-          aria-hidden="true"
-          initial={{ y: "0%" }}
-          whileInView={{ y: "-101%" }}
-          viewport={{ once: true, amount: 0.35 }}
-          transition={{ duration: 0.95, ease: [0.76, 0, 0.24, 1] }}
-          className="pointer-events-none absolute inset-0 z-[8] bg-primary-dark"
-        >
-          <span className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-sky-400 via-sky-300 to-emerald-400" />
-        </motion.div>
-      )}
-
-      {/* Subtle scroll-driven diagonal studio glass sheen (visible on Mobile & PC scroll!) */}
-      {!prefersReduced && (
-        <motion.div
-          aria-hidden="true"
-          style={{ x: sheenX }}
-          className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/[0.11] to-transparent z-[3]"
+        <img
+          src={src}
+          alt={alt}
+          referrerPolicy="no-referrer"
+          loading={priority ? "eager" : "lazy"}
+          decoding={priority ? "sync" : "async"}
+          onError={() => setImgFailed(true)}
+          className="h-full w-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]"
         />
       )}
 
@@ -388,7 +239,18 @@ export function Parallax({
   className?: string;
 }) {
   const prefersReduced = useReducedMotion();
+  const [isTouchOrMobile, setIsTouchOrMobile] = useState(true);
   const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 1024px)");
+    setIsTouchOrMobile(!mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setIsTouchOrMobile(!e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 180,
@@ -397,7 +259,7 @@ export function Parallax({
   });
   const y = useTransform(smoothProgress, [0, 1], [`${-speed * 60}px`, `${speed * 60}px`]);
 
-  if (prefersReduced) {
+  if (prefersReduced || isTouchOrMobile) {
     return <div className={className}>{children}</div>;
   }
 
@@ -502,10 +364,10 @@ export function GlassBadge({
   const prefersReduced = useReducedMotion();
   return (
     <motion.div
-      initial={prefersReduced ? false : { opacity: 0, scale: 0.92, y: 12 }}
+      initial={prefersReduced ? false : { opacity: 0, scale: 0.94, y: 10 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={prefersReduced ? { duration: 0.01 } : { ...physicalSpring, delay }}
-      className={`rounded-2xl border border-white/10 bg-white/10 px-5 py-3 backdrop-blur-xl shadow-xl ${className}`}
+      transition={prefersReduced ? { duration: 0.01 } : { ...smoothRevealTransition, delay }}
+      className={`rounded-2xl border border-white/10 bg-slate-950/85 px-5 py-3 shadow-xl ${className}`}
     >
       {children}
     </motion.div>
@@ -527,26 +389,6 @@ export function MagneticHover({ children, className = "" }: { children: ReactNod
     >
       {children}
     </motion.div>
-  );
-}
-
-/* ── Scroll progress bar (Spring-damped for buttery wheel & touch momentum) ── */
-export function ScrollProgressBar() {
-  const prefersReduced = useReducedMotion();
-  const { scrollYProgress } = useScroll();
-  const smoothScaleX = useSpring(scrollYProgress, {
-    stiffness: 260,
-    damping: 32,
-    restDelta: 0.001,
-  });
-
-  if (prefersReduced) return null;
-
-  return (
-    <motion.div
-      style={{ scaleX: smoothScaleX }}
-      className="fixed top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-accent via-sky-400 to-cyan-300 origin-left z-50 pointer-events-none"
-    />
   );
 }
 
@@ -583,8 +425,8 @@ export function MobileQuickActions({
       <div className="flex items-center justify-between gap-2 rounded-2xl border border-white/20 bg-primary-dark/95 p-2 shadow-2xl backdrop-blur-xl ring-1 ring-black/20">
         <button
           type="button"
-          onClick={() => openQuickRequest("Waschmaschine", "", "", "question")}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-3 text-xs font-bold text-white shadow-md transition-all active:scale-95 cursor-pointer"
+          onClick={() => openQuickRequest("", "", "", "question")}
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 py-3 text-xs font-bold text-white shadow-md transition-all active:scale-95 cursor-pointer"
         >
           <MessageCircle size={15} />
           Direkte Frage
@@ -592,7 +434,7 @@ export function MobileQuickActions({
 
         <button
           type="button"
-          onClick={() => openQuickRequest("Waschmaschine", "", "", "repair")}
+          onClick={() => openQuickRequest("", "", "", "repair")}
           className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent py-3 text-xs font-bold text-white shadow-md transition-all active:scale-95 cursor-pointer"
           aria-label={`Anfrage vorbereiten${phone ? ` (${phone})` : ""}`}
         >
@@ -738,7 +580,8 @@ const BRAND_LOGO_CATALOG: Record<string, BrandMeta> = {
 function BrandEmblem({ meta }: { meta: BrandMeta }) {
   return (
     <span
-      className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/8 dark:border-white/10 bg-surface dark:bg-slate-800/80 transition-transform duration-200 group-hover/brand:scale-105"
+      translate="no"
+      className="notranslate relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/8 dark:border-white/10 bg-surface dark:bg-slate-800/80 transition-transform duration-200 group-hover/brand:scale-105"
       style={{
         boxShadow: `inset 0 0 0 1px ${meta.accentColor}22`,
       }}
@@ -764,7 +607,7 @@ function BrandEmblem({ meta }: { meta: BrandMeta }) {
           y="22"
           textAnchor="middle"
           fill={meta.accentColor}
-          className="font-sans text-[10.5px] font-black"
+          className="notranslate font-sans text-[10.5px] font-black"
         >
           {meta.monogram}
         </text>
@@ -786,6 +629,7 @@ export function Marquee({
 
   return (
     <div
+      dir="ltr"
       className={`group relative flex w-full overflow-hidden select-none py-2 ${
         prefersReduced ? "" : "mask-fade-edges"
       }`}
@@ -813,7 +657,11 @@ export function Marquee({
               <BrandEmblem meta={meta} />
               <span className="flex flex-col text-left leading-none">
                 <span className="flex items-center gap-1.5">
-                  <span className={`${meta.wordmarkClass} text-primary dark:text-slate-100 group-hover/brand:text-accent dark:group-hover/brand:text-accent-light transition-colors`}>
+                  <span
+                    dir="ltr"
+                    translate="no"
+                    className={`notranslate ${meta.wordmarkClass} text-primary dark:text-slate-100 group-hover/brand:text-accent dark:group-hover/brand:text-accent-light transition-colors`}
+                  >
                     {meta.name}
                   </span>
                   <span
@@ -861,7 +709,7 @@ export function Marquee({
 
 export const BrandLogoTicker = Marquee;
 
-/* ── Interactive Spotlight Card (Inspired by skillloop.tn pointer-field & pf-halo) ── */
+/* ── Zero-Re-Render Interactive Spotlight Card (ref-driven, rAF-throttled) ── */
 export function SpotlightCard({
   children,
   className = "",
@@ -872,29 +720,73 @@ export function SpotlightCard({
   spotlightColor?: string;
 }) {
   const divRef = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [opacity, setOpacity] = useState(0);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const rectRef = useRef<DOMRect | null>(null);
+  const rafRef = useRef<number>(0);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  const canHoverRef = useRef<boolean | null>(null);
+  const checkCanHover = () => {
+    if (canHoverRef.current === null && typeof window !== "undefined") {
+      canHoverRef.current = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    }
+    return Boolean(canHoverRef.current);
+  };
+
+  const handleMouseEnter = () => {
+    if (!checkCanHover()) return;
+    if (divRef.current) {
+      rectRef.current = divRef.current.getBoundingClientRect();
+    }
+    if (overlayRef.current) {
+      overlayRef.current.style.opacity = "1";
+    }
+  };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!divRef.current) return;
-    const rect = divRef.current.getBoundingClientRect();
-    setPosition({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+    if (!checkCanHover()) return;
+    const el = divRef.current;
+    const overlay = overlayRef.current;
+    if (!el || !overlay) return;
+    const rect = rectRef.current ?? el.getBoundingClientRect();
+    rectRef.current = rect;
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    if (rafRef.current) return;
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = 0;
+      overlay.style.background = `radial-gradient(420px circle at ${x.toFixed(1)}px ${y.toFixed(1)}px, ${spotlightColor}, transparent 80%)`;
+    });
+  };
+
+  const handleMouseLeave = () => {
+    rectRef.current = null;
+    if (rafRef.current) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+    }
+    if (overlayRef.current) {
+      overlayRef.current.style.opacity = "0";
+    }
   };
 
   return (
     <div
       ref={divRef}
       onMouseMove={handleMouseMove}
-      onMouseEnter={() => setOpacity(1)}
-      onMouseLeave={() => setOpacity(0)}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
       className={`relative overflow-hidden ${className}`}
     >
       <div
-        className="pointer-events-none absolute -inset-px transition-opacity duration-500 z-10"
-        style={{
-          opacity,
-          background: `radial-gradient(420px circle at ${position.x}px ${position.y}px, ${spotlightColor}, transparent 80%)`,
-        }}
+        ref={overlayRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-px opacity-0 transition-opacity duration-300 z-10"
       />
       {children}
     </div>
@@ -943,8 +835,8 @@ const LAUNCHER_DISMISSED_SESSION_KEY = "hannachi-support-launcher-dismissed";
 
 export function FloatingSupportLauncher({
   phone,
-  phoneHref,
-  whatsappHref,
+  phoneHref: _phoneHref,
+  whatsappHref: _whatsappHref,
   serviceNotice = business.serviceNotice,
   variant = "glassmorphism",
 }: {
@@ -1169,7 +1061,7 @@ export function FloatingSupportLauncher({
                   <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
                 </span>
                 <span className="text-xs font-extrabold uppercase tracking-wider text-white">
-                  Direktkontakt Hannachi
+                  Direktkontakt <span translate="no" className="notranslate">Hannachi</span>
                 </span>
               </div>
               <button
@@ -1183,7 +1075,8 @@ export function FloatingSupportLauncher({
             </div>
 
             <p className="mt-2.5 text-xs text-white/70 leading-relaxed">
-              Formular ausfüllen &amp; fertig an Herrn Hannachi senden – ausschließlich per WhatsApp:
+              Formular ausfüllen &amp; direkt per <span translate="no" className="notranslate">WhatsApp</span> an Herrn{" "}
+              <span translate="no" className="notranslate">Hannachi</span> senden:
             </p>
 
             {isServiceNoticeActive && serviceNotice && (
@@ -1211,7 +1104,7 @@ export function FloatingSupportLauncher({
                 variants={menuItemVariants}
                 onClick={() => {
                   setOpen(false);
-                  openQuickRequest("Waschmaschine", "", "", "repair");
+                  openQuickRequest("", "", "", "repair");
                 }}
                 className="w-full text-left group flex items-center justify-between rounded-2xl border border-accent/40 bg-accent p-3 text-xs font-bold text-white shadow-md shadow-accent/20 transition-all hover:bg-accent-dark cursor-pointer"
               >
@@ -1222,7 +1115,7 @@ export function FloatingSupportLauncher({
                   <span>
                     <span className="block text-xs font-extrabold">Gerät / Ersatzteil anfragen</span>
                     <span className="block text-[11px] font-medium text-white/85">
-                      Gerätekauf, Ersatzteil &amp; Garantie → WhatsApp
+                      Gerätekauf, Ersatzteil &amp; Garantie → <span translate="no" className="notranslate">WhatsApp</span>
                     </span>
                   </span>
                 </span>
@@ -1238,9 +1131,9 @@ export function FloatingSupportLauncher({
                 variants={menuItemVariants}
                 onClick={() => {
                   setOpen(false);
-                  openQuickRequest("Waschmaschine", "", "", "question");
+                  openQuickRequest("", "", "", "question");
                 }}
-                className="w-full text-left group flex items-center justify-between rounded-2xl border border-emerald-500/35 bg-emerald-500/15 p-3 text-xs font-bold text-emerald-300 transition-all hover:bg-emerald-600 hover:text-white hover:border-emerald-500 hover:shadow-md cursor-pointer"
+                className="w-full text-left group flex items-center justify-between rounded-2xl border border-emerald-500/35 bg-emerald-500/15 p-3 text-xs font-bold text-emerald-300 transition-all hover:bg-emerald-700 hover:text-white hover:border-emerald-500 hover:shadow-md cursor-pointer"
               >
                 <span className="flex items-center gap-3">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/25 text-emerald-300 group-hover:bg-white/20 group-hover:text-white transition-colors">
@@ -1249,7 +1142,7 @@ export function FloatingSupportLauncher({
                   <span>
                     <span className="block text-xs font-extrabold">Direkte Frage stellen</span>
                     <span className="block text-[11px] font-medium text-emerald-200/75 group-hover:text-white/90">
-                      Frage ausfüllen → fertig für WhatsApp
+                      Frage ausfüllen → fertig für <span translate="no" className="notranslate">WhatsApp</span>
                     </span>
                   </span>
                 </span>
@@ -1261,8 +1154,14 @@ export function FloatingSupportLauncher({
             </div>
 
             <div className="mt-3.5 pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px] text-white/55">
-              <span>{phone} · Iburger Str. 5</span>
-              <span className="text-emerald-300 font-semibold">Nur WhatsApp</span>
+              <span>
+                <span dir="ltr" translate="no" className="notranslate tabular-nums">{phone}</span>
+                {" · "}
+                <span translate="no" className="notranslate">Iburger Str. 5</span>
+              </span>
+              <span className="text-emerald-300 font-semibold">
+                Nur <span translate="no" className="notranslate">WhatsApp</span>
+              </span>
             </div>
           </motion.div>
         )}
@@ -1393,10 +1292,9 @@ export function FloatingSupportLauncher({
 }
 
 /**
- * Unified Physical Motion & Scroll Reveal Controller for `.card` elements:
- * 1. Smoothly reveals standalone `.card` elements entering the viewport (skipping cards already inside Framer Motion reveals so there is never a double-animation clash).
- * 2. On PC (fine pointer): drives real spring-damped 3D physical tilt (`--tilt-x`, `--tilt-y`) and optical specular light sheen (`--sheen-x`, `--sheen-y`) following actual cursor position.
- * 3. On Phone (touch pointer): drives tactile directional press depth (`--tilt-x`, `--tilt-y`, `data-touch-pressed`) toward the exact thumb contact point and releases smoothly on scroll/end.
+ * Lightweight One-Shot Scroll Reveal Controller for standalone `.card` elements.
+ * Zero MutationObserver overhead, zero global pointermove/scroll reflows,
+ * and automatic skip for cards already animated by Framer Motion.
  */
 export function CardScrollRevealObserver({ routeKey }: { routeKey: string }) {
   useEffect(() => {
@@ -1404,7 +1302,7 @@ export function CardScrollRevealObserver({ routeKey }: { routeKey: string }) {
 
     const prefersReduced =
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-    if (prefersReduced) {
+    if (prefersReduced || typeof IntersectionObserver === "undefined") {
       return undefined;
     }
 
@@ -1423,29 +1321,26 @@ export function CardScrollRevealObserver({ routeKey }: { routeKey: string }) {
         activeTimers.delete(timer);
         card.style.transitionDelay = "";
         card.dataset.cardReveal = "done";
-      }, 560 + delayMs);
+      }, 460 + delayMs);
       activeTimers.add(timer);
     };
 
-    const observer =
-      typeof IntersectionObserver !== "undefined"
-        ? new IntersectionObserver(
-            (entries, obs) => {
-              let batchIdx = 0;
-              for (const entry of entries) {
-                if (!entry.isIntersecting) continue;
-                const card = entry.target as HTMLElement;
-                obs.unobserve(card);
-                revealCard(card, Math.min(batchIdx * 50, 180));
-                batchIdx += 1;
-              }
-            },
-            {
-              threshold: 0.04,
-              rootMargin: "0px 0px -16px 0px",
-            }
-          )
-        : null;
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        let batchIdx = 0;
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const card = entry.target as HTMLElement;
+          obs.unobserve(card);
+          revealCard(card, Math.min(batchIdx * 40, 140));
+          batchIdx += 1;
+        }
+      },
+      {
+        threshold: 0.04,
+        rootMargin: "0px 0px -12px 0px",
+      }
+    );
 
     const registerCards = () => {
       const root = document.getElementById("main") || document.body;
@@ -1453,10 +1348,8 @@ export function CardScrollRevealObserver({ routeKey }: { routeKey: string }) {
       const viewportCutoff = window.innerHeight * 0.96;
 
       cards.forEach((card) => {
-        card.dataset.tiltBound = "true";
         if (card.dataset.cardReveal) return;
 
-        // Avoid double-animating cards already wrapped by Framer Motion, skeletons, or marquee cards
         if (
           card.classList.contains("animate-pulse") ||
           card.hasAttribute("data-review-card") ||
@@ -1467,7 +1360,7 @@ export function CardScrollRevealObserver({ routeKey }: { routeKey: string }) {
         }
 
         const rect = card.getBoundingClientRect();
-        if (rect.top <= viewportCutoff || !observer) {
+        if (rect.top <= viewportCutoff) {
           card.dataset.cardReveal = "done";
           return;
         }
@@ -1478,120 +1371,30 @@ export function CardScrollRevealObserver({ routeKey }: { routeKey: string }) {
     };
 
     const rafId = window.requestAnimationFrame(registerCards);
-    const settleTimer = window.setTimeout(registerCards, 260);
+    const settleTimer = window.setTimeout(registerCards, 360);
     activeTimers.add(settleTimer);
-
-    const mainEl = document.getElementById("main") || document.body;
-    const mutationObserver = new MutationObserver(() => {
-      registerCards();
-    });
-    mutationObserver.observe(mainEl, { childList: true, subtree: true });
-
-    // ── Studio Cursor Spotlight & Hairline Glow Controller (Zero 3D Warp, Zero React Re-Renders) ──
-    const isFinePointer = window.matchMedia?.("(hover: hover) and (pointer: fine)").matches ?? false;
-    let activeCard: HTMLElement | null = null;
-
-    const resetCardSpotlight = (card: HTMLElement | null) => {
-      if (!card) return;
-      card.removeAttribute("data-touch-pressed");
-      card.style.setProperty("--sheen-opacity", "0");
-    };
-
-    const findEligibleCard = (target: EventTarget | null): HTMLElement | null => {
-      if (!(target instanceof Element)) return null;
-      const card = target.closest<HTMLElement>(".card");
-      if (!card) return null;
-      if (
-        card.closest('[data-spatial-3d="true"]') ||
-        card.classList.contains("animate-pulse") ||
-        card.querySelector("iframe") ||
-        card.offsetHeight > 680
-      ) {
-        return null;
-      }
-      return card;
-    };
-
-    const handlePointerMove = (e: PointerEvent) => {
-      if (!isFinePointer || e.pointerType !== "mouse") return;
-      const card = findEligibleCard(e.target);
-
-      if (card !== activeCard) {
-        resetCardSpotlight(activeCard);
-        activeCard = card;
-      }
-      if (!card) return;
-
-      const rect = card.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-
-      const relX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      const relY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-
-      card.style.setProperty("--sheen-x", `${(relX * 100).toFixed(1)}%`);
-      card.style.setProperty("--sheen-y", `${(relY * 100).toFixed(1)}%`);
-      card.style.setProperty("--sheen-opacity", "1");
-    };
-
-    const handlePointerLeaveDoc = () => {
-      resetCardSpotlight(activeCard);
-      activeCard = null;
-    };
-
-    let pressedTouchCard: HTMLElement | null = null;
-    const handlePointerDown = (e: PointerEvent) => {
-      if (e.pointerType !== "touch") return;
-      const card = findEligibleCard(e.target);
-      if (!card) return;
-      pressedTouchCard = card;
-      card.dataset.touchPressed = "true";
-    };
-
-    const releaseTouchCard = () => {
-      if (!pressedTouchCard) return;
-      resetCardSpotlight(pressedTouchCard);
-      pressedTouchCard = null;
-    };
-
-    document.addEventListener("pointermove", handlePointerMove, { passive: true });
-    document.addEventListener("pointerleave", handlePointerLeaveDoc, { passive: true });
-    document.addEventListener("pointerdown", handlePointerDown, { passive: true });
-    document.addEventListener("pointerup", releaseTouchCard, { passive: true });
-    document.addEventListener("pointercancel", releaseTouchCard, { passive: true });
-    window.addEventListener("scroll", releaseTouchCard, { passive: true });
 
     return () => {
       window.cancelAnimationFrame(rafId);
-      resetCardSpotlight(activeCard);
-      resetCardSpotlight(pressedTouchCard);
       activeTimers.forEach((t) => window.clearTimeout(t));
       activeTimers.clear();
-      observer?.disconnect();
-      mutationObserver.disconnect();
-      document.removeEventListener("pointermove", handlePointerMove);
-      document.removeEventListener("pointerleave", handlePointerLeaveDoc);
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("pointerup", releaseTouchCard);
-      document.removeEventListener("pointercancel", releaseTouchCard);
-      window.removeEventListener("scroll", releaseTouchCard);
+      observer.disconnect();
     };
   }, [routeKey]);
 
   return null;
 }
 
-
-
-/* ── Premium masked word reveal ────────────────────────────────────────────
-   Each word slides up from behind an invisible mask. Transform + opacity only
-   (GPU-composited), plays once, and renders plain text for reduced motion. */
+/* ── Crisp masked word reveal ──────────────────────────────────────────────
+   Each word rises smoothly from behind an overflow mask. Transform + opacity
+   only (GPU-composited), plays once, and renders plain text for reduced motion. */
 type RevealSegment = { text: string; className?: string };
 
 export function RevealText({
   segments,
   trigger = "inView",
   delay = 0,
-  stagger = 0.045,
+  stagger = 0.032,
 }: {
   /** Text pieces; each piece may carry its own className (e.g. a gradient). */
   segments: RevealSegment[];
@@ -1617,7 +1420,7 @@ export function RevealText({
   const playProps =
     trigger === "mount"
       ? { animate: "shown" as const }
-      : { whileInView: "shown" as const, viewport: { once: true, amount: 0.6 } };
+      : { whileInView: "shown" as const, viewport: { once: true, amount: 0.45 } };
 
   return (
     <motion.span initial="hidden" {...playProps} className="inline">
@@ -1632,14 +1435,14 @@ export function RevealText({
               className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em]"
             >
               <motion.span
-                className={`inline-block will-change-transform ${seg.className ?? ""}`}
+                className={`inline-block ${seg.className ?? ""}`}
                 variants={{
-                  hidden: { y: "105%", opacity: 0 },
+                  hidden: { y: "100%", opacity: 0 },
                   shown: {
                     y: "0%",
                     opacity: 1,
-                    transition: { duration: 0.72, delay: delay + idx * stagger, ease: smooth },
-                    transitionEnd: { willChange: "auto" },
+                    transition: { duration: 0.48, delay: delay + idx * stagger, ease: smooth },
+                    transitionEnd: { transform: "none" },
                   },
                 }}
               >
@@ -1667,18 +1470,24 @@ export function WordmarkReveal({
   return (
     <motion.p
       aria-hidden="true"
+      dir="ltr"
+      translate="no"
       initial={prefersReduced ? false : "hidden"}
       whileInView="shown"
-      viewport={{ once: true, amount: 0.4 }}
-      className={`select-none overflow-hidden leading-[0.82] ${className}`}
+      viewport={{ once: true, amount: 0.35 }}
+      className={`notranslate flex w-full items-center justify-center whitespace-nowrap select-none overflow-hidden leading-[0.88] ${className}`}
     >
       {text.split("").map((ch, i) => (
         <motion.span
           key={i}
-          className={`inline-block ${letterClassName}`}
+          className={`inline-block shrink-0 ${letterClassName}`}
           variants={{
             hidden: { y: "100%" },
-            shown: { y: "0%", transition: { duration: 0.9, delay: i * 0.05, ease: smooth } },
+            shown: {
+              y: "0%",
+              transition: { duration: 0.56, delay: i * 0.032, ease: smooth },
+              transitionEnd: { transform: "none" },
+            },
           }}
         >
           {ch}

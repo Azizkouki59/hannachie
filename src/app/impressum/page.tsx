@@ -20,12 +20,20 @@ import { buildRouteMetadata } from "@/lib/seo";
 export const metadata: Metadata = buildRouteMetadata("/impressum");
 
 const ANCHORS = [
-  { href: "#anbieter", label: "Anbieter (§ 5 DDG)" },
-  { href: "#gewerbe", label: "Gewerbe & HwO" },
-  { href: "#garantie", label: "Garantie & BGB" },
-  { href: "#elektrog", label: "ElektroG" },
-  { href: "#streitbeilegung", label: "Streitbeilegung" },
+  { href: "#anbieter", label: "Anbieter", code: "§ 5 DDG" },
+  { href: "#gewerbe", label: "Gewerbe &", code: "HwO" },
+  { href: "#garantie", label: "Garantie &", code: "BGB" },
+  { href: "#elektrog", label: "", code: "ElektroG" },
+  { href: "#streitbeilegung", label: "Streitbeilegung", code: "" },
 ];
+
+function NoTx({ children, ltr = false }: { children: React.ReactNode; ltr?: boolean }) {
+  return (
+    <span translate="no" dir={ltr ? "ltr" : undefined} className="notranslate">
+      {children}
+    </span>
+  );
+}
 
 export default function Impressum() {
   const { legal } = business;
@@ -38,15 +46,15 @@ export default function Impressum() {
         readTime="Stand: 2026 · Osnabrück"
       />
 
-      <section className="section bg-white dark:bg-slate-950 text-primary dark:text-slate-100">
+      <section className="section bg-surface dark:bg-slate-950 text-primary dark:text-slate-100">
         <div className="container-page">
           <div className="mx-auto max-w-3xl space-y-8 leading-relaxed">
             {/* Meta & Jump Anchor Bar */}
-            <div className="space-y-3 border-b border-primary/10 dark:border-white/10 pb-4">
+            <div className="space-y-3 border-b border-slate-200/80 dark:border-white/10 pb-4">
               <div className="flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-ink-muted dark:text-slate-400">
                 <div className="inline-flex items-center gap-2 font-semibold text-primary dark:text-slate-200">
                   <Clock3 size={16} className="text-accent shrink-0" aria-hidden="true" />
-                  <span>§ 5 DDG · § 14 GewO · § 479 BGB · § 17 ElektroG</span>
+                  <NoTx>§ 5 DDG · § 14 GewO · § 479 BGB · § 17 ElektroG</NoTx>
                 </div>
                 <Link
                   href="/datenschutz"
@@ -68,6 +76,20 @@ export default function Impressum() {
                       className="py-1 hover:text-accent transition-colors underline-offset-4 hover:underline"
                     >
                       {item.label}
+                      {item.code && item.label === "Anbieter" ? (
+                        <>
+                          {" ("}
+                          <NoTx>{item.code}</NoTx>
+                          {")"}
+                        </>
+                      ) : item.code && item.label ? (
+                        <>
+                          {" "}
+                          <NoTx>{item.code}</NoTx>
+                        </>
+                      ) : item.code ? (
+                        <NoTx>{item.code}</NoTx>
+                      ) : null}
                     </a>
                     {index < ANCHORS.length - 1 && (
                       <span aria-hidden="true" className="text-primary/20 dark:text-white/20">
@@ -82,44 +104,47 @@ export default function Impressum() {
             {/* 1. Unternehmensangaben & Kontakt (§ 5 DDG) */}
             <section
               id="anbieter"
-              className="scroll-mt-24 card rounded-2xl border border-primary/10 dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-8 space-y-5"
+              className="scroll-mt-24 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 p-6 sm:p-8 space-y-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
             >
               <div className="flex items-center gap-2 text-accent">
                 <Building2 size={20} aria-hidden="true" />
                 <h2 className="text-lg sm:text-xl font-bold text-primary dark:text-slate-100">
-                  1. Angaben gemäß § 5 DDG (Diensteanbieter &amp; Kontakt)
+                  1. Angaben gemäß <NoTx>§ 5 DDG</NoTx> (Diensteanbieter &amp; Kontakt)
                 </h2>
               </div>
 
               <div className="grid gap-6 sm:grid-cols-2 text-sm sm:text-base">
                 <div className="space-y-1.5">
-                  <p className="text-xs font-bold uppercase tracking-wider text-ink-faint">
+                  <p className="text-xs font-semibold text-ink-faint">
                     Unternehmen &amp; Rechtsform
                   </p>
-                  <p className="font-extrabold text-base sm:text-lg text-primary dark:text-white">
-                    {business.name} {business.tagline}
+                  <p className="font-bold text-base sm:text-lg text-primary dark:text-white">
+                    <NoTx>{business.name}</NoTx> {business.tagline}
                   </p>
                   <p className="text-ink-muted dark:text-slate-300">
                     Inhaber ({legal.legalForm}):{" "}
                     <strong className="font-semibold text-primary dark:text-slate-100">
-                      {business.owner}
+                      <NoTx>{business.owner}</NoTx>
                     </strong>
                   </p>
                   <p className="text-xs text-ink-muted dark:text-slate-400">
-                    {business.legalLicense} (seit {business.founded})
+                    {business.legalLicense} (seit{" "}
+                    <NoTx ltr>{business.founded}</NoTx>)
                   </p>
                 </div>
 
                 <div className="space-y-1.5">
-                  <p className="text-xs font-bold uppercase tracking-wider text-ink-faint">
+                  <p className="text-xs font-semibold text-ink-faint">
                     Ladungsfähige Geschäftsanschrift
                   </p>
                   <address className="not-italic text-ink-muted dark:text-slate-300 flex items-start gap-2">
                     <MapPin size={16} className="text-accent shrink-0 mt-1" aria-hidden="true" />
                     <span>
-                      {business.street}
+                      <NoTx>{business.street}</NoTx>
                       <br />
-                      {business.zip} {business.city}
+                      <NoTx ltr>
+                        {business.zip} {business.city}
+                      </NoTx>
                       <br />
                       Deutschland
                       <br />
@@ -131,16 +156,18 @@ export default function Impressum() {
                 </div>
               </div>
 
-              <div className="border-t border-primary/10 dark:border-white/10 pt-5 grid gap-4 sm:grid-cols-2 text-sm sm:text-base">
+              <div className="border-t border-slate-200/80 dark:border-white/10 pt-5 grid gap-4 sm:grid-cols-2 text-sm sm:text-base">
                 <div className="flex items-start gap-2.5">
                   <Phone size={16} className="text-accent shrink-0 mt-1" aria-hidden="true" />
                   <div>
-                    <span className="block text-xs font-bold uppercase tracking-wider text-ink-faint">
-                      Telefon &amp; WhatsApp
+                    <span className="block text-xs font-semibold text-ink-faint">
+                      Telefon &amp; <NoTx>WhatsApp</NoTx>
                     </span>
                     <a
                       href={business.phoneHref}
-                      className="font-bold text-primary dark:text-white hover:text-accent transition-colors tabular-nums"
+                      dir="ltr"
+                      translate="no"
+                      className="notranslate inline-block font-semibold text-primary dark:text-white hover:text-accent transition-colors tabular-nums"
                     >
                       {business.phoneDisplay}
                     </a>
@@ -153,12 +180,14 @@ export default function Impressum() {
                 <div className="flex items-start gap-2.5">
                   <Mail size={16} className="text-accent shrink-0 mt-1" aria-hidden="true" />
                   <div>
-                    <span className="block text-xs font-bold uppercase tracking-wider text-ink-faint">
+                    <span className="block text-xs font-semibold text-ink-faint">
                       Elektronische Post (E-Mail)
                     </span>
                     <a
                       href={`mailto:${business.email}`}
-                      className="font-bold text-accent dark:text-accent-light underline underline-offset-4"
+                      dir="ltr"
+                      translate="no"
+                      className="notranslate inline-block font-bold text-accent dark:text-accent-light underline underline-offset-4"
                     >
                       {business.email}
                     </a>
@@ -170,10 +199,10 @@ export default function Impressum() {
               </div>
 
               {/* Gewerbeanmeldung, Kammer & Umsatzsteuer */}
-              <div className="border-t border-primary/10 dark:border-white/10 pt-5 space-y-2.5 text-xs sm:text-sm text-ink-muted dark:text-slate-300">
+              <div className="border-t border-slate-200/80 dark:border-white/10 pt-5 space-y-2.5 text-xs sm:text-sm text-ink-muted dark:text-slate-300">
                 <p>
                   <strong className="font-semibold text-primary dark:text-slate-100">
-                    Gewerbeanmeldung (§ 14 GewO):
+                    Gewerbeanmeldung (<NoTx>§ 14 GewO</NoTx>):
                   </strong>{" "}
                   {legal.tradeAuthority}.
                 </p>
@@ -186,9 +215,11 @@ export default function Impressum() {
                 {legal.ustIdNr ? (
                   <p>
                     <strong className="font-semibold text-primary dark:text-slate-100">
-                      Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG:
+                      Umsatzsteuer-Identifikationsnummer gemäß <NoTx>§ 27a UStG</NoTx>:
                     </strong>{" "}
-                    <span className="font-mono">{legal.ustIdNr}</span>
+                    <span dir="ltr" translate="no" className="notranslate font-mono">
+                      {legal.ustIdNr}
+                    </span>
                   </p>
                 ) : (
                   <p>
@@ -201,9 +232,11 @@ export default function Impressum() {
                 {legal.wirtschaftsIdNr && (
                   <p>
                     <strong className="font-semibold text-primary dark:text-slate-100">
-                      Wirtschafts-Identifikationsnummer (W-IdNr.) gemäß § 139c AO:
+                      Wirtschafts-Identifikationsnummer (W-IdNr.) gemäß <NoTx>§ 139c AO</NoTx>:
                     </strong>{" "}
-                    <span className="font-mono">{legal.wirtschaftsIdNr}</span>
+                    <span dir="ltr" translate="no" className="notranslate font-mono">
+                      {legal.wirtschaftsIdNr}
+                    </span>
                   </p>
                 )}
               </div>
@@ -212,12 +245,12 @@ export default function Impressum() {
             {/* 2. Gewerbeart & Abgrenzung zur Handwerksordnung (HwO) */}
             <section
               id="gewerbe"
-              className="scroll-mt-24 card space-y-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.05] dark:bg-emerald-500/[0.09] p-6 sm:p-7"
+              className="scroll-mt-24 space-y-3 rounded-2xl border border-emerald-500/25 bg-emerald-50/70 dark:bg-emerald-500/[0.08] p-6 sm:p-7 shadow-[0_1px_3px_rgba(15,23,42,0.03)]"
             >
               <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
                 <ShieldCheck size={20} aria-hidden="true" />
                 <h2 className="text-lg sm:text-xl font-bold text-primary dark:text-slate-100">
-                  2. Gewerbeart (§ 14 GewO) &amp; Abgrenzung zur Handwerksordnung (HwO)
+                  2. Gewerbeart (<NoTx>§ 14 GewO</NoTx>) &amp; Abgrenzung zur Handwerksordnung (<NoTx>HwO</NoTx>)
                 </h2>
               </div>
               <p className="text-sm sm:text-base text-ink-muted dark:text-slate-300">
@@ -228,13 +261,13 @@ export default function Impressum() {
               </p>
               <p className="text-sm sm:text-base text-ink-muted dark:text-slate-300">
                 <strong className="font-semibold text-primary dark:text-slate-200">
-                  Klare Abgrenzung zur Anlage A HwO:
+                  Klare Abgrenzung zur <NoTx>Anlage A HwO</NoTx>:
                 </strong>{" "}
                 {business.hwoDisclaimer}
               </p>
               <p className="text-sm sm:text-base text-ink-muted dark:text-slate-300">
                 <strong className="font-semibold text-primary dark:text-slate-200">
-                  Kein Online-Shop / Preisangaben (PAngV):
+                  Kein Online-Shop / Preisangaben (<NoTx>PAngV</NoTx>):
                 </strong>{" "}
                 {legal.pangvNotice}
               </p>
@@ -243,12 +276,12 @@ export default function Impressum() {
             {/* 3. Gesetzliche Gewährleistung (§ 476 BGB) & Schriftliche Verkäufergarantie (§ 479 BGB) */}
             <section
               id="garantie"
-              className="scroll-mt-24 card space-y-4 rounded-2xl border border-primary/10 dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-7"
+              className="scroll-mt-24 space-y-4 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 p-6 sm:p-7 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
             >
               <div className="flex items-center gap-2 text-accent">
                 <Scale size={20} aria-hidden="true" />
                 <h2 className="text-lg sm:text-xl font-bold text-primary dark:text-slate-100">
-                  3. Gesetzliche Mängelrechte (§ 476 BGB) &amp; Verkäufergarantie (§ 479 BGB)
+                  3. Gesetzliche Mängelrechte (<NoTx>§ 476 BGB</NoTx>) &amp; Verkäufergarantie (<NoTx>§ 479 BGB</NoTx>)
                 </h2>
               </div>
 
@@ -260,9 +293,9 @@ export default function Impressum() {
                   {legal.usedGoodsBgb476Note}
                 </p>
 
-                <div className="rounded-xl border border-primary/10 dark:border-white/10 bg-white dark:bg-slate-950 p-4 sm:p-5 space-y-2.5 text-xs sm:text-sm">
-                  <p className="font-bold text-primary dark:text-white">
-                    Pflichtangaben zur freiwilligen schriftlichen Verkäufergarantie (§ 479 BGB)
+                <div className="rounded-xl border border-slate-200/80 dark:border-white/10 bg-surface dark:bg-slate-950/60 p-4 sm:p-5 space-y-2.5 text-xs sm:text-sm">
+                  <p className="font-semibold text-primary dark:text-white">
+                    Pflichtangaben zur freiwilligen schriftlichen Verkäufergarantie (<NoTx>§ 479 BGB</NoTx>)
                   </p>
                   <p className="font-semibold text-primary dark:text-slate-100">
                     {legal.warrantyBgb479.statutoryRightsNotice}
@@ -300,12 +333,12 @@ export default function Impressum() {
             {/* 4. Hinweise nach ElektroG (§ 17 ElektroG) */}
             <section
               id="elektrog"
-              className="scroll-mt-24 card space-y-3 rounded-2xl border border-primary/10 dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-7"
+              className="scroll-mt-24 space-y-3 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 p-6 sm:p-7 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
             >
               <div className="flex items-center gap-2 text-accent">
                 <Recycle size={20} aria-hidden="true" />
                 <h2 className="text-lg sm:text-xl font-bold text-primary dark:text-slate-100">
-                  4. Hinweise zur Altgeräteentsorgung (§ 17 ElektroG)
+                  4. Hinweise zur Altgeräteentsorgung (<NoTx>§ 17 ElektroG</NoTx>)
                 </h2>
               </div>
               <p className="text-sm sm:text-base text-ink-muted dark:text-slate-300">
@@ -325,12 +358,16 @@ export default function Impressum() {
             {/* 5. Inhaltlich Verantwortlicher (§ 18 Abs. 2 MStV) */}
             <div className="space-y-2">
               <h2 className="text-lg sm:text-xl font-bold text-primary dark:text-slate-100">
-                5. Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV
+                5. Verantwortlich für den Inhalt nach <NoTx>§ 18 Abs. 2 MStV</NoTx>
               </h2>
               <p className="text-sm sm:text-base text-ink-muted dark:text-slate-300">
-                {business.owner}
+                <NoTx>{business.owner}</NoTx>
                 <br />
-                {business.street}, {business.zip} {business.city}, Deutschland
+                <NoTx>{business.street}</NoTx>,{" "}
+                <NoTx ltr>
+                  {business.zip} {business.city}
+                </NoTx>
+                , Deutschland
               </p>
             </div>
 
@@ -340,13 +377,15 @@ export default function Impressum() {
                 6. Unabhängiger Fachhandel &amp; Markenhinweis
               </h2>
               <p className="text-sm sm:text-base text-ink-muted dark:text-slate-300">
-                {business.name} {business.tagline} ist ein unabhängiger Fachhandelsbetrieb (
-                <strong>Handelsgewerbe gemäß § 14 GewO</strong>) für Elektrohaushaltsgeräte,
-                persönliche Fachberatung, Original-Ersatzteile und ausgewählte Markengeräte auf
+                <NoTx>{business.name}</NoTx> {business.tagline} ist ein unabhängiger Fachhandelsbetrieb (
+                <strong>
+                  Handelsgewerbe gemäß <NoTx>§ 14 GewO</NoTx>
+                </strong>
+                ) für Elektrohaushaltsgeräte, persönliche Fachberatung, Original-Ersatzteile und ausgewählte Markengeräte auf
                 Anfrage und kein autorisierter Werkskundendienst der genannten Hersteller. Alle
                 aufgeführten Marken-, Produkt- und Herstellerbezeichnungen sind Eigentum der
                 jeweiligen Rechteinhaber und dienen ausschließlich der eindeutigen Identifikation
-                passender Original-Ersatzteile (z. B. nach E-Nr. / PNC) sowie ausgewählter
+                passender Original-Ersatzteile (z. B. nach Typenschild) sowie ausgewählter
                 Markengeräte auf Anfrage.
               </p>
             </div>
@@ -354,37 +393,39 @@ export default function Impressum() {
             {/* 7. Verbraucherstreitbeilegung (§ 36 VSBG) — bewusst ohne abgeschaltete EU-OS-Plattform */}
             <section id="streitbeilegung" className="scroll-mt-24 space-y-2">
               <h2 className="text-lg sm:text-xl font-bold text-primary dark:text-slate-100">
-                7. Verbraucherstreitbeilegung (§ 36 VSBG)
+                7. Verbraucherstreitbeilegung (<NoTx>§ 36 VSBG</NoTx>)
               </h2>
               <p className="text-sm sm:text-base text-ink-muted dark:text-slate-300">
                 Wir sind weder bereit noch verpflichtet, an Streitbeilegungsverfahren vor einer
                 Verbraucherschlichtungsstelle teilzunehmen. Bei Rückfragen oder Anliegen wenden Sie
-                sich bitte direkt an Inhaber {business.owner} ({business.email} /{" "}
-                {business.phoneDisplay}).
+                sich bitte direkt an Inhaber <NoTx>{business.owner}</NoTx> (
+                <NoTx ltr>{business.email}</NoTx> /{" "}
+                <NoTx ltr>{business.phoneDisplay}</NoTx>).
               </p>
             </section>
 
             {/* 8. Haftung für Inhalte, Links, Fremdbewertungen & Urheberrecht */}
-            <div className="space-y-4 border-t border-primary/10 dark:border-white/10 pt-6 text-xs sm:text-sm text-ink-muted dark:text-slate-400">
+            <div className="space-y-4 border-t border-slate-200/80 dark:border-white/10 pt-6 text-xs sm:text-sm text-ink-muted dark:text-slate-400">
               <div>
                 <h3 className="font-bold text-primary dark:text-slate-200">
                   Haftung für Inhalte &amp; externe Links
                 </h3>
                 <p className="mt-1">
                   Als Diensteanbieter sind wir gemäß den allgemeinen Gesetzen für eigene Inhalte auf
-                  diesen Seiten verantwortlich. Für Inhalte externer Websites Dritter (z. B. Google
-                  Maps, Google Kalender, WhatsApp oder Facebook), auf die direkt oder indirekt
+                  diesen Seiten verantwortlich. Für Inhalte externer Websites Dritter (z. B.{" "}
+                  <NoTx>Google Maps</NoTx>, <NoTx>WhatsApp</NoTx> oder{" "}
+                  <NoTx>Facebook</NoTx>), auf die direkt oder indirekt
                   verwiesen wird, übernehmen wir keine Gewähr; verantwortlich ist stets der
                   jeweilige Anbieter.
                 </p>
               </div>
               <div>
                 <h3 className="font-bold text-primary dark:text-slate-200">
-                  Hinweis zu Google-Maps-Kundenbewertungen
+                  Hinweis zu <NoTx>Google-Maps</NoTx>-Kundenbewertungen
                 </h3>
                 <p className="mt-1">
                   Auf dieser Website dargestellte Kundenrezensionen sind Auszüge öffentlich
-                  einsehbarer Bewertungen Dritter auf Google Maps und geben ausschließlich die
+                  einsehbarer Bewertungen Dritter auf <NoTx>Google Maps</NoTx> und geben ausschließlich die
                   persönlichen Eindrücke der jeweiligen Verfasser wieder. Sie stellen kein Angebot
                   handwerklicher Reparaturleistungen dar.
                 </p>

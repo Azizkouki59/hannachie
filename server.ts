@@ -6,7 +6,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { fetchGooglePlace } from "./src/server/googlePlace.ts";
-import { sanitizeSingleLine, sanitizeText } from "./src/utils/sanitize.ts";
+import {
+  hasValidImageMagicBytes,
+  isSafeGoogleMapsUrl,
+  isValidBase64ImageDataUrl,
+  sanitizeSingleLine,
+  sanitizeText,
+} from "./src/utils/sanitize.ts";
 import {
   buildSingleGrossInvoiceItems,
   createInitialSeedTickets,
@@ -66,8 +72,8 @@ function sanitizePhotosList(rawPhotos: unknown): MarketplacePhoto[] {
     const obj = entry as Record<string, unknown>;
     const url = typeof obj.url === "string" ? obj.url.trim() : "";
     const isSafeUrl =
-      url.startsWith("/uploads/") ||
-      /^data:image\/(webp|jpeg|jpg|png);base64,[A-Za-z0-9+/=]+$/i.test(url);
+      (/^\/uploads\/ph-[a-z0-9-]+\.(webp|jpg|jpeg|png)$/i.test(url)) ||
+      isValidBase64ImageDataUrl(url);
     if (!isSafeUrl || url.length > 2_500_000) continue;
     const id =
       sanitizeSingleLine(obj.id, 60) ||
@@ -178,36 +184,61 @@ function parseCookieHeader(cookieHeader: string | undefined): Record<string, str
   return cookies;
 }
 
-function setAdminSessionCookie(res: Response, rawToken: string, maxAgeSeconds: number): void {
+function isHttpsRequest(req: Request): boolean {
+  if (req.secure) return true;
+  const proto = req.headers["x-forwarded-proto"];
+  if (typeof proto === "string") {
+    return proto.split(",")[0].trim().toLowerCase() === "https";
+  }
+  if (!isProd) return false;
+  const host = (req.headers.host || "").toLowerCase();
+  const isLocalHost =
+    host.startsWith("localhost:") ||
+    host === "localhost" ||
+    host.startsWith("127.0.0.1:") ||
+    host === "127.0.0.1" ||
+    host.startsWith("[::1]:") ||
+    host === "[::1]";
+  return !isLocalHost;
+}
+
+function setAdminSessionCookie(
+  req: Request,
+  res: Response,
+  rawToken: string,
+  maxAgeSeconds: number,
+): void {
+  const https = isHttpsRequest(req);
   const parts = [
     `${ADMIN_SESSION_COOKIE}=${encodeURIComponent(rawToken)}`,
     "Path=/",
     "HttpOnly",
-    "SameSite=Lax",
+    https ? "SameSite=None" : "SameSite=Lax",
     `Max-Age=${maxAgeSeconds}`,
   ];
-  if (isProd) {
-    parts.push("Secure");
+  if (https) {
+    parts.push("Secure", "Partitioned");
   }
   res.setHeader("Set-Cookie", parts.join("; "));
 }
 
-function clearAdminSessionCookie(res: Response): void {
+function clearAdminSessionCookie(req: Request, res: Response): void {
+  const https = isHttpsRequest(req);
   const parts = [
     `${ADMIN_SESSION_COOKIE}=`,
     "Path=/",
     "HttpOnly",
-    "SameSite=Lax",
+    https ? "SameSite=None" : "SameSite=Lax",
     "Max-Age=0",
   ];
-  if (isProd) {
-    parts.push("Secure");
+  if (https) {
+    parts.push("Secure", "Partitioned");
   }
   res.setHeader("Set-Cookie", parts.join("; "));
 }
 
 function verifyAdminPassword(candidate: string): boolean {
-  if (!candidate) return false;
+  if (!candidate || candidate.length > 256) return false;
   const envPass = (process.env.ADMIN_PASSWORD || process.env.ADMIN_PIN || "").trim();
   if (envPass) {
     const a = crypto.createHash("sha256").update(candidate).digest();
@@ -226,6 +257,17 @@ const adminLoginAttempts = new Map<string, number[]>();
 function isAdminLoginRateLimited(ip: string): boolean {
   const now = Date.now();
   const cutoff = now - ADMIN_LOGIN_WINDOW_MS;
+  if (adminLoginAttempts.size > 2000) {
+    for (const [k, tsList] of adminLoginAttempts.entries()) {
+      const active = tsList.filter((ts) => ts > cutoff);
+      if (active.length === 0) adminLoginAttempts.delete(k);
+      else adminLoginAttempts.set(k, active);
+    }
+    if (adminLoginAttempts.size > 2000) {
+      const oldestKey = adminLoginAttempts.keys().next().value;
+      if (oldestKey) adminLoginAttempts.delete(oldestKey);
+    }
+  }
   const recent = (adminLoginAttempts.get(ip) || []).filter((ts) => ts > cutoff);
   if (recent.length >= ADMIN_LOGIN_MAX_ATTEMPTS) {
     adminLoginAttempts.set(ip, recent);
@@ -357,22 +399,69 @@ function resolveDefaultCoordsForZip(
   if (z.includes("49134") || z.includes("wallenhorst")) return { lat: 52.3489, lng: 8.0197, accuracy: 50 };
   if (z.includes("49170") || z.includes("hagen")) return { lat: 52.1967, lng: 7.9794, accuracy: 50 };
   if (z.includes("49191") || z.includes("belm")) return { lat: 52.3025, lng: 8.1361, accuracy: 50 };
-  return { lat: 52.2647, lng: 8.0548, accuracy: 40 };
+  return { lat: 52.2647082, lng: 8.0567763, accuracy: 40 };
 }
 
-function extractAdminToken(req: Request): string {
+function extractAdminTokenWithSource(
+  req: Request,
+): { token: string; source: "cookie" | "header" | "none" } {
+  const authHeader = req.headers.authorization || "";
+  if (authHeader.startsWith("Bearer ")) {
+    const bearer = authHeader.slice("Bearer ".length).trim();
+    if (bearer) return { token: bearer, source: "header" };
+  }
+  const customHeader = (req.headers["x-admin-token"] as string | undefined)?.trim() || "";
+  if (customHeader) return { token: customHeader, source: "header" };
+
   const cookies = parseCookieHeader(req.headers.cookie);
   const cookieToken = cookies[ADMIN_SESSION_COOKIE]?.trim();
-  if (cookieToken) return cookieToken;
-  const authHeader = req.headers.authorization || "";
-  return authHeader.startsWith("Bearer ")
-    ? authHeader.slice("Bearer ".length).trim()
-    : (req.headers["x-admin-token"] as string | undefined)?.trim() || "";
+  if (cookieToken) return { token: cookieToken, source: "cookie" };
+
+  return { token: "", source: "none" };
+}
+
+function isSameOriginMutation(req: Request): boolean {
+  const method = req.method.toUpperCase();
+  if (method === "GET" || method === "HEAD" || method === "OPTIONS") {
+    return true;
+  }
+  if (req.headers["x-requested-with"]) {
+    return true;
+  }
+  const expectedHost = (
+    (typeof req.headers["x-forwarded-host"] === "string"
+      ? req.headers["x-forwarded-host"].split(",")[0].trim()
+      : "") ||
+    req.headers.host ||
+    ""
+  ).toLowerCase();
+  if (!expectedHost) return false;
+  const originHeader = req.headers.origin;
+  if (typeof originHeader === "string" && originHeader.length > 0) {
+    try {
+      return new URL(originHeader).host.toLowerCase() === expectedHost;
+    } catch {
+      return false;
+    }
+  }
+  const refererHeader = req.headers.referer;
+  if (typeof refererHeader === "string" && refererHeader.length > 0) {
+    try {
+      return new URL(refererHeader).host.toLowerCase() === expectedHost;
+    } catch {
+      return false;
+    }
+  }
+  // Reject cross-site mutations lacking Origin/Referer when relying solely on cookies
+  return false;
 }
 
 function isAuthorizedAdminRequest(req: Request): boolean {
-  const token = extractAdminToken(req);
+  const { token, source } = extractAdminTokenWithSource(req);
   if (!token) return false;
+  if (source === "cookie" && !isSameOriginMutation(req)) {
+    return false;
+  }
   const tokenHash = hashSessionToken(token);
   const expiresAt = activeAdminTokens.get(tokenHash);
   if (!expiresAt) return false;
@@ -384,10 +473,14 @@ function isAuthorizedAdminRequest(req: Request): boolean {
   return true;
 }
 
-// ── In-memory sliding-window rate limiter for POST /api/repair-request ──────────
+// ── In-memory sliding-window rate limiters ──────────────────────────────────────
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 const RATE_LIMIT_MAX_REQUESTS = 15;
 const rateLimitStore = new Map<string, number[]>();
+
+const GEOCODE_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+const GEOCODE_RATE_LIMIT_MAX_REQUESTS = 40;
+const geocodeRateLimitStore = new Map<string, number[]>();
 
 const cleanupTimer = setInterval(() => {
   const now = Date.now();
@@ -398,6 +491,15 @@ const cleanupTimer = setInterval(() => {
       rateLimitStore.delete(ip);
     } else {
       rateLimitStore.set(ip, valid);
+    }
+  }
+  const geocodeCutoff = now - GEOCODE_RATE_LIMIT_WINDOW_MS;
+  for (const [ip, timestamps] of geocodeRateLimitStore.entries()) {
+    const valid = timestamps.filter((t) => t > geocodeCutoff);
+    if (valid.length === 0) {
+      geocodeRateLimitStore.delete(ip);
+    } else {
+      geocodeRateLimitStore.set(ip, valid);
     }
   }
   const loginCutoff = now - ADMIN_LOGIN_WINDOW_MS;
@@ -423,24 +525,55 @@ const cleanupTimer = setInterval(() => {
 cleanupTimer.unref?.();
 
 function getClientIp(req: Request): string {
-  const forwarded = req.headers["x-forwarded-for"];
-  if (typeof forwarded === "string" && forwarded.length > 0) {
-    return forwarded.split(",")[0].trim();
-  }
+  // Rely on Express's trusted proxy resolution (trust proxy = 1) rather than untrusted leftmost X-Forwarded-For values
   return req.ip || req.socket.remoteAddress || "unknown";
 }
 
-function isRateLimited(ip: string): boolean {
+function checkSlidingWindowLimit(
+  store: Map<string, number[]>,
+  ip: string,
+  windowMs: number,
+  maxRequests: number
+): boolean {
   const now = Date.now();
-  const cutoff = now - RATE_LIMIT_WINDOW_MS;
-  const recent = (rateLimitStore.get(ip) || []).filter((ts) => ts > cutoff);
-  if (recent.length >= RATE_LIMIT_MAX_REQUESTS) {
-    rateLimitStore.set(ip, recent);
+  const cutoff = now - windowMs;
+  if (store.size > 2000) {
+    for (const [k, tsList] of store.entries()) {
+      const active = tsList.filter((ts) => ts > cutoff);
+      if (active.length === 0) store.delete(k);
+      else store.set(k, active);
+    }
+    if (store.size > 2000) {
+      const oldestKey = store.keys().next().value;
+      if (oldestKey) store.delete(oldestKey);
+    }
+  }
+  const recent = (store.get(ip) || []).filter((ts) => ts > cutoff);
+  if (recent.length >= maxRequests) {
+    store.set(ip, recent);
     return true;
   }
   recent.push(now);
-  rateLimitStore.set(ip, recent);
+  store.set(ip, recent);
   return false;
+}
+
+function isRateLimited(ip: string): boolean {
+  return checkSlidingWindowLimit(
+    rateLimitStore,
+    ip,
+    RATE_LIMIT_WINDOW_MS,
+    RATE_LIMIT_MAX_REQUESTS
+  );
+}
+
+function isGeocodeRateLimited(ip: string): boolean {
+  return checkSlidingWindowLimit(
+    geocodeRateLimitStore,
+    ip,
+    GEOCODE_RATE_LIMIT_WINDOW_MS,
+    GEOCODE_RATE_LIMIT_MAX_REQUESTS
+  );
 }
 
 // ── Server-side Zod schema for repair & question intake ──────────────────────
@@ -520,7 +653,7 @@ function applySecurityHeaders(_req: Request, res: Response, next: NextFunction) 
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader(
     "Permissions-Policy",
-    "microphone=(), payment=(), usb=(), interest-cohort=()"
+    "camera=(), microphone=(), payment=(), usb=(), interest-cohort=()"
   );
   res.setHeader("X-XSS-Protection", "0");
   res.setHeader("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
@@ -612,6 +745,7 @@ async function createApp() {
       immutable: true,
       fallthrough: false,
       setHeaders: (res, filePath) => {
+        res.setHeader("Content-Disposition", "inline");
         if (filePath.endsWith(".webp")) {
           res.setHeader("Content-Type", "image/webp");
         } else if (filePath.endsWith(".jpg") || filePath.endsWith(".jpeg")) {
@@ -659,6 +793,14 @@ async function createApp() {
         res.status(400).json({
           ok: false,
           error: "Bildgröße außerhalb des zulässigen Bereichs (max. 8 MB).",
+        });
+        return;
+      }
+
+      if (!hasValidImageMagicBytes(buffer, ext)) {
+        res.status(400).json({
+          ok: false,
+          error: "Ungültige Bilddatei-Signatur. Erlaubt sind WebP, JPEG und PNG.",
         });
         return;
       }
@@ -760,11 +902,8 @@ async function createApp() {
   app.get("/api/google-place", async (req: Request, res: Response) => {
     res.setHeader("Cache-Control", "no-store");
 
-    const requestedPlaceId =
-      typeof req.query.placeId === "string" ? req.query.placeId.trim() : "";
-    const placeId = /^[A-Za-z0-9_-]{10,120}$/.test(requestedPlaceId)
-      ? requestedPlaceId
-      : DEFAULT_HANNACHI_PLACE_ID;
+    // Pin Place lookup strictly to the business's own Place ID to prevent quota/cache abuse
+    const placeId = DEFAULT_HANNACHI_PLACE_ID;
     const forceRefresh = req.query.refresh === "1" || req.query.refresh === "true";
 
     const cached = googlePlaceMemoryCache.get(placeId);
@@ -775,6 +914,18 @@ async function createApp() {
       now < cached.expiresAt
     ) {
       res.status(200).json({ ...cached.payload, cached: true });
+      return;
+    }
+
+    if (forceRefresh && isGeocodeRateLimited(getClientIp(req))) {
+      if (cached) {
+        res.status(200).json({ ...cached.payload, cached: true });
+        return;
+      }
+      res.status(429).json({
+        ok: false,
+        error: "Zu viele Aktualisierungen. Bitte warten Sie einen Moment.",
+      });
       return;
     }
 
@@ -806,6 +957,10 @@ async function createApp() {
       }
       const payload = result.body;
 
+      if (googlePlaceMemoryCache.size >= 20) {
+        const oldestKey = googlePlaceMemoryCache.keys().next().value;
+        if (oldestKey) googlePlaceMemoryCache.delete(oldestKey);
+      }
       googlePlaceMemoryCache.set(placeId, {
         expiresAt: now + GOOGLE_PLACE_CACHE_TTL_MS,
         fetchedAtMs: now,
@@ -813,16 +968,612 @@ async function createApp() {
       });
 
       res.status(200).json(payload);
-    } catch (err) {
+    } catch {
       res.status(200).json({
         ok: false,
         source: "fallback",
         reason: "network_error",
         quotaExceeded: false,
-        error: err instanceof Error ? err.message : "Failed to fetch live Google place data",
+        error: "Live-Daten konnten derzeit nicht geladen werden.",
         place: cached ? cached.payload.place : null,
       });
     }
+  });
+
+  // ── Server-Side Reverse & Forward Geocoding Proxy (Google Geocoding v4 + fallback) ──
+  const GEOCODE_CACHE_TTL_MS = 5 * 60 * 1000;
+  const GEOCODE_CACHE_MAX_ENTRIES = 400;
+  type GeocodePayload = {
+    ok: boolean;
+    source: "google" | "nominatim";
+    lat: number;
+    lng: number;
+    streetAddress: string;
+    postalCode: string;
+    city: string;
+    zipAndCity: string;
+    formattedAddress: string;
+    country: string;
+    placeId?: string;
+    quotaExceeded: boolean;
+  };
+  const geocodeCache = new Map<string, { expiresAt: number; payload: GeocodePayload }>();
+
+  function setGeocodeCache(key: string, payload: GeocodePayload) {
+    if (geocodeCache.size >= GEOCODE_CACHE_MAX_ENTRIES) {
+      const oldestKey = geocodeCache.keys().next().value;
+      if (oldestKey) geocodeCache.delete(oldestKey);
+    }
+    geocodeCache.set(key, { expiresAt: Date.now() + GEOCODE_CACHE_TTL_MS, payload });
+  }
+
+  function parseGoogleAddressComponents(
+    components: Array<{
+      longText?: string;
+      shortText?: string;
+      long_name?: string;
+      short_name?: string;
+      types?: string[];
+    }> | undefined,
+    postalAddress?: {
+      postalCode?: string;
+      locality?: string;
+      sublocality?: string;
+      addressLines?: string[];
+      regionCode?: string;
+    }
+  ) {
+    const list = Array.isArray(components) ? components : [];
+    const pick = (...wantedTypes: string[]) => {
+      for (const wanted of wantedTypes) {
+        const hit = list.find((c) => Array.isArray(c.types) && c.types.includes(wanted));
+        if (hit) {
+          const val = hit.longText || hit.long_name || hit.shortText || hit.short_name || "";
+          if (val.trim()) return sanitizeSingleLine(val, 120);
+        }
+      }
+      return "";
+    };
+
+    const route = pick("route");
+    const streetNumber = pick("street_number");
+    const sublocality =
+      pick("sublocality_level_1", "sublocality", "neighborhood") ||
+      sanitizeSingleLine(postalAddress?.sublocality || "", 80);
+    const postalCode =
+      pick("postal_code") || sanitizeSingleLine(postalAddress?.postalCode || "", 20);
+    const city =
+      pick("locality", "postal_town", "administrative_area_level_3", "administrative_area_level_2") ||
+      sanitizeSingleLine(postalAddress?.locality || "", 80);
+    const country = pick("country") || sanitizeSingleLine(postalAddress?.regionCode || "", 40);
+
+    let streetAddress = "";
+    if (route) {
+      streetAddress = streetNumber ? `${route} ${streetNumber}` : route;
+    } else if (postalAddress?.addressLines?.[0]) {
+      streetAddress = sanitizeSingleLine(postalAddress.addressLines[0], 120);
+    } else if (sublocality && sublocality.toLowerCase() !== city.toLowerCase()) {
+      streetAddress = sublocality;
+    }
+
+    const zipAndCity = [postalCode, city].filter(Boolean).join(" ").trim();
+    return { streetAddress, postalCode, city, zipAndCity, country };
+  }
+
+  function pickBestGoogleResult<T extends { types?: string[] }>(results: T[]): T | undefined {
+    if (!results.length) return undefined;
+    return (
+      results.find((r) => r.types?.includes("street_address")) ||
+      results.find((r) => r.types?.includes("premise") || r.types?.includes("subpremise")) ||
+      results.find((r) => r.types?.includes("route")) ||
+      results.find((r) => r.types?.includes("postal_code")) ||
+      results[0]
+    );
+  }
+
+  app.get("/api/reverse-geocode", async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store");
+    if (isGeocodeRateLimited(getClientIp(req))) {
+      res.status(429).json({
+        ok: false,
+        error: "Zu viele Standortabfragen. Bitte warten Sie einen Moment.",
+      });
+      return;
+    }
+    const lat = Number(req.query.lat);
+    const lng = Number(req.query.lng);
+    if (
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lng) ||
+      lat < -90 ||
+      lat > 90 ||
+      lng < -180 ||
+      lng > 180
+    ) {
+      res.status(400).json({ ok: false, error: "Invalid coordinates" });
+      return;
+    }
+
+    const cleanLat = Number(lat.toFixed(6));
+    const cleanLng = Number(lng.toFixed(6));
+    const cacheKey = `rev:${lat.toFixed(4)},${lng.toFixed(4)}`;
+    const cached = geocodeCache.get(cacheKey);
+    if (cached && Date.now() < cached.expiresAt) {
+      res.status(200).json({ ...cached.payload, lat: cleanLat, lng: cleanLng, cached: true });
+      return;
+    }
+
+    const apiKey = (
+      process.env.GOOGLE_MAPS_API_KEY ||
+      process.env.VITE_GOOGLE_MAPS_API_KEY ||
+      ""
+    ).trim();
+    let quotaExceeded = false;
+
+    if (apiKey && !apiKey.startsWith("MY_GOOGLE_MAPS")) {
+      // 1) Try Google Geocoding API v4
+      try {
+        const v4Url = new URL("https://geocode.googleapis.com/v4/geocode/location");
+        v4Url.searchParams.set("location.latitude", String(cleanLat));
+        v4Url.searchParams.set("location.longitude", String(cleanLng));
+        v4Url.searchParams.set("languageCode", "de");
+        v4Url.searchParams.set("regionCode", "DE");
+
+        const v4Res = await fetch(v4Url.toString(), {
+          method: "GET",
+          signal: AbortSignal.timeout(5000),
+          headers: {
+            Accept: "application/json",
+            "X-Goog-Api-Key": apiKey,
+            "X-Goog-FieldMask":
+              "results.placeId,results.formattedAddress,results.addressComponents,results.postalAddress,results.types",
+            "X-Goog-Maps-Solution-ID": "gmp_mcp_codeassist_v1_aistudio",
+          },
+        });
+
+        const v4Json = (await v4Res.json().catch(() => null)) as {
+          results?: Array<{
+            placeId?: string;
+            formattedAddress?: string;
+            types?: string[];
+            addressComponents?: Array<{
+              longText?: string;
+              shortText?: string;
+              types?: string[];
+            }>;
+            postalAddress?: {
+              postalCode?: string;
+              locality?: string;
+              sublocality?: string;
+              addressLines?: string[];
+              regionCode?: string;
+            };
+          }>;
+          error?: { status?: string };
+        } | null;
+
+        if (v4Res.status === 429 || v4Json?.error?.status === "RESOURCE_EXHAUSTED") {
+          quotaExceeded = true;
+        } else if (v4Res.ok && Array.isArray(v4Json?.results) && v4Json.results.length > 0) {
+          const best = pickBestGoogleResult(v4Json.results)!;
+          const parsed = parseGoogleAddressComponents(best.addressComponents, best.postalAddress);
+          const payload: GeocodePayload = {
+            ok: true,
+            source: "google",
+            lat: cleanLat,
+            lng: cleanLng,
+            ...parsed,
+            formattedAddress: sanitizeSingleLine(
+              best.formattedAddress || [parsed.streetAddress, parsed.zipAndCity].filter(Boolean).join(", "),
+              220
+            ),
+            placeId: best.placeId ? sanitizeSingleLine(best.placeId, 120) : undefined,
+            quotaExceeded: false,
+          };
+          setGeocodeCache(cacheKey, payload);
+          res.status(200).json(payload);
+          return;
+        }
+      } catch {
+        // Fall through to classic Google Geocoding REST API
+      }
+
+      // 2) Try classic Google Geocoding REST API (if v4 isn't active on key)
+      if (!quotaExceeded) {
+        try {
+          const v3Url = new URL("https://maps.googleapis.com/maps/api/geocode/json");
+          v3Url.searchParams.set("latlng", `${cleanLat},${cleanLng}`);
+          v3Url.searchParams.set("language", "de");
+          v3Url.searchParams.set("region", "de");
+          v3Url.searchParams.set("key", apiKey);
+
+          const v3Res = await fetch(v3Url.toString(), {
+            method: "GET",
+            signal: AbortSignal.timeout(5000),
+            headers: {
+              Accept: "application/json",
+              "X-Goog-Maps-Solution-ID": "gmp_mcp_codeassist_v1_aistudio",
+            },
+          });
+          const v3Json = (await v3Res.json().catch(() => null)) as {
+            status?: string;
+            results?: Array<{
+              place_id?: string;
+              formatted_address?: string;
+              types?: string[];
+              address_components?: Array<{
+                long_name?: string;
+                short_name?: string;
+                types?: string[];
+              }>;
+            }>;
+          } | null;
+
+          if (v3Res.status === 429 || v3Json?.status === "OVER_QUERY_LIMIT") {
+            quotaExceeded = true;
+          } else if (
+            v3Res.ok &&
+            v3Json?.status === "OK" &&
+            Array.isArray(v3Json.results) &&
+            v3Json.results.length > 0
+          ) {
+            const best = pickBestGoogleResult(v3Json.results)!;
+            const parsed = parseGoogleAddressComponents(best.address_components);
+            const payload: GeocodePayload = {
+              ok: true,
+              source: "google",
+              lat: cleanLat,
+              lng: cleanLng,
+              ...parsed,
+              formattedAddress: sanitizeSingleLine(
+                best.formatted_address || [parsed.streetAddress, parsed.zipAndCity].filter(Boolean).join(", "),
+                220
+              ),
+              placeId: best.place_id ? sanitizeSingleLine(best.place_id, 120) : undefined,
+              quotaExceeded: false,
+            };
+            setGeocodeCache(cacheKey, payload);
+            res.status(200).json(payload);
+            return;
+          }
+        } catch {
+          // Fall through to Nominatim
+        }
+      }
+    }
+
+    // 3) Server-side OpenStreetMap Nominatim fallback (with compliant User-Agent)
+    try {
+      const nomRes = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${cleanLat}&lon=${cleanLng}&accept-language=de&addressdetails=1`,
+        {
+          signal: AbortSignal.timeout(5000),
+          headers: {
+            Accept: "application/json",
+            "User-Agent": "Hannachi-Osnabrueck-Web/1.0 (+https://hannachi.de)",
+          },
+        }
+      );
+      if (nomRes.ok) {
+        const nomData = (await nomRes.json().catch(() => null)) as {
+          display_name?: string;
+          address?: {
+            road?: string;
+            pedestrian?: string;
+            footway?: string;
+            house_number?: string;
+            postcode?: string;
+            city?: string;
+            town?: string;
+            village?: string;
+            municipality?: string;
+            suburb?: string;
+            country?: string;
+          };
+        } | null;
+        const addr = nomData?.address;
+        if (addr) {
+          const streetName = sanitizeSingleLine(
+            addr.road || addr.pedestrian || addr.footway || "",
+            120
+          );
+          const houseNum = addr.house_number ? ` ${sanitizeSingleLine(addr.house_number, 20)}` : "";
+          const suburb = sanitizeSingleLine(addr.suburb || "", 80);
+          const city = sanitizeSingleLine(
+            addr.city || addr.town || addr.village || addr.municipality || "",
+            80
+          );
+          const postalCode = sanitizeSingleLine(addr.postcode || "", 20);
+          const streetAddress = streetName
+            ? `${streetName}${houseNum}`
+            : suburb && suburb.toLowerCase() !== city.toLowerCase()
+            ? suburb
+            : "";
+          const zipAndCity = [postalCode, city].filter(Boolean).join(" ").trim();
+          const payload: GeocodePayload = {
+            ok: true,
+            source: "nominatim",
+            lat: cleanLat,
+            lng: cleanLng,
+            streetAddress,
+            postalCode,
+            city,
+            zipAndCity,
+            formattedAddress: sanitizeSingleLine(
+              [streetAddress, zipAndCity].filter(Boolean).join(", ") || nomData?.display_name || "",
+              220
+            ),
+            country: sanitizeSingleLine(addr.country || "", 60),
+            quotaExceeded,
+          };
+          setGeocodeCache(cacheKey, payload);
+          res.status(200).json(payload);
+          return;
+        }
+      }
+    } catch {
+      // Fall through to structured error response
+    }
+
+    res.status(200).json({
+      ok: false,
+      quotaExceeded,
+      error: "Adresse konnte nicht automatisch aufgelöst werden.",
+    });
+  });
+
+  app.get("/api/geocode", async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store");
+    if (isGeocodeRateLimited(getClientIp(req))) {
+      res.status(429).json({
+        ok: false,
+        error: "Zu viele Adressabfragen. Bitte warten Sie einen Moment.",
+      });
+      return;
+    }
+    const rawQuery = typeof req.query.q === "string" ? sanitizeSingleLine(req.query.q, 160) : "";
+    if (rawQuery.length < 2) {
+      res.status(400).json({ ok: false, error: "Bitte geben Sie einen Ort, eine PLZ oder Straße ein." });
+      return;
+    }
+
+    const cacheKey = `fwd:${rawQuery.toLowerCase()}`;
+    const cached = geocodeCache.get(cacheKey);
+    if (cached && Date.now() < cached.expiresAt) {
+      res.status(200).json({ ...cached.payload, cached: true });
+      return;
+    }
+
+    const apiKey = (
+      process.env.GOOGLE_MAPS_API_KEY ||
+      process.env.VITE_GOOGLE_MAPS_API_KEY ||
+      ""
+    ).trim();
+    let quotaExceeded = false;
+
+    if (apiKey && !apiKey.startsWith("MY_GOOGLE_MAPS")) {
+      // 1) Google Geocoding API v4 forward geocode biased toward Osnabrück / DE
+      try {
+        const encodedAddress = encodeURIComponent(rawQuery);
+        const v4Url = new URL(`https://geocode.googleapis.com/v4/geocode/address/${encodedAddress}`);
+        v4Url.searchParams.set("languageCode", "de");
+        v4Url.searchParams.set("regionCode", "DE");
+        v4Url.searchParams.set("locationBias.rectangle.low.latitude", "52.00");
+        v4Url.searchParams.set("locationBias.rectangle.low.longitude", "7.65");
+        v4Url.searchParams.set("locationBias.rectangle.high.latitude", "52.55");
+        v4Url.searchParams.set("locationBias.rectangle.high.longitude", "8.55");
+
+        const v4Res = await fetch(v4Url.toString(), {
+          method: "GET",
+          signal: AbortSignal.timeout(5000),
+          headers: {
+            Accept: "application/json",
+            "X-Goog-Api-Key": apiKey,
+            "X-Goog-FieldMask":
+              "results.placeId,results.location,results.formattedAddress,results.addressComponents,results.postalAddress,results.types",
+            "X-Goog-Maps-Solution-ID": "gmp_mcp_codeassist_v1_aistudio",
+          },
+        });
+        const v4Json = (await v4Res.json().catch(() => null)) as {
+          results?: Array<{
+            placeId?: string;
+            location?: { latitude?: number; longitude?: number };
+            formattedAddress?: string;
+            types?: string[];
+            addressComponents?: Array<{
+              longText?: string;
+              shortText?: string;
+              types?: string[];
+            }>;
+            postalAddress?: {
+              postalCode?: string;
+              locality?: string;
+              sublocality?: string;
+              addressLines?: string[];
+              regionCode?: string;
+            };
+          }>;
+          error?: { status?: string };
+        } | null;
+
+        if (v4Res.status === 429 || v4Json?.error?.status === "RESOURCE_EXHAUSTED") {
+          quotaExceeded = true;
+        } else if (v4Res.ok && Array.isArray(v4Json?.results) && v4Json.results.length > 0) {
+          const best = v4Json.results[0];
+          const lat = best.location?.latitude;
+          const lng = best.location?.longitude;
+          if (typeof lat === "number" && typeof lng === "number") {
+            const parsed = parseGoogleAddressComponents(best.addressComponents, best.postalAddress);
+            const payload: GeocodePayload = {
+              ok: true,
+              source: "google",
+              lat: Number(lat.toFixed(6)),
+              lng: Number(lng.toFixed(6)),
+              ...parsed,
+              formattedAddress: sanitizeSingleLine(
+                best.formattedAddress || [parsed.streetAddress, parsed.zipAndCity].filter(Boolean).join(", "),
+                220
+              ),
+              placeId: best.placeId ? sanitizeSingleLine(best.placeId, 120) : undefined,
+              quotaExceeded: false,
+            };
+            setGeocodeCache(cacheKey, payload);
+            res.status(200).json(payload);
+            return;
+          }
+        }
+      } catch {
+        // Fall through to classic Google Geocoding API
+      }
+
+      if (!quotaExceeded) {
+        try {
+          const v3Url = new URL("https://maps.googleapis.com/maps/api/geocode/json");
+          v3Url.searchParams.set("address", rawQuery);
+          v3Url.searchParams.set("language", "de");
+          v3Url.searchParams.set("region", "de");
+          v3Url.searchParams.set("bounds", "52.00,7.65|52.55,8.55");
+          v3Url.searchParams.set("key", apiKey);
+
+          const v3Res = await fetch(v3Url.toString(), {
+            method: "GET",
+            signal: AbortSignal.timeout(5000),
+            headers: {
+              Accept: "application/json",
+              "X-Goog-Maps-Solution-ID": "gmp_mcp_codeassist_v1_aistudio",
+            },
+          });
+          const v3Json = (await v3Res.json().catch(() => null)) as {
+            status?: string;
+            results?: Array<{
+              place_id?: string;
+              formatted_address?: string;
+              geometry?: { location?: { lat?: number; lng?: number } };
+              address_components?: Array<{
+                long_name?: string;
+                short_name?: string;
+                types?: string[];
+              }>;
+            }>;
+          } | null;
+
+          if (v3Res.status === 429 || v3Json?.status === "OVER_QUERY_LIMIT") {
+            quotaExceeded = true;
+          } else if (
+            v3Res.ok &&
+            v3Json?.status === "OK" &&
+            Array.isArray(v3Json.results) &&
+            v3Json.results.length > 0
+          ) {
+            const best = v3Json.results[0];
+            const lat = best.geometry?.location?.lat;
+            const lng = best.geometry?.location?.lng;
+            if (typeof lat === "number" && typeof lng === "number") {
+              const parsed = parseGoogleAddressComponents(best.address_components);
+              const payload: GeocodePayload = {
+                ok: true,
+                source: "google",
+                lat: Number(lat.toFixed(6)),
+                lng: Number(lng.toFixed(6)),
+                ...parsed,
+                formattedAddress: sanitizeSingleLine(
+                  best.formatted_address || [parsed.streetAddress, parsed.zipAndCity].filter(Boolean).join(", "),
+                  220
+                ),
+                placeId: best.place_id ? sanitizeSingleLine(best.place_id, 120) : undefined,
+                quotaExceeded: false,
+              };
+              setGeocodeCache(cacheKey, payload);
+              res.status(200).json(payload);
+              return;
+            }
+          }
+        } catch {
+          // Fall through to Nominatim
+        }
+      }
+    }
+
+    // 3) Server-side OpenStreetMap Nominatim search fallback
+    try {
+      const nomUrl = new URL("https://nominatim.openstreetmap.org/search");
+      nomUrl.searchParams.set("format", "jsonv2");
+      nomUrl.searchParams.set("q", rawQuery);
+      nomUrl.searchParams.set("countrycodes", "de");
+      nomUrl.searchParams.set("accept-language", "de");
+      nomUrl.searchParams.set("addressdetails", "1");
+      nomUrl.searchParams.set("limit", "1");
+      nomUrl.searchParams.set("viewbox", "7.65,52.55,8.55,52.00");
+
+      const nomRes = await fetch(nomUrl.toString(), {
+        signal: AbortSignal.timeout(5000),
+        headers: {
+          Accept: "application/json",
+          "User-Agent": "Hannachi-Osnabrueck-Web/1.0 (+https://hannachi.de)",
+        },
+      });
+      if (nomRes.ok) {
+        const items = (await nomRes.json().catch(() => [])) as Array<{
+          lat?: string;
+          lon?: string;
+          display_name?: string;
+          address?: {
+            road?: string;
+            pedestrian?: string;
+            house_number?: string;
+            postcode?: string;
+            city?: string;
+            town?: string;
+            village?: string;
+            municipality?: string;
+            suburb?: string;
+            country?: string;
+          };
+        }>;
+        const first = items[0];
+        const lat = Number(first?.lat);
+        const lng = Number(first?.lon);
+        if (first && Number.isFinite(lat) && Number.isFinite(lng)) {
+          const addr = first.address || {};
+          const streetName = sanitizeSingleLine(addr.road || addr.pedestrian || "", 120);
+          const houseNum = addr.house_number ? ` ${sanitizeSingleLine(addr.house_number, 20)}` : "";
+          const city = sanitizeSingleLine(
+            addr.city || addr.town || addr.village || addr.municipality || "",
+            80
+          );
+          const postalCode = sanitizeSingleLine(addr.postcode || "", 20);
+          const streetAddress = streetName ? `${streetName}${houseNum}` : "";
+          const zipAndCity = [postalCode, city].filter(Boolean).join(" ").trim();
+          const payload: GeocodePayload = {
+            ok: true,
+            source: "nominatim",
+            lat: Number(lat.toFixed(6)),
+            lng: Number(lng.toFixed(6)),
+            streetAddress,
+            postalCode,
+            city,
+            zipAndCity,
+            formattedAddress: sanitizeSingleLine(
+              [streetAddress, zipAndCity].filter(Boolean).join(", ") || first.display_name || "",
+              220
+            ),
+            country: sanitizeSingleLine(addr.country || "Deutschland", 60),
+            quotaExceeded,
+          };
+          setGeocodeCache(cacheKey, payload);
+          res.status(200).json(payload);
+          return;
+        }
+      }
+    } catch {
+      // Fall through
+    }
+
+    res.status(200).json({
+      ok: false,
+      quotaExceeded,
+      error: "Kein passender Ort gefunden. Bitte prüfen Sie PLZ, Ort oder Straßenname.",
+    });
   });
 
   // ── Validated Repair & Question Intake Endpoint ────────────────────────────
@@ -903,22 +1654,31 @@ async function createApp() {
       return;
     }
 
+    const currentTickets = loadStoredTickets();
+    const existingIds = new Set(currentTickets.map((t) => t.id));
     const clientRefRaw =
       typeof rawBody.clientReferenceId === "string"
         ? rawBody.clientReferenceId.trim()
         : "";
-    const referenceId = /^HN-\d{4}$/.test(clientRefRaw)
-      ? clientRefRaw
-      : `HN-${crypto.randomInt(1000, 10000)}`;
+    let referenceId =
+      /^HN-\d{4}$/.test(clientRefRaw) &&
+      clientRefRaw !== "HN-0000" &&
+      !existingIds.has(clientRefRaw)
+        ? clientRefRaw
+        : `HN-${crypto.randomInt(1000, 10000)}`;
+    while (existingIds.has(referenceId) || referenceId === "HN-0000") {
+      referenceId = `HN-${crypto.randomInt(1000, 10000)}`;
+    }
     const receivedAt = new Date().toISOString();
 
     const isHomeVisit = parsed.data.visitType === "home_visit";
     const resolvedCoords = isHomeVisit
       ? resolveDefaultCoordsForZip(parsed.data.zip, parsed.data.coordinates || null)
-      : { lat: 52.2647, lng: 8.0548, accuracy: 10 };
+      : { lat: 52.2647082, lng: 8.0567763, accuracy: 10 };
 
-    const deviceDisplay =
-      parsed.data.customDevice || parsed.data.device || "Hausgerät";
+    const safeMapsLocationUrl = isSafeGoogleMapsUrl(parsed.data.mapsLocationUrl)
+      ? parsed.data.mapsLocationUrl.trim()
+      : `https://www.google.com/maps?q=${resolvedCoords.lat},${resolvedCoords.lng}`;
 
     const marketplaceItemId = sanitizeSingleLine(rawBody.marketplaceItemId, 60);
     const marketplaceItemTitle = sanitizeSingleLine(rawBody.marketplaceItemTitle, 160);
@@ -931,22 +1691,18 @@ async function createApp() {
       visitType: parsed.data.visitType,
       device: parsed.data.device,
       customDevice: parsed.data.customDevice || "",
-      brand: parsed.data.brand || "Nach Rücksprache",
+      brand: parsed.data.brand || "",
       model: parsed.data.model || "",
       problem: parsed.data.problem,
       urgency: parsed.data.urgency,
       callbackTime: parsed.data.callbackTime || "Jederzeit erreichbar",
       zip: isHomeVisit ? parsed.data.zip : "49082 Osnabrück",
-      streetAddress: isHomeVisit
-        ? parsed.data.streetAddress || ""
-        : "Iburger Straße 5, Im Hof",
-      mapsLocationUrl:
-        parsed.data.mapsLocationUrl ||
-        `https://www.google.com/maps?q=${resolvedCoords.lat},${resolvedCoords.lng}`,
+      streetAddress: isHomeVisit ? parsed.data.streetAddress || "" : "",
+      mapsLocationUrl: safeMapsLocationUrl,
       locationVerified: Boolean(parsed.data.locationVerified),
       coordinates: resolvedCoords,
       name: parsed.data.name || "Interessent (Osnabrück)",
-      phone: parsed.data.phone,
+      phone: parsed.data.phone || "",
       email: parsed.data.email || "",
       photoName: parsed.data.photoName || null,
       ...(marketplaceItemId ? { marketplaceItemId } : {}),
@@ -959,7 +1715,6 @@ async function createApp() {
       invoiceItems: [],
     };
 
-    const currentTickets = loadStoredTickets();
     persistStoredTickets([newTicket, ...currentTickets]);
 
     res.status(201).json({
@@ -1010,7 +1765,7 @@ async function createApp() {
     const tokenHash = hashSessionToken(token);
     activeAdminTokens.set(tokenHash, Date.now() + ADMIN_TOKEN_TTL_MS);
     persistAdminSessions();
-    setAdminSessionCookie(res, token, Math.floor(ADMIN_TOKEN_TTL_MS / 1000));
+    setAdminSessionCookie(req, res, token, Math.floor(ADMIN_TOKEN_TTL_MS / 1000));
 
     res.status(200).json({
       ok: true,
@@ -1034,12 +1789,16 @@ async function createApp() {
 
   app.post("/api/admin/logout", (req: Request, res: Response) => {
     res.setHeader("Cache-Control", "no-store");
-    const token = extractAdminToken(req);
+    const { token, source } = extractAdminTokenWithSource(req);
+    if (source === "cookie" && !isSameOriginMutation(req)) {
+      res.status(403).json({ ok: false, error: "Ungültige Herkunft." });
+      return;
+    }
     if (token) {
       activeAdminTokens.delete(hashSessionToken(token));
       persistAdminSessions();
     }
-    clearAdminSessionCookie(res);
+    clearAdminSessionCookie(req, res);
     res.status(200).json({ ok: true });
   });
 
@@ -1062,16 +1821,44 @@ async function createApp() {
 
     const raw = (req.body || {}) as Record<string, unknown>;
     const nowIso = new Date().toISOString();
+    const existingTickets = loadStoredTickets();
+    const existingIds = new Set(existingTickets.map((t) => t.id));
     const requestedId = sanitizeSingleLine(raw.id, 20);
-    const referenceId = /^HN-\d{4}$/.test(requestedId)
-      ? requestedId
-      : `HN-${crypto.randomInt(1000, 10000)}`;
-    const visitType = raw.visitType === "workshop" ? "workshop" : "home_visit";
+    let referenceId =
+      /^HN-\d{4}$/.test(requestedId) && requestedId !== "HN-0000"
+        ? requestedId
+        : `HN-${crypto.randomInt(1000, 10000)}`;
+    if (!requestedId) {
+      while (existingIds.has(referenceId)) {
+        referenceId = `HN-${crypto.randomInt(1000, 10000)}`;
+      }
+    }
+    const visitType = raw.visitType === "home_visit" ? "home_visit" : "workshop";
     const zip = sanitizeSingleLine(raw.zip, 80) || "49082 Osnabrück";
-    const streetAddress = sanitizeSingleLine(raw.streetAddress, 200);
+    const streetAddress =
+      visitType === "home_visit" ? sanitizeSingleLine(raw.streetAddress, 200) : "";
     const coords = resolveDefaultCoordsForZip(zip, null);
-    const device = sanitizeSingleLine(raw.device, 120) || "Waschmaschine";
-    const brand = sanitizeSingleLine(raw.brand, 120) || "Miele";
+    const name = sanitizeSingleLine(raw.name, 120);
+    if (!name) {
+      res.status(400).json({ ok: false, error: "Bitte geben Sie einen Kundennamen an." });
+      return;
+    }
+    const phone = sanitizeSingleLine(raw.phone, 30);
+    if (phone && (!/^[+\d\s()./-]{6,30}$/.test(phone) || phone.replace(/\D/g, "").length < 6)) {
+      res.status(400).json({ ok: false, error: "Bitte eine gültige Telefonnummer eingeben." });
+      return;
+    }
+    const email = sanitizeSingleLine(raw.email, 160);
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      res.status(400).json({ ok: false, error: "Bitte eine gültige E-Mail-Adresse eingeben." });
+      return;
+    }
+    const device = sanitizeSingleLine(raw.device, 120) || "Hausgerät";
+    const brand = sanitizeSingleLine(raw.brand, 120);
+    const deviceDisplay =
+      brand && !device.toLowerCase().includes(brand.toLowerCase())
+        ? `${brand} ${device}`
+        : device;
 
     const ticketMpId = sanitizeSingleLine(raw.marketplaceItemId, 60);
     const ticketMpTitle = sanitizeSingleLine(raw.marketplaceItemTitle, 160);
@@ -1086,7 +1873,7 @@ async function createApp() {
       customDevice: sanitizeSingleLine(raw.customDevice, 120),
       brand,
       model: sanitizeSingleLine(raw.model, 120),
-      problem: sanitizeText(raw.problem, 1500, true) || "Telefonische Geräte- / Ersatzteilanfrage",
+      problem: sanitizeText(raw.problem, 1500, true) || "Kundenanfrage",
       urgency:
         raw.urgency === "notfall" || raw.urgency === "express"
           ? raw.urgency
@@ -1097,9 +1884,9 @@ async function createApp() {
       mapsLocationUrl: `https://www.google.com/maps?q=${coords.lat},${coords.lng}`,
       locationVerified: true,
       coordinates: coords,
-      name: sanitizeSingleLine(raw.name, 120) || "Kunde (Telefonisch)",
-      phone: sanitizeSingleLine(raw.phone, 30) || "0541 ",
-      email: sanitizeSingleLine(raw.email, 160),
+      name,
+      phone,
+      email,
       photoName: null,
       ...(ticketMpId ? { marketplaceItemId: ticketMpId } : {}),
       ...(ticketMpTitle ? { marketplaceItemTitle: ticketMpTitle } : {}),
@@ -1117,15 +1904,28 @@ async function createApp() {
           ? buildSingleGrossInvoiceItems(
               raw.totalGross,
               sanitizeText(raw.technicianNotes, 200, true) ||
-                `Elektrohaushaltsgerät / Original-Ersatzteil (${brand} ${device})`
+                `Elektrohaushaltsgerät / Original-Ersatzteil (${deviceDisplay})`
             )
           : Array.isArray(raw.invoiceItems)
-          ? (raw.invoiceItems as AdminInvoiceItem[])
+          ? raw.invoiceItems
+              .slice(0, 20)
+              .map((item: unknown, i: number): AdminInvoiceItem => {
+                const obj = (item && typeof item === "object" ? item : {}) as Record<
+                  string,
+                  unknown
+                >;
+                return {
+                  id: sanitizeSingleLine(obj.id, 30) || String(i + 1),
+                  description: sanitizeSingleLine(obj.description, 200) || "Position",
+                  quantity: Math.max(0, Math.min(100, Number(obj.quantity) || 1)),
+                  unitPriceNet: Math.max(0, Math.min(20000, Number(obj.unitPriceNet) || 0)),
+                };
+              })
           : [],
       completionDetails: sanitizeCompletionDetails(raw.completionDetails),
     };
 
-    const tickets = loadStoredTickets().filter((t) => t.id !== newTicket.id);
+    const tickets = existingTickets.filter((t) => t.id !== newTicket.id);
     persistStoredTickets([newTicket, ...tickets]);
     res.status(201).json({ ok: true, ticket: newTicket });
   });
@@ -1207,10 +2007,10 @@ async function createApp() {
         createdAt: sanitizeSingleLine(baseRaw.createdAt, 60) || new Date().toISOString(),
         updatedAt: new Date().toISOString(),
         inquiryMode: baseRaw.inquiryMode === "question" ? "question" : "repair",
-        visitType: baseRaw.visitType === "workshop" ? "workshop" : "home_visit",
+        visitType: baseRaw.visitType === "home_visit" ? "home_visit" : "workshop",
         device: sanitizeSingleLine(baseRaw.device, 120) || "Hausgerät",
         customDevice: sanitizeSingleLine(baseRaw.customDevice, 120),
-        brand: sanitizeSingleLine(baseRaw.brand, 120) || "Miele",
+        brand: sanitizeSingleLine(baseRaw.brand, 120),
         model: sanitizeSingleLine(baseRaw.model, 120),
         problem: sanitizeText(baseRaw.problem, 1500, true) || "Kundenauftrag",
         urgency:
@@ -1219,12 +2019,17 @@ async function createApp() {
             : "normal",
         callbackTime: sanitizeSingleLine(baseRaw.callbackTime, 120) || "Jederzeit erreichbar",
         zip,
-        streetAddress: sanitizeSingleLine(baseRaw.streetAddress, 200),
-        mapsLocationUrl: sanitizeSingleLine(baseRaw.mapsLocationUrl, 500) || `https://www.google.com/maps?q=${coords.lat},${coords.lng}`,
+        streetAddress:
+          baseRaw.visitType === "home_visit"
+            ? sanitizeSingleLine(baseRaw.streetAddress, 200)
+            : "",
+        mapsLocationUrl: isSafeGoogleMapsUrl(baseRaw.mapsLocationUrl)
+          ? String(baseRaw.mapsLocationUrl).trim()
+          : `https://www.google.com/maps?q=${coords.lat},${coords.lng}`,
         locationVerified: Boolean(baseRaw.locationVerified),
         coordinates: coords,
         name: sanitizeSingleLine(baseRaw.name, 120) || "Kunde",
-        phone: sanitizeSingleLine(baseRaw.phone, 30) || "0541",
+        phone: sanitizeSingleLine(baseRaw.phone, 30),
         email: sanitizeSingleLine(baseRaw.email, 160),
         photoName: null,
         status: "new",
@@ -1275,14 +2080,30 @@ async function createApp() {
         : current.name;
 
     const nextPhone =
-      typeof raw.phone === "string" && raw.phone.trim().length > 0
+      typeof raw.phone === "string"
         ? sanitizeSingleLine(raw.phone, 30)
         : current.phone;
+    if (
+      typeof raw.phone === "string" &&
+      nextPhone &&
+      (!/^[+\d\s()./-]{6,30}$/.test(nextPhone) || nextPhone.replace(/\D/g, "").length < 6)
+    ) {
+      res.status(400).json({ ok: false, error: "Bitte eine gültige Telefonnummer eingeben." });
+      return;
+    }
 
     const nextEmail =
       typeof raw.email === "string"
         ? sanitizeSingleLine(raw.email, 160)
         : current.email;
+    if (
+      typeof raw.email === "string" &&
+      nextEmail &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(nextEmail)
+    ) {
+      res.status(400).json({ ok: false, error: "Bitte eine gültige E-Mail-Adresse eingeben." });
+      return;
+    }
 
     const nextDevice =
       typeof raw.device === "string" && raw.device.trim().length > 0
@@ -1290,7 +2111,7 @@ async function createApp() {
         : current.device;
 
     const nextBrand =
-      typeof raw.brand === "string" && raw.brand.trim().length > 0
+      typeof raw.brand === "string"
         ? sanitizeSingleLine(raw.brand, 120)
         : current.brand;
 

@@ -71,13 +71,13 @@ export function WhatsAppButton(props: WhatsAppButtonProps) {
 
   const variantClasses: Record<WhatsAppButtonVariant, string> = {
     "hover-emerald":
-      "btn-whatsapp-hover group inline-flex min-h-[52px] sm:min-h-[48px] items-center justify-center gap-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 px-5 sm:px-6 py-3.5 text-sm sm:text-[15px] font-extrabold text-white shadow-lg shadow-emerald-600/25 cursor-pointer w-full sm:w-auto",
+      "btn-whatsapp-hover group inline-flex min-h-[52px] sm:min-h-[48px] items-center justify-center gap-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-5 sm:px-6 py-3.5 text-sm sm:text-[15px] font-semibold text-white shadow-xs cursor-pointer w-full sm:w-auto",
     "hover-outline-light":
-      "btn-whatsapp-hover group inline-flex min-h-[52px] sm:min-h-[46px] items-center justify-center gap-2.5 rounded-2xl border border-emerald-400/35 bg-emerald-500/15 hover:bg-emerald-500/25 hover:border-emerald-400/60 px-5 sm:px-6 py-3.5 text-sm font-bold text-white backdrop-blur-xs cursor-pointer w-full sm:w-auto",
+      "btn-whatsapp-hover group inline-flex min-h-[52px] sm:min-h-[46px] items-center justify-center gap-2.5 rounded-xl border border-emerald-400/35 bg-emerald-500/15 hover:bg-emerald-500/25 hover:border-emerald-400/55 px-5 sm:px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-xs cursor-pointer w-full sm:w-auto",
     "hover-outline":
-      "btn-whatsapp-hover group inline-flex min-h-[48px] sm:min-h-[44px] items-center justify-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 hover:bg-emerald-500/18 hover:border-emerald-500/60 px-4 py-3 text-xs sm:text-sm font-extrabold text-emerald-700 dark:text-emerald-300 cursor-pointer",
+      "btn-whatsapp-hover group inline-flex min-h-[48px] sm:min-h-[44px] items-center justify-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/16 hover:border-emerald-500/50 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-300 cursor-pointer",
     emerald:
-      "inline-flex min-h-[52px] sm:min-h-[46px] items-center justify-center gap-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 px-5 py-3.5 text-sm font-extrabold text-white shadow-md transition-colors cursor-pointer w-full sm:w-auto",
+      "inline-flex min-h-[52px] sm:min-h-[46px] items-center justify-center gap-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-5 py-3.5 text-sm font-semibold text-white shadow-xs transition-colors cursor-pointer w-full sm:w-auto",
   };
 
   const combinedClassName = `${variantClasses[variant]} ${className}`.trim();
@@ -169,7 +169,7 @@ export function SectionHeading({
 }) {
   return (
     <div className={`max-w-2xl ${className}`}>
-      <h2 className={`text-2xl font-extrabold leading-[1.15] sm:text-3xl lg:text-[34px] ${light ? "text-white" : "text-primary dark:text-slate-100"}`}>
+      <h2 className={`text-2xl font-bold leading-[1.18] sm:text-3xl lg:text-[34px] ${light ? "text-white" : "text-primary dark:text-slate-100"}`}>
         {title}
       </h2>
       {subtitle && (
@@ -195,20 +195,20 @@ export function PageHeader({
     <section className="relative overflow-hidden bg-primary-dark text-white border-b border-white/10">
       <HeroAnimatedBackdrop variant="subpage-header" seedKey={title} />
 
-      <div className="container-page relative z-10 py-9 sm:py-14 lg:py-16">
+      <div className="container-page relative z-10 py-7 sm:py-10 lg:py-11">
         {readTime && (
           <motion.div
             initial={prefersReduced ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-            className="mb-2.5 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-accent-light"
+            className="mb-2 inline-flex items-center gap-2 text-xs font-semibold text-accent-light"
           >
             <Clock3 size={13} className="shrink-0" aria-hidden="true" />
             <span>{readTime}</span>
           </motion.div>
         )}
         <div className="overflow-hidden pb-0.5">
-          <h1 className="max-w-3xl text-2xl min-[375px]:text-[28px] sm:text-4xl lg:text-[42px] font-extrabold leading-[1.12] tracking-tight">
+          <h1 className="max-w-3xl text-2xl min-[375px]:text-[28px] sm:text-3xl lg:text-[36px] font-bold leading-[1.15] tracking-tight">
             <RevealText trigger="mount" delay={0.04} segments={[{ text: title }]} />
           </h1>
         </div>
@@ -217,7 +217,7 @@ export function PageHeader({
             initial={prefersReduced ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.48, delay: 0.11, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-3 sm:mt-4 max-w-2xl text-sm sm:text-base lg:text-lg leading-relaxed text-white/80"
+            className="mt-2.5 sm:mt-3 max-w-2xl text-sm sm:text-base leading-relaxed text-white/80"
           >
             {intro}
           </motion.p>
@@ -226,7 +226,7 @@ export function PageHeader({
           initial={prefersReduced ? false : { scaleX: 0, opacity: 0 }}
           animate={{ scaleX: 1, opacity: 1 }}
           transition={{ duration: 0.54, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-          className="origin-left mt-6 sm:mt-7 h-[2px] w-14 bg-gradient-to-r from-accent to-accent-light rounded-full"
+          className="origin-left mt-4 sm:mt-5 h-[2px] w-14 bg-gradient-to-r from-[#003399] via-[#0055D4] to-[#60A5FA] rounded-full opacity-90"
         />
       </div>
     </section>
@@ -249,24 +249,24 @@ export function ServiceCard({
     <Spatial3DCard maxTilt={5.5} className="rounded-2xl">
       <Link
         href={`/leistungen/${service.slug}`}
-        className="group flex h-full flex-col overflow-hidden rounded-2xl border border-primary/10 dark:border-white/10 bg-white dark:bg-slate-900 shadow-card transition-shadow duration-300 hover:shadow-card-hover"
+        className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 shadow-card transition-shadow duration-300 hover:shadow-card-hover"
       >
-        <div className="relative flex aspect-[4/3] items-center justify-center bg-navy dark:bg-slate-950 p-4 overflow-hidden border-b border-primary/8 dark:border-white/10">
+        <div className="relative flex aspect-[4/3] items-center justify-center bg-navy dark:bg-slate-950 p-4 overflow-hidden border-b border-slate-200/80 dark:border-white/10">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(14,165,233,0.16),transparent_70%)] opacity-80 group-hover:opacity-100 transition-opacity duration-300"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(14,165,233,0.14),transparent_70%)] opacity-80 group-hover:opacity-100 transition-opacity duration-300"
           />
-          <div className="relative z-10 scale-95 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-108">
+          <div className="relative z-10 scale-95 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105">
             <ApplianceGraphic slug={service.slug} size="sm" />
           </div>
         </div>
         <div className="flex flex-1 flex-col p-5 sm:p-6">
           <div className="flex items-center gap-2">
             <Icon className="h-4 w-4 text-accent shrink-0" aria-hidden="true" />
-            <h3 className="text-lg font-bold text-primary dark:text-slate-100">{service.title}</h3>
+            <h3 className="text-lg font-semibold text-primary dark:text-slate-100">{service.title}</h3>
           </div>
           <p className="mt-2 flex-1 text-[14px] leading-relaxed text-ink-muted">{service.short}</p>
-          <span className="mt-4 inline-flex min-h-[44px] items-center justify-between rounded-xl border border-primary/10 dark:border-white/10 bg-surface dark:bg-slate-800/70 px-3.5 py-2 text-[13px] font-bold text-accent group-hover:border-accent/40 transition-colors">
+          <span className="mt-4 inline-flex min-h-[44px] items-center justify-between rounded-xl border border-slate-200/80 dark:border-white/10 bg-surface dark:bg-slate-800/70 px-3.5 py-2 text-[13px] font-semibold text-accent group-hover:border-accent/40 transition-colors">
             <span>Mehr erfahren</span>
             <ArrowRight size={15} className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1" />
           </span>
@@ -324,13 +324,28 @@ export function ReviewCard({ review, large = false }: { review: Review; large?: 
           </span>
         )}
       </div>
-      <blockquote className={`flex-1 leading-relaxed text-primary dark:text-slate-100 ${large ? "text-base sm:text-lg" : "text-[15px]"}`}>
+      <blockquote
+        dir="auto"
+        className={`flex-1 leading-relaxed text-primary dark:text-slate-100 ${large ? "text-base sm:text-lg" : "text-[15px]"}`}
+      >
         <Quote size={18} className="mb-2 text-accent/40" aria-hidden="true" />
-        {showEn && review.textEn ? review.textEn : review.text}
+        {showEn && review.textEn ? (
+          <span key="rev-en">{review.textEn}</span>
+        ) : (
+          <span key="rev-de">{review.text}</span>
+        )}
       </blockquote>
       {review.textEn && (
         <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-ink-faint">
-          <span>{showEn ? "Übersetzt von Google (Englisch)" : "Original (Deutsch)"}</span>
+          <span key={showEn ? "lbl-en" : "lbl-de"}>
+            {showEn ? (
+              <>
+                Übersetzt von <span translate="no" className="notranslate">Google</span> (Englisch)
+              </>
+            ) : (
+              "Original (Deutsch)"
+            )}
+          </span>
           <span>·</span>
           <button
             type="button"
@@ -339,7 +354,9 @@ export function ReviewCard({ review, large = false }: { review: Review; large?: 
             onClick={() => setShowEn((prev) => !prev)}
             className="inline-flex min-h-[44px] items-center px-1 font-semibold text-accent hover:underline cursor-pointer"
           >
-            {showEn ? "Original (Deutsch) ansehen" : "Englische Übersetzung"}
+            <span key={showEn ? "btn-de" : "btn-en"}>
+              {showEn ? "Original (Deutsch) ansehen" : "Englische Übersetzung"}
+            </span>
           </button>
         </div>
       )}
@@ -349,17 +366,28 @@ export function ReviewCard({ review, large = false }: { review: Review; large?: 
           className="mt-4 rounded-xl bg-surface dark:bg-slate-800/80 border border-primary/8 dark:border-white/10 px-3.5 py-2.5 text-xs"
         >
           <p className="font-bold text-primary dark:text-slate-100 mb-0.5">
-            Antwort vom Inhaber · Kamal Hannachi
+            Antwort vom Inhaber · <span translate="no" className="notranslate">Kamal Hannachi</span>
           </p>
-          <p className="text-ink-muted leading-relaxed">{review.ownerReply}</p>
+          <p dir="auto" className="text-ink-muted leading-relaxed">{review.ownerReply}</p>
         </div>
       )}
       <figcaption className="mt-5 border-t border-primary/8 dark:border-white/10 pt-4 text-sm flex items-center justify-between gap-2">
         <div>
-          <span className="font-semibold text-primary dark:text-slate-100">{review.author}</span>
+          <span translate="no" className="notranslate font-semibold text-primary dark:text-slate-100">
+            {review.author}
+          </span>
           <span className="block text-ink-faint text-xs mt-0.5">
             {review.localGuide ? `${review.localGuide} · ` : ""}
-            {review.relativeTime ? `${review.relativeTime} auf Google Maps` : "Google-Maps-Rezension"}
+            {review.relativeTime ? (
+              <>
+                {review.relativeTime} auf{" "}
+                <span translate="no" className="notranslate">Google Maps</span>
+              </>
+            ) : (
+              <>
+                <span translate="no" className="notranslate">Google Maps</span>-Rezension
+              </>
+            )}
           </span>
         </div>
       </figcaption>

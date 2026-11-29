@@ -1,9 +1,9 @@
 "use client";
-import { WordmarkReveal } from "@/components/animations";
 import React, { useState } from "react";
 import Link from "next/link";
 import {
   Phone,
+  MessageCircle,
   MapPin,
   Clock,
   Sliders,
@@ -11,38 +11,72 @@ import {
 } from "lucide-react";
 import { business, services, nav } from "@/data/site";
 import { useConsent } from "@/lib/consent";
-import HannachiBrandLogo from "@/components/HannachiBrandLogo";
 
 export default function Footer() {
   const { openConsentManager } = useConsent();
 
   return (
     <>
-      <footer className="bg-primary-dark text-white/75 border-t border-white/10 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-0">
-        <div className="container-page grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-7 sm:gap-8 lg:gap-10 py-10 sm:py-14">
+      <footer className="relative cv-auto bg-primary-dark text-white/75 border-t border-white/10 pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-0">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#0044B8]/65 via-45% to-[#38BDF8]/55"
+        />
+        <div className="container-page grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 py-10 sm:py-12">
           {/* Brand & Legal Positioning */}
           <div className="sm:col-span-2 lg:col-span-4">
-            <div className="flex items-center gap-3">
-              <HannachiBrandLogo size={38} />
-              <div>
-                <p className="text-[18px] font-extrabold tracking-wide text-white">HANNACHI</p>
-                <p className="text-[10px] font-medium text-white/60 leading-none">
-                  {business.tagline}
-                </p>
-              </div>
+            <div className="flex flex-col items-start gap-1.5">
+              <p
+                translate="no"
+                style={{ fontFamily: '"Georgia", "Times New Roman", Times, serif' }}
+                className="notranslate italic text-2xl sm:text-3xl font-bold tracking-[-0.015em] text-white leading-none"
+              >
+                {business.name}
+              </p>
+              <p className="text-xs font-medium tracking-wide text-sky-300/90">
+                {business.tagline}
+              </p>
             </div>
             <p className="mt-4 max-w-sm text-[13px] leading-relaxed">
-              Hausgeräte-Spezialist in {business.city} seit {business.founded}:{" "}
+              Hausgeräte-Spezialist in{" "}
+              <span translate="no" className="notranslate">
+                {business.city}
+              </span>{" "}
+              seit {business.founded}:{" "}
               <strong className="text-white font-semibold">
-                Persönliche Fachberatung, Original-Ersatzteile nach E-Nr.
+                Persönliche Fachberatung, Original-Ersatzteile nach{" "}
+                <span translate="no" className="notranslate">
+                  E-Nr.
+                </span>
               </strong>{" "}
-              &amp; ausgewählte Markengeräte auf Anfrage. Inhaber {business.owner}.
+              &amp; ausgewählte Markengeräte auf Anfrage — direkt und persönlich von Inhaber{" "}
+              <span translate="no" className="notranslate">
+                {business.owner}
+              </span>
+              .
+            </p>
+            <p className="mt-2 max-w-sm text-[11px] leading-relaxed text-white/55">
+              Handelsgewerbe gemäß{" "}
+              <span translate="no" className="notranslate">
+                § 14 GewO
+              </span>{" "}
+              (kein Handwerks- oder Meisterbetrieb i. S. d.{" "}
+              <span translate="no" className="notranslate">
+                HwO
+              </span>
+              ).{" "}
+              <Link
+                href="/impressum#gewerbe"
+                className="text-sky-300/90 hover:text-white underline underline-offset-2"
+              >
+                Rechtliche Hinweise
+              </Link>
             </p>
 
             {/* Social Media Section */}
             <div className="mt-5 pt-4 border-t border-white/10 max-w-sm">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-white/55 mb-2.5">
-                Social Media &amp; Aktuelle Einblicke
+              <p className="text-xs font-medium text-white/55 mb-2.5">
+                Social Media &amp; Einblicke
               </p>
               <a
                 href={business.facebookUrl}
@@ -50,20 +84,32 @@ export default function Footer() {
                 rel="noopener noreferrer"
                 aria-label="Hannachi Elektrohaushaltsgeräte & Ersatzteile auf Facebook besuchen"
                 data-testid="footer-facebook-link"
-                className="group inline-flex min-h-[44px] items-center gap-2.5 rounded-xl border border-sky-400/30 bg-[#1877F2]/15 hover:bg-[#1877F2] px-3.5 py-2 text-xs font-bold text-white transition-all shadow-sm"
+                className="group inline-flex w-full sm:w-auto min-h-[46px] items-center justify-between sm:justify-start gap-2.5 rounded-xl border border-white/12 bg-white/[0.05] hover:bg-[#1877F2] hover:border-[#1877F2] px-3.5 py-2 text-xs font-semibold text-white transition-all"
               >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#1877F2] text-white group-hover:bg-white group-hover:text-[#1877F2] transition-colors">
-                  <FacebookIcon className="h-4 w-4" />
-                </span>
-                <span className="leading-tight">
-                  <span className="block font-extrabold text-white">Auf Facebook folgen</span>
-                  <span className="block text-[11px] font-medium text-sky-200 group-hover:text-white/90">
-                    @{business.facebookHandle}
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#1877F2] text-white group-hover:bg-white group-hover:text-[#1877F2] transition-colors">
+                    <FacebookIcon className="h-4 w-4" />
+                  </span>
+                  <span className="leading-tight min-w-0">
+                    <span className="block font-semibold text-white truncate">
+                      Auf{" "}
+                      <span translate="no" className="notranslate">
+                        Facebook
+                      </span>{" "}
+                      folgen
+                    </span>
+                    <span
+                      dir="ltr"
+                      translate="no"
+                      className="notranslate block text-[11px] font-normal text-sky-200/85 group-hover:text-white/90 truncate"
+                    >
+                      @{business.facebookHandle}
+                    </span>
                   </span>
                 </span>
                 <ExternalLink
                   size={13}
-                  className="ml-1 shrink-0 text-sky-300 group-hover:text-white transition-colors"
+                  className="ml-1 shrink-0 text-white/55 group-hover:text-white transition-colors"
                   aria-hidden="true"
                 />
               </a>
@@ -108,7 +154,7 @@ export default function Footer() {
 
           {/* Contact */}
           <div className="sm:col-span-2 lg:col-span-3">
-            <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-white/90">
+            <h2 className="text-xs font-semibold text-white/90">
               Kontakt &amp; Termine
             </h2>
             <address className="mt-4 space-y-3 text-[13px] sm:text-[14px] not-italic leading-relaxed">
@@ -116,10 +162,16 @@ export default function Footer() {
                 <MapPin size={15} className="mt-0.5 shrink-0 text-accent" />
                 <div>
                   <span className="block text-white font-semibold">
-                    {business.city} &amp; Umgebung
+                    <span translate="no" className="notranslate">
+                      {business.city}
+                    </span>{" "}
+                    &amp; Umgebung
                   </span>
                   <span className="block text-xs text-white/65">
-                    {business.street}, {business.zip} {business.city} · Termine nach Vereinbarung
+                    <span translate="no" className="notranslate">
+                      {business.street}, {business.zip} {business.city}
+                    </span>{" "}
+                    · Termine nach Vereinbarung
                   </span>
                 </div>
               </div>
@@ -127,17 +179,36 @@ export default function Footer() {
                 <Phone size={15} className="shrink-0 text-accent" />
                 <a
                   href={business.phoneHref}
-                  className="inline-flex min-h-[44px] sm:min-h-0 items-center hover:text-accent transition-colors font-semibold text-white tabular-nums"
+                  dir="ltr"
+                  translate="no"
+                  className="notranslate inline-flex min-h-[44px] sm:min-h-0 items-center hover:text-accent transition-colors font-semibold text-white tabular-nums"
                 >
                   {business.phoneDisplay}
+                </a>
+              </p>
+              <p className="flex items-center gap-2">
+                <MessageCircle size={15} className="shrink-0 text-emerald-400" aria-hidden="true" />
+                <a
+                  href={business.whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] sm:min-h-0 items-center hover:text-emerald-300 transition-colors font-semibold text-emerald-200"
+                >
+                  <span translate="no" className="notranslate">
+                    WhatsApp
+                  </span>
+                  <span className="ml-1 font-normal text-white/75">(Direkt &amp; Schnell)</span>
                 </a>
               </p>
               <div className="flex items-start gap-2 text-white/60 text-xs">
                 <Clock size={14} className="shrink-0 text-accent/70 mt-0.5" />
                 <div>
-                  <span>Mo–Sa 08:00–18:00 Uhr</span>
+                  <span>Mo. bis Sa., 08:00 bis 18:00 Uhr</span>
                   <span className="block text-[11px] font-semibold text-accent-light">
-                    Termine nach Vereinbarung · Telefon &amp; WhatsApp
+                    Termine nach Vereinbarung · Telefon &amp;{" "}
+                    <span translate="no" className="notranslate">
+                      WhatsApp
+                    </span>
                   </span>
                 </div>
               </div>
@@ -149,7 +220,9 @@ export default function Footer() {
                   rel="noopener noreferrer"
                   className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1 hover:text-sky-300 transition-colors font-semibold text-white/90 text-xs"
                 >
-                  <span>Facebook · Hannachi Osnabrück</span>
+                  <span translate="no" className="notranslate">
+                    Facebook · Hannachi Osnabrück
+                  </span>
                   <ExternalLink size={11} className="opacity-75" aria-hidden="true" />
                 </a>
               </p>
@@ -157,22 +230,20 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Oversized signature wordmark */}
-        <div className="container-page overflow-hidden">
-          <WordmarkReveal
-            text="HANNACHI"
-            className="pt-2 text-center font-extrabold tracking-[-0.04em] text-[17vw] lg:text-[12.5rem]"
-            letterClassName="bg-gradient-to-b from-white/[0.18] to-white/[0.02] bg-clip-text text-transparent"
-          />
-        </div>
-
         {/* Bottom bar with clean standard legal links */}
         <div className="border-t border-white/10">
-          <div className="container-page flex flex-col gap-3 py-6 text-[13px] text-white/60 lg:flex-row lg:items-center lg:justify-between">
-            <p>
-              © {new Date().getFullYear()} {business.name} {business.tagline} · {business.city}
+          <div className="container-page flex flex-col items-center text-center gap-3 py-5 sm:py-6 text-[13px] text-white/60 lg:flex-row lg:items-center lg:justify-between lg:text-left">
+            <p className="leading-relaxed">
+              © {new Date().getFullYear()}{" "}
+              <span translate="no" className="notranslate">
+                {business.name}
+              </span>{" "}
+              {business.tagline} ·{" "}
+              <span translate="no" className="notranslate">
+                {business.city}
+              </span>
             </p>
-            <ul className="flex flex-wrap items-center gap-x-5 gap-y-1 sm:gap-x-6">
+            <ul className="flex flex-wrap items-center justify-center lg:justify-end gap-x-4 gap-y-1 sm:gap-x-6">
               <li>
                 <a
                   href={business.facebookUrl}
@@ -182,7 +253,9 @@ export default function Footer() {
                   className="inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-1.5 font-semibold text-white/90 hover:text-sky-300 transition-colors"
                 >
                   <FacebookIcon className="h-3.5 w-3.5 text-sky-400" />
-                  <span>Facebook</span>
+                  <span translate="no" className="notranslate">
+                    Facebook
+                  </span>
                 </a>
               </li>
               <li>
@@ -201,7 +274,10 @@ export default function Footer() {
                   href="/impressum#garantie"
                   className="inline-flex min-h-[44px] sm:min-h-[36px] items-center hover:text-accent transition-colors"
                 >
-                  Garantie &amp; ElektroG
+                  Garantie &amp;{" "}
+                  <span translate="no" className="notranslate ml-1">
+                    ElektroG
+                  </span>
                 </Link>
               </li>
               <li>
@@ -245,11 +321,11 @@ function FooterCol({
         type="button"
         onClick={() => setOpenOnMobile((prev) => !prev)}
         aria-expanded={openOnMobile}
-        className="flex min-h-[44px] sm:min-h-0 w-full items-center justify-between text-left text-xs font-bold uppercase tracking-[0.14em] text-white/90 sm:pointer-events-none cursor-pointer sm:cursor-default"
+        className="flex min-h-[44px] sm:min-h-0 w-full items-center justify-between text-left text-xs font-semibold text-white/90 sm:pointer-events-none cursor-pointer sm:cursor-default"
       >
         <span>{title}</span>
-        <span className="text-sm font-bold text-accent-light sm:hidden">
-          {openOnMobile ? "−" : "+"}
+        <span className="text-sm font-semibold text-accent-light sm:hidden">
+          {openOnMobile ? <span key="f-minus">−</span> : <span key="f-plus">+</span>}
         </span>
       </button>
       <ul

@@ -30,37 +30,37 @@ const HOW_WE_WORK_STEPS: HowWeWorkStep[] = [
   {
     num: "01",
     stepTag: "Telefon · WhatsApp",
-    title: "1. Beratung",
+    title: "1. Anrufen oder WhatsApp",
     description:
-      "Kurz melden – ehrliche Einschätzung direkt vom Inhaber.",
+      "Direkt bei Kamal Hannachi melden — schnell, persönlich und ohne Umwege.",
     highlight: `${yearsOfExperience}+ Jahre Erfahrung`,
     ctaLabel: "Anfragen",
     requestType: "check_parts",
     icon: MessageSquareText,
     iconShellClass:
-      "border-sky-500/25 bg-gradient-to-br from-sky-500/15 to-accent/5 text-accent dark:text-sky-300",
-    accentBarClass: "from-sky-500 to-accent",
+      "border-[#0044B8]/25 bg-gradient-to-br from-[#0044B8]/14 to-accent/5 text-accent dark:text-[#60A5FA]",
+    accentBarClass: "from-[#0044B8] to-[#60A5FA]",
   },
   {
     num: "02",
-    stepTag: "E-Nr. / Typenschild",
-    title: "2. Ersatzteilsuche",
+    stepTag: "Typenschild",
+    title: "2. Teile-Check",
     description:
-      "Typenschild senden – wir finden das passende Originalteil.",
+      "Typenschild kurz schicken oder nennen, ich prüfe das passende Originalteil.",
     highlight: "Alle Marken",
     ctaLabel: "Teil prüfen",
     requestType: "check_parts",
     icon: PackageSearch,
     iconShellClass:
-      "border-amber-500/25 bg-gradient-to-br from-amber-500/15 to-orange-500/5 text-amber-600 dark:text-amber-300",
-    accentBarClass: "from-amber-500 to-orange-500",
+      "border-[#0044B8]/28 bg-gradient-to-br from-[#0044B8]/14 to-[#38BDF8]/5 text-[#003399] dark:text-[#60A5FA]",
+    accentBarClass: "from-[#003399] to-[#38BDF8]",
   },
   {
     num: "03",
     stepTag: "Raum Osnabrück",
     title: "3. Termin",
     description:
-      "Alles vorab geklärt – ruhiger Termin nach Vereinbarung.",
+      "Alles vorab geklärt für einen ruhigen Termin nach Vereinbarung.",
     highlight: "Nach Vereinbarung",
     ctaLabel: "Termin wählen",
     requestType: "check_parts",
@@ -94,14 +94,14 @@ export default function HowWeWorkSection({
     <section
       id="so-arbeiten-wir"
       aria-labelledby="how-we-work-heading"
-      className="section relative overflow-hidden bg-surface dark:bg-slate-950 border-b border-primary/8 dark:border-white/10"
+      className="section cv-auto relative overflow-hidden bg-surface dark:bg-slate-950 border-b border-primary/8 dark:border-white/10"
     >
       <SectionAmbientMesh variant="process" />
       <div className="container-page relative z-10">
         <FadeUp>
           <div className="max-w-2xl mx-auto text-center mb-7 sm:mb-10">
             <p className="eyebrow">
-              So arbeiten wir · {business.city}
+              So einfach geht&apos;s · <span translate="no" className="notranslate">{business.city}</span>
             </p>
             <h2
               id="how-we-work-heading"
@@ -113,50 +113,24 @@ export default function HowWeWorkSection({
         </FadeUp>
 
         <div className="relative">
-          {/* Animated Architectural Connector Track + Traveling Beam Pulse on Desktop */}
+          {/* Clean Architectural Hairline Connector Track on Desktop */}
           <motion.div
             aria-hidden="true"
             initial={prefersReducedMotion ? false : { scaleX: 0, opacity: 0 }}
             whileInView={{ scaleX: 1, opacity: 1 }}
             viewport={{ once: true, amount: "some" }}
-            transition={{ duration: 0.72, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-none hidden md:block origin-left absolute top-[3rem] left-[16%] right-[16%] h-[2px] overflow-hidden rounded-full bg-gradient-to-r from-sky-500/30 via-sky-400/45 to-emerald-500/35"
-          >
-            {!prefersReducedMotion && (
-              <motion.span
-                animate={{ x: ["-25%", "125%"] }}
-                transition={{
-                  duration: 3.4,
-                  repeat: Infinity,
-                  repeatDelay: 1.3,
-                  ease: [0.4, 0, 0.2, 1],
-                }}
-                className="block h-full w-32 bg-gradient-to-r from-transparent via-sky-400 to-emerald-400/80"
-              />
-            )}
-          </motion.div>
+            transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none hidden md:block origin-left absolute top-[3rem] left-[16%] right-[16%] h-[2px] rounded-full bg-gradient-to-r from-[#003399]/35 via-[#0044B8]/45 to-emerald-500/35"
+          />
 
-          {/* Mobile Vertical Animated 3D Light-Beam Connector Spine (Centered on 48px Step Medallions) */}
+          {/* Mobile Vertical Hairline Connector Spine */}
           <div
             aria-hidden="true"
-            className="pointer-events-none md:hidden absolute top-11 bottom-11 left-[2.7rem] sm:left-[2.95rem] w-[2px] overflow-hidden rounded-full bg-gradient-to-b from-sky-500/35 via-amber-500/35 to-emerald-500/35"
-          >
-            {!prefersReducedMotion && (
-              <motion.span
-                animate={{ y: ["-25%", "125%"] }}
-                transition={{
-                  duration: 3.4,
-                  repeat: Infinity,
-                  repeatDelay: 1.1,
-                  ease: [0.4, 0, 0.2, 1],
-                }}
-                className="block w-full h-24 bg-gradient-to-b from-transparent via-sky-400 to-transparent"
-              />
-            )}
-          </div>
+            className="pointer-events-none md:hidden absolute top-11 bottom-11 left-[2.7rem] sm:left-[2.95rem] w-[2px] rounded-full bg-gradient-to-b from-[#003399]/35 via-[#0044B8]/45 to-emerald-500/35"
+          />
 
           <StaggerContainer className="relative z-10 grid gap-4 sm:gap-5 md:grid-cols-3 lg:gap-6">
-            {HOW_WE_WORK_STEPS.map((step, idx) => {
+            {HOW_WE_WORK_STEPS.map((step) => {
               const Icon = step.icon;
               return (
                 <StaggerItem key={step.num} className="h-full">

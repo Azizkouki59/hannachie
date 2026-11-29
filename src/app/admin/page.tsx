@@ -14,15 +14,14 @@ import {
   Clock,
   Copy,
   Download,
-  ExternalLink,
   Eye,
   EyeOff,
   FileText,
   History,
   ImageDown,
   KeyRound,
-  Lock,
   LogOut,
+  Mail,
   MapPin,
   MessageCircle,
   Package,
@@ -35,8 +34,8 @@ import {
   Save,
   Search,
   Share2,
-  ShieldCheck,
   ShoppingBag,
+  SlidersHorizontal,
   Square,
   Trash2,
   Wrench,
@@ -52,10 +51,13 @@ import {
   SIMPLE_STATUS_OPTIONS,
   buildSingleGrossInvoiceItems,
   calculateTicketTotals,
+  cleanTicketBrand,
   formatEuro,
+  formatTicketDeviceLabel,
+  getCustomerIdentityKey,
   getTodayIsoDate,
+  hasCallablePhone,
   isMarketplaceTicket,
-  normalizePhoneKey,
   normalizeSimpleStatus,
   type AdminRepairTicket,
   type AdminTimeSlot,
@@ -65,6 +67,7 @@ import {
 } from "@/lib/adminTypes";
 import {
   WHATSAPP_TEMPLATE_OPTIONS,
+  buildAdminEmailReplyUrl,
   buildAdminWhatsAppReplyUrl,
   clearAdminToken,
   downloadPrintableReceiptsHtml,
@@ -87,6 +90,8 @@ import {
 import AdminMarketplaceManager from "@/components/AdminMarketplaceManager";
 import AdminBrandCardStudio from "@/components/AdminBrandCardStudio";
 import GoogleCalendarScheduler from "@/components/GoogleCalendarScheduler";
+import HannachiBrandLogo from "@/components/HannachiBrandLogo";
+import { isSafeGoogleMapsUrl } from "@/utils/sanitize";
 
 interface TicketDraftFields {
   grossPriceInput: string;
@@ -112,15 +117,25 @@ interface OrderFormState {
   technicianNotes: string;
 }
 
+const ADMIN_QUICK_DEVICE_CHIPS = [
+  { label: "Waschmaschine", value: "Waschmaschine" },
+  { label: "Geschirrspüler", value: "Geschirrspüler" },
+  { label: "Kühlschrank", value: "Kühlschrank / Gefriergerät" },
+  { label: "Backofen / Herd", value: "Backofen / Herd" },
+  { label: "Trockner", value: "Wäschetrockner" },
+] as const;
+
+const ADMIN_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 const EMPTY_ORDER_FORM: OrderFormState = {
   editingTicketId: null,
   name: "",
   phone: "",
   email: "",
-  visitType: "home_visit",
+  visitType: "workshop",
   urgency: "normal",
-  device: "Waschmaschine",
-  brand: "Miele",
+  device: "",
+  brand: "",
   model: "",
   problem: "",
   zip: "49082 Osnabrück",
@@ -130,6 +145,39 @@ const EMPTY_ORDER_FORM: OrderFormState = {
   totalGross: "",
   technicianNotes: "",
 };
+
+function safeDeviceLabel(device?: string | null, customDevice?: string | null): string {
+  const raw = typeof device === "string" ? device : "";
+  if (raw.includes("Anderes")) return (customDevice || "").trim() || "Hausgerät";
+  return raw || "Hausgerät";
+}
+
+function safeCleanZip(zip?: string | null): string {
+  return typeof zip === "string" ? zip.replace(" (Werkstatt)", "").trim() : "";
+}
+
+function safeDateTimeLabel(
+  iso?: string | null,
+  options: Intl.DateTimeFormatOptions = {
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }
+): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleString("de-DE", options);
+}
+
+function safeShortDateLabel(isoDate?: string | null): string | null {
+  if (!isoDate) return null;
+  if (isoDate === getTodayIsoDate(0)) return "Heute";
+  if (isoDate === getTodayIsoDate(1)) return "Morgen";
+  const d = new Date(`${isoDate}T12:00:00`);
+  if (Number.isNaN(d.getTime())) return isoDate;
+  return d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" });
+}
 
 export default function AdminPage() {
   const [token, setToken] = useState<string | null>(null);
@@ -155,13 +203,14 @@ export default function AdminPage() {
     "all" | "repair" | "marketplace" | "home_visit" | "workshop"
   >("all");
   const [sortBy, setSortBy] = useState<"newest" | "urgency" | "scheduled">("newest");
+  const [showExtraFilters, setShowExtraFilters] = useState(false);
 
   // Marketplace items cache for ticket cross-linking (real stock only)
   const [marketplaceItems, setMarketplaceItems] = useState<MarketplaceItem[]>([]);
 
   // WhatsApp template dropdown state & Customer History drawer
   const [openWaMenuId, setOpenWaMenuId] = useState<string | null>(null);
-  const [customerHistoryPhone, setCustomerHistoryPhone] = useState<string | null>(null);
+  const [customerHistoryKey, setCustomerHistoryKey] = useState<string | null>(null);
 
   // Selection state for bulk actions
   const [selectedTicketIds, setSelectedTicketIds] = useState<string[]>([]);
@@ -181,10 +230,12 @@ export default function AdminPage() {
 
   // New / Edit Order Modal
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
+  const [showOrderExtraFields, setShowOrderExtraFields] = useState(false);
   const [orderForm, setOrderForm] = useState<OrderFormState>(EMPTY_ORDER_FORM);
+  const [orderFormError, setOrderFormError] = useState<string | null>(null);
   const [saveToast, setSaveToast] = useState<string | null>(null);
 
-  // Inline "Details" and mobile "Termin / Preis / Notiz" expansion per ticket article
+  // Inline "Details" and "Termin / Preis / Notiz" expansion per ticket article
   const [expandedDetailsIds, setExpandedDetailsIds] = useState<Record<string, boolean>>({});
   const [expandedScheduleIds, setExpandedScheduleIds] = useState<Record<string, boolean>>({});
 
@@ -492,13 +543,11 @@ export default function AdminPage() {
 
     const normalizedNum = parseFloat(draft.grossPriceInput.replace(",", ".").trim());
     const grossVal = Number.isFinite(normalizedNum) && normalizedNum > 0 ? normalizedNum : 0;
-    const deviceName = ticket.device.includes("Anderes")
-      ? ticket.customDevice || "Hausgerät"
-      : ticket.device;
+    const deviceHeading = formatTicketDeviceLabel(ticket);
 
     const description =
       draft.noteInput.trim() ||
-      `Elektrohaushaltsgerät / Original-Ersatzteil (${ticket.brand} ${deviceName})`;
+      `Elektrohaushaltsgerät / Original-Ersatzteil (${deviceHeading})`;
 
     const nextItems = buildSingleGrossInvoiceItems(grossVal, description);
 
@@ -540,56 +589,97 @@ export default function AdminPage() {
 
   const openNewOrderModal = () => {
     setOrderForm(EMPTY_ORDER_FORM);
+    setOrderFormError(null);
+    setShowOrderExtraFields(false);
     setIsOrderModalOpen(true);
   };
 
   const openEditOrderModal = (ticket: AdminRepairTicket) => {
     const totals = calculateTicketTotals(ticket.invoiceItems || []);
+    const cleanBrand = cleanTicketBrand(ticket.brand);
+    const hasExtra = Boolean(
+      cleanBrand ||
+        ticket.model ||
+        ticket.scheduledDate ||
+        totals.grossTotal > 0 ||
+        ticket.technicianNotes ||
+        ticket.visitType === "home_visit" ||
+        ticket.urgency !== "normal"
+    );
     setOrderForm({
       editingTicketId: ticket.id,
-      name: ticket.name,
-      phone: ticket.phone,
+      name: ticket.name || "",
+      phone: hasCallablePhone(ticket.phone) ? ticket.phone : "",
       email: ticket.email || "",
-      visitType: ticket.visitType,
+      visitType: ticket.visitType || "workshop",
       urgency: ticket.urgency || "normal",
-      device: ticket.device,
-      brand: ticket.brand,
+      device: safeDeviceLabel(ticket.device, ticket.customDevice),
+      brand: cleanBrand,
       model: ticket.model || "",
-      problem: ticket.problem,
+      problem: ticket.problem || "",
       zip: ticket.zip || "49082 Osnabrück",
-      streetAddress: ticket.streetAddress || "",
+      streetAddress: ticket.visitType === "home_visit" ? ticket.streetAddress || "" : "",
       scheduledDate: ticket.scheduledDate || "",
       scheduledSlot: ticket.scheduledSlot || "Nach Vereinbarung",
       totalGross: totals.grossTotal > 0 ? String(totals.grossTotal) : "",
       technicianNotes: ticket.technicianNotes || "",
     });
+    setOrderFormError(null);
+    setShowOrderExtraFields(hasExtra);
     setIsOrderModalOpen(true);
   };
 
   const handleSaveOrderModal = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!orderForm.name.trim() || !orderForm.phone.trim()) return;
+    const cleanName = orderForm.name.trim();
+    const cleanPhone = orderForm.phone.trim();
+    const cleanEmail = orderForm.email.trim();
+    const cleanDevice = orderForm.device.trim();
+    const cleanBrand = cleanTicketBrand(orderForm.brand);
+
+    if (!cleanName) {
+      setOrderFormError("Bitte geben Sie den Kundennamen ein.");
+      return;
+    }
+    if (!cleanDevice) {
+      setOrderFormError("Bitte wählen oder schreiben Sie das Gerät.");
+      return;
+    }
+    if (cleanEmail && !ADMIN_EMAIL_REGEX.test(cleanEmail)) {
+      setOrderFormError("Bitte geben Sie eine gültige E-Mail-Adresse ein.");
+      return;
+    }
+    if (cleanPhone && !hasCallablePhone(cleanPhone)) {
+      setOrderFormError("Bitte geben Sie eine gültige Telefonnummer (mind. 6 Ziffern) ein.");
+      return;
+    }
+    setOrderFormError(null);
 
     const parsedGross = parseFloat(orderForm.totalGross.replace(",", ".").trim());
     const grossVal = Number.isFinite(parsedGross) && parsedGross > 0 ? parsedGross : 0;
+    const deviceSummary = formatTicketDeviceLabel({
+      brand: cleanBrand,
+      device: cleanDevice,
+      customDevice: "",
+    });
     const description =
       orderForm.technicianNotes.trim() ||
-      `Elektrohaushaltsgerät / Original-Ersatzteil (${orderForm.brand} ${orderForm.device})`;
+      `Elektrohaushaltsgerät / Original-Ersatzteil (${deviceSummary})`;
     const nextInvoiceItems = buildSingleGrossInvoiceItems(grossVal, description);
 
     // 1. Editing an existing ticket
     if (orderForm.editingTicketId) {
       const targetId = orderForm.editingTicketId;
       const patch: Partial<AdminRepairTicket> = {
-        name: orderForm.name.trim(),
-        phone: orderForm.phone.trim(),
-        email: orderForm.email.trim(),
+        name: cleanName,
+        phone: cleanPhone,
+        email: cleanEmail,
         visitType: orderForm.visitType,
         urgency: orderForm.urgency,
-        device: orderForm.device,
-        brand: orderForm.brand,
+        device: cleanDevice,
+        brand: cleanBrand,
         model: orderForm.model.trim(),
-        problem: orderForm.problem.trim() || "Telefonische Kundenanfrage",
+        problem: orderForm.problem.trim() || "Kundenanfrage",
         zip:
           orderForm.visitType === "home_visit"
             ? orderForm.zip
@@ -597,7 +687,7 @@ export default function AdminPage() {
         streetAddress:
           orderForm.visitType === "home_visit"
             ? orderForm.streetAddress.trim()
-            : "Iburger Straße 5, Im Hof",
+            : "",
         scheduledDate: orderForm.scheduledDate,
         scheduledSlot: orderForm.scheduledSlot,
         technicianNotes: orderForm.technicianNotes.trim(),
@@ -628,11 +718,11 @@ export default function AdminPage() {
       updatedAt: nowIso,
       inquiryMode: "repair",
       visitType: orderForm.visitType,
-      device: orderForm.device,
+      device: cleanDevice,
       customDevice: "",
-      brand: orderForm.brand,
+      brand: cleanBrand,
       model: orderForm.model.trim(),
-      problem: orderForm.problem.trim() || "Telefonische Kundenanfrage",
+      problem: orderForm.problem.trim() || "Kundenanfrage",
       urgency: orderForm.urgency,
       callbackTime: "Jederzeit erreichbar",
       zip:
@@ -642,13 +732,13 @@ export default function AdminPage() {
       streetAddress:
         orderForm.visitType === "home_visit"
           ? orderForm.streetAddress.trim()
-          : "Iburger Straße 5, Im Hof",
+          : "",
       mapsLocationUrl: `https://www.google.com/maps?q=${coords.lat},${coords.lng}`,
       locationVerified: true,
       coordinates: coords,
-      name: orderForm.name.trim(),
-      phone: orderForm.phone.trim(),
-      email: orderForm.email.trim(),
+      name: cleanName,
+      phone: cleanPhone,
+      email: cleanEmail,
       photoName: null,
       status: orderForm.scheduledDate ? "in_progress" : "new",
       scheduledDate: orderForm.scheduledDate,
@@ -668,6 +758,11 @@ export default function AdminPage() {
           headers: buildAdminHeaders(token, true),
           body: JSON.stringify({
             ...orderForm,
+            name: cleanName,
+            phone: cleanPhone,
+            email: cleanEmail,
+            device: cleanDevice,
+            brand: cleanBrand,
             status: orderForm.scheduledDate ? "in_progress" : "new",
             totalGross: grossVal,
           }),
@@ -678,11 +773,14 @@ export default function AdminPage() {
             createdTicket = data.ticket;
           }
         } else {
-          showToast("Auftrag konnte nicht auf dem Server gespeichert werden");
+          const errData = (await res.json().catch(() => null)) as { error?: string } | null;
+          setOrderFormError(
+            errData?.error || "Auftrag konnte nicht auf dem Server gespeichert werden."
+          );
           return;
         }
       } catch {
-        showToast("Server nicht erreichbar – Auftrag nicht gespeichert");
+        setOrderFormError("Server nicht erreichbar. Auftrag nicht gespeichert.");
         return;
       }
     }
@@ -710,12 +808,10 @@ export default function AdminPage() {
       const normalizedNum = parseFloat(draft.grossPriceInput.replace(",", ".").trim());
       const grossVal =
         Number.isFinite(normalizedNum) && normalizedNum > 0 ? normalizedNum : 0;
-      const deviceName = ticket.device.includes("Anderes")
-        ? ticket.customDevice || "Hausgerät"
-        : ticket.device;
+      const deviceHeading = formatTicketDeviceLabel(ticket);
       const description =
         draft.noteInput.trim() ||
-        `Elektrohaushaltsgerät / Original-Ersatzteil (${ticket.brand} ${deviceName})`;
+        `Elektrohaushaltsgerät / Original-Ersatzteil (${deviceHeading})`;
       return {
         ...ticket,
         technicianNotes: draft.noteInput.trim(),
@@ -757,13 +853,9 @@ export default function AdminPage() {
     outcome: TicketCompletionOutcome,
     warrantyMonths: number
   ): string => {
-    const deviceLabel = ticket.device.includes("Anderes")
-      ? ticket.customDevice || "Hausgerät"
-      : ticket.device;
-    const brandLabel = (ticket.brand || "").trim() || "Marken";
-    const subject = `${brandLabel} ${deviceLabel}`.trim();
+    const subject = formatTicketDeviceLabel(ticket);
     const modelStr = ticket.model?.trim() ? ` (${ticket.model.trim()})` : "";
-    const dl = deviceLabel.toLowerCase();
+    const dl = subject.toLowerCase();
     const existingNote = ticket.technicianNotes?.trim();
 
     const warrantySuffix =
@@ -868,9 +960,7 @@ export default function AdminPage() {
     const normalizedNum = parseFloat(finalGrossInput.replace(",", ".").trim());
     const grossVal =
       Number.isFinite(normalizedNum) && normalizedNum > 0 ? normalizedNum : 0;
-    const deviceLabel = ticket.device.includes("Anderes")
-      ? ticket.customDevice || "Hausgerät"
-      : ticket.device;
+    const deviceHeading = formatTicketDeviceLabel(ticket);
 
     const linkedMpItem =
       outcome === "sold" && selectedMarketplaceItemId
@@ -880,8 +970,8 @@ export default function AdminPage() {
     const cleanSummary =
       workOrSaleSummary.trim() ||
       (outcome === "sold"
-        ? `Verkauft & übergeben (${ticket.brand} ${deviceLabel})`
-        : `Vor-Ort- / Garantieservice abgeschlossen (${ticket.brand} ${deviceLabel})`);
+        ? `Verkauft & übergeben (${deviceHeading})`
+        : `Übergabe- / Garantievorgang abgeschlossen (${deviceHeading})`);
 
     const completionDetails: TicketCompletionDetails = {
       outcome,
@@ -958,11 +1048,11 @@ export default function AdminPage() {
     setCompletionModal(null);
   };
 
-  // Customer History grouping by normalized phone number
-  const ticketsByPhone = useMemo(() => {
+  // Customer History grouping by phone number or email address
+  const ticketsByCustomer = useMemo(() => {
     const map = new Map<string, AdminRepairTicket[]>();
     for (const t of tickets) {
-      const key = normalizePhoneKey(t.phone);
+      const key = getCustomerIdentityKey(t);
       if (!key) continue;
       const arr = map.get(key) || [];
       arr.push(t);
@@ -1227,7 +1317,7 @@ export default function AdminPage() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-surface dark:bg-slate-950 flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#f6f8fb] dark:bg-slate-950 flex items-center justify-center p-6">
         <div className="text-sm font-medium text-ink-muted">Auftragsbuch wird geladen…</div>
       </div>
     );
@@ -1236,39 +1326,40 @@ export default function AdminPage() {
   // ── 1. SERVER-VERIFIED ADMIN LOGIN GATE ───────────────────────────────────
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-surface dark:bg-slate-950 text-ink dark:text-slate-100 flex flex-col justify-between p-4 sm:p-8">
-        <div className="max-w-6xl w-full mx-auto flex items-center justify-between gap-3">
+      <div className="min-h-screen bg-[#f6f8fb] dark:bg-slate-950 text-ink dark:text-slate-100 flex flex-col justify-between p-4 sm:p-8">
+        <div className="max-w-5xl w-full mx-auto flex items-center justify-between gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-ink-muted hover:text-ink dark:hover:text-white transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-medium text-ink-muted hover:text-ink dark:hover:text-white transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Zurück zur Website
           </Link>
-          <span className="text-xs font-mono text-ink-muted tabular-nums">
+          <span translate="no" className="notranslate text-xs text-ink-muted tabular-nums">
             Hannachi Fachhandel · Osnabrück
           </span>
         </div>
 
-        <div className="max-w-md w-full mx-auto my-10 bg-white dark:bg-slate-900 border border-primary/12 dark:border-white/10 rounded-2xl p-6 sm:p-8 shadow-lg">
-          <div className="w-12 h-12 rounded-xl bg-primary text-white flex items-center justify-center mb-5">
-            <Lock className="w-5 h-5 text-accent-light" />
+        <div className="max-w-md w-full mx-auto my-8 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 rounded-2xl p-6 sm:p-8 shadow-[0_2px_12px_rgba(15,23,42,0.04)]">
+          <div className="mb-6 space-y-2.5">
+            <HannachiBrandLogo
+              variant="lockup-auto"
+              height={38}
+              showSubline={false}
+              decorative
+            />
+            <h1 className="pt-1 text-xl font-bold text-primary dark:text-white tracking-tight">
+              Admin
+            </h1>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-white tracking-tight">
-            Hannachi Auftragsbuch
-          </h1>
-          <p className="mt-2 text-sm text-ink-muted leading-relaxed">
-            Geschützter Verwaltungsbereich für Kundenanfragen, Termine und Belege. Bitte melden Sie sich mit dem Admin-Passwort an.
-          </p>
-
-          <form onSubmit={(e) => void handleLogin(e)} className="mt-6 space-y-4">
+          <form onSubmit={(e) => void handleLogin(e)} className="space-y-4">
             <div>
               <label
                 htmlFor="admin-pin-input"
-                className="block text-xs font-bold text-primary dark:text-slate-200 mb-1.5"
+                className="block text-sm font-semibold text-primary dark:text-slate-200 mb-1.5"
               >
-                Admin-Passwort
+                Passwort
               </label>
               <div className="relative">
                 <KeyRound className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -1283,19 +1374,21 @@ export default function AdminPage() {
                   placeholder="Passwort eingeben"
                   autoComplete="current-password"
                   autoFocus
-                  className="w-full pl-10 pr-11 py-3 rounded-xl bg-surface dark:bg-slate-950 border border-primary/20 dark:border-white/15 text-base font-mono text-primary dark:text-white focus:outline-none focus:border-accent transition-colors"
+                  className="w-full min-h-[48px] pl-10 pr-12 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/15 text-base font-mono text-primary dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 transition-colors"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? "Passwort verbergen" : "Passwort anzeigen"}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-lg text-ink-muted hover:text-primary dark:hover:text-white transition-colors cursor-pointer"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-lg text-ink-muted hover:text-primary dark:hover:text-white transition-colors cursor-pointer"
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  <span key={showPassword ? "pw-off" : "pw-on"} className="inline-flex">
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </span>
                 </button>
               </div>
               {authError && (
-                <p role="alert" className="mt-2 text-xs font-semibold text-red-600 dark:text-red-400">
+                <p role="alert" dir="auto" className="mt-2 text-xs font-medium text-red-600 dark:text-red-400">
                   {authError}
                 </p>
               )}
@@ -1304,14 +1397,16 @@ export default function AdminPage() {
             <button
               type="submit"
               disabled={authLoading}
-              className="w-full min-h-[48px] py-3 px-5 rounded-xl bg-accent hover:bg-accent-dark disabled:opacity-60 text-white font-extrabold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full min-h-[48px] py-2.5 px-5 rounded-xl bg-accent hover:bg-accent-dark disabled:opacity-60 text-white font-semibold text-sm sm:text-base transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
-              {authLoading ? "Wird geprüft…" : "Auftragsbuch öffnen"}
+              <span key={authLoading ? "auth-busy" : "auth-idle"}>
+                {authLoading ? "Wird geprüft…" : "Anmelden"}
+              </span>
             </button>
           </form>
         </div>
 
-        <div className="max-w-6xl w-full mx-auto text-center text-xs text-ink-muted">
+        <div translate="no" className="notranslate max-w-5xl w-full mx-auto text-center text-xs text-ink-muted">
           {business.name} · {business.street}, {business.zip} {business.city}
         </div>
       </div>
@@ -1320,44 +1415,46 @@ export default function AdminPage() {
 
   // ── 2. SIMPLIFIED SINGLE-PAGE ADMIN WORKSPACE ─────────────────────────────
   return (
-    <div className="min-h-screen bg-surface dark:bg-slate-950 text-ink dark:text-slate-100">
+    <div className="min-h-screen bg-[#f6f8fb] dark:bg-slate-950 text-ink dark:text-slate-100">
       {/* Screen-Only Workspace (Hidden when printing receipt) */}
       <div className="print:hidden pb-28 md:pb-24">
-        {/* Compact Top Bar: Mobile 56px thumb-app header | Desktop 3-Zone bar */}
-        <header className="sticky top-0 z-30 bg-surface/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-primary/10 dark:border-white/10">
-          <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-6">
+        {/* Calm, Zero-Lag Top Bar */}
+        <header className="sticky top-0 z-30 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-white/10">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3 sm:gap-6">
             {/* Zone 1: Back link on mobile + Single-line Brand Title */}
             <div className="flex items-center gap-2 min-w-0">
               <Link
                 href="/"
                 title="Zurück zur Website"
                 aria-label="Zurück zur Website"
-                className="md:hidden min-h-[44px] min-w-[44px] -ml-1.5 inline-flex items-center justify-center rounded-lg text-ink-muted hover:text-ink hover:bg-primary/5 dark:hover:bg-white/5 transition-colors shrink-0"
+                className="md:hidden min-h-[44px] min-w-[44px] -ml-1.5 inline-flex items-center justify-center rounded-lg text-ink-muted hover:text-ink hover:bg-slate-100 dark:hover:bg-white/5 transition-colors shrink-0"
               >
                 <ArrowLeft className="w-5 h-5" />
               </Link>
               <Link
                 href="/admin"
-                className="font-serif text-base sm:text-xl font-bold text-ink tracking-tight whitespace-nowrap truncate"
+                aria-label="Hannachi Auftragsbuch"
+                className="inline-flex items-center gap-2 tracking-tight whitespace-nowrap truncate"
               >
-                <span className="sm:hidden">Auftragsbuch</span>
-                <span className="hidden sm:inline">Hannachi Auftragsbuch</span>
+                <HannachiBrandLogo
+                  variant="lockup-auto"
+                  height={30}
+                  showSubline={false}
+                  decorative
+                />
+                <span className="hidden sm:inline text-sm font-medium text-ink-muted">
+                  · Auftragsbuch
+                </span>
               </Link>
             </div>
 
-            {/* Zone 2: Concise Navigation Links (Desktop) */}
+            {/* Zone 2: Minimal Desktop Utilities */}
             <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-ink-muted">
               <Link
                 href="/"
-                className="hover:text-ink transition-colors whitespace-nowrap shrink-0"
+                className="hover:text-ink dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
               >
-                Website ansehen
-              </Link>
-              <Link
-                href="/#anfrage"
-                className="hover:text-ink transition-colors whitespace-nowrap shrink-0"
-              >
-                Kundenformular
+                Website
               </Link>
               <button
                 type="button"
@@ -1365,30 +1462,15 @@ export default function AdminPage() {
                   void fetchTickets(token);
                   showToast("Auftragsliste aktualisiert");
                 }}
-                className="hover:text-ink transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5"
+                className="hover:text-ink dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loadingTickets ? "animate-spin" : ""}`} />
-                Aktualisieren
+                <span>Aktualisieren</span>
               </button>
-              {tickets.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    exportTicketsToCsv(
-                      filteredTickets.map((t) => resolveTicketWithDraft(t))
-                    );
-                    showToast("Excel / CSV Datei heruntergeladen");
-                  }}
-                  className="hover:text-ink transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  Excel / CSV
-                </button>
-              )}
             </nav>
 
-            {/* Zone 3: Quick Refresh (mobile) + Primary Action + Logout */}
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Zone 3: Primary Action + Logout */}
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => {
@@ -1397,16 +1479,16 @@ export default function AdminPage() {
                 }}
                 title="Aufträge aktualisieren"
                 aria-label="Aufträge aktualisieren"
-                className="md:hidden min-h-[44px] min-w-[44px] rounded-lg border border-primary/15 dark:border-white/15 text-ink-muted hover:text-ink transition-colors inline-flex items-center justify-center cursor-pointer"
+                className="md:hidden min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 dark:border-white/15 text-ink-muted hover:text-ink transition-colors inline-flex items-center justify-center cursor-pointer"
               >
                 <RefreshCw className={`w-4 h-4 ${loadingTickets ? "animate-spin" : ""}`} />
               </button>
               <button
                 type="button"
                 onClick={openNewOrderModal}
-                className="min-h-[44px] px-3 sm:px-4 py-2 rounded-lg bg-accent hover:bg-accent-dark text-white font-bold text-xs sm:text-sm transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
+                className="min-h-[42px] px-3.5 sm:px-4 py-2 rounded-xl bg-accent hover:bg-accent-dark text-white font-semibold text-xs sm:text-sm transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Plus className="w-4 h-4 stroke-[2.5]" />
+                <Plus className="w-4 h-4 stroke-[2.25]" />
                 <span className="sm:hidden">Neu</span>
                 <span className="hidden sm:inline">Neuer Auftrag</span>
               </button>
@@ -1415,7 +1497,7 @@ export default function AdminPage() {
                 onClick={handleLogout}
                 title="Abmelden"
                 aria-label="Abmelden"
-                className="min-h-[44px] min-w-[44px] sm:min-w-0 px-2.5 sm:px-3 py-2 rounded-lg border border-primary/15 dark:border-white/15 text-xs font-semibold text-ink-muted hover:text-ink transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[42px] min-w-[42px] sm:min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 dark:border-white/12 text-xs font-medium text-ink-muted hover:text-ink hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <LogOut className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                 <span className="hidden sm:inline">Abmelden</span>
@@ -1426,40 +1508,39 @@ export default function AdminPage() {
 
         {/* Save Feedback Toast */}
         {saveToast && (
-          <div className="fixed top-16 inset-x-3 sm:inset-x-auto sm:top-20 sm:right-5 mx-auto sm:mx-0 max-w-sm z-50 bg-primary text-white px-4 py-2.5 rounded-xl shadow-lg border border-white/15 flex items-center gap-2 text-xs font-semibold">
+          <div className="fixed top-16 inset-x-3 sm:inset-x-auto sm:top-20 sm:right-5 mx-auto sm:mx-0 max-w-sm z-50 bg-slate-900 dark:bg-slate-800 text-white px-4 py-2.5 rounded-xl shadow-lg border border-white/10 flex items-center gap-2 text-xs font-medium">
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span className="truncate">{saveToast}</span>
+            <span dir="auto" className="truncate">{saveToast}</span>
           </div>
         )}
 
-        <main className="max-w-6xl mx-auto px-3 sm:px-6 pt-3 sm:pt-7 space-y-3.5 sm:space-y-5">
-          {/* Responsive 4-Tab Workspace Navigation: Mobile Fixed Bottom Tab Bar | Desktop Top Segmented Tabs */}
+        <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 space-y-5">
+          {/* Clean 4-Tab Workspace Navigation */}
           <nav
             aria-label="Admin Bereiche"
-            className="fixed bottom-0 inset-x-0 z-40 border-t border-primary/15 dark:border-white/15 bg-surface/95 dark:bg-slate-900/95 backdrop-blur-md px-1.5 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] grid grid-cols-4 gap-1 shadow-[0_-6px_24px_rgba(15,23,42,0.12)] md:static md:rounded-xl md:border md:p-1 md:shadow-xs"
+            className="fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 px-1.5 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] grid grid-cols-4 gap-1 shadow-[0_-2px_12px_rgba(15,23,42,0.06)] md:static md:rounded-xl md:border md:border-slate-200/80 md:dark:border-white/10 md:p-1.5 md:shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
           >
             <button
               type="button"
               onClick={() => setActiveTab("orders")}
-              className={`min-h-[48px] md:min-h-[44px] rounded-lg px-1 md:px-4 py-1.5 md:py-2 text-[11px] md:text-sm font-bold transition-colors flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 cursor-pointer tabular-nums ${
+              className={`min-h-[46px] md:min-h-[42px] rounded-lg px-1.5 md:px-4 py-1.5 md:py-2 text-[11px] md:text-sm font-semibold transition-colors flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-2 cursor-pointer tabular-nums ${
                 activeTab === "orders"
-                  ? "bg-primary text-white dark:bg-accent dark:text-white shadow-xs"
-                  : "text-ink-muted hover:text-ink"
+                  ? "bg-primary text-white dark:bg-accent dark:text-white"
+                  : "text-ink-muted hover:text-ink hover:bg-slate-50 dark:hover:bg-slate-800/60"
               }`}
             >
               <Wrench className="w-4 h-4 shrink-0" />
               <span className="truncate max-w-full">
-                Aufträge <span className="hidden sm:inline">({counts.all})</span>
-                <span className="sm:hidden opacity-85">({counts.all})</span>
+                Aufträge ({counts.all})
               </span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab("schedule")}
-              className={`min-h-[48px] md:min-h-[44px] rounded-lg px-1 md:px-4 py-1.5 md:py-2 text-[11px] md:text-sm font-bold transition-colors flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 cursor-pointer tabular-nums ${
+              className={`min-h-[46px] md:min-h-[42px] rounded-lg px-1.5 md:px-4 py-1.5 md:py-2 text-[11px] md:text-sm font-semibold transition-colors flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-2 cursor-pointer tabular-nums ${
                 activeTab === "schedule"
-                  ? "bg-primary text-white dark:bg-accent dark:text-white shadow-xs"
-                  : "text-ink-muted hover:text-ink"
+                  ? "bg-primary text-white dark:bg-accent dark:text-white"
+                  : "text-ink-muted hover:text-ink hover:bg-slate-50 dark:hover:bg-slate-800/60"
               }`}
             >
               <CalendarDays className="w-4 h-4 shrink-0" />
@@ -1468,10 +1549,10 @@ export default function AdminPage() {
             <button
               type="button"
               onClick={() => setActiveTab("marketplace")}
-              className={`min-h-[48px] md:min-h-[44px] rounded-lg px-1 md:px-4 py-1.5 md:py-2 text-[11px] md:text-sm font-bold transition-colors flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 cursor-pointer ${
+              className={`min-h-[46px] md:min-h-[42px] rounded-lg px-1.5 md:px-4 py-1.5 md:py-2 text-[11px] md:text-sm font-semibold transition-colors flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-2 cursor-pointer ${
                 activeTab === "marketplace"
-                  ? "bg-primary text-white dark:bg-accent dark:text-white shadow-xs"
-                  : "text-ink-muted hover:text-ink"
+                  ? "bg-primary text-white dark:bg-accent dark:text-white"
+                  : "text-ink-muted hover:text-ink hover:bg-slate-50 dark:hover:bg-slate-800/60"
               }`}
             >
               <Package className="w-4 h-4 shrink-0" />
@@ -1481,10 +1562,10 @@ export default function AdminPage() {
               type="button"
               onClick={() => setActiveTab("branding")}
               data-testid="admin-tab-branding-btn"
-              className={`min-h-[48px] md:min-h-[44px] rounded-lg px-1 md:px-4 py-1.5 md:py-2 text-[11px] md:text-sm font-bold transition-colors flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 cursor-pointer ${
+              className={`min-h-[46px] md:min-h-[42px] rounded-lg px-1.5 md:px-4 py-1.5 md:py-2 text-[11px] md:text-sm font-semibold transition-colors flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-2 cursor-pointer ${
                 activeTab === "branding"
-                  ? "bg-primary text-white dark:bg-accent dark:text-white shadow-xs"
-                  : "text-ink-muted hover:text-ink"
+                  ? "bg-primary text-white dark:bg-accent dark:text-white"
+                  : "text-ink-muted hover:text-ink hover:bg-slate-50 dark:hover:bg-slate-800/60"
               }`}
             >
               <QrCode className="w-4 h-4 shrink-0" />
@@ -1523,40 +1604,32 @@ export default function AdminPage() {
                 onToast={showToast}
               />
 
-              <div className="bg-surface dark:bg-slate-900 border border-primary/10 dark:border-white/10 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-base sm:text-lg font-extrabold text-ink">
-                    Geplante Übergabe- &amp; Liefertermine ({scheduledTickets.length})
-                  </h2>
-                  <p className="text-xs text-ink-muted mt-0.5">
-                    Chronologisch sortiert – ideal für unterwegs auf dem Smartphone.
-                  </p>
-                </div>
+              <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 rounded-xl px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                <h2 className="text-base sm:text-lg font-bold text-ink tabular-nums">
+                  Termine ({scheduledTickets.length})
+                </h2>
                 <button
                   type="button"
                   onClick={openNewOrderModal}
-                  className="min-h-[44px] px-4 py-2 rounded-lg bg-accent hover:bg-accent-hover text-white font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+                  className="min-h-[40px] px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 transition-colors"
                 >
-                  <Plus className="w-4 h-4 stroke-[2.5]" />
-                  Termin / Auftrag anlegen
+                  <Plus className="w-4 h-4 stroke-[2.25]" />
+                  Neuer Auftrag
                 </button>
               </div>
 
               {scheduledTickets.length === 0 ? (
-                <div className="bg-surface dark:bg-slate-900 border border-primary/10 dark:border-white/10 rounded-xl p-8 text-center">
-                  <p className="text-sm font-bold text-ink">
-                    Aktuell sind noch keine offenen Aufträge terminiert.
-                  </p>
-                  <p className="mt-1 text-xs text-ink-muted">
-                    Tippen Sie unten oder im Auftragsbuch bei einem Auftrag auf „Heute“ oder „Morgen“.
+                <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 rounded-xl p-8 text-center shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                  <p className="text-sm font-medium text-ink-muted">
+                    Keine Termine
                   </p>
                 </div>
               ) : (
-                <div className="space-y-5">
+                <div className="space-y-6">
                   {([
                     {
                       key: "today",
-                      label: "Heute fällig",
+                      label: "Heute",
                       badgeClass: "text-emerald-700 dark:text-emerald-400",
                       list: scheduledTickets.filter(
                         (t) => t.scheduledDate === getTodayIsoDate(0)
@@ -1564,7 +1637,7 @@ export default function AdminPage() {
                     },
                     {
                       key: "tomorrow",
-                      label: "Morgen eingeplant",
+                      label: "Morgen",
                       badgeClass: "text-amber-700 dark:text-amber-300",
                       list: scheduledTickets.filter(
                         (t) => t.scheduledDate === getTodayIsoDate(1)
@@ -1572,7 +1645,7 @@ export default function AdminPage() {
                     },
                     {
                       key: "upcoming",
-                      label: "Weitere & frühere Termine",
+                      label: "Weitere Termine",
                       badgeClass: "text-ink-muted",
                       list: scheduledTickets.filter(
                         (t) =>
@@ -1586,15 +1659,13 @@ export default function AdminPage() {
                       <div key={group.key} className="space-y-3">
                         <div className="flex items-center justify-between px-1">
                           <h3
-                            className={`text-xs font-extrabold uppercase tracking-wider ${group.badgeClass}`}
+                            className={`text-xs font-semibold tabular-nums ${group.badgeClass}`}
                           >
                             {group.label} ({group.list.length})
                           </h3>
                         </div>
                         {group.list.map((t) => {
-                          const deviceLabel = t.device.includes("Anderes")
-                            ? t.customDevice || "Hausgerät"
-                            : t.device;
+                          const deviceHeading = formatTicketDeviceLabel(t);
                           const resolved = resolveTicketWithDraft(t);
                           const isToday = t.scheduledDate === getTodayIsoDate(0);
                           const isTomorrow = t.scheduledDate === getTodayIsoDate(1);
@@ -1605,110 +1676,149 @@ export default function AdminPage() {
                                 month: "2-digit",
                               })
                             : "";
-                          const cleanTel = t.phone.replace(/[^\d+]/g, "");
+                          const hasPhone = hasCallablePhone(t.phone);
+                          const cleanTel = (t.phone || "").replace(/[^\d+]/g, "");
+                          const emailHref = buildAdminEmailReplyUrl(resolved);
 
                           return (
                             <article
                               key={t.id}
-                              className="bg-surface dark:bg-slate-900 border border-primary/12 dark:border-white/10 rounded-xl p-4 sm:p-5 space-y-3"
+                              className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 rounded-2xl p-5 sm:p-6 space-y-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
                             >
-                              <div className="flex flex-wrap items-center justify-between gap-2">
-                                <div className="flex flex-wrap items-center gap-2 text-xs font-mono tabular-nums">
+                              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-white/8">
+                                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-mono tabular-nums">
                                   <span
-                                    className={`px-2 py-0.5 rounded font-bold ${
+                                    key={isToday ? "today" : isTomorrow ? "tomorrow" : "date"}
+                                    className={`font-sans font-semibold ${
                                       isToday
-                                        ? "bg-emerald-700 text-white"
+                                        ? "text-emerald-700 dark:text-emerald-400"
                                         : isTomorrow
-                                        ? "bg-amber-600 text-white"
-                                        : "bg-primary/10 dark:bg-white/10 text-ink"
+                                        ? "text-amber-700 dark:text-amber-300"
+                                        : "text-ink"
                                     }`}
                                   >
-                                    {isToday ? "HEUTE" : isTomorrow ? "MORGEN" : formattedDate}
+                                    {isToday ? "Heute" : isTomorrow ? "Morgen" : formattedDate}
                                   </span>
-                                  <span className="font-bold text-ink">{t.scheduledSlot}</span>
-                                  <span aria-hidden="true">·</span>
-                                  <span className="text-ink-muted">{t.id}</span>
+                                  <span aria-hidden="true" className="text-ink-faint">·</span>
+                                  <span dir="ltr" translate="no" className="notranslate font-semibold text-ink">
+                                    {t.scheduledSlot}
+                                  </span>
+                                  <span aria-hidden="true" className="text-ink-faint">·</span>
+                                  <span dir="ltr" translate="no" className="notranslate text-ink-muted">
+                                    {t.id}
+                                  </span>
                                 </div>
                                 <button
                                   type="button"
                                   onClick={() => openCompletionModal(t)}
-                                  className="min-h-[44px] px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                                  className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-600 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                                 >
                                   <Check className="w-3.5 h-3.5" />
                                   <span>Abschließen</span>
                                 </button>
                               </div>
 
-                              <div>
-                                <h3 className="text-base sm:text-lg font-extrabold text-ink">
-                                  {t.name} ·{" "}
-                                  <span className="text-accent">
-                                    {t.brand} {deviceLabel}
-                                  </span>
+                              <div className="space-y-1.5">
+                                <h3 className="text-base sm:text-lg font-bold text-ink">
+                                  <span dir="auto">{t.name}</span>{" "}
+                                  <span aria-hidden="true" className="text-ink-faint font-normal">·</span>{" "}
+                                  <span className="text-accent font-semibold">{deviceHeading}</span>
                                 </h3>
-                                <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
+                                <p dir="auto" className="text-sm text-ink-muted leading-relaxed">
                                   {t.problem}
                                 </p>
-                                <p className="text-xs font-mono text-ink mt-1">
-                                  {t.visitType === "home_visit"
-                                    ? [t.streetAddress, t.zip.replace(" (Werkstatt)", "")]
-                                        .filter(Boolean)
-                                        .join(", ") || "Osnabrück"
-                                    : "Lieferung & Übergabe (Osnabrück & Umgebung)"}
-                                </p>
+                                {(hasPhone || t.email?.trim()) && (
+                                  <p className="text-xs font-mono text-ink-muted pt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                                    {hasPhone && (
+                                      <span dir="ltr" translate="no" className="notranslate">
+                                        {t.phone}
+                                      </span>
+                                    )}
+                                    {t.email?.trim() && (
+                                      <span dir="ltr" translate="no" className="notranslate">
+                                        {t.email.trim()}
+                                      </span>
+                                    )}
+                                  </p>
+                                )}
+                                {t.visitType === "home_visit" && (t.streetAddress || safeCleanZip(t.zip)) && (
+                                  <p dir="auto" className="text-xs text-ink-muted">
+                                    {[t.streetAddress, safeCleanZip(t.zip)]
+                                      .filter(Boolean)
+                                      .join(", ")}
+                                  </p>
+                                )}
                               </div>
 
-                              <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 pt-1">
-                                <a
-                                  href={`tel:${cleanTel}`}
-                                  className="min-h-[44px] px-3.5 py-2 rounded-lg bg-primary text-white text-xs font-bold inline-flex items-center justify-center gap-1.5"
-                                >
-                                  <Phone className="w-3.5 h-3.5 text-accent" />
-                                  <span>Anrufen</span>
-                                </a>
-                                <a
-                                  href={buildAdminWhatsAppReplyUrl(resolved, "appointment")}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="min-h-[44px] px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5"
-                                >
-                                  <MessageCircle className="w-3.5 h-3.5" />
-                                  <span>Termin bestätigen</span>
-                                </a>
-                                <a
-                                  href={buildAdminWhatsAppReplyUrl(resolved, "on_the_way")}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="min-h-[44px] px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5"
-                                >
-                                  <MessageCircle className="w-3.5 h-3.5" />
-                                  <span>Auf dem Weg</span>
-                                </a>
+                              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch gap-2 pt-1">
+                                {hasPhone && (
+                                  <>
+                                    <a
+                                      href={`tel:${cleanTel}`}
+                                      className="min-h-[42px] px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-light dark:bg-accent dark:hover:bg-accent-dark text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+                                    >
+                                      <Phone className="w-3.5 h-3.5 shrink-0" />
+                                      <span>Anrufen</span>
+                                    </a>
+                                    <a
+                                      href={buildAdminWhatsAppReplyUrl(resolved, "appointment")}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="min-h-[42px] px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+                                    >
+                                      <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                                      <span>Termin bestätigen</span>
+                                    </a>
+                                    <a
+                                      href={buildAdminWhatsAppReplyUrl(resolved, "on_the_way")}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-white/12 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-ink text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+                                    >
+                                      <MessageCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                      <span>Auf dem Weg</span>
+                                    </a>
+                                  </>
+                                )}
+                                {emailHref && (
+                                  <a
+                                    href={emailHref}
+                                    className={`min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${
+                                      hasPhone
+                                        ? "border border-slate-200 dark:border-white/12 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-ink"
+                                        : "bg-primary hover:bg-primary-light dark:bg-accent dark:hover:bg-accent-dark text-white"
+                                    }`}
+                                  >
+                                    <Mail className={`w-3.5 h-3.5 shrink-0 ${hasPhone ? "text-accent" : ""}`} />
+                                    <span>E-Mail senden</span>
+                                  </a>
+                                )}
                                 {t.visitType === "home_visit" && (
                                   <a
                                     href={
-                                      t.mapsLocationUrl ||
-                                      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                                        [t.streetAddress, t.zip.replace(" (Werkstatt)", "")]
-                                          .filter(Boolean)
-                                          .join(", ")
-                                      )}`
+                                      isSafeGoogleMapsUrl(t.mapsLocationUrl)
+                                        ? t.mapsLocationUrl
+                                        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                                            [t.streetAddress, t.zip.replace(" (Werkstatt)", "")]
+                                              .filter(Boolean)
+                                              .join(", ")
+                                          )}`
                                     }
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="min-h-[44px] px-3.5 py-2 rounded-lg border border-primary/15 dark:border-white/15 text-xs font-bold text-ink inline-flex items-center justify-center gap-1.5"
+                                    className="min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-white/12 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-ink inline-flex items-center justify-center gap-1.5 transition-colors"
                                   >
-                                    <MapPin className="w-3.5 h-3.5 text-accent" />
+                                    <MapPin className="w-3.5 h-3.5 text-accent shrink-0" />
                                     <span>Route</span>
                                   </a>
                                 )}
                                 <button
                                   type="button"
                                   onClick={() => handleOpenPrintPreview(t)}
-                                  className="min-h-[44px] px-3.5 py-2 rounded-lg border border-accent/40 bg-accent/10 text-xs font-bold text-ink inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                                  className="min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-white/12 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-ink inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                                 >
-                                  <FileText className="w-3.5 h-3.5 text-accent" />
-                                  <span>Beleg / PDF</span>
+                                  <FileText className="w-3.5 h-3.5 text-accent shrink-0" />
+                                  <span>Beleg</span>
                                 </button>
                               </div>
                             </article>
@@ -1720,21 +1830,27 @@ export default function AdminPage() {
               )}
 
               {unscheduledOpenTickets.length > 0 && (
-                <div className="bg-surface dark:bg-slate-900 border border-primary/10 dark:border-white/10 rounded-xl p-4 sm:p-5 space-y-3">
-                  <h3 className="text-sm font-extrabold text-ink">
-                    Noch ohne Termin ({unscheduledOpenTickets.length}) – Mit 1 Tipp auf Heute legen:
+                <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 rounded-2xl p-5 space-y-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                  <h3 className="text-sm font-bold text-ink tabular-nums">
+                    Ohne Termin ({unscheduledOpenTickets.length})
                   </h3>
-                  <div className="divide-y divide-primary/10 dark:divide-white/10">
+                  <div className="divide-y divide-slate-100 dark:divide-white/8">
                     {unscheduledOpenTickets.map((t) => (
                       <div
                         key={t.id}
-                        className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                        className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
                       >
-                        <div className="text-xs">
-                          <span className="font-mono font-bold text-ink">{t.id}</span> ·{" "}
-                          <span className="font-bold text-ink">{t.name}</span> ({t.brand} {t.device})
+                        <div className="text-sm">
+                          <span dir="ltr" translate="no" className="notranslate font-mono text-xs text-ink-muted">
+                            {t.id}
+                          </span>{" "}
+                          <span aria-hidden="true" className="text-ink-faint">·</span>{" "}
+                          <span dir="auto" className="font-semibold text-ink">
+                            {t.name}
+                          </span>{" "}
+                          <span className="text-ink-muted">({formatTicketDeviceLabel(t)})</span>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 shrink-0">
                           <button
                             type="button"
                             onClick={() =>
@@ -1744,7 +1860,7 @@ export default function AdminPage() {
                                 `Auftrag ${t.id} für Heute eingeplant`
                               )
                             }
-                            className="min-h-[36px] px-3 py-1 rounded-lg bg-primary text-white text-xs font-bold cursor-pointer"
+                            className="min-h-[40px] sm:min-h-[36px] px-3.5 py-1.5 rounded-lg bg-primary hover:bg-primary-light dark:bg-accent text-white text-xs font-semibold cursor-pointer transition-colors"
                           >
                             Auf Heute
                           </button>
@@ -1757,7 +1873,7 @@ export default function AdminPage() {
                                 `Auftrag ${t.id} für Morgen eingeplant`
                               )
                             }
-                            className="min-h-[36px] px-3 py-1 rounded-lg border border-primary/15 dark:border-white/15 text-xs font-bold text-ink cursor-pointer"
+                            className="min-h-[40px] sm:min-h-[36px] px-3.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/12 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-ink cursor-pointer transition-colors"
                           >
                             Auf Morgen
                           </button>
@@ -1771,29 +1887,23 @@ export default function AdminPage() {
           ) : (
             <>
 
-          {/* Compact 3-Column Mobile / Desktop Status Overview Strip (Clickable to filter) */}
-          <section aria-label="Auftragsübersicht" className="grid grid-cols-3 gap-2 sm:gap-4">
+          {/* Compact 3-Column Status Strip */}
+          <section aria-label="Auftragsübersicht" className="grid grid-cols-3 items-stretch gap-2.5 sm:gap-3.5">
             <button
               type="button"
               onClick={() => setStatusFilter(statusFilter === "new" ? "all" : "new")}
-              className={`text-left p-2.5 sm:p-5 rounded-xl border transition-all cursor-pointer ${
+              className={`h-full min-h-[60px] flex items-center justify-between gap-2 text-left px-3.5 py-3 sm:px-5 sm:py-3.5 rounded-xl border transition-colors cursor-pointer shadow-[0_1px_2px_rgba(15,23,42,0.03)] ${
                 statusFilter === "new"
-                  ? "bg-sky-500/12 border-sky-500 ring-1 ring-sky-500/35"
-                  : "bg-surface dark:bg-slate-900 border-primary/10 dark:border-white/10 hover:border-sky-500/40"
+                  ? "bg-sky-50/80 dark:bg-sky-500/15 border-sky-300 dark:border-sky-400/50"
+                  : "bg-white dark:bg-slate-900 border-slate-200/80 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20"
               }`}
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 sm:gap-2">
-                <span className="text-[11px] sm:text-sm font-bold sm:font-semibold text-sky-800 dark:text-sky-300 truncate">
-                  <span className="sm:hidden">1. Neu</span>
-                  <span className="hidden sm:inline">1. Neu eingegangen</span>
-                </span>
-                <span className="text-xl sm:text-3xl font-mono font-bold text-ink tabular-nums">
-                  {counts.new}
-                </span>
-              </div>
-              <p className="hidden sm:block mt-1 text-xs text-ink-muted">
-                Offene Anfragen zum Anrufen oder Terminieren
-              </p>
+              <span data-compact-label="true" className="text-xs sm:text-sm font-semibold text-sky-800 dark:text-sky-300 truncate">
+                Neu
+              </span>
+              <span className="text-xl sm:text-2xl font-mono font-bold text-ink tabular-nums">
+                {counts.new}
+              </span>
             </button>
 
             <button
@@ -1801,24 +1911,19 @@ export default function AdminPage() {
               onClick={() =>
                 setStatusFilter(statusFilter === "in_progress" ? "all" : "in_progress")
               }
-              className={`text-left p-2.5 sm:p-5 rounded-xl border transition-all cursor-pointer ${
+              className={`h-full min-h-[60px] flex items-center justify-between gap-2 text-left px-3.5 py-3 sm:px-5 sm:py-3.5 rounded-xl border transition-colors cursor-pointer shadow-[0_1px_2px_rgba(15,23,42,0.03)] ${
                 statusFilter === "in_progress"
-                  ? "bg-amber-500/14 border-amber-500 ring-1 ring-amber-500/35"
-                  : "bg-surface dark:bg-slate-900 border-primary/10 dark:border-white/10 hover:border-amber-500/40"
+                  ? "bg-amber-50/80 dark:bg-amber-500/15 border-amber-300 dark:border-amber-400/50"
+                  : "bg-white dark:bg-slate-900 border-slate-200/80 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20"
               }`}
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 sm:gap-2">
-                <span className="text-[11px] sm:text-sm font-bold sm:font-semibold text-amber-900 dark:text-amber-300 truncate">
-                  <span className="sm:hidden">2. Arbeit</span>
-                  <span className="hidden sm:inline">2. In Arbeit / Terminiert</span>
-                </span>
-                <span className="text-xl sm:text-3xl font-mono font-bold text-ink tabular-nums">
-                  {counts.in_progress}
-                </span>
-              </div>
-              <p className="hidden sm:block mt-1 text-xs text-ink-muted">
-                Übergabe- oder Liefertermin vereinbart / in Bearbeitung
-              </p>
+              <span data-compact-label="true" className="text-xs sm:text-sm font-semibold text-amber-800 dark:text-amber-300 truncate">
+                <span className="sm:hidden">Arbeit</span>
+                <span className="hidden sm:inline">In Arbeit</span>
+              </span>
+              <span className="text-xl sm:text-2xl font-mono font-bold text-ink tabular-nums">
+                {counts.in_progress}
+              </span>
             </button>
 
             <button
@@ -1826,42 +1931,132 @@ export default function AdminPage() {
               onClick={() =>
                 setStatusFilter(statusFilter === "completed" ? "all" : "completed")
               }
-              className={`text-left p-2.5 sm:p-5 rounded-xl border transition-all cursor-pointer ${
+              className={`h-full min-h-[60px] flex items-center justify-between gap-2 text-left px-3.5 py-3 sm:px-5 sm:py-3.5 rounded-xl border transition-colors cursor-pointer shadow-[0_1px_2px_rgba(15,23,42,0.03)] ${
                 statusFilter === "completed"
-                  ? "bg-emerald-500/12 border-emerald-500 ring-1 ring-emerald-500/35"
-                  : "bg-surface dark:bg-slate-900 border-primary/10 dark:border-white/10 hover:border-emerald-500/40"
+                  ? "bg-emerald-50/80 dark:bg-emerald-500/15 border-emerald-300 dark:border-emerald-400/50"
+                  : "bg-white dark:bg-slate-900 border-slate-200/80 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20"
               }`}
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 sm:gap-2">
-                <span className="text-[11px] sm:text-sm font-bold sm:font-semibold text-emerald-800 dark:text-emerald-300 truncate">
-                  <span className="sm:hidden">3. Erledigt</span>
-                  <span className="hidden sm:inline">3. Erledigt</span>
-                </span>
-                <span className="text-xl sm:text-3xl font-mono font-bold text-ink tabular-nums">
-                  {counts.completed}
-                </span>
-              </div>
-              <p className="hidden sm:block mt-1 text-xs text-ink-muted">
-                Abgeschlossene Vor-Ort-Aufträge &amp; Verkäufe
-              </p>
+              <span data-compact-label="true" className="text-xs sm:text-sm font-semibold text-emerald-800 dark:text-emerald-300 truncate">
+                Erledigt
+              </span>
+              <span className="text-xl sm:text-2xl font-mono font-bold text-ink tabular-nums">
+                {counts.completed}
+              </span>
             </button>
           </section>
 
-          {/* Compact Filter, Select-All, Sort & Search Bar */}
-          <section className="bg-surface dark:bg-slate-900 border border-primary/10 dark:border-white/10 rounded-xl p-3 sm:p-4 space-y-2.5 sm:space-y-3">
-            <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 sm:gap-3">
-              {/* Top filter utilities row */}
-              <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2">
-                <div className="flex items-center gap-2">
-                  {/* Select All Checkbox Button (visible when tickets exist) */}
+          {/* Simple Search, Sort & Collapsible Extra Filter Bar */}
+          <section className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 rounded-xl p-3 sm:p-4 space-y-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              {/* Main Search Input */}
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Kunde, E-Mail, Telefon oder Gerät suchen…"
+                  className="w-full min-h-[44px] pl-10 pr-10 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/90 dark:border-white/12 text-base sm:text-sm text-ink placeholder:text-ink-muted focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 transition-colors"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-0.5 top-1/2 -translate-y-1/2 min-h-[42px] min-w-[42px] inline-flex items-center justify-center text-ink-muted hover:text-ink cursor-pointer"
+                    aria-label="Suche löschen"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                {statusFilter !== "all" && (
+                  <button
+                    type="button"
+                    onClick={() => setStatusFilter("all")}
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer tabular-nums"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                    <span>Alle ({counts.all})</span>
+                  </button>
+                )}
+
+                <select
+                  value={sortBy}
+                  onChange={(e) =>
+                    setSortBy(e.target.value as "newest" | "urgency" | "scheduled")
+                  }
+                  aria-label="Aufträge sortieren"
+                  className="min-h-[44px] flex-1 sm:flex-none px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/90 dark:border-white/12 text-sm font-medium text-ink focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:border-accent shrink-0 transition-colors"
+                >
+                  <option value="newest">Neueste zuerst</option>
+                  <option value="urgency">Dringende zuerst</option>
+                  <option value="scheduled">Nach Termin</option>
+                </select>
+
+                {tickets.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowExtraFilters((prev) => !prev)}
+                    aria-expanded={showExtraFilters}
+                    className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                      showExtraFilters || scopeFilter !== "all" || selectedTicketIds.length > 0
+                        ? "border-accent/50 bg-accent/8 text-accent dark:text-accent-light"
+                        : "border-slate-200/90 dark:border-white/12 bg-slate-50 dark:bg-slate-950 text-ink-muted hover:text-ink hover:bg-white dark:hover:bg-slate-900"
+                    }`}
+                  >
+                    <SlidersHorizontal className="w-4 h-4 shrink-0" />
+                    <span>{scopeFilter !== "all" ? "Filter (1)" : "Filter"}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Collapsible Scope Filter + Bulk Selection + CSV Export */}
+            {showExtraFilters && tickets.length > 0 && (
+              <div className="pt-3 border-t border-slate-100 dark:border-white/8 space-y-2.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-xs font-medium text-ink-muted mr-1">
+                    Bereich:
+                  </span>
+                  {(
+                    [
+                      { id: "all" as const, label: "Alle", count: counts.all },
+                      { id: "repair" as const, label: "Ersatzteile & Garantie", count: counts.repair },
+                      { id: "marketplace" as const, label: "Marktplatz / Verkauf", count: counts.marketplace },
+                      { id: "home_visit" as const, label: "Lieferung vor Ort", count: counts.home_visit },
+                      { id: "workshop" as const, label: "Übergabe nach Termin", count: counts.workshop },
+                    ]
+                  ).map((sc) => {
+                    const active = scopeFilter === sc.id;
+                    return (
+                      <button
+                        key={sc.id}
+                        type="button"
+                        onClick={() => setScopeFilter(sc.id)}
+                        className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer tabular-nums ${
+                          active
+                            ? "bg-accent text-white"
+                            : "bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-white/10 text-ink-muted hover:text-ink hover:bg-white dark:hover:bg-slate-900"
+                        }`}
+                      >
+                        {sc.label} ({sc.count})
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
                   {filteredTickets.length > 0 && (
                     <button
                       type="button"
                       onClick={toggleSelectAllFiltered}
-                      className={`min-h-[42px] sm:min-h-[40px] px-3 py-1.5 rounded-lg border text-xs font-bold transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
+                      className={`min-h-[38px] px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer tabular-nums ${
                         allFilteredSelected
-                          ? "bg-accent/15 border-accent text-ink"
-                          : "bg-background dark:bg-slate-950 border-primary/15 dark:border-white/15 text-ink-muted hover:text-ink"
+                          ? "bg-accent/10 border-accent/50 text-ink"
+                          : "bg-slate-50 dark:bg-slate-950 border-slate-200/80 dark:border-white/12 text-ink-muted hover:text-ink hover:bg-white dark:hover:bg-slate-900"
                       }`}
                     >
                       {allFilteredSelected ? (
@@ -1872,198 +2067,48 @@ export default function AdminPage() {
                       <span>
                         {allFilteredSelected
                           ? "Auswahl aufheben"
-                          : `Alle (${filteredTickets.length})`}
+                          : `Alle auswählen (${filteredTickets.length})`}
                       </span>
                     </button>
                   )}
 
-                  {/* Mobile status reset chip when a status filter is active */}
-                  {statusFilter !== "all" && (
-                    <button
-                      type="button"
-                      onClick={() => setStatusFilter("all")}
-                      className="sm:hidden min-h-[42px] px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer tabular-nums"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                      <span>Alle ({counts.all})</span>
-                    </button>
-                  )}
-                </div>
-
-                {/* Mobile quick CSV download */}
-                {tickets.length > 0 && (
                   <button
                     type="button"
                     onClick={() => {
                       exportTicketsToCsv(
                         filteredTickets.map((t) => resolveTicketWithDraft(t))
                       );
-                      showToast("CSV Datei heruntergeladen");
+                      showToast("Excel / CSV Datei heruntergeladen");
                     }}
-                    className="md:hidden min-h-[42px] px-3 py-1.5 rounded-lg border border-primary/15 dark:border-white/15 text-xs font-semibold text-ink inline-flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-200/80 dark:border-white/12 bg-slate-50 dark:bg-slate-950 hover:bg-white dark:hover:bg-slate-900 text-xs font-semibold text-ink hover:border-slate-300 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    <span>CSV</span>
-                  </button>
-                )}
-
-                {/* Segmented Status Filter (Desktop/Tablet — KPI cards above already act as 1-tap filters on phone) */}
-                <div className="hidden sm:flex items-center gap-1 p-1 bg-background dark:bg-slate-950 rounded-lg border border-primary/10 dark:border-white/10 overflow-x-auto no-scrollbar max-w-full">
-                  <button
-                    type="button"
-                    onClick={() => setStatusFilter("all")}
-                    className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
-                      statusFilter === "all"
-                        ? "bg-primary text-white dark:bg-white dark:text-slate-900 shadow-xs"
-                        : "text-ink-muted hover:text-ink"
-                    }`}
-                  >
-                    Alle ({counts.all})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setStatusFilter("new")}
-                    className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
-                      statusFilter === "new"
-                        ? "bg-sky-700 text-white shadow-xs"
-                        : "text-ink-muted hover:text-ink"
-                    }`}
-                  >
-                    Neu ({counts.new})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setStatusFilter("in_progress")}
-                    className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
-                      statusFilter === "in_progress"
-                        ? "bg-amber-600 text-white shadow-xs"
-                        : "text-ink-muted hover:text-ink"
-                    }`}
-                  >
-                    In Arbeit ({counts.in_progress})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setStatusFilter("completed")}
-                    className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
-                      statusFilter === "completed"
-                        ? "bg-emerald-700 text-white shadow-xs"
-                        : "text-ink-muted hover:text-ink"
-                    }`}
-                  >
-                    Erledigt ({counts.completed})
+                    <span translate="no" className="notranslate">Excel / CSV exportieren</span>
                   </button>
                 </div>
-              </div>
-
-              {/* Sort + Search Input */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1 lg:max-w-lg">
-                <select
-                  value={sortBy}
-                  onChange={(e) =>
-                    setSortBy(e.target.value as "newest" | "urgency" | "scheduled")
-                  }
-                  aria-label="Aufträge sortieren"
-                  className="min-h-[44px] sm:min-h-[40px] px-3 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-xs font-bold text-ink focus:outline-none focus:border-accent shrink-0"
-                >
-                  <option value="newest">Neueste zuerst</option>
-                  <option value="urgency">Nach Dringlichkeit</option>
-                  <option value="scheduled">Nach Termin</option>
-                </select>
-
-                <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Suche: Name, Tel, Nr., Gerät…"
-                    className="w-full min-h-[44px] sm:min-h-[40px] pl-10 pr-10 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery("")}
-                      className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[38px] min-w-[38px] inline-flex items-center justify-center text-ink-muted hover:text-ink cursor-pointer"
-                      aria-label="Suche löschen"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Scope Filter Row: Ersatzteile vs Marktplatz / Verkauf vs Lieferung vs Übergabe */}
-            {tickets.length > 0 && (
-              <div className="pt-2 border-t border-primary/8 dark:border-white/10 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                <span className="text-[11px] font-bold text-ink-muted mr-1 shrink-0">
-                  Bereich:
-                </span>
-                {(
-                  [
-                    { id: "all" as const, label: "Alle", desktopLabel: "Alle Bereiche", count: counts.all },
-                    { id: "repair" as const, label: "Teile/Garantie", desktopLabel: "Ersatzteile & Garantie", count: counts.repair },
-                    { id: "marketplace" as const, label: "Marktplatz", desktopLabel: "Marktplatz / Verkauf", count: counts.marketplace },
-                    { id: "home_visit" as const, label: "Lieferung", desktopLabel: "Lieferung / Übergabe vor Ort", count: counts.home_visit },
-                    { id: "workshop" as const, label: "Übergabe", desktopLabel: "Übergabe nach Termin", count: counts.workshop },
-                  ]
-                ).map((sc) => {
-                  const active = scopeFilter === sc.id;
-                  return (
-                    <button
-                      key={sc.id}
-                      type="button"
-                      onClick={() => setScopeFilter(sc.id)}
-                      className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
-                        active
-                          ? "bg-accent text-white shadow-xs"
-                          : "bg-background dark:bg-slate-950 border border-primary/10 dark:border-white/10 text-ink-muted hover:text-ink"
-                      }`}
-                    >
-                      <span className="sm:hidden">{sc.label} ({sc.count})</span>
-                      <span className="hidden sm:inline">{sc.desktopLabel} ({sc.count})</span>
-                    </button>
-                  );
-                })}
               </div>
             )}
           </section>
 
-          {/* Main Single-Page Customer List (Zero Mock Data) */}
+          {/* Main Single-Page Customer List */}
           {tickets.length === 0 ? (
-            <section className="bg-surface dark:bg-slate-900 border border-primary/15 dark:border-white/10 rounded-xl p-8 sm:p-12 text-center max-w-2xl mx-auto my-6">
-              <div className="w-12 h-12 rounded-xl bg-accent/15 text-accent-hover dark:text-accent flex items-center justify-center mx-auto mb-4">
-                <Wrench className="w-6 h-6" />
-              </div>
-              <h2 className="font-serif text-xl sm:text-2xl font-semibold text-ink">
-                Noch keine Kundenanfragen vorhanden
+            <section className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 rounded-2xl p-10 text-center max-w-md mx-auto my-8 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+              <h2 className="text-base font-semibold text-ink">
+                Keine Anfragen
               </h2>
-              <p className="mt-2 text-sm text-ink-muted leading-relaxed">
-                Dieses Auftragsbuch enthält <strong>keine Musterdaten</strong>. Sobald ein Kunde auf Ihrer Website das Anfrageformular absendet, erscheint die Anfrage automatisch hier. Sie können auch jederzeit einen telefonischen Auftrag eintragen.
-              </p>
-              <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={openNewOrderModal}
-                  className="w-full sm:w-auto min-h-[46px] px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-white font-bold text-sm transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Plus className="w-4 h-4 stroke-[2.5]" />
-                  Telefon-Auftrag eintragen
-                </button>
-                <Link
-                  href="/#anfrage"
-                  className="w-full sm:w-auto min-h-[46px] px-5 py-2.5 rounded-lg border border-primary/20 dark:border-white/15 hover:bg-primary/5 text-sm font-semibold text-ink transition-colors inline-flex items-center justify-center gap-2"
-                >
-                  Zum Website-Formular
-                  <ExternalLink className="w-4 h-4" />
-                </Link>
-              </div>
+              <button
+                type="button"
+                onClick={openNewOrderModal}
+                className="mt-4 min-h-[42px] px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white font-semibold text-sm transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Plus className="w-4 h-4 stroke-[2.25]" />
+                Neuer Auftrag
+              </button>
             </section>
           ) : filteredTickets.length === 0 ? (
-            <section className="bg-surface dark:bg-slate-900 border border-primary/10 dark:border-white/10 rounded-xl p-8 text-center">
-              <p className="text-base font-semibold text-ink">
-                Keine Aufträge für diesen Filter gefunden.
+            <section className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 rounded-2xl p-8 text-center shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+              <p className="text-sm font-medium text-ink">
+                Keine Treffer
               </p>
               <button
                 type="button"
@@ -2072,22 +2117,21 @@ export default function AdminPage() {
                   setScopeFilter("all");
                   setSearchQuery("");
                 }}
-                className="mt-3 px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary-light transition-colors cursor-pointer"
+                className="mt-3 px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-light transition-colors cursor-pointer"
               >
-                Alle Aufträge anzeigen ({tickets.length})
+                Alle anzeigen ({tickets.length})
               </button>
             </section>
           ) : (
-            <section className="space-y-4" aria-label="Kundenaufträge">
+            <section className="space-y-4 sm:space-y-5" aria-label="Kundenaufträge">
               {filteredTickets.map((ticket) => {
                 const isSelected = selectedSet.has(ticket.id);
+                const showBulkCheckbox = showExtraFilters || selectedTicketIds.length > 0;
                 const simpleStatus = normalizeSimpleStatus(ticket.status);
                 const isCompleted = simpleStatus === "completed";
                 const comp = ticket.completionDetails;
                 const isDetailsOpen = Boolean(expandedDetailsIds[ticket.id]);
-                const deviceLabel = ticket.device.includes("Anderes")
-                  ? ticket.customDevice || "Hausgerät"
-                  : ticket.device;
+                const deviceHeading = formatTicketDeviceLabel(ticket);
                 const draft = draftsById[ticket.id] || {
                   grossPriceInput: "",
                   noteInput: ticket.technicianNotes || "",
@@ -2095,373 +2139,289 @@ export default function AdminPage() {
                 const isDirty = isTicketDraftDirty(ticket);
                 const resolvedForTotals = resolveTicketWithDraft(ticket);
                 const totals = calculateTicketTotals(resolvedForTotals.invoiceItems || []);
-                const whatsappHref = buildAdminWhatsAppReplyUrl(resolvedForTotals);
-                const cleanTel = ticket.phone.replace(/[^\d+]/g, "");
-                const phoneKey = normalizePhoneKey(ticket.phone);
-                const customerOrderCount = phoneKey
-                  ? (ticketsByPhone.get(phoneKey)?.length ?? 1)
+                const hasPhone = hasCallablePhone(ticket.phone);
+                const whatsappHref = hasPhone
+                  ? buildAdminWhatsAppReplyUrl(resolvedForTotals)
+                  : "";
+                const emailHref = buildAdminEmailReplyUrl(resolvedForTotals);
+                const cleanTel = (ticket.phone || "").replace(/[^\d+]/g, "");
+                const customerKey = getCustomerIdentityKey(ticket);
+                const customerOrderCount = customerKey
+                  ? (ticketsByCustomer.get(customerKey)?.length ?? 1)
                   : 1;
                 const linkedTitle =
                   comp?.marketplaceItemTitle || ticket.marketplaceItemTitle;
 
                 const isScheduleOpen = Boolean(expandedScheduleIds[ticket.id]);
-                const formattedShortDate = ticket.scheduledDate
-                  ? ticket.scheduledDate === getTodayIsoDate(0)
-                    ? "Heute"
-                    : ticket.scheduledDate === getTodayIsoDate(1)
-                    ? "Morgen"
-                    : new Date(`${ticket.scheduledDate}T12:00:00`).toLocaleDateString("de-DE", {
-                        day: "2-digit",
-                        month: "2-digit",
-                      })
-                  : null;
+                const formattedShortDate = safeShortDateLabel(ticket.scheduledDate);
 
                 return (
                   <article
                     key={ticket.id}
-                    className={`bg-surface dark:bg-slate-900 border rounded-xl p-3.5 sm:p-6 shadow-xs transition-colors ${
+                    className={`bg-white dark:bg-slate-900 border rounded-2xl p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors ${
                       isSelected
-                        ? "border-accent ring-1 ring-accent/40 bg-accent/[0.02]"
+                        ? "border-accent ring-1 ring-accent/30"
                         : isCompleted
-                        ? "border-emerald-500/45 ring-1 ring-emerald-500/15"
-                        : "border-primary/15 dark:border-white/10"
+                        ? "border-emerald-200 dark:border-emerald-500/30"
+                        : "border-slate-200/80 dark:border-white/10"
                     }`}
                   >
-                    {/* Completed Confirmation Banner (visible when article turned to Completed) */}
+                    {/* Completed Confirmation Banner */}
                     {isCompleted && (
-                      <div className="mb-3.5 sm:mb-4 sm:-mx-1 px-3 sm:px-3.5 py-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
-                          <span className="inline-flex items-center gap-1.5 font-extrabold text-emerald-800 dark:text-emerald-300">
+                      <div className="mb-4 px-3.5 py-2 rounded-xl bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200/70 dark:border-emerald-500/20 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-emerald-800 dark:text-emerald-300">
+                          <span className="inline-flex items-center gap-1.5 font-semibold">
                             <BadgeCheck className="w-4 h-4 shrink-0" />
                             <span>
-                              ABGESCHLOSSEN ·{" "}
+                              Abgeschlossen ·{" "}
                               {comp?.outcome === "sold"
-                                ? "VERKAUFT"
+                                ? "Verkauft"
                                 : comp?.outcome === "repaired"
-                                ? "SERVICE"
-                                : "ERLEDIGT"}
+                                ? "Übergabe / Garantie"
+                                : "Erledigt"}
                             </span>
                           </span>
-                          {comp?.confirmedAt && (
-                            <span className="hidden sm:inline font-semibold text-emerald-700 dark:text-emerald-300/90">
-                              · Gespeichert (
-                              {new Date(comp.confirmedAt).toLocaleString("de-DE", {
-                                day: "2-digit",
-                                month: "2-digit",
-                                year: "numeric",
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              })}
-                              )
-                            </span>
-                          )}
                           {comp?.warrantyMonths ? (
-                            <span className="px-2 py-0.5 rounded bg-emerald-700 text-white font-bold text-[11px]">
-                              {comp.warrantyMonths} Mon. Garantie
+                            <span className="font-medium text-emerald-700 dark:text-emerald-300/90 tabular-nums">
+                              · {comp.warrantyMonths} Mon. Garantie
                             </span>
                           ) : null}
                         </div>
-
-                        <button
-                          type="button"
-                          onClick={() => toggleDetailsForTicket(ticket.id)}
-                          data-testid={`ticket-completed-details-btn-${ticket.id}`}
-                          className="min-h-[38px] px-3 py-1 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
-                        >
-                          <Eye className="w-3.5 h-3.5 shrink-0" />
-                          <span>{isDetailsOpen ? "Details schließen" : "Details"}</span>
-                          {isDetailsOpen ? (
-                            <ChevronUp className="w-3.5 h-3.5" />
-                          ) : (
-                            <ChevronDown className="w-3.5 h-3.5" />
-                          )}
-                        </button>
+                        {comp?.confirmedAt && (
+                          <span className="font-mono text-[11px] text-emerald-700/85 dark:text-emerald-300/80 tabular-nums">
+                            {safeDateTimeLabel(comp.confirmedAt, {
+                              day: "2-digit",
+                              month: "2-digit",
+                              year: "numeric",
+                            })}
+                          </span>
+                        )}
                       </div>
                     )}
 
-                    {/* 1. Card Header: Selection Checkbox + Customer Name, Phone, Meta + 1-Click 3-Status Switcher */}
-                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 pb-3.5 sm:pb-4 border-b border-primary/10 dark:border-white/10">
-                      <div className="flex items-start gap-2.5 sm:gap-3.5 min-w-0">
-                        {/* Selection Checkbox for Bulk Actions */}
-                        <label
-                          htmlFor={`select-${ticket.id}`}
-                          className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] rounded-lg border border-primary/15 dark:border-white/15 bg-background dark:bg-slate-950 hover:border-accent cursor-pointer shrink-0 transition-colors"
-                          title="Auftrag für Sammelaktion auswählen"
-                        >
-                          <input
-                            id={`select-${ticket.id}`}
-                            type="checkbox"
-                            checked={isSelected}
-                            onChange={() => toggleSelectTicket(ticket.id)}
-                            className="w-4 h-4 accent-amber-600 rounded cursor-pointer"
-                            aria-label={`Auftrag ${ticket.id} von ${ticket.name} auswählen`}
-                          />
-                        </label>
+                    {/* 1. Card Header: Customer Name, Contact (E-Mail / Phone) + 1-Tap 3-Status Switcher */}
+                    <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3.5 pb-4 border-b border-slate-100 dark:border-white/8">
+                      <div className="flex items-start gap-3 min-w-0">
+                        {showBulkCheckbox && (
+                          <label
+                            htmlFor={`select-${ticket.id}`}
+                            className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] rounded-lg border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-slate-950 hover:border-accent cursor-pointer shrink-0 transition-colors"
+                            title="Auftrag für Sammelaktion auswählen"
+                          >
+                            <input
+                              id={`select-${ticket.id}`}
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={() => toggleSelectTicket(ticket.id)}
+                              className="w-4 h-4 accent-sky-600 rounded cursor-pointer"
+                              aria-label={`Auftrag ${ticket.id} von ${ticket.name} auswählen`}
+                            />
+                          </label>
+                        )}
 
                         <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs text-ink-muted font-mono tabular-nums">
-                            <span className="font-bold text-ink">{ticket.id}</span>
-                            <span aria-hidden="true">·</span>
-                            <span>
-                              {new Date(ticket.createdAt).toLocaleString("de-DE", {
-                                day: "2-digit",
-                                month: "2-digit",
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              })}
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink-muted font-mono tabular-nums">
+                            <span dir="ltr" translate="no" className="notranslate font-semibold text-ink-muted">
+                              {ticket.id}
                             </span>
-                            <span aria-hidden="true">·</span>
-                            <span>
-                              {ticket.visitType === "home_visit" ? "Vor-Ort" : "Übergabe"}
+                            <span aria-hidden="true" className="text-ink-faint">·</span>
+                            <span dir="ltr" translate="no" className="notranslate">
+                              {safeDateTimeLabel(ticket.createdAt)}
                             </span>
                             {ticket.urgency !== "normal" && (
-                              <>
-                                <span aria-hidden="true">·</span>
-                                <span className="font-sans font-bold text-red-600 dark:text-red-400">
-                                  {ADMIN_URGENCY_META[ticket.urgency]?.label || "Dringend"}
-                                </span>
-                              </>
-                            )}
-                          </div>
-
-                          <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
-                            <h2 className="text-lg sm:text-2xl font-bold text-ink tracking-tight truncate">
-                              {ticket.name}
-                            </h2>
-                            {phoneKey && (
-                              <button
-                                type="button"
-                                onClick={() => setCustomerHistoryPhone(phoneKey)}
-                                data-testid={`customer-history-btn-${ticket.id}`}
-                                className="min-h-[32px] inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline cursor-pointer shrink-0"
-                                title="Alle bisherigen Aufträge dieses Kunden anzeigen"
-                              >
-                                <History className="w-3.5 h-3.5 shrink-0" />
-                                <span>
-                                  {customerOrderCount > 1
-                                    ? `Historie (${customerOrderCount})`
-                                    : "Kundenakte"}
-                                </span>
-                              </button>
-                            )}
-                          </div>
-
-                          <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-ink-muted">
-                            <span className="inline-flex items-center gap-1 font-mono font-semibold text-ink tabular-nums">
-                              <a
-                                href={`tel:${cleanTel}`}
-                                className="hover:text-accent underline decoration-accent/40 underline-offset-2"
-                              >
-                                {ticket.phone}
-                              </a>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  void handleCopyText(ticket.phone, "Telefonnummer")
-                                }
-                                title="Telefonnummer kopieren"
-                                aria-label="Telefonnummer kopieren"
-                                className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded hover:bg-primary/10 dark:hover:bg-white/10 text-ink-muted hover:text-ink transition-colors cursor-pointer"
-                              >
-                                <Copy className="w-3.5 h-3.5" />
-                              </button>
-                            </span>
-                            {ticket.visitType === "home_visit" && (
-                              <span className="truncate max-w-full">
-                                {[ticket.streetAddress, ticket.zip.replace(" (Werkstatt)", "")]
-                                  .filter(Boolean)
-                                  .join(", ") || "Osnabrück"}
+                              <span className="font-sans font-semibold text-red-600 dark:text-red-400">
+                                · {ADMIN_URGENCY_META[ticket.urgency]?.label || "Dringend"}
                               </span>
                             )}
-                            {ticket.callbackTime && (
-                              <span className="hidden sm:inline">
-                                · Rückruf: {ticket.callbackTime}
+                          </div>
+
+                          <h2 dir="auto" className="mt-1 text-lg sm:text-xl font-bold text-ink tracking-tight truncate">
+                            {ticket.name}
+                          </h2>
+
+                          <div className="mt-1 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-sm text-ink-muted">
+                            {hasPhone && (
+                              <span className="inline-flex items-center gap-1.5 font-mono text-xs sm:text-sm font-medium text-ink tabular-nums">
+                                <Phone className="w-3.5 h-3.5 text-ink-faint shrink-0" />
+                                <a
+                                  href={`tel:${cleanTel}`}
+                                  dir="ltr"
+                                  translate="no"
+                                  className="notranslate hover:text-accent underline decoration-slate-300 dark:decoration-white/25 hover:decoration-accent underline-offset-2 transition-colors"
+                                >
+                                  {ticket.phone}
+                                </a>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void handleCopyText(ticket.phone, "Telefonnummer")
+                                  }
+                                  title="Telefonnummer kopieren"
+                                  aria-label="Telefonnummer kopieren"
+                                  className="min-h-[30px] min-w-[30px] inline-flex items-center justify-center rounded-md hover:bg-slate-100 dark:hover:bg-white/10 text-ink-faint hover:text-ink transition-colors cursor-pointer"
+                                >
+                                  <Copy className="w-3.5 h-3.5" />
+                                </button>
+                              </span>
+                            )}
+                            {ticket.email?.trim() && (
+                              <span className="inline-flex items-center gap-1.5 font-mono text-xs sm:text-sm font-medium text-ink max-w-full">
+                                <Mail className="w-3.5 h-3.5 text-ink-faint shrink-0" />
+                                <a
+                                  href={emailHref || `mailto:${encodeURIComponent(ticket.email.trim())}`}
+                                  dir="ltr"
+                                  translate="no"
+                                  className="notranslate hover:text-accent underline decoration-slate-300 dark:decoration-white/25 hover:decoration-accent underline-offset-2 truncate max-w-[240px] sm:max-w-[320px] transition-colors"
+                                >
+                                  {ticket.email.trim()}
+                                </a>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void handleCopyText(ticket.email.trim(), "E-Mail-Adresse")
+                                  }
+                                  title="E-Mail kopieren"
+                                  aria-label="E-Mail kopieren"
+                                  className="min-h-[30px] min-w-[30px] inline-flex items-center justify-center rounded-md hover:bg-slate-100 dark:hover:bg-white/10 text-ink-faint hover:text-ink transition-colors cursor-pointer shrink-0"
+                                >
+                                  <Copy className="w-3.5 h-3.5" />
+                                </button>
+                              </span>
+                            )}
+                            {ticket.visitType === "home_visit" && (
+                              <span dir="auto" className="text-xs text-ink-muted truncate max-w-full">
+                                {[ticket.streetAddress, safeCleanZip(ticket.zip)]
+                                  .filter(Boolean)
+                                  .join(", ") || "Osnabrück"}
                               </span>
                             )}
                           </div>
 
                           {linkedTitle && (
-                            <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-primary dark:text-accent-light">
-                              <ShoppingBag className="w-3.5 h-3.5 text-accent shrink-0" />
+                            <div className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-accent dark:text-accent-light">
+                              <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
                               <span className="truncate">
-                                Artikel: {linkedTitle}
+                                Artikel: <span dir="auto">{linkedTitle}</span>
                               </span>
                             </div>
                           )}
                         </div>
                       </div>
 
-                      {/* 3-Button Status Switcher (Neu | Arbeit | Erledigt) */}
-                      <div className="flex flex-col sm:items-end gap-1 shrink-0 w-full lg:w-auto">
-                        <span className="hidden sm:inline text-xs font-semibold text-ink-muted">
-                          Status mit 1 Klick ändern:
-                        </span>
-                        <div className="grid grid-cols-3 w-full lg:w-auto items-center p-1 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 gap-1">
-                          {SIMPLE_STATUS_OPTIONS.map((opt) => {
-                            const active = simpleStatus === opt.value;
-                            const activeClass =
-                              opt.value === "new"
-                                ? "bg-sky-700 text-white shadow-xs"
-                                : opt.value === "in_progress"
-                                ? "bg-amber-600 text-white shadow-xs"
-                                : "bg-emerald-700 text-white shadow-xs";
+                      {/* 1-Tap 3-Status Switcher (Neu | In Arbeit | Erledigt) */}
+                      <div className="grid grid-cols-3 w-full lg:w-auto items-stretch p-1 rounded-xl bg-slate-100/80 dark:bg-slate-950 border border-slate-200/70 dark:border-white/10 gap-1 shrink-0">
+                        {SIMPLE_STATUS_OPTIONS.map((opt) => {
+                          const active = simpleStatus === opt.value;
+                          const activeClass =
+                            opt.value === "new"
+                              ? "bg-white dark:bg-sky-500/20 text-sky-800 dark:text-sky-200 ring-1 ring-sky-200 dark:ring-sky-400/35 shadow-2xs"
+                              : opt.value === "in_progress"
+                              ? "bg-white dark:bg-amber-500/20 text-amber-800 dark:text-amber-200 ring-1 ring-amber-200 dark:ring-amber-400/35 shadow-2xs"
+                              : "bg-white dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 ring-1 ring-emerald-200 dark:ring-emerald-400/35 shadow-2xs";
 
-                            return (
-                              <button
-                                key={opt.value}
-                                type="button"
-                                onClick={() => {
-                                  if (opt.value === "completed" && simpleStatus !== "completed") {
-                                    openCompletionModal(ticket);
-                                    return;
-                                  }
-                                  void updateTicket(
-                                    ticket.id,
-                                    { status: opt.value },
-                                    `Status auf „${opt.label}“ gesetzt`,
-                                    ticket
-                                  );
-                                }}
-                                className={`min-h-[44px] sm:min-h-[40px] px-2 sm:px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center justify-center gap-1 ${
-                                  active
-                                    ? activeClass
-                                    : "text-ink-muted hover:text-ink"
-                                }`}
-                              >
-                                {active && <Check className="w-3.5 h-3.5 stroke-[2.5] shrink-0" />}
-                                <span className="sm:hidden">
-                                  {opt.value === "in_progress" ? "Arbeit" : opt.label}
-                                </span>
-                                <span className="hidden sm:inline">{opt.label}</span>
-                              </button>
-                            );
-                          })}
-                        </div>
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              data-compact-label="true"
+                              onClick={() => {
+                                if (opt.value === "completed" && simpleStatus !== "completed") {
+                                  openCompletionModal(ticket);
+                                  return;
+                                }
+                                void updateTicket(
+                                  ticket.id,
+                                  { status: opt.value },
+                                  `Status auf „${opt.label}“ gesetzt`,
+                                  ticket
+                                );
+                              }}
+                              className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center justify-center gap-1 ${
+                                active
+                                  ? activeClass
+                                  : "text-ink-muted hover:text-ink"
+                              }`}
+                            >
+                              {active && <Check className="w-3.5 h-3.5 stroke-[2.25] shrink-0" />}
+                              <span>{opt.label}</span>
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
 
-                    {/* 2. Appliance & Customer Problem Summary */}
-                    <div className="py-3 sm:py-4 border-b border-primary/10 dark:border-white/10 grid grid-cols-1 md:grid-cols-12 gap-2.5 sm:gap-4 items-start">
-                      <div className="md:col-span-4">
-                        <div className="text-[11px] sm:text-xs font-semibold text-ink-muted">
-                          Gerät &amp; Hersteller
+                    {/* 2. Pure Client Data (Gerät, Problem + optional Termin/Preis/Notiz only if set) */}
+                    <div className="py-4 border-b border-slate-100 dark:border-white/8 space-y-2.5">
+                      <dl className="space-y-2 text-sm">
+                        <div className="grid grid-cols-[68px_1fr] items-baseline gap-2">
+                          <dt className="text-xs font-medium text-ink-muted">Gerät</dt>
+                          <dd className="font-semibold text-ink">
+                            <span dir="auto">{deviceHeading}</span>
+                            {ticket.model && (
+                              <span dir="ltr" translate="no" className="notranslate ml-1.5 text-xs font-mono font-normal text-ink-muted">
+                                ({ticket.model})
+                              </span>
+                            )}
+                          </dd>
                         </div>
-                        <div className="mt-0.5 text-sm sm:text-base font-bold text-ink">
-                          {ticket.brand} · {deviceLabel}
+                        <div className="grid grid-cols-[68px_1fr] items-baseline gap-2">
+                          <dt className="text-xs font-medium text-ink-muted">Problem</dt>
+                          <dd dir="auto" className="text-ink/90 dark:text-slate-200 leading-relaxed">
+                            {ticket.problem}
+                          </dd>
                         </div>
-                        {ticket.model && (
-                          <div className="text-xs font-mono text-ink-muted mt-0.5">
-                            Modell: {ticket.model}
-                          </div>
-                        )}
-                      </div>
+                      </dl>
 
-                      <div className="md:col-span-8">
-                        <div className="text-[11px] sm:text-xs font-semibold text-ink-muted">
-                          Kundenanliegen
-                        </div>
-                        <p className="mt-0.5 text-sm sm:text-base text-ink leading-relaxed">
-                          {ticket.problem}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* 3. Mobile Compact Summary Bar + Collapsible Schedule/Price/Note Editor (Always Open on >= sm) */}
-                    <div className="sm:hidden py-2.5 border-b border-primary/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                        <span
-                          className={`inline-flex items-center gap-1 px-2 py-1 rounded-md font-bold tabular-nums ${
-                            formattedShortDate
-                              ? "bg-amber-500/12 text-amber-900 dark:text-amber-300"
-                              : "bg-background dark:bg-slate-950 text-ink-muted border border-primary/10 dark:border-white/10"
-                          }`}
-                        >
-                          <Calendar className="w-3.5 h-3.5 text-accent shrink-0" />
-                          <span>
-                            {formattedShortDate
-                              ? `${formattedShortDate}${
-                                  ticket.scheduledSlot &&
-                                  ticket.scheduledSlot !== "Nach Vereinbarung"
-                                    ? ` · ${ticket.scheduledSlot}`
-                                    : ""
-                                }`
-                              : "Kein Termin"}
-                          </span>
-                        </span>
-                        {totals.grossTotal > 0 && (
-                          <span className="px-2 py-1 rounded-md bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 font-mono font-extrabold tabular-nums">
-                            {formatEuro(totals.grossTotal)}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void updateTicket(
-                              ticket.id,
-                              {
-                                scheduledDate: getTodayIsoDate(0),
-                                status: simpleStatus === "new" ? "in_progress" : ticket.status,
-                              },
-                              "Termin auf Heute gesetzt"
-                            )
-                          }
-                          className="min-h-[36px] px-2.5 py-1 rounded-lg bg-primary/8 dark:bg-white/10 text-xs font-bold text-ink cursor-pointer"
-                        >
-                          Heute
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void updateTicket(
-                              ticket.id,
-                              {
-                                scheduledDate: getTodayIsoDate(1),
-                                status: simpleStatus === "new" ? "in_progress" : ticket.status,
-                              },
-                              "Termin auf Morgen gesetzt"
-                            )
-                          }
-                          className="min-h-[36px] px-2.5 py-1 rounded-lg bg-primary/8 dark:bg-white/10 text-xs font-bold text-ink cursor-pointer"
-                        >
-                          Morgen
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => toggleScheduleForTicket(ticket.id)}
-                          aria-expanded={isScheduleOpen}
-                          className={`min-h-[36px] px-2.5 py-1 rounded-lg border text-xs font-bold inline-flex items-center gap-1 cursor-pointer ${
-                            isScheduleOpen || isDirty
-                              ? "border-accent bg-accent/15 text-ink"
-                              : "border-primary/15 dark:border-white/15 text-ink-muted"
-                          }`}
-                        >
-                          <span>Termin &amp; €</span>
-                          {isScheduleOpen ? (
-                            <ChevronUp className="w-3.5 h-3.5" />
-                          ) : (
-                            <ChevronDown className="w-3.5 h-3.5" />
+                      {(formattedShortDate || totals.grossTotal > 0 || ticket.technicianNotes) && (
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-1.5 text-xs text-ink-muted">
+                          {formattedShortDate && (
+                            <span className="inline-flex items-center gap-1.5 font-medium text-ink tabular-nums">
+                              <Calendar className="w-3.5 h-3.5 text-accent shrink-0" />
+                              <span>
+                                {formattedShortDate}
+                                {ticket.scheduledSlot &&
+                                ticket.scheduledSlot !== "Nach Vereinbarung"
+                                  ? ` · ${ticket.scheduledSlot}`
+                                  : ""}
+                              </span>
+                            </span>
                           )}
-                        </button>
-                      </div>
+                          {formattedShortDate && (totals.grossTotal > 0 || (ticket.technicianNotes && !isScheduleOpen)) && (
+                            <span aria-hidden="true" className="text-ink-faint">·</span>
+                          )}
+                          {totals.grossTotal > 0 && (
+                            <span
+                              dir="ltr"
+                              translate="no"
+                              className="notranslate font-mono font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums"
+                            >
+                              {formatEuro(totals.grossTotal)}
+                            </span>
+                          )}
+                          {totals.grossTotal > 0 && ticket.technicianNotes && !isScheduleOpen && (
+                            <span aria-hidden="true" className="text-ink-faint">·</span>
+                          )}
+                          {ticket.technicianNotes && !isScheduleOpen && (
+                            <span dir="auto" className="text-ink-muted truncate max-w-[300px]">
+                              {ticket.technicianNotes}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
 
-                    <div
-                      className={`${
-                        isScheduleOpen ? "grid" : "hidden sm:grid"
-                      } py-3.5 sm:py-4 border-b border-primary/10 dark:border-white/10 grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end`}
-                    >
+                    {/* Collapsible Termin, Uhrzeit, Preis & Notiz Drawer (Opens cleanly on demand) */}
+                    {isScheduleOpen && (
+                    <div className="grid py-4 border-b border-slate-100 dark:border-white/8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end bg-slate-50/90 dark:bg-slate-950/60 -mx-5 px-5 sm:-mx-6 sm:px-6">
                       {/* Appointment Date Picker + Quick Today/Tomorrow */}
                       <div className="lg:col-span-3">
                         <div className="flex items-center justify-between gap-2 mb-1.5">
                           <label
                             htmlFor={`date-${ticket.id}`}
-                            className="text-xs font-semibold text-ink flex items-center gap-1.5"
+                            className="text-xs font-medium text-ink-muted flex items-center gap-1.5"
                           >
                             <Calendar className="w-3.5 h-3.5 text-accent" />
-                            Termin-Datum
+                            Termin
                           </label>
                           <div className="flex items-center gap-1 text-xs">
                             <button
@@ -2479,7 +2439,7 @@ export default function AdminPage() {
                                   "Termin auf Heute gesetzt"
                                 )
                               }
-                              className="min-h-[30px] px-2.5 py-0.5 rounded bg-primary/5 dark:bg-white/10 hover:bg-accent/20 text-ink font-semibold cursor-pointer"
+                              className="min-h-[36px] sm:min-h-[28px] px-2.5 py-0.5 rounded-md border border-slate-200 dark:border-white/12 bg-white dark:bg-slate-900 hover:border-accent text-ink font-medium cursor-pointer transition-colors"
                             >
                               Heute
                             </button>
@@ -2498,7 +2458,7 @@ export default function AdminPage() {
                                   "Termin auf Morgen gesetzt"
                                 )
                               }
-                              className="min-h-[30px] px-2.5 py-0.5 rounded bg-primary/5 dark:bg-white/10 hover:bg-accent/20 text-ink font-semibold cursor-pointer"
+                              className="min-h-[36px] sm:min-h-[28px] px-2.5 py-0.5 rounded-md border border-slate-200 dark:border-white/12 bg-white dark:bg-slate-900 hover:border-accent text-ink font-medium cursor-pointer transition-colors"
                             >
                               Morgen
                             </button>
@@ -2521,7 +2481,7 @@ export default function AdminPage() {
                               "Termin-Datum gespeichert"
                             )
                           }
-                          className="w-full min-h-[44px] sm:min-h-[42px] px-3 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm font-mono text-ink tabular-nums focus:outline-none focus:border-accent"
+                          className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/12 text-base sm:text-sm font-mono text-ink tabular-nums focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 transition-colors"
                         />
                       </div>
 
@@ -2529,10 +2489,10 @@ export default function AdminPage() {
                       <div className="lg:col-span-3">
                         <label
                           htmlFor={`slot-${ticket.id}`}
-                          className="block text-xs font-semibold text-ink mb-1.5 flex items-center gap-1.5"
+                          className="block text-xs font-medium text-ink-muted mb-1.5 flex items-center gap-1.5"
                         >
                           <Clock className="w-3.5 h-3.5 text-accent" />
-                          Uhrzeit / Zeitfenster
+                          Uhrzeit
                         </label>
                         <select
                           id={`slot-${ticket.id}`}
@@ -2544,7 +2504,7 @@ export default function AdminPage() {
                               "Uhrzeit gespeichert"
                             )
                           }
-                          className="w-full min-h-[44px] sm:min-h-[42px] px-3 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink focus:outline-none focus:border-accent"
+                          className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/12 text-base sm:text-sm text-ink focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 transition-colors"
                         >
                           {ADMIN_TIME_SLOTS.map((slot) => (
                             <option key={slot} value={slot}>
@@ -2558,9 +2518,9 @@ export default function AdminPage() {
                       <div className="lg:col-span-2">
                         <label
                           htmlFor={`price-${ticket.id}`}
-                          className="block text-xs font-semibold text-ink mb-1.5"
+                          className="block text-xs font-medium text-ink-muted mb-1.5"
                         >
-                          Gesamtpreis (€)
+                          Preis (€)
                         </label>
                         <div className="relative">
                           <input
@@ -2585,7 +2545,7 @@ export default function AdminPage() {
                               }
                             }}
                             placeholder="z. B. 89"
-                            className="w-full min-h-[44px] sm:min-h-[42px] pl-3 pr-7 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm font-mono font-bold text-ink tabular-nums focus:outline-none focus:border-accent"
+                            className="w-full min-h-[42px] pl-3 pr-7 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/12 text-base sm:text-sm font-mono font-semibold text-ink tabular-nums focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 transition-colors"
                           />
                           <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-mono text-ink-muted pointer-events-none">
                             €
@@ -2597,9 +2557,9 @@ export default function AdminPage() {
                       <div className="lg:col-span-4">
                         <label
                           htmlFor={`note-${ticket.id}`}
-                          className="block text-xs font-semibold text-ink mb-1.5"
+                          className="block text-xs font-medium text-ink-muted mb-1.5"
                         >
-                          Notiz / Durchgeführte Arbeit
+                          Notiz
                         </label>
                         <div className="flex items-center gap-2">
                           <input
@@ -2622,102 +2582,54 @@ export default function AdminPage() {
                                 handleSavePriceAndNote(ticket, true);
                               }
                             }}
-                            placeholder="z. B. Pumpe gereinigt…"
-                            className="w-full min-h-[44px] sm:min-h-[42px] px-3 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink focus:outline-none focus:border-accent"
+                            placeholder="Kurze Notiz…"
+                            className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/12 text-base sm:text-sm text-ink focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 transition-colors"
                           />
                           <button
                             type="button"
                             onClick={() => handleSavePriceAndNote(ticket, true)}
-                            className={`min-h-[44px] sm:min-h-[42px] px-3 py-2 rounded-lg text-xs font-bold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
+                            className={`min-h-[42px] px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
                               isDirty
-                                ? "bg-accent hover:bg-accent-hover text-white shadow-xs"
-                                : "border border-primary/15 dark:border-white/15 bg-background dark:bg-slate-950 text-ink-muted hover:text-ink"
+                                ? "bg-accent hover:bg-accent-hover text-white"
+                                : "border border-slate-200 dark:border-white/12 bg-white dark:bg-slate-900 text-ink-muted hover:text-ink"
                             }`}
                             title="Preis und Notiz speichern"
                           >
                             <Save className="w-3.5 h-3.5" />
-                            <span>{isDirty ? "Speichern" : "OK"}</span>
+                            <span key={isDirty ? "dirty" : "clean"}>
+                              {isDirty ? "Speichern" : "OK"}
+                            </span>
                           </button>
                         </div>
                       </div>
                     </div>
+                    )}
 
-                    {/* 4. Bottom 1-Click Everyday Actions + WhatsApp + Sold/Repaired Confirmation */}
-                    <div className="pt-3 sm:pt-4 flex flex-col gap-2.5 sm:gap-3">
-                      {!isCompleted && (
-                        <div className="grid grid-cols-2 gap-2 p-2 sm:p-2.5 rounded-xl bg-emerald-500/[0.06] border border-emerald-500/25">
-                          <button
-                            type="button"
-                            onClick={() => openCompletionModal(ticket, "sold")}
-                            data-testid={`confirm-sold-btn-${ticket.id}`}
-                            className="min-h-[44px] px-2.5 sm:px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-light text-white text-xs sm:text-sm font-extrabold transition-colors inline-flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer whitespace-nowrap"
-                          >
-                            <ShoppingBag className="w-4 h-4 text-accent shrink-0" />
-                            <span className="sm:hidden">Verkauft</span>
-                            <span className="hidden sm:inline">Als verkauft bestätigen</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => openCompletionModal(ticket, "repaired")}
-                            data-testid={`confirm-repaired-btn-${ticket.id}`}
-                            className="min-h-[44px] px-2.5 sm:px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-extrabold transition-colors inline-flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer whitespace-nowrap"
-                          >
-                            <Wrench className="w-4 h-4 shrink-0" />
-                            <span className="sm:hidden">Übergabe fertig</span>
-                            <span className="hidden sm:inline">Übergabe / Garantie bestätigen</span>
-                          </button>
-                        </div>
-                      )}
-
-                      {/* 1-Tap WhatsApp Quick Reply Strip (Desktop >= sm — Mobile uses the clean WhatsApp + Vorlage bottom sheet button below) */}
-                      <div className="hidden sm:block rounded-xl border border-emerald-500/25 bg-emerald-500/[0.04] p-2.5 space-y-2">
-                        <div className="flex items-center justify-between gap-2 px-1">
-                          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-                            <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-                            <span>1-Klick WhatsApp-Antwort an {ticket.name}</span>
-                          </span>
-                          <span className="text-[11px] font-mono text-ink-muted">
-                            Direktversand mit Auftragsdaten
-                          </span>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {WHATSAPP_TEMPLATE_OPTIONS.map((tpl) => (
-                            <a
-                              key={tpl.id}
-                              href={buildAdminWhatsAppReplyUrl(resolvedForTotals, tpl.id)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              title={tpl.shortDesc}
-                              className="min-h-[40px] px-3 py-1.5 rounded-lg border border-emerald-600/30 bg-white dark:bg-slate-900 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 text-xs font-extrabold text-emerald-900 dark:text-emerald-200 transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer shadow-2xs"
-                            >
-                              <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-                              <span>{tpl.shortLabel}</span>
-                            </a>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2 sm:gap-2.5">
-                        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
-                          {/* 1-Click Call */}
+                    {/* 4. Clean Everyday Actions (Calm 10% Accent Hierarchy) */}
+                    <div className="pt-4 flex flex-col gap-2.5">
+                      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch gap-2">
+                        {/* 1-Click Call (Primary CTA when phone exists) */}
+                        {hasPhone && (
                           <a
                             href={`tel:${cleanTel}`}
-                            className="min-h-[44px] px-3 sm:px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-light text-white text-xs sm:text-sm font-bold transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+                            className="min-h-[42px] px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-light dark:bg-accent dark:hover:bg-accent-dark text-white text-xs sm:text-sm font-semibold transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
                           >
-                            <Phone className="w-4 h-4 text-accent shrink-0" />
+                            <Phone className="w-4 h-4 shrink-0" />
                             <span>Anrufen</span>
                           </a>
+                        )}
 
-                          {/* 1-Click Auto WhatsApp Reply + Mobile-Safe Bottom Sheet / Desktop Popover */}
+                        {/* 1-Click WhatsApp + Clean Template Menu (only when valid phone exists) */}
+                        {hasPhone && whatsappHref && (
                           <div className="relative inline-flex items-stretch">
                             <a
                               href={whatsappHref}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="min-h-[44px] flex-1 px-2.5 sm:px-3.5 py-2 rounded-l-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+                              className="min-h-[42px] flex-1 px-3.5 py-2 rounded-l-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
                             >
                               <MessageCircle className="w-4 h-4 shrink-0" />
-                              <span>WhatsApp</span>
+                              <span translate="no" className="notranslate">WhatsApp</span>
                             </a>
                             <button
                               type="button"
@@ -2729,30 +2641,32 @@ export default function AdminPage() {
                               aria-label="WhatsApp-Vorlage wählen"
                               aria-expanded={openWaMenuId === ticket.id}
                               data-testid={`whatsapp-template-toggle-${ticket.id}`}
-                              className="min-h-[44px] min-w-[40px] px-2.5 rounded-r-lg bg-emerald-700 hover:bg-emerald-800 border-l border-emerald-500/40 text-white inline-flex items-center justify-center cursor-pointer"
-                              title="Fertige WhatsApp-Textvorlage wählen"
+                              className="min-h-[42px] min-w-[38px] px-2 rounded-r-xl bg-emerald-700 hover:bg-emerald-800 border-l border-emerald-500/40 text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                              title="Fertige WhatsApp-Vorlage wählen"
                             >
                               <ChevronDown className="w-4 h-4" />
                             </button>
 
                             {openWaMenuId === ticket.id && (
                               <>
-                                {/* Mobile tap-away backdrop */}
                                 <div
-                                  className="sm:hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-[1px]"
+                                  className="sm:hidden fixed inset-0 z-40 bg-slate-900/45"
                                   onClick={() => setOpenWaMenuId(null)}
                                   aria-hidden="true"
                                 />
                                 <div
                                   role="menu"
-                                  className="fixed inset-x-3 bottom-[76px] z-50 sm:inset-x-auto sm:absolute sm:left-0 sm:bottom-full sm:mb-1.5 sm:z-30 sm:w-72 rounded-2xl sm:rounded-xl border border-primary/15 dark:border-white/15 bg-surface dark:bg-slate-900 shadow-2xl sm:shadow-xl p-2 sm:p-1.5 space-y-1"
+                                  className="fixed inset-x-3 bottom-[76px] z-50 sm:inset-x-auto sm:absolute sm:left-0 sm:bottom-full sm:mb-1.5 sm:z-30 sm:w-72 rounded-2xl sm:rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-slate-900 shadow-xl p-2 sm:p-1.5 space-y-1"
                                 >
-                                  <div className="px-2.5 py-1.5 sm:py-1 flex items-center justify-between text-xs sm:text-[11px] font-bold text-ink-muted border-b border-primary/8 dark:border-white/10">
-                                    <span>WhatsApp-Vorlage an {ticket.name}</span>
+                                  <div className="px-2.5 py-1.5 flex items-center justify-between text-xs font-semibold text-ink-muted border-b border-slate-100 dark:border-white/10">
+                                    <span>
+                                      <span translate="no" className="notranslate">WhatsApp</span>-Vorlage an{" "}
+                                      <span dir="auto">{ticket.name}</span>
+                                    </span>
                                     <button
                                       type="button"
                                       onClick={() => setOpenWaMenuId(null)}
-                                      className="min-h-[36px] min-w-[36px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center hover:text-ink cursor-pointer"
+                                      className="min-h-[34px] min-w-[34px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center hover:text-ink cursor-pointer"
                                       aria-label="Menü schließen"
                                     >
                                       <X className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
@@ -2768,9 +2682,9 @@ export default function AdminPage() {
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       onClick={() => setOpenWaMenuId(null)}
-                                      className="block rounded-xl sm:rounded-lg px-3 py-2.5 sm:px-2.5 sm:py-2 hover:bg-emerald-500/10 active:bg-emerald-500/15 transition-colors"
+                                      className="min-h-[42px] sm:min-h-0 flex flex-col justify-center rounded-xl sm:rounded-lg px-3 py-2 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition-colors"
                                     >
-                                      <div className="text-sm sm:text-xs font-extrabold text-ink">
+                                      <div className="text-sm sm:text-xs font-semibold text-ink">
                                         {tpl.label}
                                       </div>
                                       <div className="text-xs sm:text-[11px] text-ink-muted">
@@ -2782,263 +2696,215 @@ export default function AdminPage() {
                               </>
                             )}
                           </div>
+                        )}
 
-                          {/* 1-Click Google Maps Route (if Home Visit) */}
-                          {ticket.visitType === "home_visit" && (
-                            <a
-                              href={
-                                ticket.mapsLocationUrl ||
-                                `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                                  [ticket.streetAddress, ticket.zip.replace(" (Werkstatt)", "")]
-                                    .filter(Boolean)
-                                    .join(", ")
-                                )}`
-                              }
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="col-span-2 sm:col-span-1 min-h-[44px] px-3.5 py-2 rounded-lg border border-primary/15 dark:border-white/15 hover:bg-primary/5 text-xs sm:text-sm font-semibold text-ink transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
-                            >
-                              <MapPin className="w-4 h-4 text-accent shrink-0" />
-                              <span>Route starten</span>
-                            </a>
-                          )}
-                        </div>
-
-                        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
-                          {/* Dedicated "Details" Button */}
-                          <button
-                            type="button"
-                            onClick={() => toggleDetailsForTicket(ticket.id)}
-                            data-testid={`ticket-details-btn-${ticket.id}`}
-                            aria-expanded={isDetailsOpen}
-                            className={`min-h-[44px] px-3 sm:px-3.5 py-2 rounded-lg border text-xs sm:text-sm font-extrabold transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
-                              isDetailsOpen
-                                ? "border-emerald-600 bg-emerald-700 text-white"
-                                : "border-primary/20 dark:border-white/20 bg-background dark:bg-slate-950 text-ink hover:border-accent"
+                        {/* 1-Click E-Mail Reply (Primary CTA when email-only, calm secondary when phone also exists) */}
+                        {emailHref && (
+                          <a
+                            href={emailHref}
+                            className={`min-h-[42px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                              hasPhone
+                                ? "border border-slate-200 dark:border-white/12 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-ink"
+                                : "bg-primary hover:bg-primary-light dark:bg-accent dark:hover:bg-accent-dark text-white"
                             }`}
                           >
-                            <Eye className="w-4 h-4 shrink-0" />
-                            <span>Details</span>
-                            {isDetailsOpen ? (
-                              <ChevronUp className="w-3.5 h-3.5 shrink-0" />
-                            ) : (
-                              <ChevronDown className="w-3.5 h-3.5 shrink-0" />
-                            )}
-                          </button>
+                            <Mail className={`w-4 h-4 shrink-0 ${hasPhone ? "text-accent" : ""}`} />
+                            <span>E-Mail antworten</span>
+                          </a>
+                        )}
 
-                          {/* 1-Click Pro Ticket Export & Print Preview */}
+                        {/* 1-Tap Complete Button (Only when open) */}
+                        {!isCompleted && (
                           <button
                             type="button"
-                            onClick={() => handleOpenPrintPreview(ticket)}
-                            data-testid={`export-ticket-btn-${ticket.id}`}
-                            className="min-h-[44px] px-3 sm:px-4 py-2 rounded-lg border border-accent/45 bg-accent/12 hover:bg-accent hover:text-white text-xs sm:text-sm font-extrabold text-ink transition-colors inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+                            onClick={() => openCompletionModal(ticket)}
+                            data-testid={`confirm-repaired-btn-${ticket.id}`}
+                            className="min-h-[42px] px-3.5 py-2 rounded-xl bg-emerald-50/80 dark:bg-emerald-500/12 hover:bg-emerald-600 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 hover:text-white text-xs sm:text-sm font-semibold transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
                           >
-                            <FileText className="w-4 h-4 text-accent shrink-0" />
-                            <span className="sm:hidden">Beleg / PDF</span>
-                            <span className="hidden sm:inline">Ticket exportieren</span>
-                            {totals.grossTotal > 0 && (
-                              <span className="hidden sm:inline font-mono text-xs opacity-80 tabular-nums">
-                                ({formatEuro(totals.grossTotal)})
-                              </span>
-                            )}
+                            <CheckCircle2 className="w-4 h-4 shrink-0" />
+                            <span>Abschließen</span>
                           </button>
+                        )}
 
-                          {/* Edit Ticket Details Button */}
-                          <button
-                            type="button"
-                            onClick={() => openEditOrderModal(ticket)}
-                            title="Kundendaten & Gerät bearbeiten"
-                            className="min-h-[44px] px-3 py-2 rounded-lg border border-primary/15 dark:border-white/15 hover:bg-primary/5 text-xs font-semibold text-ink transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
-                          >
-                            <Pencil className="w-3.5 h-3.5 shrink-0" />
-                            <span>Bearbeiten</span>
-                          </button>
+                        {/* Termin & Preis Toggle */}
+                        <button
+                          type="button"
+                          onClick={() => toggleScheduleForTicket(ticket.id)}
+                          aria-expanded={isScheduleOpen}
+                          className={`min-h-[42px] px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+                            isScheduleOpen || isDirty
+                              ? "border-accent/50 bg-accent/8 text-accent dark:text-accent-light"
+                              : "border-slate-200 dark:border-white/12 bg-white dark:bg-slate-900 text-ink hover:bg-slate-50 dark:hover:bg-slate-800"
+                          }`}
+                        >
+                          <Calendar className="w-4 h-4 text-accent shrink-0" />
+                          <span>Termin / Preis</span>
+                        </button>
 
-                          {/* 2-Step Inline Delete Button */}
-                          {confirmDeleteId === ticket.id ? (
-                            <div className="min-h-[44px] inline-flex items-center justify-center gap-1.5 bg-red-500/10 border border-red-500/30 rounded-lg px-2.5 py-1.5">
-                              <span className="text-xs font-bold text-red-700 dark:text-red-300">
-                                Löschen?
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => void handleDeleteTicket(ticket.id)}
-                                className="min-h-[34px] px-2.5 py-1 rounded bg-red-600 text-white text-xs font-bold hover:bg-red-700 cursor-pointer"
-                              >
-                                Ja
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeleteId(null)}
-                                className="min-h-[34px] px-2 py-1 rounded text-xs font-semibold text-ink-muted hover:text-ink cursor-pointer"
-                              >
-                                Nein
-                              </button>
-                            </div>
+                        {/* 1-Click Beleg / PDF */}
+                        <button
+                          type="button"
+                          onClick={() => handleOpenPrintPreview(ticket)}
+                          data-testid={`export-ticket-btn-${ticket.id}`}
+                          className="min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-white/12 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs sm:text-sm font-semibold text-ink transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+                        >
+                          <FileText className="w-4 h-4 text-accent shrink-0" />
+                          <span>Beleg</span>
+                        </button>
+
+                        {/* More Toggle */}
+                        <button
+                          type="button"
+                          onClick={() => toggleDetailsForTicket(ticket.id)}
+                          data-testid={`ticket-details-btn-${ticket.id}`}
+                          aria-expanded={isDetailsOpen}
+                          className={`col-span-2 sm:col-span-1 sm:ml-auto min-h-[42px] px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                            isDetailsOpen
+                              ? "border-primary bg-primary text-white dark:border-accent dark:bg-accent"
+                              : "border-slate-200 dark:border-white/12 bg-slate-50 dark:bg-slate-950 text-ink-muted hover:text-ink hover:bg-white dark:hover:bg-slate-800"
+                          }`}
+                        >
+                          <span>{isDetailsOpen ? "Weniger" : "Mehr"}</span>
+                          {isDetailsOpen ? (
+                            <ChevronUp className="w-4 h-4 shrink-0" />
                           ) : (
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDeleteId(ticket.id)}
-                              title="Auftrag löschen"
-                              className="min-h-[44px] px-3 py-2 rounded-lg border border-primary/10 sm:border-transparent dark:border-white/10 sm:dark:border-transparent text-ink-muted hover:text-red-600 hover:bg-red-500/10 transition-colors inline-flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer"
-                            >
-                              <Trash2 className="w-4 h-4 shrink-0" />
-                              <span>Löschen</span>
-                            </button>
+                            <ChevronDown className="w-4 h-4 shrink-0" />
                           )}
-                        </div>
+                        </button>
                       </div>
 
-                      {/* Expandable Full Details Drawer inside <article> */}
+                      {/* Compact Secondary Actions & Extra Data Only */}
                       {isDetailsOpen && (
                         <div
                           data-testid={`ticket-details-panel-${ticket.id}`}
-                          className="mt-1 rounded-xl border border-primary/15 dark:border-white/15 bg-background dark:bg-slate-950 p-4 sm:p-5 space-y-4"
+                          className="mt-1 rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50/90 dark:bg-slate-950/70 p-4 space-y-3"
                         >
-                          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-primary/10 dark:border-white/10">
-                            <div className="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-ink">
-                              <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                              <span>
-                                Vollständige Auftrags- &amp; Abschlussdetails ({ticket.id})
-                              </span>
-                            </div>
-                            <span className="text-[11px] font-mono text-ink-muted">
-                              Beleg-Nr.: {ticket.invoiceNumber}
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-ink-muted">
+                            <span className="font-mono">
+                              Beleg:{" "}
+                              <strong dir="ltr" translate="no" className="notranslate font-semibold text-ink">
+                                {ticket.invoiceNumber}
+                              </strong>
                             </span>
-                          </div>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
-                            <div className="space-y-1">
-                              <div className="font-bold text-ink-muted uppercase tracking-wide text-[11px]">
-                                Abschluss-Status
-                              </div>
-                              <div className="font-extrabold text-ink text-sm">
-                                {isCompleted
-                                  ? comp?.outcome === "sold"
-                                    ? "Abgeschlossen · Verkauft"
-                                    : comp?.outcome === "repaired"
-                                    ? "Abgeschlossen · Übergabe / Garantie"
-                                    : "Abgeschlossen (Erledigt)"
-                                  : simpleStatus === "in_progress"
-                                  ? "In Arbeit / Terminiert"
-                                  : "Neu eingegangen"}
-                              </div>
-                              {comp && (
-                                <div className="text-emerald-700 dark:text-emerald-300 font-semibold">
-                                  Gespeichert am{" "}
-                                  {new Date(comp.confirmedAt).toLocaleString("de-DE", {
-                                    day: "2-digit",
-                                    month: "2-digit",
-                                    year: "numeric",
-                                    hour: "2-digit",
-                                    minute: "2-digit",
-                                  })}{" "}
-                                  ({comp.confirmedBy})
-                                </div>
-                              )}
-                            </div>
-
-                            <div className="space-y-1">
-                              <div className="font-bold text-ink-muted uppercase tracking-wide text-[11px]">
-                                Gerät, Teile &amp; E-Nr.
-                              </div>
-                              <div className="font-bold text-ink text-sm">
-                                {ticket.brand} · {deviceLabel}
-                              </div>
-                              <div className="font-mono text-ink-muted">
-                                Modell / E-Nr.:{" "}
-                                {comp?.partsOrSerial || ticket.model || "Nicht angegeben"}
-                              </div>
-                              <div>
-                                Übergabe-Art:{" "}
-                                {ticket.visitType === "home_visit"
-                                  ? "Lieferung / Übergabe vor Ort"
-                                  : "Übergabe nach Termin"}
-                              </div>
-                            </div>
-
-                            <div className="space-y-1">
-                              <div className="font-bold text-ink-muted uppercase tracking-wide text-[11px]">
-                                Abrechnung &amp; Garantie
-                              </div>
-                              <div className="font-mono font-extrabold text-ink text-sm tabular-nums">
-                                {totals.grossTotal > 0
-                                  ? `${formatEuro(totals.grossTotal)} (inkl. 19 % MwSt.)`
-                                  : "Preis auf Anfrage / nach Vereinbarung"}
-                              </div>
-                              {totals.grossTotal > 0 && (
-                                <div className="font-mono text-ink-muted tabular-nums">
-                                  Netto: {formatEuro(totals.netTotal)} · MwSt.:{" "}
-                                  {formatEuro(totals.vatAmount)}
-                                </div>
-                              )}
-                              <div>
-                                Garantie:{" "}
-                                {comp?.warrantyMonths
-                                  ? `${comp.warrantyMonths} Monate schriftliche Garantie`
-                                  : comp?.outcome === "sold"
-                                  ? "Inkl. schriftlicher Verkäufergarantie"
-                                  : "Gemäß Prüfprotokoll"}
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="rounded-lg border border-primary/10 dark:border-white/10 bg-surface dark:bg-slate-900 p-3 space-y-1.5 text-xs">
-                            <div>
-                              <span className="font-bold text-ink">Kundenanliegen: </span>
-                              <span className="text-ink-muted">{ticket.problem}</span>
-                            </div>
-                            {(comp?.workOrSaleSummary || ticket.technicianNotes) && (
-                              <div>
-                                <span className="font-bold text-ink">
-                                  {comp?.outcome === "sold"
-                                    ? "Verkaufs- & Übergabebestätigung: "
-                                    : "Durchgeführte Arbeit / Servicenotiz: "}
-                                </span>
-                                <span className="text-ink">
-                                  {comp?.workOrSaleSummary || ticket.technicianNotes}
-                                </span>
-                              </div>
-                            )}
-                            <div>
-                              <span className="font-bold text-ink">Kunde &amp; Ort: </span>
-                              <span className="text-ink-muted">
-                                {ticket.name} · Tel.: {ticket.phone} ·{" "}
-                                {ticket.visitType === "home_visit"
-                                  ? [ticket.streetAddress, ticket.zip.replace(" (Werkstatt)", "")]
-                                      .filter(Boolean)
-                                      .join(", ") || "Osnabrück"
-                                  : "Lieferung & Übergabe (Osnabrück & Umgebung)"}
+                            {(comp?.partsOrSerial || ticket.model) && (
+                              <span className="font-mono">
+                                E-Nr.:{" "}
+                                <strong dir="ltr" translate="no" className="notranslate font-semibold text-ink">
+                                  {comp?.partsOrSerial || ticket.model}
+                                </strong>
                               </span>
-                            </div>
+                            )}
+                            {totals.grossTotal > 0 && (
+                              <span className="font-mono tabular-nums">
+                                Betrag:{" "}
+                                <strong dir="ltr" translate="no" className="notranslate font-semibold text-ink">
+                                  {formatEuro(totals.grossTotal)}
+                                </strong>
+                              </span>
+                            )}
+                            {comp?.warrantyMonths ? (
+                              <span>
+                                Garantie: <strong className="font-semibold text-ink">{comp.warrantyMonths} Mon.</strong>
+                              </span>
+                            ) : null}
                           </div>
 
-                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                          {(comp?.workOrSaleSummary || ticket.technicianNotes) && (
+                            <p dir="auto" className="text-xs text-ink bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 rounded-lg px-3 py-2 leading-relaxed">
+                              {comp?.workOrSaleSummary || ticket.technicianNotes}
+                            </p>
+                          )}
+
+                          <div className="flex flex-wrap items-center gap-2 pt-2.5 border-t border-slate-200/70 dark:border-white/10">
+                            {ticket.visitType === "home_visit" && (
+                              <a
+                                href={
+                                  isSafeGoogleMapsUrl(ticket.mapsLocationUrl)
+                                    ? ticket.mapsLocationUrl
+                                    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                                        [ticket.streetAddress, safeCleanZip(ticket.zip)]
+                                          .filter(Boolean)
+                                          .join(", ")
+                                      )}`
+                                }
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/12 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-ink inline-flex items-center gap-1.5 transition-colors"
+                              >
+                                <MapPin className="w-3.5 h-3.5 text-accent" />
+                                <span>Route starten</span>
+                              </a>
+                            )}
+
+                            {customerKey && (
+                              <button
+                                type="button"
+                                onClick={() => setCustomerHistoryKey(customerKey)}
+                                data-testid={`customer-history-btn-${ticket.id}`}
+                                className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/12 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-ink inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                              >
+                                <History className="w-3.5 h-3.5 text-accent" />
+                                <span>
+                                  {customerOrderCount > 1
+                                    ? `Kundenakte (${customerOrderCount})`
+                                    : "Kundenakte"}
+                                </span>
+                              </button>
+                            )}
+
                             <button
                               type="button"
-                              onClick={() => openCompletionModal(ticket)}
-                              className="min-h-[38px] px-3.5 py-1.5 rounded-lg border border-primary/20 dark:border-white/20 hover:border-accent text-xs font-bold text-ink inline-flex items-center gap-1.5 cursor-pointer"
+                              onClick={() => openEditOrderModal(ticket)}
+                              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/12 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-ink inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                             >
                               <Pencil className="w-3.5 h-3.5" />
-                              <span>
-                                {isCompleted
-                                  ? "Abschluss (Verkauft / Service) bearbeiten"
-                                  : "Jetzt als Verkauft oder Service abschließen"}
-                              </span>
+                              <span>Daten bearbeiten</span>
                             </button>
 
                             <button
                               type="button"
-                              onClick={() => handleOpenPrintPreview(ticket)}
-                              className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                              onClick={() => openCompletionModal(ticket, "sold")}
+                              data-testid={`confirm-sold-btn-${ticket.id}`}
+                              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/12 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-ink inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                             >
-                              <FileText className="w-3.5 h-3.5" />
+                              <ShoppingBag className="w-3.5 h-3.5 text-accent" />
                               <span>
-                                {comp?.outcome === "sold"
-                                  ? "Kauf- & Garantiebeleg exportieren"
-                                  : "Service-Beleg exportieren"}
+                                {isCompleted ? "Abschluss bearbeiten" : "Als verkauft bestätigen"}
                               </span>
                             </button>
+
+                            <div className="sm:ml-auto">
+                              {confirmDeleteId === ticket.id ? (
+                                <div className="min-h-[38px] inline-flex items-center gap-1.5 bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 rounded-lg px-2.5 py-1">
+                                  <span className="text-xs font-semibold text-red-700 dark:text-red-300">
+                                    Wirklich löschen?
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => void handleDeleteTicket(ticket.id)}
+                                    className="min-h-[30px] px-2.5 py-1 rounded bg-red-600 text-white text-xs font-semibold hover:bg-red-700 cursor-pointer"
+                                  >
+                                    Ja
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteId(null)}
+                                    className="min-h-[30px] px-2 py-1 rounded text-xs font-medium text-ink-muted hover:text-ink cursor-pointer"
+                                  >
+                                    Nein
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteId(ticket.id)}
+                                  className="min-h-[38px] px-3 py-1.5 rounded-lg text-ink-muted hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <span>Auftrag löschen</span>
+                                </button>
+                              )}
+                            </div>
                           </div>
                         </div>
                       )}
@@ -3065,7 +2931,10 @@ export default function AdminPage() {
                 <span className="inline-flex items-center justify-center min-w-[26px] h-6 sm:min-w-[28px] sm:h-7 px-2 rounded-md bg-accent text-white font-mono font-bold text-xs tabular-nums">
                   {selectedTicketIds.length}
                 </span>
-                <span className="text-xs sm:text-sm font-semibold whitespace-nowrap">
+                <span
+                  key={selectedTicketIds.length === 1 ? "sel-1" : "sel-n"}
+                  className="text-xs sm:text-sm font-semibold whitespace-nowrap"
+                >
                   {selectedTicketIds.length === 1
                     ? "Auftrag ausgewählt"
                     : "Aufträge ausgewählt"}
@@ -3106,7 +2975,7 @@ export default function AdminPage() {
                 <button
                   type="button"
                   onClick={() => void handleBulkStatusUpdate("completed")}
-                  className="min-h-[34px] px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[34px] px-2.5 py-1 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Erledigt
                 </button>
@@ -3118,9 +2987,11 @@ export default function AdminPage() {
                 className="min-h-[38px] px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-bold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <FileText className="w-3.5 h-3.5" />
-                <span className="sm:hidden">PDF ({selectedTicketIds.length})</span>
+                <span className="sm:hidden">
+                  <span translate="no" className="notranslate">PDF</span> ({selectedTicketIds.length})
+                </span>
                 <span className="hidden sm:inline">
-                  Sammel-PDF / Drucken ({selectedTicketIds.length})
+                  Sammel-<span translate="no" className="notranslate">PDF</span> / Drucken ({selectedTicketIds.length})
                 </span>
               </button>
 
@@ -3130,7 +3001,7 @@ export default function AdminPage() {
                 className="min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg border border-white/20 hover:bg-white/10 text-white text-xs font-semibold transition-colors inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>CSV</span>
+                <span translate="no" className="notranslate">CSV</span>
               </button>
 
               {confirmBulkDelete ? (
@@ -3170,18 +3041,26 @@ export default function AdminPage() {
 
         {/* Modal: "+ Neuer Auftrag" / "Auftrag bearbeiten" (Mobile-Safe Sticky Footer Sheet) */}
         {isOrderModalOpen && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <div className="bg-surface dark:bg-slate-900 border border-primary/15 dark:border-white/15 rounded-t-2xl sm:rounded-xl max-w-lg w-full max-h-[92dvh] flex flex-col shadow-xl overflow-hidden">
-              <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 sm:py-4 border-b border-primary/10 dark:border-white/10 shrink-0 bg-surface dark:bg-slate-900">
+          <div className="fixed inset-0 z-50 bg-slate-900/45 flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/12 rounded-t-2xl sm:rounded-2xl max-w-lg w-full max-h-[92dvh] flex flex-col shadow-xl overflow-hidden">
+              <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-100 dark:border-white/10 shrink-0 bg-white dark:bg-slate-900">
                 <div className="min-w-0">
-                  <h2 className="font-serif text-lg sm:text-xl font-bold text-ink truncate">
-                    {orderForm.editingTicketId
-                      ? `Auftrag ${orderForm.editingTicketId} bearbeiten`
-                      : "Neuen Auftrag eintragen"}
+                  <h2
+                    key={orderForm.editingTicketId ? "edit" : "new"}
+                    className="text-lg font-bold text-ink tracking-tight truncate"
+                  >
+                    {orderForm.editingTicketId ? (
+                      <>
+                        Auftrag{" "}
+                        <span dir="ltr" translate="no" className="notranslate">
+                          {orderForm.editingTicketId}
+                        </span>{" "}
+                        bearbeiten
+                      </>
+                    ) : (
+                      "Neuer Auftrag"
+                    )}
                   </h2>
-                  <p className="text-xs text-ink-muted mt-0.5 truncate">
-                    Telefonanfrage, Übergabetermin oder Geräte-/Teilebestellung
-                  </p>
                 </div>
                 <button
                   type="button"
@@ -3195,73 +3074,19 @@ export default function AdminPage() {
 
               <form onSubmit={(e) => void handleSaveOrderModal(e)} className="flex flex-col flex-1 min-h-0">
                 <div className="overflow-y-auto p-4 sm:p-5 space-y-4 flex-1">
-                {/* Service Type & Urgency Row */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-ink mb-1">
-                      Übergabe-Art
-                    </label>
-                    <div className="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setOrderForm({ ...orderForm, visitType: "home_visit" })
-                        }
-                        className={`min-h-[42px] py-1.5 px-2 rounded text-xs font-bold transition-colors cursor-pointer ${
-                          orderForm.visitType === "home_visit"
-                            ? "bg-primary text-white dark:bg-white dark:text-slate-900"
-                            : "text-ink-muted hover:text-ink"
-                        }`}
-                      >
-                        Lieferung vor Ort
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setOrderForm({ ...orderForm, visitType: "workshop" })
-                        }
-                        className={`min-h-[42px] py-1.5 px-2 rounded text-xs font-bold transition-colors cursor-pointer ${
-                          orderForm.visitType === "workshop"
-                            ? "bg-primary text-white dark:bg-white dark:text-slate-900"
-                            : "text-ink-muted hover:text-ink"
-                        }`}
-                      >
-                        Lieferung / Übergabe
-                      </button>
+                  {orderFormError && (
+                    <div
+                      role="alert"
+                      className="rounded-xl border border-red-500/35 bg-red-500/10 px-3.5 py-2.5 text-xs font-semibold text-red-700 dark:text-red-300"
+                    >
+                      {orderFormError}
                     </div>
-                  </div>
+                  )}
 
+                  {/* Core Fields Matching RepairForm.tsx 1-to-1 */}
                   <div>
                     <label className="block text-xs font-semibold text-ink mb-1">
-                      Dringlichkeit
-                    </label>
-                    <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15">
-                      {(["normal", "express", "notfall"] as const).map((urg) => (
-                        <button
-                          key={urg}
-                          type="button"
-                          onClick={() => setOrderForm({ ...orderForm, urgency: urg })}
-                          className={`min-h-[42px] py-1.5 px-2 rounded text-xs font-bold transition-colors cursor-pointer ${
-                            orderForm.urgency === urg
-                              ? urg === "notfall"
-                                ? "bg-red-600 text-white"
-                                : urg === "express"
-                                ? "bg-amber-600 text-white"
-                                : "bg-primary text-white dark:bg-white dark:text-slate-900"
-                              : "text-ink-muted hover:text-ink"
-                          }`}
-                        >
-                          {ADMIN_URGENCY_META[urg].label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-ink mb-1">
-                      Kundenname *
+                      Vor- &amp; Nachname *
                     </label>
                     <input
                       type="text"
@@ -3270,224 +3095,353 @@ export default function AdminPage() {
                       onChange={(e) =>
                         setOrderForm({ ...orderForm, name: e.target.value })
                       }
-                      placeholder="z. B. Frau Meyer"
-                      className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink"
+                      placeholder="z. B. Maria Meyer"
+                      className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink focus:outline-none focus:border-accent"
                     />
                   </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-ink mb-1">
-                      Telefonnummer *
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      value={orderForm.phone}
-                      onChange={(e) =>
-                        setOrderForm({ ...orderForm, phone: e.target.value })
-                      }
-                      placeholder="z. B. 0541 123456"
-                      className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm font-mono text-ink"
-                    />
-                  </div>
-                </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-ink mb-1">
+                        E-Mail
+                      </label>
+                      <input
+                        type="email"
+                        value={orderForm.email}
+                        onChange={(e) =>
+                          setOrderForm({ ...orderForm, email: e.target.value })
+                        }
+                        placeholder="z. B. kunde@beispiel.de"
+                        className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink focus:outline-none focus:border-accent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-ink mb-1">
+                        Telefon (optional)
+                      </label>
+                      <input
+                        type="tel"
+                        value={orderForm.phone}
+                        onChange={(e) =>
+                          setOrderForm({ ...orderForm, phone: e.target.value })
+                        }
+                        placeholder="z. B. 0541 123456"
+                        className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm font-mono text-ink focus:outline-none focus:border-accent"
+                      />
+                    </div>
+                  </div>
+
                   <div>
-                    <label className="block text-xs font-semibold text-ink mb-1">
-                      Gerät
+                    <label className="block text-xs font-semibold text-ink mb-1.5">
+                      Gerät *
                     </label>
-                    <select
+                    <div className="flex flex-wrap gap-1.5 mb-2">
+                      {ADMIN_QUICK_DEVICE_CHIPS.map((chip) => {
+                        const selected =
+                          orderForm.device.trim().toLowerCase() === chip.value.toLowerCase();
+                        return (
+                          <button
+                            key={chip.value}
+                            type="button"
+                            onClick={() =>
+                              setOrderForm({ ...orderForm, device: chip.value })
+                            }
+                            className={`min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                              selected
+                                ? "border-accent bg-accent/15 text-ink"
+                                : "border-primary/12 dark:border-white/12 bg-background dark:bg-slate-950 text-ink-muted hover:text-ink hover:border-accent/50"
+                            }`}
+                          >
+                            {chip.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <input
+                      type="text"
+                      required
+                      list="admin-device-suggestions"
                       value={orderForm.device}
                       onChange={(e) =>
                         setOrderForm({ ...orderForm, device: e.target.value })
                       }
-                      className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink"
-                    >
+                      placeholder="z. B. Bosch Waschmaschine oder Ersatzteil"
+                      className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink focus:outline-none focus:border-accent"
+                    />
+                    <datalist id="admin-device-suggestions">
                       {deviceTypes.map((d) => (
-                        <option key={d} value={d}>
-                          {d}
-                        </option>
+                        <option key={d} value={d} />
                       ))}
-                    </select>
+                    </datalist>
                   </div>
+
                   <div>
                     <label className="block text-xs font-semibold text-ink mb-1">
-                      Marke
+                      Problem / Anliegen
                     </label>
-                    <select
-                      value={orderForm.brand}
+                    <textarea
+                      rows={3}
+                      value={orderForm.problem}
                       onChange={(e) =>
-                        setOrderForm({ ...orderForm, brand: e.target.value })
+                        setOrderForm({ ...orderForm, problem: e.target.value })
                       }
-                      className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink"
-                    >
-                      {popularBrands.map((b) => (
-                        <option key={b} value={b}>
-                          {b}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-ink mb-1">
-                      Modell / E-Nr. (optional)
-                    </label>
-                    <input
-                      type="text"
-                      value={orderForm.model}
-                      onChange={(e) =>
-                        setOrderForm({ ...orderForm, model: e.target.value })
-                      }
-                      placeholder="z. B. W1 / Serie 6"
-                      className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink"
+                      placeholder="z. B. Laugenpumpe, Türdichtung, E-Nr. oder gesuchtes Gerät"
+                      className="w-full px-3 py-2.5 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink focus:outline-none focus:border-accent"
                     />
                   </div>
-                </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-ink mb-1">
-                    Was ist defekt? (Fehlerbeschreibung)
-                  </label>
-                  <input
-                    type="text"
-                    value={orderForm.problem}
-                    onChange={(e) =>
-                      setOrderForm({ ...orderForm, problem: e.target.value })
-                    }
-                    placeholder="z. B. Pumpt nicht ab, Fehler F11"
-                    className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink"
-                  />
-                </div>
+                  {/* Clean Toggle for Optional Details (Marke, Modell, Termin, Preis, Adresse) */}
+                  <button
+                    type="button"
+                    onClick={() => setShowOrderExtraFields((prev) => !prev)}
+                    aria-expanded={showOrderExtraFields}
+                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-primary/15 dark:border-white/15 bg-background dark:bg-slate-950 hover:border-accent text-xs font-bold text-ink flex items-center justify-between cursor-pointer transition-colors"
+                  >
+                    <span>Weitere Angaben (Marke, Modell, Termin, Preis, Adresse)</span>
+                    {showOrderExtraFields ? (
+                      <ChevronUp className="w-4 h-4 text-ink-muted" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4 text-ink-muted" />
+                    )}
+                  </button>
 
-                {orderForm.visitType === "home_visit" && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-semibold text-ink mb-1">
-                        PLZ / Einsatzort
-                      </label>
-                      <select
-                        value={orderForm.zip}
-                        onChange={(e) =>
-                          setOrderForm({ ...orderForm, zip: e.target.value })
-                        }
-                        className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink"
-                      >
-                        {osnabrueckServiceAreas.map((area) => (
-                          <option key={area.value} value={area.value}>
-                            {area.label}
-                          </option>
-                        ))}
-                      </select>
+                  {showOrderExtraFields && (
+                    <div className="space-y-4 pt-2 border-t border-primary/10 dark:border-white/10">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-semibold text-ink mb-1">
+                            Marke (optional)
+                          </label>
+                          <input
+                            type="text"
+                            list="admin-brand-suggestions"
+                            value={orderForm.brand}
+                            onChange={(e) =>
+                              setOrderForm({ ...orderForm, brand: e.target.value })
+                            }
+                            placeholder="z. B. Miele, Bosch, Siemens"
+                            className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink"
+                          />
+                          <datalist id="admin-brand-suggestions">
+                            {popularBrands.map((b) => (
+                              <option key={b} value={b} />
+                            ))}
+                          </datalist>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-ink mb-1">
+                            Modell / E-Nr. (optional)
+                          </label>
+                          <input
+                            type="text"
+                            value={orderForm.model}
+                            onChange={(e) =>
+                              setOrderForm({ ...orderForm, model: e.target.value })
+                            }
+                            placeholder="z. B. W1 / Serie 6"
+                            className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-semibold text-ink mb-1">
+                            Übergabe-Art
+                          </label>
+                          <div className="grid grid-cols-2 items-stretch gap-1 p-1 rounded-xl bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15">
+                            <button
+                              type="button"
+                              data-compact-label="true"
+                              onClick={() =>
+                                setOrderForm({ ...orderForm, visitType: "workshop" })
+                              }
+                              className={`min-h-[40px] px-2.5 py-1.5 rounded-lg text-xs font-bold leading-tight text-center inline-flex items-center justify-center transition-colors cursor-pointer ${
+                                orderForm.visitType === "workshop"
+                                  ? "bg-primary text-white dark:bg-white dark:text-slate-900 shadow-xs"
+                                  : "text-ink-muted hover:text-ink"
+                              }`}
+                            >
+                              Übergabe
+                            </button>
+                            <button
+                              type="button"
+                              data-compact-label="true"
+                              onClick={() =>
+                                setOrderForm({ ...orderForm, visitType: "home_visit" })
+                              }
+                              className={`min-h-[40px] px-2.5 py-1.5 rounded-lg text-xs font-bold leading-tight text-center inline-flex items-center justify-center transition-colors cursor-pointer ${
+                                orderForm.visitType === "home_visit"
+                                  ? "bg-primary text-white dark:bg-white dark:text-slate-900 shadow-xs"
+                                  : "text-ink-muted hover:text-ink"
+                              }`}
+                            >
+                              Lieferung vor Ort
+                            </button>
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold text-ink mb-1">
+                            Dringlichkeit
+                          </label>
+                          <div className="grid grid-cols-3 items-stretch gap-1 p-1 rounded-xl bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15">
+                            {(["normal", "express", "notfall"] as const).map((urg) => (
+                              <button
+                                key={urg}
+                                type="button"
+                                data-compact-label="true"
+                                onClick={() => setOrderForm({ ...orderForm, urgency: urg })}
+                                className={`min-h-[40px] px-2 py-1.5 rounded-lg text-xs font-bold leading-tight text-center inline-flex items-center justify-center transition-colors cursor-pointer ${
+                                  orderForm.urgency === urg
+                                    ? urg === "notfall"
+                                      ? "bg-red-600 text-white shadow-xs"
+                                      : urg === "express"
+                                      ? "bg-amber-600 text-white shadow-xs"
+                                      : "bg-primary text-white dark:bg-white dark:text-slate-900 shadow-xs"
+                                    : "text-ink-muted hover:text-ink"
+                                }`}
+                              >
+                                {ADMIN_URGENCY_META[urg].label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      {orderForm.visitType === "home_visit" && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-xs font-semibold text-ink mb-1">
+                              PLZ / Ort
+                            </label>
+                            <select
+                              value={orderForm.zip}
+                              onChange={(e) =>
+                                setOrderForm({ ...orderForm, zip: e.target.value })
+                              }
+                              className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink"
+                            >
+                              {osnabrueckServiceAreas.map((area) => (
+                                <option key={area.value} value={area.value}>
+                                  {area.label}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <div>
+                            <label className="block text-xs font-semibold text-ink mb-1">
+                              Straße &amp; Hausnummer
+                            </label>
+                            <input
+                              type="text"
+                              value={orderForm.streetAddress}
+                              onChange={(e) =>
+                                setOrderForm({
+                                  ...orderForm,
+                                  streetAddress: e.target.value,
+                                })
+                              }
+                              placeholder="z. B. Iburger Straße 5"
+                              className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink"
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                          <label className="block text-xs font-semibold text-ink mb-1">
+                            Termin-Datum
+                          </label>
+                          <input
+                            type="date"
+                            value={orderForm.scheduledDate}
+                            onChange={(e) =>
+                              setOrderForm({
+                                ...orderForm,
+                                scheduledDate: e.target.value,
+                              })
+                            }
+                            className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm font-mono text-ink"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-ink mb-1">
+                            Uhrzeit
+                          </label>
+                          <select
+                            value={orderForm.scheduledSlot}
+                            onChange={(e) =>
+                              setOrderForm({
+                                ...orderForm,
+                                scheduledSlot: e.target.value as AdminTimeSlot,
+                              })
+                            }
+                            className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink"
+                          >
+                            {ADMIN_TIME_SLOTS.map((s) => (
+                              <option key={s} value={s}>
+                                {s}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-ink mb-1">
+                            Preis (€ optional)
+                          </label>
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            value={orderForm.totalGross}
+                            onChange={(e) =>
+                              setOrderForm({ ...orderForm, totalGross: e.target.value })
+                            }
+                            placeholder="z. B. 89"
+                            className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm font-mono text-ink"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-ink mb-1">
+                          Notiz (optional)
+                        </label>
+                        <input
+                          type="text"
+                          value={orderForm.technicianNotes}
+                          onChange={(e) =>
+                            setOrderForm({
+                              ...orderForm,
+                              technicianNotes: e.target.value,
+                            })
+                          }
+                          placeholder="z. B. E-Nr. abgeglichen, Übergabetermin vereinbart…"
+                          className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink"
+                        />
+                      </div>
                     </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-ink mb-1">
-                        Straße &amp; Hausnummer
-                      </label>
-                      <input
-                        type="text"
-                        value={orderForm.streetAddress}
-                        onChange={(e) =>
-                          setOrderForm({
-                            ...orderForm,
-                            streetAddress: e.target.value,
-                          })
-                        }
-                        placeholder="z. B. Iburger Str. 20"
-                        className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-ink mb-1">
-                      Termin-Datum
-                    </label>
-                    <input
-                      type="date"
-                      value={orderForm.scheduledDate}
-                      onChange={(e) =>
-                        setOrderForm({
-                          ...orderForm,
-                          scheduledDate: e.target.value,
-                        })
-                      }
-                      className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm font-mono text-ink"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-ink mb-1">
-                      Uhrzeit
-                    </label>
-                    <select
-                      value={orderForm.scheduledSlot}
-                      onChange={(e) =>
-                        setOrderForm({
-                          ...orderForm,
-                          scheduledSlot: e.target.value as AdminTimeSlot,
-                        })
-                      }
-                      className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink"
-                    >
-                      {ADMIN_TIME_SLOTS.map((s) => (
-                        <option key={s} value={s}>
-                          {s}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-ink mb-1">
-                      Preis (€ optional)
-                    </label>
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      value={orderForm.totalGross}
-                      onChange={(e) =>
-                        setOrderForm({ ...orderForm, totalGross: e.target.value })
-                      }
-                      placeholder="z. B. 89"
-                      className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm font-mono text-ink"
-                    />
-                  </div>
+                  )}
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-ink mb-1">
-                    Notiz / Durchgeführte Arbeit (optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={orderForm.technicianNotes}
-                    onChange={(e) =>
-                      setOrderForm({
-                        ...orderForm,
-                        technicianNotes: e.target.value,
-                      })
-                    }
-                    placeholder="z. B. Laugenpumpe gereinigt, Ersatzteil eingebaut…"
-                    className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink"
-                  />
-                </div>
-                </div>
-
-                <div className="shrink-0 px-4 sm:px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-primary/10 dark:border-white/10 bg-surface dark:bg-slate-900 flex items-center justify-end gap-2.5">
+                <div className="shrink-0 px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-slate-100 dark:border-white/10 bg-white dark:bg-slate-900 flex items-center justify-end gap-2.5">
                   <button
                     type="button"
                     onClick={() => setIsOrderModalOpen(false)}
-                    className="min-h-[44px] px-4 py-2.5 rounded-lg border border-primary/15 dark:border-white/15 text-xs font-semibold text-ink-muted hover:text-ink cursor-pointer"
+                    className="min-h-[42px] px-4 py-2 rounded-xl border border-slate-200 dark:border-white/12 text-xs font-semibold text-ink-muted hover:text-ink hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors"
                   >
                     Abbrechen
                   </button>
                   <button
                     type="submit"
-                    className="min-h-[44px] flex-1 sm:flex-none px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-white font-bold text-sm cursor-pointer"
+                    className="min-h-[42px] flex-1 sm:flex-none px-5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white font-semibold text-sm cursor-pointer transition-colors"
                   >
-                    {orderForm.editingTicketId
-                      ? "Änderungen speichern"
-                      : "Auftrag speichern"}
+                    <span key={orderForm.editingTicketId ? "save-edit" : "save-new"}>
+                      {orderForm.editingTicketId
+                        ? "Änderungen speichern"
+                        : "Auftrag speichern"}
+                    </span>
                   </button>
                 </div>
               </form>
@@ -3501,17 +3455,14 @@ export default function AdminPage() {
             role="dialog"
             aria-modal="true"
             aria-label="Auftrag als verkauft oder Service bestätigen"
-            className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+            className="fixed inset-0 z-50 bg-slate-900/45 flex items-end sm:items-center justify-center p-0 sm:p-4"
           >
-            <div className="bg-surface dark:bg-slate-900 border border-primary/15 dark:border-white/15 rounded-t-2xl sm:rounded-xl max-w-lg w-full max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
-              <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 sm:py-4 border-b border-primary/10 dark:border-white/10 shrink-0 bg-surface dark:bg-slate-900">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/12 rounded-t-2xl sm:rounded-2xl max-w-lg w-full max-h-[92dvh] flex flex-col shadow-xl overflow-hidden">
+              <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-100 dark:border-white/10 shrink-0 bg-white dark:bg-slate-900">
                 <div className="min-w-0">
-                  <h2 className="font-serif text-lg sm:text-xl font-bold text-ink truncate">
-                    Abschluss bestätigen ({completionModal.ticket.id})
+                  <h2 className="text-lg font-bold text-ink tracking-tight truncate">
+                    Abschluss ({completionModal.ticket.id})
                   </h2>
-                  <p className="text-xs text-ink-muted mt-0.5 truncate">
-                    Dauerhaft gespeichert &amp; schließt den Auftrag ab.
-                  </p>
                 </div>
                 <button
                   type="button"
@@ -3533,7 +3484,7 @@ export default function AdminPage() {
                   <label className="block text-xs font-bold text-ink mb-2">
                     Was möchten Sie bestätigen?
                   </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 items-stretch gap-2.5">
                     <button
                       type="button"
                       onClick={() =>
@@ -3555,7 +3506,7 @@ export default function AdminPage() {
                           };
                         })
                       }
-                      className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                      className={`min-h-[54px] flex items-center px-3.5 py-3 rounded-xl border text-left transition-all cursor-pointer ${
                         completionModal.outcome === "sold"
                           ? "border-primary bg-primary text-white shadow-sm dark:border-accent"
                           : "border-primary/15 dark:border-white/15 bg-background dark:bg-slate-950 text-ink hover:border-accent"
@@ -3569,17 +3520,8 @@ export default function AdminPage() {
                               : "text-primary dark:text-accent"
                           }`}
                         />
-                        <span>Gerät / Teil verkauft</span>
+                        <span>Verkauft</span>
                       </div>
-                      <p
-                        className={`mt-1 text-xs ${
-                          completionModal.outcome === "sold"
-                            ? "text-white/80"
-                            : "text-ink-muted"
-                        }`}
-                      >
-                        Verkauf inkl. Übergabe &amp; schriftlicher Garantie bestätigen
-                      </p>
                     </button>
 
                     <button
@@ -3603,7 +3545,7 @@ export default function AdminPage() {
                           };
                         })
                       }
-                      className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                      className={`min-h-[54px] flex items-center px-3.5 py-3 rounded-xl border text-left transition-all cursor-pointer ${
                         completionModal.outcome === "repaired"
                           ? "border-emerald-600 bg-emerald-700 text-white shadow-sm"
                           : "border-primary/15 dark:border-white/15 bg-background dark:bg-slate-950 text-ink hover:border-emerald-500"
@@ -3611,17 +3553,8 @@ export default function AdminPage() {
                     >
                       <div className="flex items-center gap-2 font-extrabold text-sm">
                         <Wrench className="w-4 h-4 shrink-0" />
-                        <span>Vor-Ort- / Garantieservice</span>
+                        <span>Übergabe / Garantie</span>
                       </div>
-                      <p
-                        className={`mt-1 text-xs ${
-                          completionModal.outcome === "repaired"
-                            ? "text-white/85"
-                            : "text-ink-muted"
-                        }`}
-                      >
-                        Original-Ersatzteil übergeben oder Hannachi-Garantiefall abgeschlossen
-                      </p>
                     </button>
                   </div>
                 </div>
@@ -3633,7 +3566,7 @@ export default function AdminPage() {
                       htmlFor="completion-marketplace-link"
                       className="block text-xs font-bold text-ink"
                     >
-                      Marktplatz-Artikel verknüpfen (optional – wird auf „Verkauft“ gesetzt):
+                      Marktplatz-Artikel verknüpfen (optional, wird auf „Verkauft“ gesetzt):
                     </label>
                     <select
                       id="completion-marketplace-link"
@@ -3657,7 +3590,7 @@ export default function AdminPage() {
                       className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-surface dark:bg-slate-900 border border-primary/15 dark:border-white/15 text-base sm:text-xs font-semibold text-ink focus:outline-none focus:border-accent"
                     >
                       <option value="">
-                        — Kein Marktplatz-Artikel (nur Handelsbeleg) —
+                        Kein Marktplatz-Artikel (nur Handelsbeleg)
                       </option>
                       {marketplaceItems
                         .filter(
@@ -3676,7 +3609,10 @@ export default function AdminPage() {
 
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <label className="block text-xs font-semibold text-ink">
+                    <label
+                      key={completionModal.outcome}
+                      className="block text-xs font-semibold text-ink"
+                    >
                       {completionModal.outcome === "sold"
                         ? "Verkaufter Artikel & Übergabe-Details *"
                         : "Teileübergabe / Hannachi-Garantie-Details *"}
@@ -3854,11 +3790,11 @@ export default function AdminPage() {
                 </div>
                 </div>
 
-                <div className="shrink-0 px-4 sm:px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-primary/10 dark:border-white/10 bg-surface dark:bg-slate-900 flex items-center justify-end gap-2.5">
+                <div className="shrink-0 px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-slate-100 dark:border-white/10 bg-white dark:bg-slate-900 flex items-center justify-end gap-2.5">
                   <button
                     type="button"
                     onClick={() => setCompletionModal(null)}
-                    className="min-h-[44px] px-4 py-2.5 rounded-lg border border-primary/15 dark:border-white/15 text-xs font-semibold text-ink-muted hover:text-ink cursor-pointer"
+                    className="min-h-[42px] px-4 py-2 rounded-xl border border-slate-200 dark:border-white/12 text-xs font-semibold text-ink-muted hover:text-ink hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors"
                   >
                     Abbrechen
                   </button>
@@ -3866,10 +3802,10 @@ export default function AdminPage() {
                     type="submit"
                     disabled={savingCompletion}
                     data-testid="confirm-completion-save-btn"
-                    className="min-h-[44px] flex-1 sm:flex-none px-4 sm:px-5 py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                    className="min-h-[42px] flex-1 sm:flex-none px-4 sm:px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 transition-colors"
                   >
                     <BadgeCheck className="w-4 h-4 shrink-0" />
-                    <span>
+                    <span key={savingCompletion ? "c-busy" : "c-idle"}>
                       {savingCompletion
                         ? "Wird gespeichert…"
                         : "Speichern & Abschließen"}
@@ -3881,10 +3817,16 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* Modal: Customer History Drawer (All orders & total turnover for a phone number) */}
-        {customerHistoryPhone && (() => {
-          const histTickets = ticketsByPhone.get(customerHistoryPhone) || [];
+        {/* Modal: Customer History Drawer (All orders & total turnover for phone or email) */}
+        {customerHistoryKey && (() => {
+          const histTickets = ticketsByCustomer.get(customerHistoryKey) || [];
           const primaryTicket = histTickets[0];
+          const primaryContactLabel = [
+            hasCallablePhone(primaryTicket?.phone) ? primaryTicket?.phone : "",
+            primaryTicket?.email?.trim() || "",
+          ]
+            .filter(Boolean)
+            .join(" · ");
           const totalRevenue = histTickets.reduce((sum, item) => {
             const totals = calculateTicketTotals(
               resolveTicketWithDraft(item).invoiceItems || []
@@ -3897,24 +3839,33 @@ export default function AdminPage() {
               role="dialog"
               aria-modal="true"
               aria-label="Kundenhistorie und bisherige Aufträge"
-              className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+              className="fixed inset-0 z-50 bg-slate-900/45 flex items-end sm:items-center justify-center p-0 sm:p-4"
             >
-              <div className="bg-surface dark:bg-slate-900 border border-primary/15 dark:border-white/15 rounded-t-2xl sm:rounded-xl max-w-2xl w-full max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden">
-                <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 sm:py-4 border-b border-primary/10 dark:border-white/10 shrink-0">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/12 rounded-t-2xl sm:rounded-2xl max-w-2xl w-full max-h-[90dvh] flex flex-col shadow-xl overflow-hidden">
+                <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-100 dark:border-white/10 shrink-0">
                   <div className="min-w-0">
-                    <div className="text-[11px] font-bold text-accent uppercase tracking-wide">
-                      Kundenakte &amp; Auftragsverlauf
+                    <div className="text-xs font-medium text-ink-muted">
+                      Kundenakte
                     </div>
-                    <h2 className="font-serif text-lg sm:text-xl font-bold text-ink mt-0.5 truncate">
-                      {primaryTicket?.name || "Kunde"} ·{" "}
-                      <span className="font-mono text-sm text-ink-muted">
-                        {primaryTicket?.phone || customerHistoryPhone}
-                      </span>
+                    <h2 className="text-lg font-bold text-ink tracking-tight mt-0.5 truncate">
+                      <span dir="auto">{primaryTicket?.name || "Kunde"}</span>
+                      {primaryContactLabel && (
+                        <>
+                          {" "}·{" "}
+                          <span
+                            dir="ltr"
+                            translate="no"
+                            className="notranslate font-mono text-sm font-normal text-ink-muted"
+                          >
+                            {primaryContactLabel}
+                          </span>
+                        </>
+                      )}
                     </h2>
                   </div>
                   <button
                     type="button"
-                    onClick={() => setCustomerHistoryPhone(null)}
+                    onClick={() => setCustomerHistoryKey(null)}
                     className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-ink-muted hover:text-ink cursor-pointer shrink-0"
                     aria-label="Schließen"
                   >
@@ -3949,7 +3900,11 @@ export default function AdminPage() {
                       <div className="text-[11px] font-semibold text-ink-muted">
                         Gesamtumsatz
                       </div>
-                      <div className="text-lg font-mono font-extrabold text-ink tabular-nums">
+                      <div
+                        dir="ltr"
+                        translate="no"
+                        className="notranslate text-lg font-mono font-extrabold text-ink tabular-nums"
+                      >
                         {totalRevenue > 0 ? formatEuro(totalRevenue) : "—"}
                       </div>
                     </div>
@@ -3962,9 +3917,7 @@ export default function AdminPage() {
                       const totals = calculateTicketTotals(
                         resolveTicketWithDraft(ht).invoiceItems || []
                       );
-                      const dev = ht.device.includes("Anderes")
-                        ? ht.customDevice || "Hausgerät"
-                        : ht.device;
+                      const devHeading = formatTicketDeviceLabel(ht);
 
                       return (
                         <div
@@ -3973,11 +3926,14 @@ export default function AdminPage() {
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                             <div className="flex flex-wrap items-center gap-2 font-mono">
-                              <span className="font-bold text-ink">{ht.id}</span>
-                              <span className="text-ink-muted">
+                              <span dir="ltr" translate="no" className="notranslate font-bold text-ink">
+                                {ht.id}
+                              </span>
+                              <span dir="ltr" translate="no" className="notranslate text-ink-muted">
                                 {new Date(ht.createdAt).toLocaleDateString("de-DE")}
                               </span>
                               <span
+                                key={`${st}-${ht.completionDetails?.outcome}`}
                                 className={`px-2 py-0.5 rounded font-sans font-bold text-[11px] ${
                                   st === "completed"
                                     ? "bg-emerald-700 text-white"
@@ -3995,16 +3951,36 @@ export default function AdminPage() {
                                   : "Neu"}
                               </span>
                             </div>
-                            <span className="font-mono font-extrabold text-ink tabular-nums">
-                              {totals.grossTotal > 0 ? formatEuro(totals.grossTotal) : "Ohne Betrag"}
+                            <span
+                              key={totals.grossTotal > 0 ? "ht-g" : "ht-o"}
+                              className="font-mono font-extrabold text-ink tabular-nums"
+                            >
+                              {totals.grossTotal > 0 ? (
+                                <span dir="ltr" translate="no" className="notranslate">
+                                  {formatEuro(totals.grossTotal)}
+                                </span>
+                              ) : (
+                                "Ohne Betrag"
+                              )}
                             </span>
                           </div>
 
                           <div className="text-xs sm:text-sm font-bold text-ink">
-                            {ht.brand} · {dev}
-                            {ht.model ? ` (${ht.model})` : ""}
+                            <span dir="auto">{devHeading}</span>
+                            {ht.model ? (
+                              <>
+                                {" "}
+                                (
+                                <span dir="ltr" translate="no" className="notranslate">
+                                  {ht.model}
+                                </span>
+                                )
+                              </>
+                            ) : (
+                              ""
+                            )}
                           </div>
-                          <p className="text-xs text-ink-muted">
+                          <p dir="auto" className="text-xs text-ink-muted">
                             {ht.completionDetails?.workOrSaleSummary || ht.problem}
                           </p>
 
@@ -4012,7 +3988,7 @@ export default function AdminPage() {
                             <button
                               type="button"
                               onClick={() => {
-                                setCustomerHistoryPhone(null);
+                                setCustomerHistoryKey(null);
                                 handleOpenPrintPreview(ht);
                               }}
                               className="min-h-[34px] px-3 py-1 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
@@ -4023,7 +3999,7 @@ export default function AdminPage() {
                             <button
                               type="button"
                               onClick={() => {
-                                setCustomerHistoryPhone(null);
+                                setCustomerHistoryKey(null);
                                 setActiveTab("orders");
                                 setStatusFilter("all");
                                 setScopeFilter("all");
@@ -4055,7 +4031,7 @@ export default function AdminPage() {
         <div
           className={
             isPrintPreviewOpen
-              ? "fixed inset-0 z-50 bg-slate-900/85 backdrop-blur-xs overflow-y-auto p-3 sm:p-8 print:static print:bg-white print:p-0 print:overflow-visible"
+              ? "fixed inset-0 z-50 bg-slate-900/85 overflow-y-auto p-3 sm:p-8 print:static print:bg-white print:p-0 print:overflow-visible"
               : "hidden print:block bg-white text-slate-900"
           }
         >
@@ -4063,14 +4039,12 @@ export default function AdminPage() {
           {isPrintPreviewOpen && (
             <div className="print:hidden max-w-3xl mx-auto mb-4 bg-primary text-white rounded-xl p-4 shadow-xl border border-white/15 space-y-3 sticky top-2 z-10">
               <div className="flex items-start justify-between gap-3">
-                <div>
-                  <div className="text-sm sm:text-base font-extrabold">
-                    Ticket Export &amp; Beleg-Vorschau ({printTickets.length}{" "}
-                    {printTickets.length === 1 ? "Auftrag" : "Aufträge"})
-                  </div>
-                  <div className="text-xs text-white/75 mt-0.5">
-                    Als Bild (PNG), PDF/Druck, HTML-Beleg, Excel-CSV oder direkt per Handy-Teilen exportieren.
-                  </div>
+                <div className="text-sm sm:text-base font-extrabold">
+                  Beleg (
+                  <span key={printTickets.length === 1 ? "pt-1" : "pt-n"}>
+                    {printTickets.length}
+                  </span>
+                  )
                 </div>
                 <button
                   type="button"
@@ -4083,11 +4057,12 @@ export default function AdminPage() {
               </div>
 
               {/* Document Type Selector (Auftragsbeleg vs Kauf- & Garantiebeleg) */}
-              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-white/10">
+              <div className="grid grid-cols-2 items-stretch gap-1 p-1 rounded-xl bg-white/10">
                 <button
                   type="button"
+                  data-compact-label="true"
                   onClick={() => setTicketDocType("service")}
-                  className={`min-h-[36px] px-2.5 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                  className={`min-h-[44px] px-2.5 sm:px-3 py-2 rounded-lg text-xs font-bold leading-tight text-center inline-flex items-center justify-center transition-colors cursor-pointer ${
                     ticketDocType === "service"
                       ? "bg-white text-primary shadow-xs"
                       : "text-white/80 hover:text-white"
@@ -4097,8 +4072,9 @@ export default function AdminPage() {
                 </button>
                 <button
                   type="button"
+                  data-compact-label="true"
                   onClick={() => setTicketDocType("warranty_sale")}
-                  className={`min-h-[36px] px-2.5 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                  className={`min-h-[42px] px-2.5 sm:px-3 py-2 rounded-lg text-xs font-semibold leading-tight text-center inline-flex items-center justify-center transition-colors cursor-pointer ${
                     ticketDocType === "warranty_sale"
                       ? "bg-accent text-white shadow-xs"
                       : "text-white/80 hover:text-white"
@@ -4109,11 +4085,11 @@ export default function AdminPage() {
               </div>
 
               {/* Multi-Format Export Action Buttons */}
-              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch gap-2">
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="min-h-[40px] px-3.5 py-2 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="min-h-[44px] px-3 sm:px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Printer className="w-4 h-4 shrink-0" />
                   <span>Drucken / PDF</span>
@@ -4138,7 +4114,7 @@ export default function AdminPage() {
                         );
                       }}
                       data-testid="export-ticket-png-btn"
-                      className="min-h-[44px] px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                      className="min-h-[44px] px-3 sm:px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
                     >
                       <ImageDown className="w-4 h-4 shrink-0" />
                       <span>Als Bild (PNG)</span>
@@ -4161,24 +4137,36 @@ export default function AdminPage() {
                         );
                       }}
                       data-testid="share-ticket-mobile-btn"
-                      className="min-h-[44px] px-3.5 py-2 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                      className="min-h-[44px] px-3 sm:px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
                     >
                       <Share2 className="w-4 h-4 shrink-0" />
                       <span>Teilen (Handy)</span>
                     </button>
 
-                    <a
-                      href={buildAdminWhatsAppReplyUrl(
-                        printTickets[0],
-                        ticketDocType === "warranty_sale" ? "sold_thanks" : "price_estimate"
-                      )}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="min-h-[44px] px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <MessageCircle className="w-4 h-4 shrink-0" />
-                      <span>Per WhatsApp senden</span>
-                    </a>
+                    {hasCallablePhone(printTickets[0].phone) && (
+                      <a
+                        href={buildAdminWhatsAppReplyUrl(
+                          printTickets[0],
+                          ticketDocType === "warranty_sale" ? "sold_thanks" : "price_estimate"
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="min-h-[44px] px-3 sm:px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <MessageCircle className="w-4 h-4 shrink-0" />
+                        <span>Per WhatsApp senden</span>
+                      </a>
+                    )}
+
+                    {buildAdminEmailReplyUrl(printTickets[0]) && (
+                      <a
+                        href={buildAdminEmailReplyUrl(printTickets[0])}
+                        className="min-h-[44px] px-3 sm:px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <Mail className="w-4 h-4 shrink-0" />
+                        <span>Per E-Mail senden</span>
+                      </a>
+                    )}
 
                     <button
                       type="button"
@@ -4189,7 +4177,7 @@ export default function AdminPage() {
                         );
                         void handleCopyText(txt, "Ticket-Text");
                       }}
-                      className="min-h-[44px] px-3.5 py-2 rounded-lg border border-white/25 hover:bg-white/10 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="min-h-[44px] px-3 sm:px-3.5 py-2 rounded-xl border border-white/25 hover:bg-white/10 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Copy className="w-3.5 h-3.5 shrink-0" />
                       <span>Text kopieren</span>
@@ -4203,7 +4191,7 @@ export default function AdminPage() {
                     downloadPrintableReceiptsHtml(printTickets, ticketDocType);
                     showToast("HTML-Druckbeleg heruntergeladen");
                   }}
-                  className="min-h-[44px] px-3.5 py-2 rounded-lg border border-white/25 hover:bg-white/10 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="min-h-[44px] px-3 sm:px-3.5 py-2 rounded-xl border border-white/25 hover:bg-white/10 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <FileText className="w-3.5 h-3.5 shrink-0" />
                   <span>HTML-Beleg</span>
@@ -4246,27 +4234,42 @@ export default function AdminPage() {
               >
                 <div className="flex flex-col sm:flex-row print:flex-row items-start justify-between gap-4 sm:gap-6 pb-5 sm:pb-6 border-b-2 border-slate-900">
                   <div>
-                    <h1 className="text-lg sm:text-xl font-bold tracking-tight">
+                    <h1 translate="no" className="notranslate text-lg sm:text-xl font-bold tracking-tight">
                       {business.name}
                     </h1>
-                    <p className="text-xs text-slate-600 mt-1">
+                    <p translate="no" className="notranslate text-xs text-slate-600 mt-1">
                       Inhaber: {business.owner} · {business.street},{" "}
                       {business.zip} {business.city}
                     </p>
-                    <p className="text-xs text-slate-600">
+                    <p dir="ltr" translate="no" className="notranslate text-xs text-slate-600">
                       Tel.: {business.phoneDisplay} · {business.email}
                     </p>
                   </div>
                   <div className="flex items-start justify-between sm:justify-end w-full sm:w-auto gap-4 shrink-0">
                     <div className="text-left sm:text-right print:text-right font-mono text-xs tabular-nums">
-                      <div className="font-bold text-sm">
+                      <div key={isWarrantyDoc ? "w" : "s"} className="font-bold text-sm">
                         {isWarrantyDoc
                           ? "KAUF- & GARANTIEBELEG"
                           : "HANDELS- & ÜBERGABEBELEG"}
                       </div>
-                      <div className="mt-1">Auftrags-Nr.: {printTicket.id}</div>
-                      <div>Beleg-Nr.: {printTicket.invoiceNumber}</div>
-                      <div>Datum: {new Date().toLocaleDateString("de-DE")}</div>
+                      <div className="mt-1">
+                        Auftrags-Nr.:{" "}
+                        <span dir="ltr" translate="no" className="notranslate">
+                          {printTicket.id}
+                        </span>
+                      </div>
+                      <div>
+                        Beleg-Nr.:{" "}
+                        <span dir="ltr" translate="no" className="notranslate">
+                          {printTicket.invoiceNumber}
+                        </span>
+                      </div>
+                      <div>
+                        Datum:{" "}
+                        <span dir="ltr" translate="no" className="notranslate">
+                          {new Date().toLocaleDateString("de-DE")}
+                        </span>
+                      </div>
                     </div>
                     <div className="flex flex-col items-center border border-slate-300 rounded p-1.5 bg-white shrink-0">
                       <QRCodeSVG
@@ -4276,7 +4279,11 @@ export default function AdminPage() {
                         bgColor="#FFFFFF"
                         fgColor="#0F172A"
                       />
-                      <span className="mt-1 font-mono text-[9px] text-slate-600 tabular-nums leading-none">
+                      <span
+                        dir="ltr"
+                        translate="no"
+                        className="notranslate mt-1 font-mono text-[9px] text-slate-600 tabular-nums leading-none"
+                      >
                         {printTicket.id}
                       </span>
                     </div>
@@ -4286,57 +4293,98 @@ export default function AdminPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-5 sm:gap-6 py-5 sm:py-6 border-b border-slate-300">
                   <div>
                     <div className="text-xs font-bold text-slate-500">KUNDENDATEN</div>
-                    <div className="mt-1 font-bold text-base">{printTicket.name}</div>
-                    {printTicket.streetAddress && <div>{printTicket.streetAddress}</div>}
-                    <div>{printTicket.zip.replace(" (Werkstatt)", "")}</div>
-                    <div className="mt-1 font-mono">Tel.: {printTicket.phone}</div>
+                    <div dir="auto" className="mt-1 font-bold text-base">
+                      {printTicket.name}
+                    </div>
+                    {printTicket.visitType === "home_visit" ? (
+                      <>
+                        {printTicket.streetAddress && (
+                          <div dir="auto">{printTicket.streetAddress}</div>
+                        )}
+                        <div dir="auto">{safeCleanZip(printTicket.zip) || "Osnabrück"}</div>
+                      </>
+                    ) : (
+                      <div>Übergabe nach Terminvereinbarung</div>
+                    )}
+                    {hasCallablePhone(printTicket.phone) && (
+                      <div className="mt-1 font-mono">
+                        Tel.:{" "}
+                        <span dir="ltr" translate="no" className="notranslate">
+                          {printTicket.phone}
+                        </span>
+                      </div>
+                    )}
+                    {printTicket.email?.trim() && (
+                      <div className="mt-0.5 font-mono text-xs sm:text-sm break-all">
+                        E-Mail:{" "}
+                        <span dir="ltr" translate="no" className="notranslate">
+                          {printTicket.email.trim()}
+                        </span>
+                      </div>
+                    )}
                   </div>
                   <div>
                     <div className="text-xs font-bold text-slate-500">GERÄT &amp; TERMIN</div>
                     <div className="mt-1 font-bold">
-                      {printTicket.brand} ·{" "}
-                      {printTicket.device.includes("Anderes")
-                        ? printTicket.customDevice || "Hausgerät"
-                        : printTicket.device}
+                      <span dir="auto">{formatTicketDeviceLabel(printTicket)}</span>
                     </div>
-                    {printTicket.model && <div>Modell / E-Nr.: {printTicket.model}</div>}
+                    {printTicket.model && (
+                      <div>
+                        Modell / <span translate="no" className="notranslate">E-Nr.</span>:{" "}
+                        <span dir="ltr" translate="no" className="notranslate">
+                          {printTicket.model}
+                        </span>
+                      </div>
+                    )}
                     <div className="mt-0.5 text-slate-600">
                       Übergabe-Art:{" "}
-                      {printTicket.visitType === "home_visit"
-                        ? "Lieferung / Übergabe vor Ort"
-                        : "Übergabe nach Termin"}
+                      <span key={printTicket.visitType}>
+                        {printTicket.visitType === "home_visit"
+                          ? "Lieferung / Übergabe vor Ort"
+                          : "Übergabe nach Termin"}
+                      </span>
                     </div>
                     <div className="mt-0.5">
                       Termin:{" "}
-                      {printTicket.scheduledDate
-                        ? new Date(
-                            `${printTicket.scheduledDate}T12:00:00`
-                          ).toLocaleDateString("de-DE")
-                        : "Nach Vereinbarung"}{" "}
-                      ({printTicket.scheduledSlot})
+                      <span dir="ltr" translate="no" className="notranslate">
+                        {printTicket.scheduledDate
+                          ? new Date(
+                              `${printTicket.scheduledDate}T12:00:00`
+                            ).toLocaleDateString("de-DE")
+                          : "Nach Vereinbarung"}{" "}
+                        ({printTicket.scheduledSlot})
+                      </span>
                     </div>
                   </div>
                 </div>
 
                 <div className="py-5 border-b border-slate-300">
-                  <div className="text-xs font-bold text-slate-500">
+                  <div
+                    key={isWarrantyDoc ? "hdr-w" : "hdr-s"}
+                    className="text-xs font-bold text-slate-500"
+                  >
                     {isWarrantyDoc
                       ? "GERÄTEDATEN / ÜBERGABE & GARANTIEHINWEIS"
                       : "ANLIEGEN / ÜBERGABE & NOTIZEN"}
                   </div>
                   <p className="mt-1.5 text-sm leading-relaxed">
-                    <strong>Kundenangabe:</strong> {printTicket.problem}
+                    <strong>Kundenangabe:</strong>{" "}
+                    <span dir="auto">{printTicket.problem}</span>
                   </p>
                   {printTicket.completionDetails && (
                     <p className="mt-2 text-sm leading-relaxed text-emerald-800">
                       <strong>
                         Bestätigter Abschluss (
-                        {printTicket.completionDetails.outcome === "sold"
-                          ? "Verkauft"
-                          : "Garantie- / Übergabevorgang"}
+                        <span key={printTicket.completionDetails.outcome}>
+                          {printTicket.completionDetails.outcome === "sold"
+                            ? "Verkauft"
+                            : "Garantie- / Übergabevorgang"}
+                        </span>
                         ):
                       </strong>{" "}
-                      {printTicket.completionDetails.workOrSaleSummary}
+                      <span dir="auto">
+                        {printTicket.completionDetails.workOrSaleSummary}
+                      </span>
                       {printTicket.completionDetails.warrantyMonths > 0
                         ? ` · ${printTicket.completionDetails.warrantyMonths} Monate Garantie`
                         : ""}
@@ -4344,14 +4392,16 @@ export default function AdminPage() {
                   )}
                   {printTicket.completionDetails?.partsOrSerial && (
                     <p className="mt-1 text-sm font-mono">
-                      <strong>Teile / E-Nr.:</strong>{" "}
-                      {printTicket.completionDetails.partsOrSerial}
+                      <strong>Teile / <span translate="no" className="notranslate">E-Nr.</span>:</strong>{" "}
+                      <span dir="ltr" translate="no" className="notranslate">
+                        {printTicket.completionDetails.partsOrSerial}
+                      </span>
                     </p>
                   )}
                   {!printTicket.completionDetails && printTicket.technicianNotes && (
                     <p className="mt-2 text-sm leading-relaxed">
-                      <strong>Durchgeführte Arbeit / Notiz:</strong>{" "}
-                      {printTicket.technicianNotes}
+                      <strong>Übergabe- / Garantienotiz:</strong>{" "}
+                      <span dir="auto">{printTicket.technicianNotes}</span>
                     </p>
                   )}
                 </div>
@@ -4359,21 +4409,26 @@ export default function AdminPage() {
                 <div className="py-5 sm:py-6 border-b border-slate-300">
                   <div className="flex justify-between items-center py-1 text-sm">
                     <span>Nettobetrag:</span>
-                    <span className="font-mono tabular-nums">
+                    <span dir="ltr" translate="no" className="notranslate font-mono tabular-nums">
                       {totals.grossTotal > 0 ? formatEuro(totals.netTotal) : "__________ €"}
                     </span>
                   </div>
                   <div className="flex justify-between items-center py-1 text-sm">
-                    <span>zzgl. 19 % MwSt.:</span>
-                    <span className="font-mono tabular-nums">
+                    <span>
+                      zzgl. 19 % <span translate="no" className="notranslate">MwSt.</span>:
+                    </span>
+                    <span dir="ltr" translate="no" className="notranslate font-mono tabular-nums">
                       {totals.grossTotal > 0
                         ? formatEuro(totals.vatAmount)
                         : "__________ €"}
                     </span>
                   </div>
                   <div className="flex justify-between items-center pt-2 mt-2 border-t border-slate-900 text-base font-bold">
-                    <span>Gesamtbetrag (inkl. MwSt.):</span>
-                    <span className="font-mono tabular-nums">
+                    <span>
+                      Gesamtbetrag (inkl.{" "}
+                      <span translate="no" className="notranslate">MwSt.</span>):
+                    </span>
+                    <span dir="ltr" translate="no" className="notranslate font-mono tabular-nums">
                       {totals.grossTotal > 0
                         ? formatEuro(totals.grossTotal)
                         : "__________ €"}
@@ -4382,18 +4437,51 @@ export default function AdminPage() {
                 </div>
 
                 <div className="pt-6 sm:pt-8 text-xs text-slate-600 space-y-6">
-                  <p>
-                    {isWarrantyDoc
-                      ? "Schriftliche Verkäufergarantie gemäß Kaufbeleg für direkt bei Hannachi Elektrohaushaltsgeräte & Ersatzteile erworbene Geräte. Handelsgewerbe nach § 14 GewO (kein Handwerks- oder Meisterbetrieb)."
-                      : "Dokumentiert durch Hannachi Elektrohaushaltsgeräte & Ersatzteile · Iburger Straße 5, 49082 Osnabrück (Handelsgewerbe nach § 14 GewO, kein Handwerksbetrieb). Vielen Dank für Ihr Vertrauen!"}
+                  <p key={isWarrantyDoc ? "f-w" : "f-s"}>
+                    {isWarrantyDoc ? (
+                      <>
+                        Schriftliche Verkäufergarantie gemäß Kaufbeleg für direkt bei{" "}
+                        <span translate="no" className="notranslate">
+                          Hannachi Elektrohaushaltsgeräte &amp; Ersatzteile
+                        </span>{" "}
+                        erworbene Geräte. Handelsgewerbe nach{" "}
+                        <span translate="no" className="notranslate">§ 14 GewO</span>{" "}
+                        (kein Handwerks- oder Meisterbetrieb).
+                      </>
+                    ) : (
+                      <>
+                        Dokumentiert durch{" "}
+                        <span translate="no" className="notranslate">
+                          Hannachi Elektrohaushaltsgeräte &amp; Ersatzteile · Iburger Straße 5, 49082 Osnabrück
+                        </span>{" "}
+                        (Handelsgewerbe nach{" "}
+                        <span translate="no" className="notranslate">§ 14 GewO</span>, kein Handwerksbetrieb). Vielen Dank für Ihr Vertrauen!
+                      </>
+                    )}
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-8 sm:gap-12 pt-6 sm:pt-8">
-                    <div className="border-t border-slate-400 pt-1">
-                      {isWarrantyDoc
-                        ? "Datum / Unterschrift Verkäufer (Hannachi)"
-                        : "Datum / Unterschrift Hannachi Fachhandel"}
+                    <div
+                      key={isWarrantyDoc ? "s1-w" : "s1-s"}
+                      className="border-t border-slate-400 pt-1"
+                    >
+                      {isWarrantyDoc ? (
+                        <>
+                          Datum / Unterschrift Verkäufer (
+                          <span translate="no" className="notranslate">Hannachi</span>)
+                        </>
+                      ) : (
+                        <>
+                          Datum / Unterschrift{" "}
+                          <span translate="no" className="notranslate">
+                            Hannachi Fachhandel
+                          </span>
+                        </>
+                      )}
                     </div>
-                    <div className="border-t border-slate-400 pt-1">
+                    <div
+                      key={isWarrantyDoc ? "s2-w" : "s2-s"}
+                      className="border-t border-slate-400 pt-1"
+                    >
                       {isWarrantyDoc
                         ? "Datum / Unterschrift Käufer"
                         : "Datum / Unterschrift Kunde"}

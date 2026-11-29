@@ -27,7 +27,10 @@ import {
   REPAIR_DRAFT_EVENT,
   type RepairDraft,
 } from "@/lib/repairRequest";
-import { buildWhatsAppDirectUrl } from "@/utils/whatsapp";
+import {
+  buildWhatsAppDirectUrl,
+  formatQuickWhatsAppMessage,
+} from "@/utils/whatsapp";
 
 export interface SideContactWidgetProps {
   phone?: string;
@@ -197,9 +200,9 @@ export default function SideContactWidget({
     triggerHapticFeedback(50);
     setOpen(false);
     openQuickRequest(
-      savedDraft.values.device || "Waschmaschine",
-      "",
-      "",
+      savedDraft.values.customDevice || savedDraft.values.device || "",
+      savedDraft.values.problem || "",
+      savedDraft.values.brand || "",
       savedDraft.values.inquiryMode === "question" ? "question" : "repair"
     );
   };
@@ -238,7 +241,7 @@ export default function SideContactWidget({
                       opacity: { duration: 0.16, ease: [0.16, 1, 0.3, 1] },
                     }
               }
-              className="pointer-events-auto origin-bottom-right relative mb-3 w-[min(calc(100vw-2rem),22.5rem)] max-h-[calc(100dvh-6.75rem)] overflow-y-auto overflow-x-hidden overscroll-contain rounded-2xl border border-white/15 bg-primary-dark/98 dark:bg-slate-900/98 p-4 sm:p-5 text-white shadow-[0_24px_60px_rgba(2,6,23,0.7)] backdrop-blur-2xl"
+              className="pointer-events-auto origin-bottom-right relative mb-3 w-[min(calc(100vw-2rem),22.5rem)] max-h-[calc(100dvh-6.75rem)] overflow-y-auto overflow-x-hidden overscroll-contain rounded-2xl border border-white/15 bg-primary-dark/98 dark:bg-slate-900/98 p-4 sm:p-5 text-white shadow-[0_24px_60px_rgba(2,6,23,0.7)]"
             >
               {/* Soft Sky-Blue Sheen inside Expanded Panel */}
               <div
@@ -260,15 +263,18 @@ export default function SideContactWidget({
                       placeholder="blur"
                       blurDataURL={herrHannachiImage.blurDataURL}
                       sizes="44px"
-                      className="object-cover object-top"
+                      className="object-cover object-[50%_20%]"
                     />
                   </div>
                   <div className="min-w-0">
-                    <h2 className="text-sm font-extrabold tracking-tight text-white truncate">
+                    <h2 translate="no" className="notranslate text-sm font-extrabold tracking-tight text-white truncate">
                       {business.owner}
                     </h2>
                     <p className="mt-0.5 text-xs text-white/65 truncate">
-                      Beratung &amp; Ersatzteile · {business.city}
+                      Beratung &amp; Ersatzteile ·{" "}
+                      <span translate="no" className="notranslate">
+                        {business.city}
+                      </span>
                     </p>
                   </div>
                 </div>
@@ -310,7 +316,7 @@ export default function SideContactWidget({
                       type="button"
                       onClick={handleResumeDraft}
                       data-testid="contact-widget-resume-draft-btn"
-                      className="flex min-h-[46px] flex-1 min-w-0 items-center justify-between gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-left text-xs font-bold text-white shadow-sm hover:bg-emerald-500 active:scale-[0.98] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                      className="flex min-h-[46px] flex-1 min-w-0 items-center justify-between gap-2 rounded-lg bg-emerald-700 px-3 py-2 text-left text-xs font-bold text-white shadow-sm hover:bg-emerald-800 active:scale-[0.98] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                     >
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-1.5 text-xs font-extrabold leading-tight">
@@ -354,13 +360,16 @@ export default function SideContactWidget({
                   onClick={() => {
                     triggerHapticFeedback(50);
                     setOpen(false);
-                    openQuickRequest("Waschmaschine", "", "", "repair");
+                    openQuickRequest("", "", "", "repair");
                   }}
                   className="btn-shimmer-beam flex min-h-[48px] w-full items-center justify-between gap-2.5 rounded-xl bg-accent px-3.5 py-3 text-xs font-bold text-white shadow-sm hover:bg-accent-dark transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
                 >
                   <span className="flex items-center gap-2 min-w-0">
                     <PackageSearch size={16} className="shrink-0 text-sky-100" aria-hidden="true" />
-                    <span className="truncate leading-tight text-left">
+                    <span
+                      key={savedDraft ? "draft" : "new"}
+                      className="truncate leading-tight text-left"
+                    >
                       {savedDraft ? "Entwurf fortsetzen" : "Online anfragen"}
                     </span>
                   </span>
@@ -386,12 +395,15 @@ export default function SideContactWidget({
                       triggerHapticFeedback(50);
                       window.setTimeout(() => setOpen(false), 450);
                     }}
-                    className="flex min-h-[48px] w-full items-center justify-between gap-2.5 rounded-xl border border-emerald-400/35 bg-emerald-600/20 px-3.5 py-3 text-xs font-bold text-emerald-200 hover:bg-emerald-600 hover:text-white active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                    className="flex min-h-[48px] w-full items-center justify-between gap-2.5 rounded-xl border border-emerald-400/35 bg-emerald-600/20 px-3.5 py-3 text-xs font-bold text-emerald-200 hover:bg-emerald-700 hover:text-white active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                   >
                     <span className="flex items-center gap-2 min-w-0">
                       <MessageCircle size={16} className="shrink-0 text-emerald-400" aria-hidden="true" />
                       <span className="truncate leading-tight text-left">
-                        WhatsApp schreiben
+                        <span translate="no" className="notranslate">
+                          WhatsApp
+                        </span>{" "}
+                        schreiben
                       </span>
                     </span>
                     <ExternalLink size={14} className="shrink-0 opacity-80" aria-hidden="true" />
@@ -400,15 +412,25 @@ export default function SideContactWidget({
                     {[
                       {
                         label: "Ersatzteil",
-                        msg: "Hallo Herr Hannachi, ich suche ein Original-Ersatzteil und sende gleich die E-Nr. / ein Foto vom Typenschild.",
+                        msg: formatQuickWhatsAppMessage({
+                          title: "Ersatzteil-Anfrage",
+                          detail: "Ich suche ein Original-Ersatzteil für mein Hausgerät.",
+                          photoHint: true,
+                        }),
                       },
                       {
                         label: "Gerät",
-                        msg: "Hallo Herr Hannachi, welche ausgewählten Markengeräte haben Sie aktuell in Osnabrück auf Anfrage?",
+                        msg: formatQuickWhatsAppMessage({
+                          title: "Geräte-Anfrage",
+                          detail: "Welche ausgewählten Markengeräte haben Sie aktuell auf Anfrage?",
+                        }),
                       },
                       {
                         label: "Termin",
-                        msg: "Hallo Herr Hannachi, ich möchte gerne einen kurzen Termin nach Vereinbarung in Osnabrück abstimmen.",
+                        msg: formatQuickWhatsAppMessage({
+                          title: "Termin-Anfrage",
+                          detail: "Ich möchte gerne einen kurzen Termin nach Vereinbarung abstimmen.",
+                        }),
                       },
                     ].map((quick) => (
                       <a
@@ -420,14 +442,18 @@ export default function SideContactWidget({
                           triggerHapticFeedback(35);
                           window.setTimeout(() => setOpen(false), 450);
                         }}
-                        className="flex min-h-[32px] items-center justify-center rounded-lg border border-emerald-400/20 bg-emerald-500/10 px-2 py-1 text-[11px] font-bold text-emerald-200 hover:bg-emerald-600 hover:text-white active:scale-[0.97] transition-all"
+                        className="flex min-h-[40px] items-center justify-center rounded-lg border border-emerald-400/20 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-bold text-emerald-200 hover:bg-emerald-700 hover:text-white active:scale-[0.96] transition-all"
                       >
                         {quick.label}
                       </a>
                     ))}
                   </div>
                   <p className="px-0.5 text-[10.5px] leading-snug text-white/55">
-                    Freiwilliger Chat über WhatsApp (Meta) ·{" "}
+                    Freiwilliger Chat über{" "}
+                    <span translate="no" className="notranslate">
+                      WhatsApp
+                    </span>{" "}
+                    (<span translate="no" className="notranslate">Meta</span>) ·{" "}
                     <Link
                       href="/datenschutz#whatsapp"
                       onClick={() => setOpen(false)}
@@ -438,25 +464,6 @@ export default function SideContactWidget({
                   </p>
                 </motion.div>
 
-                {/* 2b. Schedule Appointment in Calendar */}
-                <Link
-                  href="/kontakt#kalender-termin"
-                  onClick={() => {
-                    triggerHapticFeedback(50);
-                    setOpen(false);
-                  }}
-                  data-testid="contact-widget-gcal-link"
-                  className="flex min-h-[46px] w-full min-w-0 items-center justify-between gap-2.5 rounded-xl border border-sky-400/30 bg-sky-500/15 px-3.5 py-2.5 text-xs font-bold text-sky-100 hover:bg-sky-500/25 hover:text-white active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
-                >
-                  <span className="flex items-center gap-2 min-w-0">
-                    <Clock size={15} className="shrink-0 text-sky-300" aria-hidden="true" />
-                    <span className="truncate leading-tight text-left">
-                      Termin im Kalender merken
-                    </span>
-                  </span>
-                  <ArrowRight size={14} className="shrink-0 text-sky-300" aria-hidden="true" />
-                </Link>
-
                 {/* 3. Direct Phone Call + Copy */}
                 <div className="flex items-center gap-2 pt-0.5">
                   <a
@@ -466,7 +473,9 @@ export default function SideContactWidget({
                   >
                     <span className="flex items-center gap-2 min-w-0 tabular-nums">
                       <Phone size={15} className="text-sky-400 shrink-0" aria-hidden="true" />
-                      <span className="truncate">{phone}</span>
+                      <span dir="ltr" translate="no" className="notranslate truncate">
+                        {phone}
+                      </span>
                     </span>
                     <span className="hidden min-[360px]:inline text-[11px] font-semibold text-white/60 shrink-0">
                       Anrufen
@@ -480,15 +489,15 @@ export default function SideContactWidget({
                     className="flex min-h-[48px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/12 bg-white/5 px-3 text-[11px] font-semibold text-white/80 hover:bg-white/15 hover:text-white active:scale-95 transition-all cursor-pointer"
                   >
                     {copied ? (
-                      <>
+                      <span key="sc-copied" className="inline-flex items-center gap-1.5">
                         <Check size={13} className="text-emerald-400 shrink-0" aria-hidden="true" />
                         <span>Kopiert</span>
-                      </>
+                      </span>
                     ) : (
-                      <>
+                      <span key="sc-copy" className="inline-flex items-center gap-1.5">
                         <Copy size={13} className="shrink-0" aria-hidden="true" />
                         <span>Kopieren</span>
-                      </>
+                      </span>
                     )}
                   </button>
                 </div>
@@ -505,7 +514,10 @@ export default function SideContactWidget({
                   >
                     <MapPin size={15} className="text-sky-400 shrink-0" aria-hidden="true" />
                     <span className="truncate font-medium">
-                      Osnabrück · Termine nach Vereinbarung
+                      <span translate="no" className="notranslate">
+                        Osnabrück
+                      </span>{" "}
+                      · Termine nach Vereinbarung
                     </span>
                   </Link>
                   <a
@@ -516,7 +528,9 @@ export default function SideContactWidget({
                     aria-label={`Standort ${address} auf Google Maps`}
                     className="inline-flex min-h-[40px] shrink-0 items-center gap-1 px-2 text-[11px] font-semibold text-sky-400 hover:underline"
                   >
-                    <span>Maps</span>
+                    <span translate="no" className="notranslate">
+                      Maps
+                    </span>
                     <ExternalLink size={11} aria-hidden="true" />
                   </a>
                 </div>
@@ -546,7 +560,17 @@ export default function SideContactWidget({
                         </svg>
                       </span>
                       <span className="min-w-0 flex-1 truncate text-left">
-                        Facebook · <span className="font-medium text-sky-200 group-hover:text-white">@{business.facebookHandle}</span>
+                        <span translate="no" className="notranslate">
+                          Facebook
+                        </span>{" "}
+                        ·{" "}
+                        <span
+                          dir="ltr"
+                          translate="no"
+                          className="notranslate font-medium text-sky-200 group-hover:text-white"
+                        >
+                          @{business.facebookHandle}
+                        </span>
                       </span>
                     </span>
                     <ExternalLink size={13} className="shrink-0 opacity-80" aria-hidden="true" />
@@ -596,8 +620,8 @@ export default function SideContactWidget({
                     className="flex flex-col items-center justify-center"
                   >
                     <X size={19} strokeWidth={2.2} aria-hidden="true" />
-                    <span className="mt-0.5 text-[9.5px] font-bold uppercase tracking-wider leading-none">
-                      Zu
+                    <span className="mt-0.5 text-[8px] font-bold uppercase tracking-normal leading-none">
+                      Schließen
                     </span>
                   </motion.span>
                 ) : (
@@ -620,8 +644,9 @@ export default function SideContactWidget({
 
             {!open && savedDraft && draftShortBadge && (
               <span
+                key={draftShortBadge}
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-1.5 -left-1.5 z-20 rounded-md border border-white/80 bg-emerald-600 px-1.5 py-0.5 text-[9.5px] font-extrabold leading-none text-white shadow-sm"
+                className="pointer-events-none absolute -top-1.5 -left-1.5 z-20 rounded-md border border-white/80 bg-emerald-700 px-1.5 py-0.5 text-[9.5px] font-extrabold leading-none text-white shadow-sm"
               >
                 {draftShortBadge}
               </span>

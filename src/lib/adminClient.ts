@@ -2,14 +2,18 @@ import {
   ADMIN_STATUS_META,
   ADMIN_URGENCY_META,
   calculateTicketTotals,
+  cleanTicketBrand,
   formatEuro,
+  formatTicketDeviceLabel,
   getTodayIsoDate,
+  hasCallablePhone,
   normalizeSimpleStatus,
   stripMockTickets,
   type AdminRepairTicket,
 } from "./adminTypes";
 import { osnabrueckServiceAreas } from "./repairRequest";
 import { business } from "@/data/site";
+import { buildWhatsAppDirectUrl } from "@/utils/whatsapp";
 
 const LEGACY_ADMIN_TOKEN_STORAGE_KEY = "hannachi_admin_session_token_v1";
 const ADMIN_LOCAL_TICKETS_KEY = "hannachi_admin_local_tickets_v2";
@@ -136,7 +140,7 @@ export const WHATSAPP_TEMPLATE_OPTIONS: {
     id: "on_the_way",
     label: "Auf dem Weg / Anfahrt",
     shortLabel: "Auf dem Weg",
-    shortDesc: "Kurze Info an den Kunden: Wir sind gleich bei Ihnen vor Ort",
+    shortDesc: "Kurze Info an den Kunden: Lieferung / Übergabe ist unterwegs",
   },
   {
     id: "price_estimate",
@@ -162,6 +166,9 @@ export function buildAdminWhatsAppReplyUrl(
   ticket: AdminRepairTicket,
   templateKind: WhatsAppTemplateKind = "auto"
 ): string {
+  if (!hasCallablePhone(ticket.phone)) {
+    return "";
+  }
   const cleanDigits = ticket.phone.replace(/\D/g, "");
   const intlPhone = cleanDigits.startsWith("00")
     ? cleanDigits.slice(2)
@@ -171,9 +178,7 @@ export function buildAdminWhatsAppReplyUrl(
     ? cleanDigits
     : `49${cleanDigits}`;
 
-  const deviceName = ticket.device.includes("Anderes")
-    ? ticket.customDevice || "Hausgerät"
-    : ticket.device;
+  const deviceHeading = formatTicketDeviceLabel(ticket);
 
   const formattedDate = ticket.scheduledDate
     ? new Date(`${ticket.scheduledDate}T12:00:00`).toLocaleDateString("de-DE", {
@@ -198,65 +203,119 @@ export function buildAdminWhatsAppReplyUrl(
   if (templateKind === "appointment") {
     statusText = formattedDate
       ? `wir bestätigen gerne Ihren Übergabe- / Liefertermin am *${formattedDate}*${slotText}. Bitte geben Sie uns kurz Bescheid, ob es dabei bleibt.`
-      : `vielen Dank für Ihre Anfrage (*${ticket.id}*) zu *${ticket.brand} ${deviceName}*. Wann passt Ihnen ein Übergabe- oder Beratungstermin (z. B. vormittags 09:00–12:00 Uhr oder nachmittags)?`;
+      : `vielen Dank für Ihre Anfrage (*${ticket.id}*) zu *${deviceHeading}*. Wann passt Ihnen ein Übergabe- oder Beratungstermin (z. B. vormittags 09:00–12:00 Uhr oder nachmittags)?`;
   } else if (templateKind === "on_the_way") {
-    statusText = `wir sind jetzt auf dem Weg zu Ihnen zur Übergabe / Lieferung für *${ticket.brand} ${deviceName}* (Beleg *${ticket.id}*) und in Kürze da.`;
+    statusText = `wir sind jetzt auf dem Weg zu Ihnen zur Übergabe / Lieferung für *${deviceHeading}* (Beleg *${ticket.id}*) und in Kürze da.`;
   } else if (templateKind === "price_estimate") {
     statusText = priceText
-      ? `zu Ihrer Anfrage (*${ticket.id}*, *${ticket.brand} ${deviceName}*) beträgt der vereinbarte Gesamtbetrag *${priceText} inkl. MwSt.*${ticket.technicianNotes ? ` (${ticket.technicianNotes.trim()})` : ""}. Bitte geben Sie uns kurz Bescheid.`
-      : `zu Ihrer Anfrage (*${ticket.id}*, *${ticket.brand} ${deviceName}*) möchten wir kurz Verfügbarkeit, Preis und die passenden Optionen mit Ihnen abstimmen. Wann sind Sie kurz erreichbar?`;
+      ? `zu Ihrer Anfrage (*${ticket.id}*, *${deviceHeading}*) beträgt der vereinbarte Gesamtbetrag *${priceText} inkl. MwSt.*${ticket.technicianNotes ? ` (${ticket.technicianNotes.trim()})` : ""}. Bitte geben Sie uns kurz Bescheid.`
+      : `zu Ihrer Anfrage (*${ticket.id}*, *${deviceHeading}*) möchten wir kurz Verfügbarkeit, Preis und die passenden Optionen mit Ihnen abstimmen. Wann sind Sie kurz erreichbar?`;
   } else if (templateKind === "question") {
-    statusText = `zu Ihrer Anfrage (*${ticket.id}*) haben wir noch eine kurze Rückfrage zu *${ticket.brand} ${deviceName}*: Könnten Sie uns bitte ein kurzes Foto vom *Typenschild (E-Nr. / PNC)* hier in WhatsApp senden?`;
+    statusText = `zu Ihrer Anfrage (*${ticket.id}*) haben wir noch eine kurze Rückfrage zu *${deviceHeading}*: Könnten Sie uns bitte ein kurzes Foto vom *Typenschild (E-Nr. / PNC)* hier in WhatsApp senden?`;
   } else if (templateKind === "pickup_ready") {
-    statusText = `gute Nachrichten: Ihr *${ticket.brand} ${deviceName}* (Vorgang *${ticket.id}*) ist geprüft und bereit zur Lieferung / Übergabe nach Terminabsprache.`;
+    statusText = `gute Nachrichten: Ihr *${deviceHeading}* (Vorgang *${ticket.id}*) ist geprüft und bereit zur Lieferung / Übergabe nach Terminabsprache.`;
   } else if (templateKind === "sold_thanks") {
     const gMonths = comp?.warrantyMonths ?? (comp?.outcome === "sold" ? 12 : 6);
     statusText =
       comp?.outcome === "sold"
-        ? `vielen Dank für Ihren Kauf (*${ticket.id}*) bei Hannachi Osnabrück! Ihr *${ticket.brand} ${deviceName}* wurde geprüft übergeben${gMonths > 0 ? ` inklusive *${gMonths} Monaten schriftlicher Verkäufergarantie*` : ""}${priceText ? ` (Gesamtbetrag: *${priceText}*)` : ""}.`
-        : `vielen Dank für Ihre Rückmeldung (*${ticket.id}*). Ihr Garantie- bzw. Übergabevorgang für *${ticket.brand} ${deviceName}* wurde erfolgreich abgeschlossen${gMonths > 0 ? ` (inkl. *${gMonths} Monaten Hannachi Verkäufergarantie*)` : ""}${priceText ? ` · Betrag: *${priceText}*` : ""}.`;
+        ? `vielen Dank für Ihren Kauf (*${ticket.id}*) bei Hannachi Osnabrück! Ihr *${deviceHeading}* wurde geprüft übergeben${gMonths > 0 ? ` inklusive *${gMonths} Monaten schriftlicher Verkäufergarantie*` : ""}${priceText ? ` (Gesamtbetrag: *${priceText}*)` : ""}.`
+        : `vielen Dank für Ihre Rückmeldung (*${ticket.id}*). Ihr Garantie- bzw. Übergabevorgang für *${deviceHeading}* wurde erfolgreich abgeschlossen${gMonths > 0 ? ` (inkl. *${gMonths} Monaten Hannachi Verkäufergarantie*)` : ""}${priceText ? ` · Betrag: *${priceText}*` : ""}.`;
   } else {
     statusText =
       simpleStatus === "in_progress" && formattedDate
         ? `wir bestätigen gerne Ihren Übergabe- / Liefertermin für den *${formattedDate}*${slotText}.`
         : simpleStatus === "completed" && comp?.outcome === "sold"
-        ? `vielen Dank für Ihren Kauf (*${ticket.id}*). Ihr Artikel (*${ticket.brand} ${deviceName}*) wurde übergeben${comp.warrantyMonths > 0 ? ` inkl. ${comp.warrantyMonths} Monate schriftlicher Verkäufergarantie` : ""}.`
+        ? `vielen Dank für Ihren Kauf (*${ticket.id}*). Ihr Artikel (*${deviceHeading}*) wurde übergeben${comp.warrantyMonths > 0 ? ` inkl. ${comp.warrantyMonths} Monate schriftlicher Verkäufergarantie` : ""}.`
         : simpleStatus === "completed" && comp?.outcome === "repaired"
-        ? `Ihr Garantie- / Übergabevorgang für Ihr Gerät (*${ticket.brand} ${deviceName}*, Vorgang *${ticket.id}*) ist erfolgreich abgeschlossen.`
+        ? `Ihr Garantie- / Übergabevorgang für Ihr Gerät (*${deviceHeading}*, Vorgang *${ticket.id}*) ist erfolgreich abgeschlossen.`
         : simpleStatus === "completed"
-        ? `vielen Dank für Ihren Vorgang (*${ticket.id}*). Ihr Anliegen zu (*${ticket.brand} ${deviceName}*) ist abgeschlossen.`
+        ? `vielen Dank für Ihren Vorgang (*${ticket.id}*). Ihr Anliegen zu (*${deviceHeading}*) ist abgeschlossen.`
         : formattedDate
-        ? `vielen Dank für Ihre Anfrage (*${ticket.id}*) zu *${ticket.brand} ${deviceName}*. Passt Ihnen ein Übergabe- / Liefertermin am *${formattedDate}*${slotText}?`
-        : `vielen Dank für Ihre Anfrage (*${ticket.id}*) zu *${ticket.brand} ${deviceName}*. Wann passt Ihnen ein kurzer Termin zur Abstimmung oder Übergabe?`;
+        ? `vielen Dank für Ihre Anfrage (*${ticket.id}*) zu *${deviceHeading}*. Passt Ihnen ein Übergabe- / Liefertermin am *${formattedDate}*${slotText}?`
+        : `vielen Dank für Ihre Anfrage (*${ticket.id}*) zu *${deviceHeading}*. Wann passt Ihnen ein kurzer Termin zur Abstimmung oder Übergabe?`;
   }
 
-  const addressLine = [ticket.streetAddress, ticket.zip]
-    .filter((part) => Boolean(part && !part.includes("Werkstatt")))
-    .join(", ");
+  const addressLine =
+    ticket.visitType === "home_visit"
+      ? [ticket.streetAddress, ticket.zip]
+          .filter((part) => Boolean(part && !part.includes("Werkstatt")))
+          .join(", ")
+      : "";
 
   const message = [
-    `Guten Tag ${ticket.name},`,
+    `✨ Guten Tag ${ticket.name},`,
     "",
-    `hier ist *Hannachi Elektrohaushaltsgeräte & Ersatzteile (Osnabrück)* – ${statusText}`,
+    `hier ist *Hannachi Elektrohaushaltsgeräte & Ersatzteile (Osnabrück)*: ${statusText}`,
     "",
-    `• *Vorgangs-Nr.:* ${ticket.id}`,
-    `• *Gerät:* ${ticket.brand} ${deviceName}${ticket.model ? ` (${ticket.model})` : ""}`,
+    `✅ *Vorgangs-Nr.:* ${ticket.id}`,
+    `⚙️ *Gerät:* ${deviceHeading}${ticket.model ? ` (${ticket.model})` : ""}`,
     addressLine
-      ? `• *Liefer- / Übergabeort:* ${addressLine}`
-      : `• *Übergabe:* Fachhandel nach Terminvereinbarung (Osnabrück & Umgebung)`,
-    ...(priceText ? [`• *Betrag (inkl. MwSt.):* ${priceText}`] : []),
+      ? `➡️ *Liefer- / Übergabeort:* ${addressLine}`
+      : `➡️ *Übergabe:* Fachhandel nach Terminvereinbarung (Osnabrück & Umgebung)`,
+    ...(priceText ? [`⭐ *Betrag (inkl. MwSt.):* ${priceText}`] : []),
     "",
     `Herzliche Grüße`,
     `Kamal Hannachi · Elektrohaushaltsgeräte & Ersatzteile`,
-    `Tel.: 0170 3493494`,
+    `☎️ Tel.: 0170 3493494`,
   ].join("\n");
 
-  return `https://wa.me/${intlPhone}?text=${encodeURIComponent(message)}`;
+  return buildWhatsAppDirectUrl(message, intlPhone);
+}
+
+export function buildAdminEmailReplyUrl(ticket: AdminRepairTicket): string {
+  const email = String(ticket.email || "").trim();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    return "";
+  }
+
+  const deviceHeading = formatTicketDeviceLabel(ticket);
+  const formattedDate = ticket.scheduledDate
+    ? new Date(`${ticket.scheduledDate}T12:00:00`).toLocaleDateString("de-DE", {
+        weekday: "short",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      })
+    : "";
+  const slotText =
+    ticket.scheduledSlot && ticket.scheduledSlot !== "Nach Vereinbarung"
+      ? ` (${ticket.scheduledSlot} Uhr)`
+      : "";
+  const totals = calculateTicketTotals(ticket.invoiceItems || []);
+  const priceText = totals.grossTotal > 0 ? formatEuro(totals.grossTotal) : "";
+
+  const subject = `Ihre Anfrage (${ticket.id}) – ${deviceHeading} | Hannachi Osnabrück`;
+  const lines = [
+    `Guten Tag ${ticket.name},`,
+    "",
+    `vielen Dank für Ihre Anfrage (${ticket.id}) zu ${deviceHeading}.`,
+    ...(formattedDate
+      ? [`Gerne bestätigen bzw. schlagen wir folgenden Termin vor: ${formattedDate}${slotText}.`]
+      : [
+          "Wir haben Ihr Anliegen erhalten und melden uns gerne zu Verfügbarkeit, Optionen oder einem passenden Termin.",
+        ]),
+    ...(priceText ? [`Vereinbarter Gesamtbetrag (inkl. MwSt.): ${priceText}`] : []),
+    ...(ticket.technicianNotes?.trim() ? [`Hinweis: ${ticket.technicianNotes.trim()}`] : []),
+    "",
+    "Falls vorhanden, senden Sie uns gerne noch ein Foto vom Typenschild (E-Nr.) oder teilen Sie uns Ihre Rückrufnummer mit.",
+    "",
+    "Herzliche Grüße",
+    `Kamal Hannachi · ${business.name}`,
+    `Tel.: ${business.phoneDisplay}`,
+    `${business.street}, ${business.zip} ${business.city}`,
+  ];
+
+  return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(
+    subject
+  )}&body=${encodeURIComponent(lines.join("\n"))}`;
 }
 
 function escapeCsvCell(value: unknown): string {
-  const str = String(value ?? "").replace(/\r?\n/g, " ").trim();
-  if (str.includes(";") || str.includes('"') || str.includes(",")) {
+  let str = String(value ?? "").replace(/\r?\n/g, " ").trim();
+  if (/^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
+  if (str.includes(";") || str.includes('"') || str.includes(",") || str.startsWith("'")) {
     return `"${str.replace(/"/g, '""')}"`;
   }
   return str;
@@ -311,12 +370,12 @@ export function exportTicketsToCsv(tickets: AdminRepairTicket[]): void {
       t.scheduledDate || "",
       t.scheduledSlot || "",
       t.name,
-      t.phone,
+      hasCallablePhone(t.phone) ? t.phone : "",
       t.email,
-      t.zip.replace(" (Werkstatt)", ""),
-      t.streetAddress,
+      t.visitType === "home_visit" ? t.zip.replace(" (Werkstatt)", "") : "",
+      t.visitType === "home_visit" ? t.streetAddress : "",
       deviceLabel,
-      t.brand,
+      cleanTicketBrand(t.brand),
       t.model,
       t.problem,
       t.completionDetails?.workOrSaleSummary || t.technicianNotes,
@@ -370,9 +429,7 @@ export function formatTicketTextSummary(
   docType: TicketExportType = "service"
 ): string {
   const totals = calculateTicketTotals(t.invoiceItems || []);
-  const deviceLabel = t.device.includes("Anderes")
-    ? t.customDevice || "Hausgerät"
-    : t.device;
+  const deviceHeading = formatTicketDeviceLabel(t);
   const formattedDate = t.scheduledDate
     ? new Date(`${t.scheduledDate}T12:00:00`).toLocaleDateString("de-DE")
     : "Nach Vereinbarung";
@@ -389,12 +446,13 @@ export function formatTicketTextSummary(
     `Eingang: ${new Date(t.createdAt).toLocaleDateString("de-DE")}`,
     "",
     `Kunde: ${t.name}`,
-    `Telefon: ${t.phone}`,
+    ...(hasCallablePhone(t.phone) ? [`Telefon: ${t.phone.trim()}`] : []),
+    ...(t.email?.trim() ? [`E-Mail: ${t.email.trim()}`] : []),
     t.visitType === "home_visit"
       ? `Adresse: ${[t.streetAddress, t.zip.replace(" (Werkstatt)", "")].filter(Boolean).join(", ") || "Osnabrück"}`
-      : `Service-Art: Lieferung & Übergabe nach Terminabsprache (${t.zip.replace(" (Werkstatt)", "") || "Osnabrück"})`,
+      : `Übergabe-Art: Lieferung & Übergabe nach Terminabsprache`,
     "",
-    `Gerät: ${t.brand} ${deviceLabel}${t.model ? ` (Modell/E-Nr.: ${t.model})` : ""}`,
+    `Gerät: ${deviceHeading}${t.model ? ` (Modell/E-Nr.: ${t.model})` : ""}`,
     `Termin: ${formattedDate} (${t.scheduledSlot || "Nach Vereinbarung"})`,
     `Anliegen: ${t.problem}`,
   ];
@@ -417,7 +475,7 @@ export function formatTicketTextSummary(
       `Bestätigt am: ${new Date(c.confirmedAt).toLocaleString("de-DE")} (${c.confirmedBy})`
     );
   } else if (t.technicianNotes?.trim()) {
-    lines.push(`Notiz / Arbeit: ${t.technicianNotes.trim()}`);
+    lines.push(`Notiz / Vorgang: ${t.technicianNotes.trim()}`);
   }
 
   lines.push("");
@@ -474,9 +532,7 @@ export async function renderTicketToPngBlob(
   if (!ctx) return null;
 
   const totals = calculateTicketTotals(t.invoiceItems || []);
-  const deviceLabel = t.device.includes("Anderes")
-    ? t.customDevice || "Hausgerät"
-    : t.device;
+  const deviceHeading = formatTicketDeviceLabel(t);
   const formattedDate = t.scheduledDate
     ? new Date(`${t.scheduledDate}T12:00:00`).toLocaleDateString("de-DE")
     : "Nach Vereinbarung";
@@ -550,7 +606,7 @@ export async function renderTicketToPngBlob(
   ctx.fillStyle = "#0f172a";
   ctx.font = "bold 26px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
   ctx.fillText(t.name, margin, y);
-  ctx.fillText(`${t.brand} · ${deviceLabel}`, rightColX, y);
+  ctx.fillText(deviceHeading, rightColX, y);
 
   let leftY = y + 32;
   let rightY = y + 32;
@@ -565,12 +621,19 @@ export async function renderTicketToPngBlob(
     ctx.fillText(t.zip.replace(" (Werkstatt)", "") || "Osnabrück", margin, leftY);
     leftY += 28;
   } else {
-    ctx.fillText("Lieferung & Übergabe nach Terminabsprache", margin, leftY);
+    ctx.fillText("Übergabe nach Terminvereinbarung", margin, leftY);
     leftY += 28;
   }
-  ctx.font = "bold 21px monospace";
-  ctx.fillText(`Tel.: ${t.phone}`, margin, leftY);
-  leftY += 28;
+  if (hasCallablePhone(t.phone)) {
+    ctx.font = "bold 21px monospace";
+    ctx.fillText(`Tel.: ${t.phone.trim()}`, margin, leftY);
+    leftY += 28;
+  }
+  if (t.email?.trim()) {
+    ctx.font = "500 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+    ctx.fillText(`E-Mail: ${t.email.trim()}`, margin, leftY);
+    leftY += 28;
+  }
 
   ctx.font = "500 21px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
   if (t.model) {
@@ -805,9 +868,7 @@ export function downloadPrintableReceiptsHtml(
   const pagesHtml = tickets
     .map((t, index) => {
       const totals = calculateTicketTotals(t.invoiceItems || []);
-      const deviceLabel = t.device.includes("Anderes")
-        ? t.customDevice || "Hausgerät"
-        : t.device;
+      const deviceHeading = formatTicketDeviceLabel(t);
       const formattedDate = t.scheduledDate
         ? new Date(`${t.scheduledDate}T12:00:00`).toLocaleDateString("de-DE")
         : "Nach Vereinbarung";
@@ -833,13 +894,17 @@ export function downloadPrintableReceiptsHtml(
             <div>
               <div class="section-label">KUNDENDATEN</div>
               <div class="customer-name">${escapeHtml(t.name)}</div>
-              ${t.streetAddress ? `<div>${escapeHtml(t.streetAddress)}</div>` : ""}
-              <div>${escapeHtml(t.zip.replace(" (Werkstatt)", ""))}</div>
-              <div class="mono">Tel.: ${escapeHtml(t.phone)}</div>
+              ${
+                t.visitType === "home_visit"
+                  ? `${t.streetAddress ? `<div>${escapeHtml(t.streetAddress)}</div>` : ""}<div>${escapeHtml(t.zip.replace(" (Werkstatt)", "") || "Osnabrück")}</div>`
+                  : `<div>Übergabe nach Terminvereinbarung</div>`
+              }
+              ${hasCallablePhone(t.phone) ? `<div class="mono">Tel.: ${escapeHtml(t.phone.trim())}</div>` : ""}
+              ${t.email?.trim() ? `<div class="mono">E-Mail: ${escapeHtml(t.email.trim())}</div>` : ""}
             </div>
             <div>
               <div class="section-label">GERÄT &amp; TERMIN</div>
-              <div class="customer-name">${escapeHtml(t.brand)} · ${escapeHtml(deviceLabel)}</div>
+              <div class="customer-name">${escapeHtml(deviceHeading)}</div>
               ${t.model ? `<div>Modell / E-Nr.: ${escapeHtml(t.model)}</div>` : ""}
               <div>Übergabe-Art: ${t.visitType === "home_visit" ? "Lieferung / Übergabe vor Ort" : "Übergabe nach Termin"}</div>
               <div>Termin: ${escapeHtml(formattedDate)} (${escapeHtml(t.scheduledSlot)})</div>

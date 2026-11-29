@@ -1,6 +1,12 @@
 // Shared Google Places (New) lookup used by the Node server and the Cloudflare Worker.
 // Returns live rating, opening hours and up to 5 reviews exactly as published on Google.
 
+import { isSafeHttpsUrl } from "../utils/sanitize";
+
+function safeUrl(val: unknown): string {
+  return isSafeHttpsUrl(val) ? String(val).trim() : "";
+}
+
 export type GooglePlaceResult = { status: number; body: Record<string, unknown> };
 
 export async function fetchGooglePlace(placeId: string, apiKey: string): Promise<GooglePlaceResult> {
@@ -37,6 +43,7 @@ export async function fetchGooglePlace(placeId: string, apiKey: string): Promise
         "X-Goog-FieldMask": fieldMask,
         "X-Goog-Maps-Solution-ID": "gmp_mcp_codeassist_v1_aistudio",
       },
+      signal: AbortSignal.timeout(5000),
     });
 
     const rawJson = (await apiRes.json().catch(() => null)) as Record<
@@ -51,24 +58,18 @@ export async function fetchGooglePlace(placeId: string, apiKey: string): Promise
       return {
         status: quotaExceeded ? 429 : 200,
         body: {
-        ok: false,
-        source: "fallback",
-        reason: `upstream_${apiRes.status}`,
-        quotaExceeded,
-        error:
-          typeof errObj?.message === "string"
-            ? errObj.message
-            : `Places API error (${apiRes.status})`,
-        place: null,
+          ok: false,
+          source: "fallback",
+          reason: `upstream_${apiRes.status}`,
+          quotaExceeded,
+          error: "Live-Daten konnten derzeit nicht geladen werden.",
+          place: null,
         },
       };
     }
 
     const displayNameObj = rawJson.displayName as
       | { text?: string }
-      | undefined;
-    const locObj = rawJson.location as
-      | { latitude?: number; longitude?: number }
       | undefined;
     const currentHours = rawJson.currentOpeningHours as
       | { openNow?: boolean; weekdayDescriptions?: string[] }
@@ -104,8 +105,8 @@ export async function fetchGooglePlace(placeId: string, apiKey: string): Promise
           typeof attr.displayName === "string" && attr.displayName
             ? attr.displayName
             : "Google-Nutzer",
-        authorUri: typeof attr.uri === "string" ? attr.uri : "",
-        authorPhotoUri: typeof attr.photoUri === "string" ? attr.photoUri : "",
+        authorUri: safeUrl(attr.uri),
+        authorPhotoUri: safeUrl(attr.photoUri),
         rating: Math.max(1, Math.min(5, Number(r.rating) || 5)),
         text:
           typeof textObj.text === "string" && textObj.text.trim()
@@ -127,10 +128,8 @@ export async function fetchGooglePlace(placeId: string, apiKey: string): Promise
             : "",
         publishTime:
           typeof r.publishTime === "string" ? r.publishTime : "",
-        googleMapsUri:
-          typeof r.googleMapsUri === "string" ? r.googleMapsUri : "",
-        flagContentUri:
-          typeof r.flagContentUri === "string" ? r.flagContentUri : "",
+        googleMapsUri: safeUrl(r.googleMapsUri),
+        flagContentUri: safeUrl(r.flagContentUri),
         isLiveFromApi: true,
       };
     });
@@ -146,7 +145,9 @@ export async function fetchGooglePlace(placeId: string, apiKey: string): Promise
         legacyUrl.searchParams.set("language", "de");
         legacyUrl.searchParams.set("key", apiKey);
 
-        const legacyRes = await fetch(legacyUrl.toString());
+        const legacyRes = await fetch(legacyUrl.toString(), {
+          signal: AbortSignal.timeout(5000),
+        });
         const legacyJson = (await legacyRes.json().catch(() => null)) as {
           status?: string;
           result?: {
@@ -174,11 +175,8 @@ export async function fetchGooglePlace(placeId: string, apiKey: string): Promise
               typeof r.author_name === "string" && r.author_name.trim()
                 ? r.author_name.trim()
                 : "Google-Nutzer",
-            authorUri: typeof r.author_url === "string" ? r.author_url : "",
-            authorPhotoUri:
-              typeof r.profile_photo_url === "string"
-                ? r.profile_photo_url
-                : "",
+            authorUri: safeUrl(r.author_url),
+            authorPhotoUri: safeUrl(r.profile_photo_url),
             rating: Math.max(1, Math.min(5, Number(r.rating) || 5)),
             text: typeof r.text === "string" ? r.text.trim() : "",
             textLanguage: typeof r.language === "string" ? r.language : "de",
@@ -192,8 +190,7 @@ export async function fetchGooglePlace(placeId: string, apiKey: string): Promise
               typeof r.time === "number"
                 ? new Date(r.time * 1000).toISOString()
                 : "",
-            googleMapsUri:
-              typeof r.author_url === "string" ? r.author_url : "",
+            googleMapsUri: safeUrl(r.author_url),
             flagContentUri: "",
             isLiveFromApi: true,
           }));
@@ -229,11 +226,7 @@ export async function fetchGooglePlace(placeId: string, apiKey: string): Promise
         displayName: displayNameObj?.text || "",
         formattedAddress: "Iburger Straße 5, Im Hof, 49082 Osnabrück, Deutschland",
         shortFormattedAddress: "Iburger Straße 5, Im Hof, 49082 Osnabrück",
-        coordinates:
-          typeof locObj?.latitude === "number" &&
-          typeof locObj?.longitude === "number"
-            ? { lat: locObj.latitude, lng: locObj.longitude }
-            : null,
+        coordinates: { lat: 52.2647082, lng: 8.0567763 },
         nationalPhoneNumber:
           typeof rawJson.nationalPhoneNumber === "string"
             ? rawJson.nationalPhoneNumber
@@ -253,16 +246,13 @@ export async function fetchGooglePlace(placeId: string, apiKey: string): Promise
           typeof rawJson.userRatingCount === "number"
             ? rawJson.userRatingCount
             : null,
-        googleMapsUri:
-          typeof rawJson.googleMapsUri === "string"
-            ? rawJson.googleMapsUri
-            : mapsLinks?.placeUri || "",
+        googleMapsUri: safeUrl(rawJson.googleMapsUri) || safeUrl(mapsLinks?.placeUri),
         googleMapsLinks: {
-          placeUri: mapsLinks?.placeUri || "",
-          reviewsUri: mapsLinks?.reviewsUri || "",
-          writeAReviewUri: mapsLinks?.writeAReviewUri || "",
-          directionsUri: mapsLinks?.directionsUri || "",
-          photosUri: mapsLinks?.photosUri || "",
+          placeUri: safeUrl(mapsLinks?.placeUri),
+          reviewsUri: safeUrl(mapsLinks?.reviewsUri),
+          writeAReviewUri: safeUrl(mapsLinks?.writeAReviewUri),
+          directionsUri: safeUrl(mapsLinks?.directionsUri),
+          photosUri: safeUrl(mapsLinks?.photosUri),
         },
         reviews: normalizedReviews,
       },
