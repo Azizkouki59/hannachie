@@ -530,6 +530,8 @@ function applySecurityHeaders(_req: Request, res: Response, next: NextFunction) 
       "Strict-Transport-Security",
       "max-age=31536000; includeSubDomains"
     );
+    // Clickjacking protection (production only; dev keeps iframe previews working).
+    res.setHeader("X-Frame-Options", "SAMEORIGIN");
   }
 
   const scriptSrc = isProd
@@ -556,9 +558,34 @@ function applySecurityHeaders(_req: Request, res: Response, next: NextFunction) 
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self' https://wa.me https://api.whatsapp.com https://web.whatsapp.com",
+      ...(isProd ? ["frame-ancestors 'self'"] : []),
     ].join("; ")
   );
 
+  next();
+}
+
+// CSRF defence in depth for the admin API: state-changing requests must come
+// from this site itself (the session cookie is SameSite as well).
+function rejectCrossSiteAdminWrites(req: Request, res: Response, next: NextFunction) {
+  if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS") {
+    next();
+    return;
+  }
+  const origin = req.get("origin");
+  const host = req.get("host");
+  if (origin && host) {
+    let originHost = "";
+    try {
+      originHost = new URL(origin).host;
+    } catch {
+      originHost = "";
+    }
+    if (originHost !== host) {
+      res.status(403).json({ ok: false, error: "Ungültige Herkunft der Anfrage." });
+      return;
+    }
+  }
   next();
 }
 
@@ -568,6 +595,7 @@ async function createApp() {
   app.set("trust proxy", 1);
 
   app.use(applySecurityHeaders);
+  app.use("/api/admin", rejectCrossSiteAdminWrites);
 
   // Serve persisted user-uploaded marketplace photos from .data/uploads/
   try {

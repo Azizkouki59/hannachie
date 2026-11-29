@@ -127,6 +127,7 @@ export const SECURITY_HEADERS: Record<string, string> = {
   "X-XSS-Protection": "0",
   "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+  "X-Frame-Options": "SAMEORIGIN",
   "Content-Security-Policy": [
     "default-src 'self'",
     "script-src 'self' https://maps.googleapis.com https://maps.gstatic.com https://apis.google.com https://accounts.google.com",
@@ -139,6 +140,7 @@ export const SECURITY_HEADERS: Record<string, string> = {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self' https://wa.me https://api.whatsapp.com https://web.whatsapp.com",
+    "frame-ancestors 'self'",
   ].join("; "),
 };
 
