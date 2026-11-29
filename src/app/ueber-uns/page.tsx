@@ -13,7 +13,7 @@ import {
   Star,
 } from "lucide-react";
 import ContactCta from "@/components/ContactCta";
-import { herrHannachiImage, showroomImage } from "@/data/images";
+import { herrHannachiImage, ladenArchivImage } from "@/data/images";
 import { brands, business, sparePartsBrands, yearsOfExperience } from "@/data/site";
 import { useGoogleLivePlace } from "@/lib/googlePlaceLive";
 import { triggerHapticFeedback } from "@/lib/haptics";
@@ -309,24 +309,30 @@ export default function UeberUns() {
               </dl>
             </div>
 
-            {/* Right: Matching-Height Showroom Photo */}
+            {/* Right: real archive photo of the former shop front */}
             <div className="lg:col-span-6 flex flex-col">
               <figure className="flex flex-1 flex-col overflow-hidden rounded-2xl border border-primary/10 dark:border-white/10 bg-surface dark:bg-slate-900">
                 <div className="relative aspect-[16/10] lg:aspect-auto lg:flex-1 lg:min-h-[300px] w-full bg-slate-900">
                   <Image
-                    src={showroomImage}
-                    alt="Hannachi Standort in Osnabrück – Elektrohaushaltsgeräte & Ersatzteile"
+                    src={ladenArchivImage}
+                    alt="Archivbild: früheres Hannachi-Ladengeschäft in Osnabrück mit Hausgeräten im Schaufenster und Firmenwagen"
                     fill
                     quality={90}
                     placeholder="blur"
-                    blurDataURL={showroomImage.blurDataURL}
+                    blurDataURL={ladenArchivImage.blurDataURL}
                     sizes="(min-width: 1024px) 46vw, 96vw"
                     className="object-cover object-center"
                   />
                 </div>
                 <figcaption className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs text-ink-muted border-t border-primary/8 dark:border-white/10">
-                  <span translate="no" className="notranslate font-semibold text-primary dark:text-slate-200">
-                    {business.street}, {business.zip} {business.city}
+                  <span className="flex flex-col">
+                    <span className="text-[11px] text-ink-muted">Archivbild · früheres Ladengeschäft</span>
+                    <span className="font-semibold text-primary dark:text-slate-200">
+                      Heute:{" "}
+                      <span translate="no" className="notranslate">
+                        {business.street}, {business.zip} {business.city}
+                      </span>
+                    </span>
                   </span>
                   <div className="flex items-center gap-3">
                     <Link
