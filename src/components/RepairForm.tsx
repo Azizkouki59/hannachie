@@ -521,7 +521,7 @@ export default function RepairForm({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => triggerHapticFeedback(40)}
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-3 text-sm font-semibold text-white shadow-xs transition-colors"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-4 py-3 text-sm font-semibold text-white shadow-xs transition-colors"
           >
             <MessageCircle size={17} className="shrink-0" aria-hidden="true" />
             <span>
@@ -1164,7 +1164,7 @@ export default function RepairForm({
               transition={{ type: "spring", stiffness: 520, damping: 26 }}
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 py-3 text-sm font-semibold text-white shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
+              className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-5 py-3 text-sm font-semibold text-white shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
             >
               {isSubmitting ? (
                 <span key="rf-submitting" className="inline-flex items-center gap-2">

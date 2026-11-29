@@ -73,11 +73,11 @@ function GoogleGLogo({ className = "w-5 h-5" }: { className?: string }) {
 
 const AVATAR_COLORS = [
   "bg-[#1a73e8]",
-  "bg-[#0f9d58]",
+  "bg-[#0b8043]",
   "bg-[#d93025]",
-  "bg-[#f29900]",
+  "bg-[#b06000]",
   "bg-[#9334e6]",
-  "bg-[#00897b]",
+  "bg-[#00695c]",
   "bg-[#c2185b]",
   "bg-[#3949ab]",
 ];
@@ -568,7 +568,8 @@ export function GoogleReviewsSection({
             verified: true,
             topicTags: inferTopics(r.text),
             authorUri: r.authorUri,
-            authorPhotoUri: r.authorPhotoUri,
+            // Initials instead of Google-hosted profile photos: no data transfer to Google without consent.
+            authorPhotoUri: undefined,
             publishTime: r.publishTime,
             originalText: r.originalText,
             originalLanguage: r.originalLanguage,
@@ -583,6 +584,7 @@ export function GoogleReviewsSection({
       .filter((r) => !liveAuthors.has(r.author.toLowerCase()))
       .map((r) => ({
         ...r,
+        authorPhotoUri: undefined,
         topicTags: r.topicTags && r.topicTags.length > 0 ? r.topicTags : inferTopics(r.text),
         googleMapsUri: mapsReviewsUri,
         isLiveFromApi: false,

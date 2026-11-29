@@ -119,7 +119,7 @@ export default function Kontakt({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => triggerHapticFeedback(35)}
-                  className="inline-flex w-full min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-3 text-sm font-semibold text-white transition-colors"
+                  className="inline-flex w-full min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-4 py-3 text-sm font-semibold text-white transition-colors"
                 >
                   <MessageCircle size={16} className="shrink-0" aria-hidden="true" />
                   <span>

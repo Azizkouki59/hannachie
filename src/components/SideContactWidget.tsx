@@ -316,7 +316,7 @@ export default function SideContactWidget({
                       type="button"
                       onClick={handleResumeDraft}
                       data-testid="contact-widget-resume-draft-btn"
-                      className="flex min-h-[46px] flex-1 min-w-0 items-center justify-between gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-left text-xs font-bold text-white shadow-sm hover:bg-emerald-500 active:scale-[0.98] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                      className="flex min-h-[46px] flex-1 min-w-0 items-center justify-between gap-2 rounded-lg bg-emerald-700 px-3 py-2 text-left text-xs font-bold text-white shadow-sm hover:bg-emerald-800 active:scale-[0.98] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                     >
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-1.5 text-xs font-extrabold leading-tight">
@@ -395,7 +395,7 @@ export default function SideContactWidget({
                       triggerHapticFeedback(50);
                       window.setTimeout(() => setOpen(false), 450);
                     }}
-                    className="flex min-h-[48px] w-full items-center justify-between gap-2.5 rounded-xl border border-emerald-400/35 bg-emerald-600/20 px-3.5 py-3 text-xs font-bold text-emerald-200 hover:bg-emerald-600 hover:text-white active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                    className="flex min-h-[48px] w-full items-center justify-between gap-2.5 rounded-xl border border-emerald-400/35 bg-emerald-600/20 px-3.5 py-3 text-xs font-bold text-emerald-200 hover:bg-emerald-700 hover:text-white active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                   >
                     <span className="flex items-center gap-2 min-w-0">
                       <MessageCircle size={16} className="shrink-0 text-emerald-400" aria-hidden="true" />
@@ -442,7 +442,7 @@ export default function SideContactWidget({
                           triggerHapticFeedback(35);
                           window.setTimeout(() => setOpen(false), 450);
                         }}
-                        className="flex min-h-[40px] items-center justify-center rounded-lg border border-emerald-400/20 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-bold text-emerald-200 hover:bg-emerald-600 hover:text-white active:scale-[0.96] transition-all"
+                        className="flex min-h-[40px] items-center justify-center rounded-lg border border-emerald-400/20 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-bold text-emerald-200 hover:bg-emerald-700 hover:text-white active:scale-[0.96] transition-all"
                       >
                         {quick.label}
                       </a>
@@ -646,7 +646,7 @@ export default function SideContactWidget({
               <span
                 key={draftShortBadge}
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-1.5 -left-1.5 z-20 rounded-md border border-white/80 bg-emerald-600 px-1.5 py-0.5 text-[9.5px] font-extrabold leading-none text-white shadow-sm"
+                className="pointer-events-none absolute -top-1.5 -left-1.5 z-20 rounded-md border border-white/80 bg-emerald-700 px-1.5 py-0.5 text-[9.5px] font-extrabold leading-none text-white shadow-sm"
               >
                 {draftShortBadge}
               </span>

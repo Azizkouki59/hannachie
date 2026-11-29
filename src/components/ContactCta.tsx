@@ -50,7 +50,7 @@ export default function ContactCta() {
               target="_blank"
               rel="noopener noreferrer"
               data-variant="hover-emerald"
-              className="btn-whatsapp-hover group inline-flex min-h-[48px] w-full items-center justify-between gap-2 rounded-xl bg-emerald-600 px-4 sm:px-5 py-3 text-xs sm:text-sm font-semibold text-white shadow-xs transition-all duration-200 hover:bg-emerald-700 hover:-translate-y-px active:scale-[0.98]"
+              className="btn-whatsapp-hover group inline-flex min-h-[48px] w-full items-center justify-between gap-2 rounded-xl bg-emerald-700 px-4 sm:px-5 py-3 text-xs sm:text-sm font-semibold text-white shadow-xs transition-all duration-200 hover:bg-emerald-800 hover:-translate-y-px active:scale-[0.98]"
             >
               <span className="inline-flex items-center gap-2 min-w-0">
                 <span className="whatsapp-hover-icon shrink-0" aria-hidden="true">

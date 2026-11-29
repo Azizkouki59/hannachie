@@ -1220,3 +1220,45 @@
   .text-\[13px\]:not([data-compact-label]) { font-size: 14px !important; }
   .text-\[13\.5px\]:not([data-compact-label]) { font-size: 15px !important; }
 }
+
+/* Dark theme: accent-coloured text needs a lighter tone than accent buttons. */
+.dark .text-accent,
+.dark .eyebrow {
+  color: #38bdf8;
+}
+
+/* ── Touch comfort ────────────────────────────────────────────────────────
+   1. iOS Safari zooms into any form field below 16 px and leaves the page
+      zoomed — keep fields at 16 px on touch screens (same look, no jump).
+   2. A soft press feedback on touch, so taps feel immediate.               */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em) !important;
+  }
+  button:not(:disabled):active,
+  a[href]:active,
+  [role="button"]:active,
+  [role="tab"]:active {
+    filter: brightness(0.94);
+    transition: filter 0s;
+  }
+}
+
+/* ── Finishing details ─────────────────────────────────────────────────── */
+::selection {
+  background-color: rgb(3 105 161 / 0.22);
+  color: inherit;
+}
+.dark ::selection {
+  background-color: rgb(56 189 248 / 0.3);
+}
+html {
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+  hanging-punctuation: first;
+}
+img {
+  -webkit-user-drag: none;
+}

@@ -1955,7 +1955,7 @@ export default function Explorer3DCanvas({
               title={`${part.code} · ${part.name}`}
               className={`group absolute top-0 left-0 inline-flex min-h-[30px] sm:min-h-[28px] items-center gap-1 sm:gap-1.5 rounded-full border px-1.5 sm:px-2 py-1 text-[10px] lg:text-[11px] font-extrabold whitespace-nowrap shadow-[0_6px_18px_-6px_rgba(15,23,42,0.55)] transition-colors duration-150 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                 isSelected
-                  ? "border-emerald-400 bg-emerald-600 text-white z-20"
+                  ? "border-emerald-400 bg-emerald-700 text-white z-20"
                   : isSecondary
                     ? "border-amber-400 bg-amber-500 text-white z-20"
                     : isHovered

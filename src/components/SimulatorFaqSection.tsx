@@ -444,7 +444,7 @@ export default function SimulatorFaqSection() {
                                 }
                                 className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${
                                   isResolved
-                                    ? "border-emerald-600 bg-emerald-600 text-white"
+                                    ? "border-emerald-600 bg-emerald-700 text-white"
                                     : "border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white"
                                 }`}
                               >

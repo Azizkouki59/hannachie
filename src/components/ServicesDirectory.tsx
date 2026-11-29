@@ -222,7 +222,7 @@ function ApplianceCard({
           }}
           title={`Direkte Frage für ${device.name}`}
           aria-label={`Direkte Frage für ${device.name}`}
-          className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl border border-emerald-200 dark:border-emerald-500/25 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white active:scale-95 transition-all cursor-pointer"
+          className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl border border-emerald-200 dark:border-emerald-500/25 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-700 hover:text-white active:scale-95 transition-all cursor-pointer"
         >
           <MessageCircle size={17} aria-hidden="true" />
         </button>

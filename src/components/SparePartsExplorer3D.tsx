@@ -577,7 +577,7 @@ export default function SparePartsExplorer3D({
                   onClick={scrollToDetailDrawer}
                   className="pointer-events-auto inline-flex max-w-full min-h-[44px] items-center gap-2 rounded-xl border border-emerald-500/40 bg-white/96 dark:bg-slate-900/96 px-3.5 py-2 text-xs font-extrabold text-primary dark:text-white shadow-[0_8px_22px_-8px_rgba(15,23,42,0.55)] active:scale-[0.98] transition-transform cursor-pointer touch-manipulation"
                 >
-                  <span dir="ltr" translate="no" className="notranslate inline-flex h-5 w-5 items-center justify-center rounded-md bg-emerald-600 font-mono text-[10px] font-black text-white tabular-nums shrink-0">
+                  <span dir="ltr" translate="no" className="notranslate inline-flex h-5 w-5 items-center justify-center rounded-md bg-emerald-700 font-mono text-[10px] font-black text-white tabular-nums shrink-0">
                     {selectedPart.code}
                   </span>
                   <span className="truncate">{selectedPart.name}</span>
@@ -790,7 +790,7 @@ export default function SparePartsExplorer3D({
                     aria-pressed={isSelected}
                     className={`snap-start shrink-0 inline-flex min-h-[38px] sm:min-h-[34px] items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-left text-xs font-bold transition-all active:scale-[0.98] cursor-pointer touch-manipulation whitespace-nowrap ${
                       isSelected
-                        ? "border-emerald-500 bg-emerald-600 text-white shadow-xs"
+                        ? "border-emerald-500 bg-emerald-700 text-white shadow-xs"
                         : isSecondary
                           ? "border-amber-500 bg-amber-50 dark:bg-amber-500/15 text-amber-900 dark:text-amber-200"
                           : "border-primary/10 dark:border-white/10 bg-slate-50/90 dark:bg-slate-800/80 text-primary dark:text-slate-100 hover:border-accent/60 hover:bg-white dark:hover:bg-slate-800 hover:text-accent"
@@ -836,7 +836,7 @@ export default function SparePartsExplorer3D({
                             <span
                               dir="ltr"
                               translate="no"
-                              className="notranslate inline-flex items-center rounded-md bg-emerald-600 px-1.5 py-0.5 font-mono text-[10.5px] font-black text-white tabular-nums shrink-0"
+                              className="notranslate inline-flex items-center rounded-md bg-emerald-700 px-1.5 py-0.5 font-mono text-[10.5px] font-black text-white tabular-nums shrink-0"
                             >
                               {selectedPart.code}
                             </span>
@@ -915,7 +915,7 @@ export default function SparePartsExplorer3D({
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() => triggerHapticFeedback(45)}
-                            className="inline-flex min-h-[40px] flex-1 lg:flex-initial items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-3.5 py-2 text-xs font-extrabold text-white shadow-xs transition-all active:scale-[0.98] touch-manipulation whitespace-nowrap"
+                            className="inline-flex min-h-[40px] flex-1 lg:flex-initial items-center justify-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-3.5 py-2 text-xs font-extrabold text-white shadow-xs transition-all active:scale-[0.98] touch-manipulation whitespace-nowrap"
                           >
                             <MessageCircle size={13} aria-hidden="true" className="shrink-0" />
                             <span translate="no" className="notranslate">

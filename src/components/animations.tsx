@@ -426,7 +426,7 @@ export function MobileQuickActions({
         <button
           type="button"
           onClick={() => openQuickRequest("", "", "", "question")}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-3 text-xs font-bold text-white shadow-md transition-all active:scale-95 cursor-pointer"
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 py-3 text-xs font-bold text-white shadow-md transition-all active:scale-95 cursor-pointer"
         >
           <MessageCircle size={15} />
           Direkte Frage
@@ -1133,7 +1133,7 @@ export function FloatingSupportLauncher({
                   setOpen(false);
                   openQuickRequest("", "", "", "question");
                 }}
-                className="w-full text-left group flex items-center justify-between rounded-2xl border border-emerald-500/35 bg-emerald-500/15 p-3 text-xs font-bold text-emerald-300 transition-all hover:bg-emerald-600 hover:text-white hover:border-emerald-500 hover:shadow-md cursor-pointer"
+                className="w-full text-left group flex items-center justify-between rounded-2xl border border-emerald-500/35 bg-emerald-500/15 p-3 text-xs font-bold text-emerald-300 transition-all hover:bg-emerald-700 hover:text-white hover:border-emerald-500 hover:shadow-md cursor-pointer"
               >
                 <span className="flex items-center gap-3">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/25 text-emerald-300 group-hover:bg-white/20 group-hover:text-white transition-colors">

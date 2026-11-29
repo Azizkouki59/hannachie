@@ -391,7 +391,7 @@ export default function SelfHelpChecklist() {
                         aria-hidden="true"
                         className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border transition-colors ${
                           isChecked
-                            ? "border-emerald-600 bg-emerald-600 text-white"
+                            ? "border-emerald-600 bg-emerald-700 text-white"
                             : "border-primary/25 dark:border-white/25 bg-surface dark:bg-slate-900 text-transparent group-hover:border-accent"
                         }`}
                       >
@@ -493,7 +493,7 @@ export default function SelfHelpChecklist() {
                     <button
                       type="button"
                       onClick={() => setResolvedSelf(true)}
-                      className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2.5 text-center text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white transition-colors cursor-pointer sm:whitespace-nowrap"
+                      className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2.5 text-center text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-700 hover:text-white transition-colors cursor-pointer sm:whitespace-nowrap"
                     >
                       <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />
                       <span>Problem behoben</span>

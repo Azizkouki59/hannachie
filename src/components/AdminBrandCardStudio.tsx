@@ -1729,7 +1729,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
           <div className="xl:col-span-8 space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-extrabold uppercase tracking-wider text-ink-muted inline-flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                <Layers className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
                 Karten-Design auswählen (4 Studio-Entwürfe)
               </span>
               <span className="text-[11px] font-mono text-ink-muted">
@@ -1815,7 +1815,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                     <div>
                       <div className="text-xs font-extrabold text-ink flex items-center gap-1">
                         {isSelected && (
-                          <Check key="chk" className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
+                          <Check key="chk" className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400 shrink-0" />
                         )}
                         <span className="truncate">{layout.name}</span>
                       </div>
@@ -1865,7 +1865,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
 
             <div className="space-y-2">
               <span className="text-xs font-extrabold uppercase tracking-wider text-ink-muted inline-flex items-center gap-1.5">
-                <UserCheck className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                <UserCheck className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
                 Personen-Vorlagen
               </span>
               <div className="grid grid-cols-3 gap-1.5">
@@ -1940,7 +1940,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                       />
                       <span className="text-[11px] font-bold text-ink leading-tight flex items-center gap-1">
                         {isSelected && (
-                          <Check key="chk" className="w-3 h-3 text-sky-600 dark:text-sky-400 shrink-0" />
+                          <Check key="chk" className="w-3 h-3 text-sky-700 dark:text-sky-400 shrink-0" />
                         )}
                         <span>{logo.shortLabel}</span>
                       </span>
@@ -1953,7 +1953,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
             {/* Finish & Visibility Controls */}
             <div className="lg:col-span-5 space-y-2">
               <span className="block text-xs font-extrabold uppercase tracking-wider text-ink-muted inline-flex items-center gap-1.5">
-                <Scissors className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                <Scissors className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
                 Format, Logo-Rahmen &amp; Elemente
               </span>
               <div className="grid grid-cols-2 gap-2">
@@ -1965,7 +1965,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                   className="min-h-[44px] px-3 py-2 rounded-xl border border-primary/15 dark:border-white/15 bg-surface dark:bg-slate-900 hover:border-sky-400 text-xs font-bold text-ink flex items-center justify-between cursor-pointer"
                 >
                   <span>Logo-Stil</span>
-                  <span key={logoFraming} className="text-sky-600 dark:text-sky-400 font-extrabold">
+                  <span key={logoFraming} className="text-sky-700 dark:text-sky-400 font-extrabold">
                     {logoFraming === "seamless" ? "Nahtlos" : "Rahmen"}
                   </span>
                 </button>
@@ -1977,7 +1977,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                   className="min-h-[44px] px-3 py-2 rounded-xl border border-primary/15 dark:border-white/15 bg-surface dark:bg-slate-900 hover:border-sky-400 text-xs font-bold text-ink flex items-center justify-between cursor-pointer"
                 >
                   <span>Ecken</span>
-                  <span key={cornerStyle} className="text-sky-600 dark:text-sky-400 font-extrabold">
+                  <span key={cornerStyle} className="text-sky-700 dark:text-sky-400 font-extrabold">
                     {cornerStyle === "rounded" ? "Abgerundet" : "Eckig (Druck)"}
                   </span>
                 </button>
@@ -2040,7 +2040,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
         {/* Step C: Full Custom Text & Contact Fields */}
         <div className="space-y-3">
           <span className="text-xs font-extrabold uppercase tracking-wider text-ink-muted inline-flex items-center gap-1.5">
-            <Type className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+            <Type className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
             Alle Texte, Kontaktdaten &amp; QR frei anpassen
           </span>
 
@@ -2974,7 +2974,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
               onClick={() => void exportBusinessCardPng("back")}
               className="w-full min-h-[44px] px-4 py-2 rounded-xl border border-primary/20 dark:border-white/20 hover:border-sky-500 disabled:opacity-60 text-ink font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
             >
-              <Download className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+              <Download className="w-4 h-4 text-sky-700 dark:text-sky-400 shrink-0" />
               <span key={exportingMode === "back" ? "b-busy" : "b-idle"}>
                 {exportingMode === "back" ? (
                   "Exportiere Rückseite…"
@@ -3065,7 +3065,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                     />
                   </div>
                   <div className="p-4">
-                    <div className="text-[11px] font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+                    <div className="text-[11px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-400">
                       {logo.badge}
                     </div>
                     <h4 className="text-sm sm:text-base font-extrabold text-ink mt-0.5">
@@ -3086,7 +3086,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                     }}
                     className={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
                       isSelected
-                        ? "bg-emerald-600 text-white"
+                        ? "bg-emerald-700 text-white"
                         : "bg-surface dark:bg-slate-900 border border-primary/15 dark:border-white/15 text-ink hover:border-sky-500"
                     }`}
                   >

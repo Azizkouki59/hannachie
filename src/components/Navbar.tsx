@@ -438,7 +438,7 @@ export default function Navbar() {
                       triggerHapticFeedback(50);
                       setOpen(false);
                     }}
-                    className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700 transition-colors whitespace-nowrap min-w-0"
+                    className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-700 px-3.5 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-emerald-800 transition-colors whitespace-nowrap min-w-0"
                   >
                     <MessageCircle size={15} className="shrink-0" />
                     <span className="truncate">

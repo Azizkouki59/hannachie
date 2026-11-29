@@ -71,13 +71,13 @@ export function WhatsAppButton(props: WhatsAppButtonProps) {
 
   const variantClasses: Record<WhatsAppButtonVariant, string> = {
     "hover-emerald":
-      "btn-whatsapp-hover group inline-flex min-h-[52px] sm:min-h-[48px] items-center justify-center gap-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 sm:px-6 py-3.5 text-sm sm:text-[15px] font-semibold text-white shadow-xs cursor-pointer w-full sm:w-auto",
+      "btn-whatsapp-hover group inline-flex min-h-[52px] sm:min-h-[48px] items-center justify-center gap-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-5 sm:px-6 py-3.5 text-sm sm:text-[15px] font-semibold text-white shadow-xs cursor-pointer w-full sm:w-auto",
     "hover-outline-light":
       "btn-whatsapp-hover group inline-flex min-h-[52px] sm:min-h-[46px] items-center justify-center gap-2.5 rounded-xl border border-emerald-400/35 bg-emerald-500/15 hover:bg-emerald-500/25 hover:border-emerald-400/55 px-5 sm:px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-xs cursor-pointer w-full sm:w-auto",
     "hover-outline":
       "btn-whatsapp-hover group inline-flex min-h-[48px] sm:min-h-[44px] items-center justify-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/16 hover:border-emerald-500/50 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-300 cursor-pointer",
     emerald:
-      "inline-flex min-h-[52px] sm:min-h-[46px] items-center justify-center gap-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 py-3.5 text-sm font-semibold text-white shadow-xs transition-colors cursor-pointer w-full sm:w-auto",
+      "inline-flex min-h-[52px] sm:min-h-[46px] items-center justify-center gap-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-5 py-3.5 text-sm font-semibold text-white shadow-xs transition-colors cursor-pointer w-full sm:w-auto",
   };
 
   const combinedClassName = `${variantClasses[variant]} ${className}`.trim();

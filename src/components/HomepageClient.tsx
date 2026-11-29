@@ -531,7 +531,7 @@ export default function HomepageClient() {
                     rel="noopener noreferrer"
                     onClick={() => triggerHapticFeedback(50)}
                     data-testid="hero-direct-whatsapp-btn"
-                    className="col-span-2 sm:col-span-6 min-w-0 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-3 sm:px-3.5 py-2 text-xs sm:text-[13px] font-semibold text-white shadow-xs transition-colors"
+                    className="col-span-2 sm:col-span-6 min-w-0 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-3 sm:px-3.5 py-2 text-xs sm:text-[13px] font-semibold text-white shadow-xs transition-colors"
                   >
                     <MessageCircle size={16} className="text-white shrink-0" aria-hidden="true" />
                     <span className="truncate">
@@ -879,7 +879,7 @@ export default function HomepageClient() {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => triggerHapticFeedback(35)}
-                    className="inline-flex min-h-[44px] flex-1 sm:flex-initial items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs sm:text-sm font-semibold text-white transition-colors whitespace-nowrap"
+                    className="inline-flex min-h-[44px] flex-1 sm:flex-initial items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-4 py-2 text-xs sm:text-sm font-semibold text-white transition-colors whitespace-nowrap"
                   >
                     <MessageCircle size={15} className="shrink-0" aria-hidden="true" />
                     <span translate="no" className="notranslate">WhatsApp</span>
@@ -1016,7 +1016,7 @@ export default function HomepageClient() {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => triggerHapticFeedback(35)}
-                      className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-3 text-sm font-semibold text-white transition-colors"
+                      className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-4 py-3 text-sm font-semibold text-white transition-colors"
                     >
                       <MessageCircle size={16} className="shrink-0" aria-hidden="true" />
                       <span>
