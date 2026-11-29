@@ -448,6 +448,7 @@ export default function UeberUns() {
                 <div className="space-y-2">
                   <div
                     className="flex items-center gap-0.5 text-amber-400"
+                    role="img"
                     aria-label="5 von 5 Sternen"
                   >
                     {[0, 1, 2, 3, 4].map((s) => (
