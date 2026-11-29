@@ -331,6 +331,16 @@ export function formatHannachiWhatsAppMessage(input: WhatsAppMessageInput): stri
   const rawSymptom = sanitizeLine(input.symptom, true);
   const { body: cleanSymptom } = splitRequestTag(rawSymptom);
   const email = sanitizeLine(input.email);
+  const streetAddress = sanitizeLine(input.streetAddress);
+  const location = sanitizeLine(input.location);
+  const mapsLocationUrl = sanitizeLine(input.mapsLocationUrl);
+
+  const locationParts = [streetAddress, location].filter(Boolean);
+  const locationDisplay =
+    locationParts.length === 2 &&
+    locationParts[0].toLowerCase().includes(locationParts[1].toLowerCase())
+      ? locationParts[0]
+      : locationParts.join(", ");
 
   const deviceLine =
     deviceDisplay && brand && !deviceDisplay.toLowerCase().includes(brand.toLowerCase())
@@ -344,6 +354,8 @@ export function formatHannachiWhatsAppMessage(input: WhatsAppMessageInput): stri
     ...(deviceLine ? [`Gerät: ${deviceLine}`] : []),
     ...(model ? [`Modell / E-Nr.: ${model}`] : []),
     ...(cleanSymptom ? [`Problem: ${cleanSymptom}`] : []),
+    ...(locationDisplay ? [`Standort: ${locationDisplay}`] : []),
+    ...(locationDisplay && mapsLocationUrl ? [`Google Maps: ${mapsLocationUrl}`] : []),
     ...(email ? [`E-Mail: ${email}`] : []),
     ...(phone ? [`Telefon: ${phone}`] : []),
   ];

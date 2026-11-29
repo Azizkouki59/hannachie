@@ -327,8 +327,8 @@ export default function HomepageClient() {
                       segments={[
                         { text: "Elektrohaushaltsgeräte Service & " },
                         {
-                          text: "Ersatzteile-Shop Alle Fabricate",
-                          className: "text-[#7AC4F4]",
+                          text: "Ersatzteile-Shop Alle Fabrikate",
+                          className: "text-[#60A5FA]",
                         },
                       ]}
                     />
@@ -824,7 +824,7 @@ export default function HomepageClient() {
                     />
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071126]/92 via-[#071126]/40 to-[#071126]/10"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06132E]/92 via-[#06132E]/40 to-[#06132E]/10"
                     />
 
                     {/* Top Right Icon Accent */}

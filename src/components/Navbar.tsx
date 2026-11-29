@@ -193,7 +193,7 @@ export default function Navbar() {
 
       {/* Minimalist Classic Top Navigation Bar */}
       <div
-        className={`relative z-30 h-[68px] sm:h-[76px] lg:h-[82px] border-b border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#071126] transition-shadow duration-200 ${
+        className={`relative z-30 h-[68px] sm:h-[76px] lg:h-[82px] border-b border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#06132E] transition-shadow duration-200 ${
           isPinned
             ? "shadow-[0_10px_28px_-14px_rgba(15,23,42,0.18)] dark:shadow-[0_14px_34px_-14px_rgba(2,6,23,0.78)]"
             : ""
@@ -340,7 +340,7 @@ export default function Navbar() {
                 ? { duration: 0.12 }
                 : { type: "spring", stiffness: 390, damping: 32, mass: 0.85 }
             }
-            className="absolute inset-x-0 top-full z-20 rounded-b-3xl border-b border-slate-200 dark:border-white/12 bg-white dark:bg-[#071126] text-primary dark:text-white shadow-2xl lg:hidden max-h-[calc(100dvh-4.25rem-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain will-change-transform"
+            className="absolute inset-x-0 top-full z-20 rounded-b-3xl border-b border-slate-200 dark:border-white/12 bg-white dark:bg-[#06132E] text-primary dark:text-white shadow-2xl lg:hidden max-h-[calc(100dvh-4.25rem-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain will-change-transform"
           >
             <nav
               id="mobile-nav-drawer"
@@ -349,7 +349,7 @@ export default function Navbar() {
             >
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-semibold text-[#003399] dark:text-accent-light">
-                  Elektrohaushaltsgeräte Service &amp; Ersatzteile-Shop Alle Fabricate
+                  Elektrohaushaltsgeräte Service &amp; Ersatzteile-Shop Alle Fabrikate
                 </span>
                 <span className="text-[11px] font-medium text-ink-muted dark:text-white/55">
                   Seit {business.founded}

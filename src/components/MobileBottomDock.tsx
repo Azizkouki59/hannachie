@@ -139,8 +139,8 @@ export default function MobileBottomDock({
           shouldHideDock ? "pointer-events-none" : "pointer-events-auto"
         } relative mx-auto grid w-full max-w-xl md:max-w-2xl grid-cols-5 items-stretch gap-1 sm:gap-1.5 rounded-2xl border ring-1 ring-inset ring-white/10 p-1 text-white transition-shadow duration-200 ${
           isScrolled
-            ? "border-white/18 bg-[#071126]/98 dark:bg-slate-900/98 shadow-[0_18px_44px_rgba(2,6,23,0.72),inset_0_1px_0_rgba(255,255,255,0.12)]"
-            : "border-white/12 bg-[#071126]/96 dark:bg-slate-900/96 shadow-[0_14px_34px_rgba(2,6,23,0.58),inset_0_1px_0_rgba(255,255,255,0.10)]"
+            ? "border-white/18 bg-[#06132E]/98 dark:bg-slate-900/98 shadow-[0_18px_44px_rgba(2,6,23,0.72),inset_0_1px_0_rgba(255,255,255,0.12)]"
+            : "border-white/12 bg-[#06132E]/96 dark:bg-slate-900/96 shadow-[0_14px_34px_rgba(2,6,23,0.58),inset_0_1px_0_rgba(255,255,255,0.10)]"
         }`}
       >
         {/* 1. Start */}

@@ -57,7 +57,7 @@ type LatLng = {
 };
 
 const PIN_MAP_TIMEOUT_MS = 5000;
-const MIN_PIN_ZOOM = 10;
+const MIN_PIN_ZOOM = 5;
 const MAX_PIN_ZOOM = 19;
 
 function resolveInitialPosition(
@@ -1058,6 +1058,55 @@ export default function GoogleMapsPinModal({
                   )}
                   <span key={isSearchingPlace ? "searching" : "search"}>Suchen</span>
                 </button>
+              </div>
+
+              {/* Single-row horizontal sliding quick map presets: Germany overview + Osnabrück & Umgebung */}
+              <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar snap-x snap-mandatory py-0.5 touch-pan-x select-none">
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHapticFeedback(25);
+                    setTargetCenter({ lat: 51.1657, lng: 10.4515 });
+                    setTargetZoom(6);
+                    setCameraCommandTick((t) => t + 1);
+                  }}
+                  className={`inline-flex min-h-[32px] shrink-0 whitespace-nowrap snap-start items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
+                    targetZoom <= 7
+                      ? "border-accent bg-accent/12 text-accent dark:border-sky-400/60 dark:bg-sky-500/18 dark:text-sky-200"
+                      : "border-slate-200 dark:border-white/12 bg-slate-50 dark:bg-slate-800/80 text-ink-muted hover:border-accent/40 hover:text-primary dark:hover:text-white"
+                  }`}
+                >
+                  <span>Deutschland-Karte</span>
+                </button>
+                {osnabrueckServiceAreas.map((area) => {
+                  const isCurrentArea =
+                    resolvedZip.trim().toLowerCase() === area.value.toLowerCase();
+                  return (
+                    <button
+                      key={area.value}
+                      type="button"
+                      onClick={() => {
+                        triggerHapticFeedback(25);
+                        const nextPos = {
+                          lat: Number(area.lat.toFixed(6)),
+                          lng: Number(area.lng.toFixed(6)),
+                        };
+                        setPinPos(nextPos);
+                        setTargetCenter(nextPos);
+                        setTargetZoom(14);
+                        setCameraCommandTick((t) => t + 1);
+                        setResolvedZip(area.value);
+                      }}
+                      className={`inline-flex min-h-[32px] shrink-0 whitespace-nowrap snap-start items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                        isCurrentArea && targetZoom > 7
+                          ? "border-accent bg-accent/12 text-accent dark:border-sky-400/60 dark:bg-sky-500/18 dark:text-sky-200"
+                          : "border-slate-200 dark:border-white/12 bg-slate-50 dark:bg-slate-800/80 text-ink-muted hover:border-accent/40 hover:text-primary dark:hover:text-white"
+                      }`}
+                    >
+                      <span>{area.label}</span>
+                    </button>
+                  );
+                })}
               </div>
 
               {/* Map Container with Floating GPS Button */}

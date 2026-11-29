@@ -38,8 +38,8 @@ const HOW_WE_WORK_STEPS: HowWeWorkStep[] = [
     requestType: "check_parts",
     icon: MessageSquareText,
     iconShellClass:
-      "border-[#1974B8]/25 bg-gradient-to-br from-[#1974B8]/14 to-accent/5 text-accent dark:text-[#7AC4F4]",
-    accentBarClass: "from-[#1974B8] to-[#64B5EC]",
+      "border-[#0044B8]/25 bg-gradient-to-br from-[#0044B8]/14 to-accent/5 text-accent dark:text-[#60A5FA]",
+    accentBarClass: "from-[#0044B8] to-[#60A5FA]",
   },
   {
     num: "02",

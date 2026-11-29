@@ -308,7 +308,7 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
                     aria-hidden="true"
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#64B5EC]/35 bg-[#1974B8]/25 text-[#64B5EC]"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#60A5FA]/35 bg-[#0044B8]/25 text-[#60A5FA]"
                   >
                     <MessageCircle size={18} />
                   </span>

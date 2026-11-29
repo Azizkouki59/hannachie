@@ -102,21 +102,21 @@ export default function HannachiBrandLogo({
   ) {
     const useInlineHeight = Boolean(height) && !className;
     const h = height ?? 46;
-    const wordSize = Math.max(17, Math.round(h * 0.56));
+    const wordSize = Math.max(20, Math.round(h * 0.68));
 
-    const gradientTextClass =
+    const wordColorClass =
       variant === "lockup-dark"
-        ? "bg-gradient-to-b from-[#E86A7D] via-[#C92A42] to-[#A11E33] [filter:drop-shadow(0_2px_6px_rgba(2,6,23,0.65))]"
+        ? "text-white [filter:drop-shadow(0_2px_6px_rgba(2,6,23,0.55))]"
         : variant === "lockup-light"
-          ? "bg-gradient-to-b from-[#E86A7D] via-[#C92A42] to-[#A11E33] [filter:drop-shadow(0_1px_2px_rgba(15,30,58,0.14))]"
-          : "bg-gradient-to-b from-[#E86A7D] via-[#C92A42] to-[#A11E33] [filter:drop-shadow(0_1px_2px_rgba(15,30,58,0.14))] dark:[filter:drop-shadow(0_2px_6px_rgba(2,6,23,0.65))]";
+          ? "text-[#003399]"
+          : "text-[#003399] dark:text-white";
 
     const accentLineClass =
       variant === "lockup-dark"
-        ? "bg-gradient-to-r from-[#64B5EC]/85 via-[#64B5EC]/45 to-[#E86A7D]/70"
+        ? "bg-gradient-to-r from-[#38BDF8] via-[#60A5FA] to-white/90"
         : variant === "lockup-light"
-          ? "bg-gradient-to-r from-[#1974B8]/70 via-[#64B5EC]/55 to-[#C92A42]/65"
-          : "bg-gradient-to-r from-[#1974B8]/70 via-[#64B5EC]/55 to-[#C92A42]/65 dark:from-[#64B5EC]/85 dark:via-[#64B5EC]/45 dark:to-[#E86A7D]/70";
+          ? "bg-gradient-to-r from-[#003399] via-[#0055D4] to-[#60A5FA]"
+          : "bg-gradient-to-r from-[#003399] via-[#0055D4] to-[#60A5FA] dark:from-[#38BDF8] dark:via-[#60A5FA] dark:to-white/90";
 
     return (
       <span
@@ -126,39 +126,30 @@ export default function HannachiBrandLogo({
         dir="ltr"
         translate="no"
         style={useInlineHeight ? { height: h } : undefined}
-        className={`notranslate relative inline-flex shrink-0 items-center select-none ${
+        className={`notranslate relative inline-flex shrink-0 flex-col justify-center select-none ${
           !className && !height ? "h-[46px]" : ""
         } ${className}`.trim()}
       >
-        <img
-          src={cfg.src}
-          alt=""
+        <span
           aria-hidden="true"
-          referrerPolicy="no-referrer"
-          draggable={false}
-          className="h-full w-auto aspect-square shrink-0 object-contain drop-shadow-[0_2px_10px_rgba(100,181,236,0.34)] select-none"
-        />
-        <span className="relative -ml-0.5 sm:-ml-1 inline-flex flex-col justify-center leading-none">
+          style={{
+            fontFamily: '"Georgia", "Times New Roman", Times, serif',
+            ...(textClassName
+              ? {}
+              : { fontSize: useInlineHeight ? wordSize : undefined }),
+          }}
+          className={`italic font-bold tracking-[-0.015em] leading-none pb-[1px] ${wordColorClass} ${
+            textClassName || (!useInlineHeight ? "text-[30px]" : "")
+          }`.trim()}
+        >
+          Hannachi
+        </span>
+        {showSubline && (
           <span
             aria-hidden="true"
-            style={
-              textClassName
-                ? undefined
-                : { fontSize: useInlineHeight ? wordSize : undefined }
-            }
-            className={`font-sans font-black tracking-[-0.035em] leading-[0.88] bg-clip-text text-transparent pb-[1px] ${gradientTextClass} ${
-              textClassName || (!useInlineHeight ? "text-[25px]" : "")
-            }`.trim()}
-          >
-            annachi
-          </span>
-          {showSubline && (
-            <span
-              aria-hidden="true"
-              className={`mt-[2px] h-[2px] w-full rounded-full ${accentLineClass}`}
-            />
-          )}
-        </span>
+            className={`mt-[2px] h-[2px] w-full rounded-full ${accentLineClass}`}
+          />
+        )}
       </span>
     );
   }
