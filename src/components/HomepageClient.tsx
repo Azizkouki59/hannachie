@@ -10,6 +10,7 @@ import {
 import {
   Phone,
   Star,
+  ChevronRight,
   ArrowRight,
   Shield,
   Award,
@@ -357,6 +358,31 @@ export default function HomepageClient() {
                 </span>
                 .
               </motion.p>
+
+              {/* Social proof inside the first screen (phones see it before scrolling) */}
+              <motion.a
+                href="#kundenstimmen"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="group mt-3 inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/12 bg-white/[0.06] py-1.5 pl-2.5 pr-3.5 text-[13px] text-white/85 hover:bg-white/10 hover:border-white/20 transition-colors"
+                aria-label={`${ratingFormatted} von 5 Sternen aus ${place.userRatingCount} Google-Bewertungen ansehen`}
+              >
+                <span className="flex items-center gap-0.5 text-amber-400" aria-hidden="true">
+                  {Array.from({ length: 5 }, (_, i) => (
+                    <Star key={i} size={13} className="fill-current" />
+                  ))}
+                </span>
+                <span aria-hidden="true">
+                  <strong className="font-bold text-white">{ratingFormatted}</strong> ·{" "}
+                  {place.userRatingCount} Google-Bewertungen
+                </span>
+                <ChevronRight
+                  size={14}
+                  aria-hidden="true"
+                  className="text-white/60 transition-transform group-hover:translate-x-0.5"
+                />
+              </motion.a>
               </div>
 
               {/* Specular Quick-Selector Console (Simple, 1-Tap Direct Action) */}
@@ -531,7 +557,7 @@ export default function HomepageClient() {
                     rel="noopener noreferrer"
                     onClick={() => triggerHapticFeedback(50)}
                     data-testid="hero-direct-whatsapp-btn"
-                    className="col-span-2 sm:col-span-6 min-w-0 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-3 sm:px-3.5 py-2 text-xs sm:text-[13px] font-semibold text-white shadow-xs transition-colors"
+                    className="cta-sheen relative overflow-hidden col-span-2 sm:col-span-6 min-w-0 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-3 sm:px-3.5 py-2 text-xs sm:text-[13px] font-semibold text-white shadow-xs transition-colors"
                   >
                     <MessageCircle size={16} className="text-white shrink-0" aria-hidden="true" />
                     <span className="truncate">

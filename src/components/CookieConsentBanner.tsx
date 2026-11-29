@@ -99,7 +99,7 @@ export default function CookieConsentBanner() {
             <span className="h-1 w-10 rounded-full bg-white/25" />
           </div>
 
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2.5 sm:gap-4">
             {/* Header row */}
             <div
               onPointerDown={(e) => {
@@ -110,7 +110,7 @@ export default function CookieConsentBanner() {
               className="flex items-start justify-between gap-3 touch-none sm:touch-auto"
             >
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-500/20 text-sky-300">
+                <span className="hidden sm:flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-500/20 text-sky-300">
                   <ShieldCheck size={20} aria-hidden="true" />
                 </span>
                 <div>
@@ -118,9 +118,10 @@ export default function CookieConsentBanner() {
                     id="cookie-consent-title"
                     className="text-base sm:text-lg font-extrabold tracking-tight text-white"
                   >
-                    Privatsphäre- &amp; Cookie-Einstellungen
+                    <span className="sm:hidden">Datenschutz-Einstellungen</span>
+                    <span className="hidden sm:inline">Privatsphäre- &amp; Cookie-Einstellungen</span>
                   </h2>
-                  <p className="text-xs text-white/65">
+                  <p className="hidden sm:block text-xs text-white/65">
                     <span translate="no" className="notranslate">
                       Hannachi
                     </span>{" "}
@@ -144,9 +145,15 @@ export default function CookieConsentBanner() {
             </div>
 
             {/* Description */}
+            {/* Phones: short first layer so the page stays visible; full text from sm up */}
+            <p className="sm:hidden text-[13px] text-white/85 leading-relaxed">
+              Keine Werbe- oder Tracking-Cookies. Nur{" "}
+              <strong translate="no" className="notranslate text-white">Google Maps</strong>{" "}
+              lädt erst nach Ihrer Zustimmung – jederzeit widerrufbar.
+            </p>
             <p
               id="cookie-consent-desc"
-              className="text-xs sm:text-sm text-white/80 leading-relaxed"
+              className="hidden sm:block text-xs sm:text-sm text-white/80 leading-relaxed"
             >
               Wir setzen keine Werbe- oder Tracking-Cookies ein. Lediglich technisch notwendige
               Einstellungen (z. B. Hell-/Dunkelmodus, Formular-Entwurf) werden gemäß{" "}

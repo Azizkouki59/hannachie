@@ -17,7 +17,7 @@ export default function Footer() {
 
   return (
     <>
-      <footer className="relative cv-auto bg-primary-dark text-white/75 border-t border-white/10 pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-0">
+      <footer className="relative bg-primary-dark text-white/75 border-t border-white/10 pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-0">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#0044B8]/65 via-45% to-[#38BDF8]/55"

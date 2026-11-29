@@ -339,16 +339,13 @@ export default function RepairForm({
     if (firstName.trim().length < 2) {
       next.firstName = "Bitte Vorname eingeben.";
     }
-    if (lastName.trim().length < 2) {
-      next.lastName = "Bitte Nachname eingeben.";
-    }
     if (device.trim().length < 2) {
       next.device = "Bitte Gerät angeben (z. B. Waschmaschine).";
     }
     if (problem.trim().length < 3) {
       next.problem = "Bitte das Problem kurz beschreiben.";
     }
-    if (!EMAIL_REGEX.test(email.trim())) {
+    if (email.trim() && !EMAIL_REGEX.test(email.trim())) {
       next.email = "Bitte eine gültige E-Mail-Adresse eingeben.";
     }
     if (!privacyAccepted) {
@@ -645,7 +642,7 @@ export default function RepairForm({
                 htmlFor={id("lastName")}
                 className="block text-xs sm:text-sm font-semibold text-primary dark:text-slate-100 mb-1.5"
               >
-                Nachname <span className="text-accent">*</span>
+                Nachname <span className="ml-1 text-xs font-normal text-ink-faint">(optional)</span>
               </label>
               <input
                 id={id("lastName")}
@@ -793,7 +790,7 @@ export default function RepairForm({
               htmlFor={id("email")}
               className="block text-xs sm:text-sm font-semibold text-primary dark:text-slate-100 mb-1.5"
             >
-              E-Mail <span className="text-accent">*</span>
+              E-Mail <span className="ml-1 text-xs font-normal text-ink-faint">(optional)</span>
             </label>
             <input
               id={id("email")}

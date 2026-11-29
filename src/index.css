@@ -1262,3 +1262,33 @@ html {
 img {
   -webkit-user-drag: none;
 }
+
+/* ------------------------------------------------------------------ */
+/* Primary CTA sheen: one light sweep shortly after load, then calm.    */
+/* Finite on purpose (no endless motion), skipped for reduced motion.   */
+/* ------------------------------------------------------------------ */
+.cta-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.28) 48%,
+    transparent 66%
+  );
+  transform: translateX(-120%);
+  animation: cta-sheen-sweep 1.1s cubic-bezier(0.22, 1, 0.36, 1) 1.4s 2 both;
+}
+@keyframes cta-sheen-sweep {
+  to {
+    transform: translateX(120%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta-sheen::after {
+    animation: none;
+    display: none;
+  }
+}
