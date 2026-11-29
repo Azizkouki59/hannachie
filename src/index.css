@@ -1237,3 +1237,20 @@
     transition: filter 0s;
   }
 }
+
+/* ── Finishing details ─────────────────────────────────────────────────── */
+::selection {
+  background-color: rgb(3 105 161 / 0.22);
+  color: inherit;
+}
+.dark ::selection {
+  background-color: rgb(56 189 248 / 0.3);
+}
+html {
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+  hanging-punctuation: first;
+}
+img {
+  -webkit-user-drag: none;
+}

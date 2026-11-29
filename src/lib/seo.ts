@@ -221,7 +221,9 @@ export function buildRouteMetadata(cleanPath: string): Metadata {
       type: "website",
       images: [
         {
-          url: `${business.url}/images/herr-hannachi.jpg`,
+          url: `${business.url}/images/og-hannachi.jpg`,
+          width: 1200,
+          height: 630,
           alt: `${business.name} – Osnabrück`,
         },
       ],
