@@ -7,6 +7,8 @@ import React, {
   useMemo,
   useRef,
   useState,
+  lazy,
+  Suspense,
 } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -19,7 +21,16 @@ import {
   type PanInfo,
 } from "framer-motion";
 import { MessageCircle, X, Phone } from "lucide-react";
-import RepairForm from "@/components/RepairForm";
+// Loaded on demand (and warmed up when the browser is idle) so the form
+// does not weigh on the first paint of every page.
+const loadRepairForm = () => import("@/components/RepairForm");
+const RepairForm = lazy(loadRepairForm);
+if (typeof window !== "undefined") {
+  const warm = () => void loadRepairForm();
+  const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+  if (w.requestIdleCallback) w.requestIdleCallback(warm, { timeout: 4000 });
+  else window.setTimeout(warm, 2500);
+}
 import type { InquiryMode } from "@/lib/repairRequest";
 import { hapticDismiss, triggerHapticFeedback } from "@/lib/haptics";
 import { business } from "@/data/site";
@@ -361,14 +372,23 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
               ref={formBodyRef}
               className="overflow-y-auto overflow-x-hidden overscroll-contain p-2.5 sm:p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
             >
-              <RepairForm
-                key={openCount}
-                defaultDevice={device}
-                defaultSymptom={symptom}
-                defaultBrand={brand}
-                defaultMode={mode}
-                compact
-              />
+              <Suspense
+                fallback={
+                  <div
+                    aria-busy="true"
+                    className="min-h-[420px] animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800/60"
+                  />
+                }
+              >
+                <RepairForm
+                  key={openCount}
+                  defaultDevice={device}
+                  defaultSymptom={symptom}
+                  defaultBrand={brand}
+                  defaultMode={mode}
+                  compact
+                />
+              </Suspense>
             </div>
           </motion.div>
         </div>
