@@ -1,7 +1,7 @@
 import heroAtelierBrandImg from "@/assets/images/hannachi_atelier_brand_hero_1795826014274.jpg";
-import pillarConsultationImg from "@/assets/images/pillar_consultation_1795293955373.jpg";
-import pillarPartsBrandImg from "@/assets/images/hannachi_parts_brand_showcase_1795826015535.jpg";
-import pillarShowroomBrandImg from "@/assets/images/markengeraete_showroom_atelier_1795860742361.jpg";
+import pillarConsultationImg from "@/assets/images/hannachi_visual_beratung.jpg";
+import pillarPartsBrandImg from "@/assets/images/hannachi_visual_ersatzteile.jpg";
+import pillarShowroomBrandImg from "@/assets/images/hannachi_visual_markengeraete.jpg";
 
 export interface GeneratedPhotoAsset {
   src: string;
@@ -19,19 +19,19 @@ export const generatedPhotos = {
   },
   pillarConsultation: {
     src: pillarConsultationImg,
-    alt: "Moderne Einbauküche mit hochwertigem Backofen und Induktionskochfeld – Persönliche Fachberatung",
+    alt: "Grafik: Persönliche Beratung beim Inhaber – Checkliste Gerät, E-Nr., Teil und Termin nach Vereinbarung",
     aspectClass: "aspect-[4/3]",
     fallbackGradient: "from-slate-800 via-slate-900 to-sky-950",
   },
   pillarSpareParts: {
     src: pillarPartsBrandImg,
-    alt: "Passgenaue Original-Ersatzteile für Hausgeräte mit Hannachi Marken-Medaillon: Heizstab, Kugellager, Laugenpumpe, Motorkohlen und Türmanschette",
+    alt: "Grafik: Typenschild mit E-Nr. sowie Ersatzteile wie Kugellager, Türmanschette, Laugenpumpe, Heizstab und Motorkohlen",
     aspectClass: "aspect-[4/3]",
     fallbackGradient: "from-slate-900 via-slate-800 to-cyan-950",
   },
   pillarAppliances: {
     src: pillarShowroomBrandImg,
-    alt: "Ausgewählte Markengeräte im Hannachi Fachhandel Osnabrück: Waschmaschine, Wärmepumpentrockner und Geschirrspüler auf Anfrage",
+    alt: "Grafik: Geprüfte Markengeräte – Waschmaschine, Trockner und Geschirrspüler im An- und Verkauf",
     aspectClass: "aspect-[16/10]",
     fallbackGradient: "from-slate-800 via-slate-900 to-slate-950",
   },
