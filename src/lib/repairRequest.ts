@@ -416,7 +416,7 @@ export function resolveVerifiedFallbackLocation(
  */
 export const quickQuestionPresets = [
   "Haben Sie das passende Original-Ersatzteil nach Typenschild (E-Nr.)?",
-  "Ich suche ein geprüftes Gebraucht- / Ersatzgerät mit schriftlicher Garantie",
+  "Ich suche ein ausgewähltes Gebraucht- / Ersatzgerät mit schriftlicher Garantie",
   "Termin für Abholung, Übergabe oder Lieferung in Osnabrück vereinbaren",
   "Garantie- / Gewährleistungsanfrage zu einem bei Hannachi gekauften Gerät",
   "Ich möchte ein Marken-Haushaltsgerät zum Ankauf anbieten",
@@ -427,52 +427,52 @@ export const symptomsByDevice: Record<string, string[]> = {
     "Original-Ersatzteil benötigt: Laugenpumpe / Ablaufpumpe (nach E-Nr.)",
     "Original-Ersatzteil benötigt: Türmanschette, Dichtung oder Türschloss",
     "Original-Ersatzteil benötigt: Heizstab, NTC-Sensor, Stoßdämpfer oder Kohlen",
-    "Geprüfte Gebraucht-Waschmaschine mit schriftlicher Garantie gesucht",
+    "Ausgewählte Gebraucht-Waschmaschine mit schriftlicher Garantie gesucht",
     "Garantie- / Gewährleistungsfall (Gerät direkt bei Hannachi gekauft)",
   ],
   "Wäschetrockner": [
     "Original-Ersatzteil benötigt: Kondensatpumpe, Sensor oder Flusensieb",
     "Original-Ersatzteil benötigt: Antriebsriemen, Spannrolle oder Türschloss",
-    "Geprüften Gebraucht-Trockner mit schriftlicher Garantie anfragen",
+    "Ausgewählten Gebraucht-Trockner mit schriftlicher Garantie anfragen",
     "Garantie- / Gewährleistungsfall (bei Hannachi gekauftes Gerät)",
   ],
   "Geschirrspüler": [
     "Original-Ersatzteil benötigt: Heizpumpe / Umwälzpumpe oder Ablaufpumpe",
     "Original-Ersatzteil benötigt: Aquastop-Zulaufschlauch oder Dichtung",
     "Original-Zubehör: Geschirrkorb-Rollen, Sprüharme oder Dosierkammer",
-    "Geprüften Geschirrspüler (45/60 cm) mit schriftlicher Garantie anfragen",
+    "Ausgewählten Geschirrspüler (45/60 cm) mit schriftlicher Garantie anfragen",
     "Garantie- / Gewährleistungsfall (bei Hannachi gekauftes Gerät)",
   ],
   "Kühlschrank / Gefriergerät": [
     "Original-Ersatzteil benötigt: Thermostat, NTC-Fühler oder Startrelais",
     "Original-Ersatzteil benötigt: Magnet-Türdichtung oder Schleppscharnier",
     "Original-Zubehör: Glasplatten, Gemüseschubladen oder Türfächer",
-    "Geprüftes Ersatz-Kühlgerät mit schriftlicher Garantie gesucht",
+    "Ausgewähltes Ersatz-Kühlgerät mit schriftlicher Garantie gesucht",
     "Garantie- / Gewährleistungsfall (bei Hannachi gekauftes Gerät)",
   ],
   "Backofen / Herd": [
     "Original-Ersatzteil benötigt: Ringheizkörper oder Ober-/Unterhitze-Element",
     "Original-Ersatzteil benötigt: Backofenschalter, Thermostat oder Dichtung",
     "Original-Zubehör: Backbleche, Roste oder Türscharniere",
-    "Geprüften Backofen / Herd mit schriftlicher Garantie anfragen",
+    "Ausgewählten Backofen / Herd mit schriftlicher Garantie anfragen",
     "Garantie- / Gewährleistungsfall (bei Hannachi gekauftes Gerät)",
   ],
   "Ceranfeld / Induktion": [
     "Original-Ersatzteil nach Typenschild (E-Nr.) anfragen",
-    "Geprüftes Austausch-Kochfeld mit schriftlicher Garantie anfragen",
+    "Ausgewähltes Austausch-Kochfeld mit schriftlicher Garantie anfragen",
     "Garantie- / Gewährleistungsfall (bei Hannachi gekauftes Gerät)",
   ],
   "Dunstabzugshaube": [
     "Original-Ersatzteil / Zubehör: Metallfettfilter, Aktivkohlefilter oder Schalter",
-    "Geprüftes Gerät / Verfügbarkeit anfragen",
+    "Ausgewähltes Gerät / Verfügbarkeit anfragen",
   ],
   "Mikrowelle": [
     "Original-Zubehör: Drehteller, Rollenring oder Glimmerplatte",
-    "Geprüftes Standgerät oder Garantiefall (bei Hannachi gekauft)",
+    "Ausgewähltes Standgerät oder Garantiefall (bei Hannachi gekauft)",
   ],
   "Kaffeevollautomat": [
     "Original-Ersatzteil: Brühgruppe, Dichtungssatz, Pumpe oder Drainageventil",
-    "Geprüftes Gerät / Garantie-Anfrage (bei Hannachi gekauft)",
+    "Ausgewähltes Gerät / Garantie-Anfrage (bei Hannachi gekauft)",
   ],
   "Elektronik / Platine": [
     "Original-Ersatzmodul / Leistungsmodul per E-Nr. (Teileverkauf) anfragen",
@@ -480,7 +480,7 @@ export const symptomsByDevice: Record<string, string[]> = {
   ],
   "Anderes Gerät (Sonstiges)": [
     "Original-Ersatzteil nach Typenschild anfragen",
-    "Geprüftes Haushaltsgerät inkl. schriftlicher Garantie anfragen",
+    "Ausgewähltes Haushaltsgerät inkl. schriftlicher Garantie anfragen",
     "Markengerät zum Ankauf anbieten",
     "Garantie- / Gewährleistungsfall (bei Hannachi erworbenes Gerät)",
   ],
@@ -491,33 +491,33 @@ export const diagnosticHintByDevice: Record<
   { title: string; hint: string; typicalTime: string }
 > = {
   "Waschmaschine": {
-    title: "Ersatzteilhandel & geprüfte Waschmaschinen",
-    hint: "Passgenaue Original-Ersatzteile nach Typenschild sowie geprüfte Gebraucht-Waschmaschinen inkl. schriftlicher Verkäufergarantie in Osnabrück.",
+    title: "Ersatzteilhandel & ausgewählte Waschmaschinen",
+    hint: "Passgenaue Original-Ersatzteile nach Typenschild sowie ausgewählte Gebraucht-Waschmaschinen inkl. schriftlicher Verkäufergarantie in Osnabrück.",
     typicalTime: "Rückmeldung & Übergabe nach Termin",
   },
   "Wäschetrockner": {
-    title: "Ersatzteilhandel & geprüfte Trockner",
-    hint: "Original-Ersatzteile (Kondensatpumpen, NTC-Sensoren, Riemen, Siebe) im Teileverkauf sowie geprüfte Gebraucht-Trockner inkl. schriftlicher Verkäufergarantie.",
+    title: "Ersatzteilhandel & ausgewählte Trockner",
+    hint: "Original-Ersatzteile (Kondensatpumpen, NTC-Sensoren, Riemen, Siebe) im Teileverkauf sowie ausgewählte Gebraucht-Trockner inkl. schriftlicher Verkäufergarantie.",
     typicalTime: "Termin nach Vereinbarung",
   },
   "Geschirrspüler": {
-    title: "Ersatzteile & geprüfte Geschirrspüler",
-    hint: "Original-Ersatzteile (Heizpumpen, Ablaufpumpen, Aquastop, Korbrollen) nach E-Nr. sowie geprüfte Geschirrspüler (45/60 cm) mit schriftlicher Garantie.",
+    title: "Ersatzteile & ausgewählte Geschirrspüler",
+    hint: "Original-Ersatzteile (Heizpumpen, Ablaufpumpen, Aquastop, Korbrollen) nach E-Nr. sowie ausgewählte Geschirrspüler (45/60 cm) mit schriftlicher Garantie.",
     typicalTime: "Inkl. schriftlicher Verkäufergarantie",
   },
   "Kühlschrank / Gefriergerät": {
-    title: "Kühlgeräte · Teile & geprüfter Bestand",
-    hint: "Original-Ersatzteile (Thermostate, Fühler, Türdichtungen, Fächer) im Teileverkauf sowie geprüfte Ersatz-Kühlgeräte mit schriftlicher Verkäufergarantie.",
+    title: "Kühlgeräte · Teile & ausgewählter Bestand",
+    hint: "Original-Ersatzteile (Thermostate, Fühler, Türdichtungen, Fächer) im Teileverkauf sowie ausgewählte Ersatz-Kühlgeräte mit schriftlicher Verkäufergarantie.",
     typicalTime: "Schnelle Bestandsprüfung",
   },
   "Backofen / Herd": {
     title: "Backöfen & Herde · Teilehandel & Verkauf",
-    hint: "Original-Ringheizkörper, Schalter & Dichtungen nach E-Nr. sowie geprüfte Gebrauchtgeräte inkl. schriftlicher Verkäufergarantie (ohne Elektroanschluss).",
+    hint: "Original-Ringheizkörper, Schalter & Dichtungen nach E-Nr. sowie ausgewählte Gebrauchtgeräte inkl. schriftlicher Verkäufergarantie (ohne Elektroanschluss).",
     typicalTime: "Fachhandel Osnabrück",
   },
   "Ceranfeld / Induktion": {
     title: "Kochfelder & Original-Ersatzteile",
-    hint: "Passende Original-Ersatzteile nach Typenschild (E-Nr.) im Teileverkauf oder Angebot für ein geprüftes Ersatzgerät mit Garantie.",
+    hint: "Passende Original-Ersatzteile nach Typenschild (E-Nr.) im Teileverkauf oder Angebot für ein ausgewähltes Ersatzgerät mit Garantie.",
     typicalTime: "Exakter Abgleich per E-Nr.",
   },
   "Kaffeevollautomat": {

@@ -43,7 +43,7 @@ const MODES: Array<{ id: LiveMode; label: string; hint: string; icon: typeof Clo
 
 const NOTE_PRESETS = ["Rückruf ab 15 Uhr", "Heute nur per WhatsApp", "Termine ab morgen wieder frei"];
 const ANNOUNCEMENT_PRESETS = [
-  "Neue geprüfte Markengeräte eingetroffen – jetzt per WhatsApp anfragen.",
+  "Neue ausgewählte Markengeräte eingetroffen – jetzt per WhatsApp anfragen.",
   "Ersatzteil gesucht? Foto vom Typenschild (E-Nr.) per WhatsApp senden.",
   "Zwischen den Feiertagen nur per WhatsApp erreichbar.",
 ];
@@ -277,7 +277,7 @@ export default function AdminWebsiteControl({ token, onToast }: Props) {
             rows={2}
             maxLength={ANNOUNCEMENT_MAX}
             value={draft.announcement.text}
-            placeholder="z. B. Neue geprüfte Markengeräte eingetroffen"
+            placeholder="z. B. Neue ausgewählte Markengeräte eingetroffen"
             onChange={(e) => setDraft({ ...draft, announcement: { ...draft.announcement, text: e.target.value } })}
             className="w-full rounded-xl border border-slate-200 dark:border-white/12 bg-white dark:bg-slate-950 px-3 py-2.5 text-base text-ink focus:outline-none focus:ring-2 focus:ring-accent/30"
           />

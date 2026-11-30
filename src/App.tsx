@@ -154,7 +154,7 @@ function LiveBusinessJsonLd({ cleanPath }: { cleanPath: string }) {
             "@type": "Offer",
             itemOffered: {
               "@type": "Product",
-              name: "Ausgewählte geprüfte Markengeräte auf Anfrage",
+              name: "Ausgewählte Markengeräte auf Anfrage",
               description:
                 "Individuell verfügbare Markengeräte inklusive persönlicher Empfehlung und schriftlicher Verkäufergarantie.",
             },

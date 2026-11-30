@@ -834,20 +834,11 @@ export default function AdminPage() {
 
     let baseTemplate = "";
     if (outcome === "sold") {
-      if (dl.includes("wasch")) {
-        baseTemplate = `Geprüfte ${subject}${modelStr} verkauft & übergeben: Schontrommel hygienisch gereinigt, Pumpe & Dichtigkeits-/Schleudertest im Probelauf abgenommen.${warrantySuffix}`;
-      } else if (dl.includes("trockner")) {
-        baseTemplate = `Geprüfter ${subject}${modelStr} verkauft & übergeben: Luftwege, Siebe & Kondensator gereinigt, Heiz- und Trocknungstest erfolgreich abgenommen.${warrantySuffix}`;
-      } else if (dl.includes("spül") || dl.includes("geschirr")) {
-        baseTemplate = `Geprüfter ${subject}${modelStr} verkauft & übergeben: Sprüharme, Siebe & Aquastop kontrolliert, Spül- und Heizprogramm vollständig getestet.${warrantySuffix}`;
-      } else if (dl.includes("kühl") || dl.includes("gefrier")) {
-        baseTemplate = `Geprüftes ${subject}${modelStr} verkauft & übergeben: 24-Std.-Kühlleistungstest, Thermostat & Türdichtungen geprüft und abgenommen.${warrantySuffix}`;
-      } else if (dl.includes("ofen") || dl.includes("herd") || dl.includes("koch")) {
-        baseTemplate = `Geprüftes ${subject}${modelStr} verkauft & übergeben: Heizkreise, Regler & Sicherheitsabschaltung fachgerecht getestet.${warrantySuffix}`;
-      } else if (dl.includes("ersatzteil") || dl.includes("teil")) {
-        baseTemplate = `Geprüftes Ersatzteil / Zubehör (${subject}${modelStr}) mit Typenschild-Abgleich verkauft und übergeben.${warrantySuffix}`;
+      // Plain sale wording only: no claims about technical tests or checks.
+      if (dl.includes("ersatzteil") || dl.includes("teil")) {
+        baseTemplate = `Ersatzteil / Zubehör (${subject}${modelStr}) nach Typenschild-Abgleich verkauft und übergeben.${warrantySuffix}`;
       } else {
-        baseTemplate = `Geprüftes Gerät (${subject}${modelStr}) technisch abgenommen, verkauft und übergeben.${warrantySuffix}`;
+        baseTemplate = `${subject}${modelStr} verkauft und persönlich übergeben.${warrantySuffix}`;
       }
     } else {
       if (dl.includes("wasch")) {
@@ -3562,7 +3553,7 @@ export default function AdminPage() {
                     {(completionModal.outcome === "sold"
                       ? [
                           "Inkl. schriftl. Garantiebeleg",
-                          "Im Lager funktionsgeprüft",
+                          "Zustand wie besichtigt",
                           "Persönliche Übergabe",
                           "Lieferung nach Termin",
                         ]

@@ -125,11 +125,11 @@ const helpPillars: Array<{
     photo: generatedPhotos.pillarSpareParts,
   },
   {
-    badge: "Geprüfter Bestand",
+    badge: "Aktueller Bestand",
     title: "An- & Verkauf",
     subline: "Markengeräte mit Verkäufergarantie",
     requestType: "replacement_offer",
-    prefillTopic: "Anfrage zu An- & Verkauf geprüfter Markengeräte",
+    prefillTopic: "Anfrage zu An- & Verkauf ausgewählter Markengeräte",
     icon: Shield,
     photo: generatedPhotos.pillarAppliances,
   },
@@ -353,7 +353,7 @@ export default function HomepageClient() {
                   {business.owner}
                 </strong>{" "}
                 für Groß- &amp; Kleingeräte aller Marken: ehrliche Beratung, Original- &amp;
-                Qualitäts-Ersatzteile nach Typenschild sowie An- &amp; Verkauf geprüfter
+                Qualitäts-Ersatzteile nach Typenschild sowie An- &amp; Verkauf ausgewählter
                 Markengeräte – Termine nach Vereinbarung in{" "}
                 <span translate="no" className="notranslate">
                   Osnabrück
@@ -369,7 +369,7 @@ export default function HomepageClient() {
                 transition={{ duration: 0.45, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
                 className="group mt-3 inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/12 bg-white/[0.06] py-1.5 pl-2.5 pr-3.5 text-[13px] text-white/85 hover:bg-white/10 hover:border-white/20 transition-colors"
               >
-                <span className="flex items-center gap-0.5 text-amber-400" aria-hidden="true">
+                <span className="star-cascade flex items-center gap-0.5 text-amber-400" aria-hidden="true">
                   {Array.from({ length: 5 }, (_, i) => (
                     <Star key={i} size={13} className="fill-current" />
                   ))}
@@ -614,7 +614,7 @@ export default function HomepageClient() {
                 transition={{ duration: 0.54, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
                 className="mt-4 mx-auto w-full max-w-[440px] lg:hidden"
               >
-                <div className="relative aspect-square sm:aspect-[4/5] max-h-[330px] sm:max-h-none w-full overflow-hidden rounded-2xl border border-white/15 bg-slate-900/90 shadow-xl shadow-slate-950/40">
+                <div className="portrait-reveal relative aspect-square sm:aspect-[4/5] max-h-[330px] sm:max-h-none w-full overflow-hidden rounded-2xl border border-white/15 bg-slate-900/90 shadow-xl shadow-slate-950/40">
                   <Image
                     src={herrHannachiImage}
                     alt="Kamal Hannachi: Fachhandel für Hausgeräte & Ersatzteile in Osnabrück"
@@ -666,7 +666,7 @@ export default function HomepageClient() {
               transition={{ duration: 0.6, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
               className="relative hidden lg:flex lg:col-span-5 flex-col"
             >
-              <div className="group/portrait relative flex-1 min-h-[360px] overflow-hidden rounded-2xl border border-white/15 bg-slate-900/90 shadow-xl shadow-slate-950/45">
+              <div className="portrait-reveal group/portrait relative flex-1 min-h-[360px] overflow-hidden rounded-2xl border border-white/15 bg-slate-900/90 shadow-xl shadow-slate-950/45">
                 <div className="absolute inset-0 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/portrait:scale-[1.02]">
                   <Image
                     src={herrHannachiImage}
@@ -764,12 +764,12 @@ export default function HomepageClient() {
           SECTION 1.5: BRAND MARQUEE
       ══════════════════════════════════════════════════════════════════ */}
       <section
-        aria-label="Unterstützte Hausgeräte-Marken"
+        aria-label="Marken, für die Ersatzteile erhältlich sind"
         className="border-b border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-950 py-3 sm:py-3.5"
       >
         <div className="container-page space-y-1.5">
           <p className="text-center text-xs font-medium text-ink-faint">
-            Alle gängigen Marken
+            Ersatzteile &amp; Beratung für alle gängigen Marken
           </p>
           <BrandLogoTicker
             items={FEATURED_APPLIANCE_BRANDS}

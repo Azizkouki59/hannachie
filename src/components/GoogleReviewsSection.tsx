@@ -219,7 +219,7 @@ function VerifiedReviewCard({
         </div>
 
         <div
-          className="mt-2.5 mb-2 flex items-center gap-0.5"
+          className="star-cascade-view mt-2.5 mb-2 flex items-center gap-0.5"
           role="img"
           aria-label={`${review.rating} von 5 Sternen`}
         >
@@ -825,7 +825,7 @@ export function GoogleReviewsSection({
                 ) : (
                   <div className="mt-3 pt-2.5 border-t border-primary/8 dark:border-white/10 flex items-center justify-between gap-2">
                     <span className="text-[11px] font-medium text-ink-faint">
-                      Echte Stimmen aus{" "}
+                      Stimmen aus{" "}
                       <span translate="no" className="notranslate">Osnabrück</span>
                     </span>
                     <div className="flex items-center gap-1.5">

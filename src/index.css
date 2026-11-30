@@ -896,3 +896,85 @@ img {
   0% { transform: translateX(-120%); }
   35%, 100% { transform: translateX(120%); }
 }
+
+/* ── Trust micro-animations (CSS only, transform/opacity, reduced-motion safe) ── */
+@media (prefers-reduced-motion: no-preference) {
+  /* 1 · Hero rating: the five stars light up one after another */
+  .star-cascade > * {
+    animation: star-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: calc(0.45s + var(--i, 0) * 0.09s);
+  }
+  .star-cascade > *:nth-child(1) { --i: 0; }
+  .star-cascade > *:nth-child(2) { --i: 1; }
+  .star-cascade > *:nth-child(3) { --i: 2; }
+  .star-cascade > *:nth-child(4) { --i: 3; }
+  .star-cascade > *:nth-child(5) { --i: 4; }
+
+  /* 2 · Review cards: stars light up as the card scrolls into view
+     (scroll-driven where supported; elsewhere they simply stay visible) */
+  @supports (animation-timeline: view()) {
+    .star-cascade-view > * {
+      animation: star-pop linear both;
+      animation-timeline: view(inline block);
+      animation-range: entry calc(5% + var(--i, 0) * 7%) entry calc(30% + var(--i, 0) * 7%);
+    }
+    .star-cascade-view > *:nth-child(2) { --i: 1; }
+    .star-cascade-view > *:nth-child(3) { --i: 2; }
+    .star-cascade-view > *:nth-child(4) { --i: 3; }
+    .star-cascade-view > *:nth-child(5) { --i: 4; }
+
+    /* 4 · Section labels: a short accent line draws in before the text */
+    .eyebrow::before {
+      animation: eyebrow-line linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+
+  /* 3 · Owner portrait: calm settle-in zoom plus a single light sweep */
+  .portrait-reveal img {
+    animation: portrait-settle 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .portrait-reveal::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.16) 50%, transparent 65%);
+    transform: translateX(-120%);
+    animation: portrait-sweep 1.6s 0.7s cubic-bezier(0.45, 0, 0.2, 1) forwards;
+  }
+}
+
+.eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 2px;
+  margin-right: 8px;
+  vertical-align: middle;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.7;
+  transform-origin: left center;
+}
+.text-center .eyebrow::before,
+.eyebrow.text-center::before { display: none; }
+
+@keyframes star-pop {
+  0% { opacity: 0.25; transform: scale(0.55); filter: none; }
+  60% { opacity: 1; transform: scale(1.18); filter: drop-shadow(0 0 4px rgba(251, 188, 4, 0.7)); }
+  100% { opacity: 1; transform: scale(1); filter: none; }
+}
+@keyframes eyebrow-line {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes portrait-settle {
+  from { transform: scale(1.07); }
+  to { transform: scale(1); }
+}
+@keyframes portrait-sweep {
+  to { transform: translateX(120%); }
+}

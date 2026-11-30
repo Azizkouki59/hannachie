@@ -234,7 +234,7 @@ export function buildAdminWhatsAppReplyUrl(
   } else if (templateKind === "question") {
     statusText = `zu Ihrer Anfrage (*${ticket.id}*) haben wir noch eine kurze Rückfrage zu *${deviceHeading}*: Könnten Sie uns bitte ein kurzes Foto vom *Typenschild (E-Nr. / PNC)* hier in WhatsApp senden?`;
   } else if (templateKind === "pickup_ready") {
-    statusText = `gute Nachrichten: Ihr *${deviceHeading}* (Vorgang *${ticket.id}*) ist geprüft und bereit zur Lieferung / Übergabe nach Terminabsprache.`;
+    statusText = `gute Nachrichten: Ihr *${deviceHeading}* (Vorgang *${ticket.id}*) ist bereit zur Lieferung / Übergabe nach Terminabsprache.`;
   } else if (templateKind === "part_ordered") {
     statusText = `das passende Ersatzteil für Ihr *${deviceHeading}*${ticket.model ? ` (${ticket.model})` : ""} ist bestellt. Sobald es bei uns eingetroffen ist, melden wir uns sofort bei Ihnen.`;
   } else if (templateKind === "part_arrived") {
@@ -245,7 +245,7 @@ export function buildAdminWhatsAppReplyUrl(
     const gMonths = comp?.warrantyMonths ?? (comp?.outcome === "sold" ? 12 : 6);
     statusText =
       comp?.outcome === "sold"
-        ? `vielen Dank für Ihren Kauf (*${ticket.id}*) bei Hannachi Osnabrück! Ihr *${deviceHeading}* wurde geprüft übergeben${gMonths > 0 ? ` inklusive *${gMonths} Monaten schriftlicher Verkäufergarantie*` : ""}${priceText ? ` (Gesamtbetrag: *${priceText}*)` : ""}.`
+        ? `vielen Dank für Ihren Kauf (*${ticket.id}*) bei Hannachi Osnabrück! Ihr *${deviceHeading}* wurde übergeben${gMonths > 0 ? ` inklusive *${gMonths} Monaten schriftlicher Verkäufergarantie*` : ""}${priceText ? ` (Gesamtbetrag: *${priceText}*)` : ""}.`
         : `vielen Dank für Ihre Rückmeldung (*${ticket.id}*). Ihr Garantie- bzw. Übergabevorgang für *${deviceHeading}* wurde erfolgreich abgeschlossen${gMonths > 0 ? ` (inkl. *${gMonths} Monaten Hannachi Verkäufergarantie*)` : ""}${priceText ? ` · Betrag: *${priceText}*` : ""}.`;
   } else {
     statusText =

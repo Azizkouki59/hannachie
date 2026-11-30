@@ -20,7 +20,7 @@ export default function Kundenbewertungen() {
     <>
       <PageHeader
         title={`Kundenbewertungen (${place.userRatingCount})`}
-        intro={`Aktuell ${ratingFormatted} von 5 Sternen aus ${place.userRatingCount} echten Google-Bewertungen für ${business.name} in ${business.city}.`}
+        intro={`Aktuell ${ratingFormatted} von 5 Sternen aus ${place.userRatingCount} Google-Bewertungen für ${business.name} in ${business.city}.`}
       />
 
       {/* Clean, Calm Rating Summary Strip (No 3D Prism) */}

@@ -47,7 +47,7 @@ export const GOOGLE_MAPS_TOPIC_CHIPS: GoogleMapsTopicChip[] = [
   },
   {
     id: "schnelle_problemloesung",
-    label: "Schnelle Problemlösung",
+    label: "Schnelle Abwicklung",
     enLabel: "fast problem solving",
     count: 3,
   },

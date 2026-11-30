@@ -58,7 +58,7 @@ export const HOMEPAGE_FAQ_ITEMS: FaqItem[] = [
   {
     question: "Bietet Hannachi auch ausgewählte Markengeräte mit Garantie an?",
     answer:
-      "Ja. Neben Original- und Qualitäts-Ersatzteilen bietet Kamal Hannachi auf Anfrage ausgewählte, geprüfte Markengeräte nach aktuellem Bestand. Jedes abgegebene Gerät enthält eine transparente persönliche Beratung sowie eine schriftliche Verkäufergarantie gemäß den Bedingungen im Impressum.",
+      "Ja. Neben Original- und Qualitäts-Ersatzteilen bietet Kamal Hannachi auf Anfrage ausgewählte Markengeräte nach aktuellem Bestand. Jedes abgegebene Gerät enthält eine transparente persönliche Beratung sowie eine schriftliche Verkäufergarantie gemäß den Bedingungen im Impressum.",
   },
   {
     question: "Wie erreiche ich Kamal Hannachi und wie laufen Termine in Osnabrück ab?",
@@ -173,7 +173,7 @@ export function getRouteSeo(cleanPath: string): RouteSeoConfig {
     return {
       title: "Google-Bewertungen & Kundenstimmen | Hannachi Osnabrück",
       description:
-        "Echte Kundenstimmen aus Osnabrück und Umgebung: Über 80 Google-Bewertungen für Hannachi Elektrohaushaltsgeräte & Ersatzteile.",
+        "Kundenstimmen aus Osnabrück und Umgebung: Über 80 Google-Bewertungen für Hannachi Elektrohaushaltsgeräte & Ersatzteile.",
       robots: "index,follow,max-image-preview:large",
       index: true,
       follow: true,

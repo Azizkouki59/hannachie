@@ -37,7 +37,7 @@ const CORE_PRINCIPLES = [
   },
   {
     num: "03",
-    title: "Geprüfte Markengeräte",
+    title: "Ausgewählte Markengeräte",
     text: "An- & Verkauf ausgewählter Geräte auf Anfrage inkl. schriftlicher Verkäufergarantie.",
   },
   {
@@ -50,19 +50,19 @@ const CORE_PRINCIPLES = [
 const FEATURED_VOICES = [
   {
     author: "Debeka Servicebüro",
-    context: "Osnabrück",
+    context: "Google Maps",
     quote:
       "Spontaner Termin, gute Beratung und volle Fachkenntnis. Dieser Mann ist das Geld wert!",
   },
   {
     author: "Roman Osinsky",
-    context: "Geschirrspüler",
+    context: "Google Maps",
     quote:
-      'Herr Hannachi konnte schon am Telefon schnell und kostenfrei einen Tipp geben. So geht „Kundenbindung“.',
+      'Herr Hannachi konnte schon am Telefon schnell und kostenfrei einen hilfreichen Tipp zu unserem Geschirrspüler geben. So geht "Kundenbindung".',
   },
   {
     author: "Dominik Gawehn",
-    context: "Geräte & Ersatzteile",
+    context: "Google Maps",
     quote:
       "Dankeschön Herr Hannachi! Toller Service, preiswert, schnelle Abwicklung. Sehr empfehlenswert!",
   },
@@ -106,7 +106,7 @@ export default function UeberUns() {
                     Osnabrück
                   </span>
                   : ehrliche Beratung, Original-Ersatzteile nach Typenschild sowie An- &amp;
-                  Verkauf geprüfter Markengeräte.
+                  Verkauf ausgewählter Markengeräte.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-2.5 pt-1">
@@ -247,7 +247,7 @@ export default function UeberUns() {
                   <span translate="no" className="notranslate">
                     Liebherr
                   </span>{" "}
-                  sowie geprüften Markengeräten inklusive{" "}
+                  sowie ausgewählten Markengeräten inklusive{" "}
                   <Link
                     href="/impressum#garantie"
                     className="font-semibold text-accent underline underline-offset-2 hover:text-accent-dark"

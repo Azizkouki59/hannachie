@@ -42,8 +42,8 @@ const serviceSteps = [
   },
   {
     step: "02",
-    title: "Persönliche Prüfung",
-    desc: "Kamal Hannachi prüft das passende Original-Ersatzteil oder verfügbare Markengeräte.",
+    title: "Persönlicher Abgleich",
+    desc: "Kamal Hannachi sucht das passende Original-Ersatzteil nach E-Nr. heraus oder nennt verfügbare Markengeräte.",
   },
   {
     step: "03",
@@ -223,7 +223,7 @@ export default function LeistungenPage() {
 
           <div className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-surface dark:bg-slate-950 p-5 sm:p-7 space-y-3">
             <h2 className="text-base font-bold text-primary dark:text-slate-100">
-              Unterstützte Marken &amp; Hersteller
+              Ersatzteile für diese Marken
             </h2>
             <p
               translate="no"

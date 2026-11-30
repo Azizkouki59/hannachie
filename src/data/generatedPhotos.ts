@@ -1,4 +1,3 @@
-import heroAtelierBrandImg from "@/assets/images/hannachi_atelier_brand_hero_1795826014274.jpg";
 import pillarConsultationImg from "@/assets/images/hannachi_visual_beratung.jpg";
 import pillarPartsBrandImg from "@/assets/images/hannachi_visual_ersatzteile.jpg";
 import pillarShowroomBrandImg from "@/assets/images/hannachi_visual_markengeraete.jpg";
@@ -11,12 +10,6 @@ export interface GeneratedPhotoAsset {
 }
 
 export const generatedPhotos = {
-  heroAtelierStage: {
-    src: heroAtelierBrandImg,
-    alt: "Hannachi Fachhandel in Osnabrück mit Edelstahl-Waschtrommel, Qualitätskontrolle und Hannachi-Siegel seit 1990",
-    aspectClass: "aspect-[16/9]",
-    fallbackGradient: "from-slate-900 via-sky-950 to-slate-950",
-  },
   pillarConsultation: {
     src: pillarConsultationImg,
     alt: "Grafik: Persönliche Beratung beim Inhaber – Checkliste Gerät, E-Nr., Teil und Termin nach Vereinbarung",
@@ -31,7 +24,7 @@ export const generatedPhotos = {
   },
   pillarAppliances: {
     src: pillarShowroomBrandImg,
-    alt: "Grafik: Geprüfte Markengeräte – Waschmaschine, Trockner und Geschirrspüler im An- und Verkauf",
+    alt: "Grafik: Ausgewählte Markengeräte – Waschmaschine, Trockner und Geschirrspüler im An- und Verkauf",
     aspectClass: "aspect-[16/10]",
     fallbackGradient: "from-slate-800 via-slate-900 to-slate-950",
   },

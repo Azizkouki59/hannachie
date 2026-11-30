@@ -450,24 +450,26 @@ export function MobileQuickActions({
    A calm, monochrome "logo wall": each manufacturer is set as a plain
    typographic wordmark in the site's ink colour. No imitated logos, colours
    or slogans (trademarks), only the brand name as a compatibility hint. */
-const BRAND_WORDMARKS: Record<string, { name: string; className: string }> = {
-  Miele: { name: "Miele", className: "font-serif italic font-bold tracking-tight text-[19px]" },
-  Bosch: { name: "BOSCH", className: "font-extrabold tracking-[0.16em] text-[15px]" },
-  Siemens: { name: "SIEMENS", className: "font-bold tracking-[0.14em] text-[15px]" },
-  AEG: { name: "AEG", className: "font-black tracking-[0.2em] text-[16px]" },
-  Bauknecht: { name: "Bauknecht", className: "font-bold tracking-tight text-[17px]" },
-  Whirlpool: { name: "Whirlpool", className: "font-semibold tracking-tight text-[17px]" },
-  Samsung: { name: "SAMSUNG", className: "font-extrabold tracking-[0.14em] text-[14px]" },
-  LG: { name: "LG", className: "font-black tracking-wider text-[18px]" },
-  Beko: { name: "beko", className: "font-extrabold lowercase tracking-tight text-[19px]" },
-  Liebherr: { name: "LIEBHERR", className: "font-extrabold tracking-[0.14em] text-[14px]" },
-  Gorenje: { name: "gorenje", className: "font-bold lowercase tracking-wide text-[17px]" },
-  Constructa: { name: "Constructa", className: "font-bold tracking-tight text-[17px]" },
-  Neff: { name: "NEFF", className: "font-black tracking-[0.18em] text-[15px]" },
-  Zanussi: { name: "ZANUSSI", className: "font-bold tracking-[0.14em] text-[14px]" },
-  Privileg: { name: "privileg", className: "font-bold tracking-wide text-[17px]" },
-  Jura: { name: "JURA", className: "font-black tracking-[0.22em] text-[15px]" },
-  DeLonghi: { name: "De'Longhi", className: "font-serif font-bold tracking-tight text-[18px]" },
+// Brand names are shown as plain text in one uniform style (no logo-like
+// typography): descriptive use only, to show which brands parts fit (§ 23 MarkenG).
+const BRAND_NAMES: Record<string, string> = {
+  Miele: "Miele",
+  Bosch: "Bosch",
+  Siemens: "Siemens",
+  AEG: "AEG",
+  Bauknecht: "Bauknecht",
+  Whirlpool: "Whirlpool",
+  Samsung: "Samsung",
+  LG: "LG",
+  Beko: "Beko",
+  Liebherr: "Liebherr",
+  Gorenje: "Gorenje",
+  Constructa: "Constructa",
+  Neff: "Neff",
+  Zanussi: "Zanussi",
+  Privileg: "Privileg",
+  Jura: "Jura",
+  DeLonghi: "De’Longhi",
 };
 
 export function Marquee({
@@ -487,7 +489,7 @@ export function Marquee({
       className={`group relative flex w-full overflow-hidden select-none py-2 ${
         prefersReduced ? "" : "mask-fade-edges"
       }`}
-      aria-label="Unterstützte Herstellermarken"
+      aria-label="Marken, für die Ersatzteile erhältlich sind"
     >
       <div
         className={
@@ -498,9 +500,9 @@ export function Marquee({
       >
         {loopItems.map((rawName, i) => {
           const isDuplicate = !prefersReduced && i >= items.length;
-          const mark = BRAND_WORDMARKS[rawName] || {
-            name: rawName,
-            className: "font-bold tracking-tight text-[17px]",
+          const mark = {
+            name: BRAND_NAMES[rawName] || rawName,
+            className: "font-semibold tracking-tight text-[16px]",
           };
 
           const content = (

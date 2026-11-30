@@ -9,6 +9,7 @@ import React, {
   useState,
 } from "react";
 import { business } from "@/data/site";
+import { findBlockedWording } from "@/lib/siteStatus";
 
 export interface LiveGoogleReview {
   id: string;
@@ -177,7 +178,11 @@ export function GoogleLivePlaceProvider({
         const liveIntlPhone =
           (p.internationalPhoneNumber || "").trim() || "+49 170 3493494";
         const liveReviews = Array.isArray(p.reviews)
-          ? p.reviews.filter((r) => r && typeof r.text === "string")
+          ? // Reviews shown on our own site count as our advertising: skip any
+            // that mention repair/trade work the business may not advertise.
+            p.reviews.filter(
+              (r) => r && typeof r.text === "string" && !findBlockedWording(r.text)
+            )
           : [];
 
         // Keep statutory address (§ 5 DDG) and official opening hours locked to central business config

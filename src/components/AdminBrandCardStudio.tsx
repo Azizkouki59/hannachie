@@ -221,7 +221,7 @@ const GENERATED_BRAND_ASSETS: Array<{
   },
   {
     id: "showroom-appliances-brand",
-    title: "Werbegrafik „Geprüfte Markengeräte“",
+    title: "Werbegrafik „Ausgewählte Markengeräte“",
     subtitle:
       "Waschmaschine, Trockner & Geschirrspüler – für An- & Verkauf-Posts",
     src: generatedPhotos.pillarAppliances.src,
@@ -256,7 +256,7 @@ const DEFAULT_STATE = {
   personRole: "Inhaber · Fachberatung & Ersatzteile",
   brandTitle: "Hannachi",
   brandSubtitle: "Hausgeräte & Ersatzteile",
-  customTagline: "Original-Ersatzteile nach E-Nr. · Geprüfte Markengeräte",
+  customTagline: "Original-Ersatzteile nach E-Nr. · Ausgewählte Markengeräte",
   contactPhone: business.phoneDisplay,
   contactEmail: business.email,
   contactLocation: `${business.street} · ${business.zip} ${business.city}`,

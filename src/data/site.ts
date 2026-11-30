@@ -93,7 +93,7 @@ export const business = {
       territorialScope:
         "Bundesrepublik Deutschland (vorrangig Abwicklung im Raum Osnabrück & Umgebung nach persönlicher Terminvereinbarung).",
       durationAndContent:
-        "Sofern für ein direkt bei Hannachi erworbenes Elektrohaushaltsgerät zusätzlich eine schriftliche Verkäufergarantie gewährt wird, ergeben sich die genaue Garantiedauer (in der Regel 6 bis 12 Monate ab Übergabe) sowie der konkrete Leistungsumfang verbindlich aus dem ausgehändigten Kauf- und Garantiebeleg. Im Garantiefall erfolgt nach Wahl des Garantiegebers eine kostenfreie Nachbesserung oder Ersatzlieferung eines gleichwertigen Geräts. Verschleißteile, unsachgemäße Handhabung, Fremdeingriffe sowie Transportschäden nach Übergabe sind nicht Gegenstand der freiwilligen Verkäufergarantie.",
+        "Sofern für ein direkt bei Hannachi erworbenes Elektrohaushaltsgerät zusätzlich eine schriftliche Verkäufergarantie gewährt wird, ergeben sich die genaue Garantiedauer (in der Regel 6 bis 12 Monate ab Übergabe) sowie der konkrete Leistungsumfang verbindlich aus dem ausgehändigten Kauf- und Garantiebeleg. Im Garantiefall erfolgt nach Wahl des Garantiegebers eine kostenfreie Mängelbeseitigung durch einen beauftragten Fachbetrieb oder die Ersatzlieferung eines gleichwertigen Geräts. Verschleißteile, unsachgemäße Handhabung, Fremdeingriffe sowie Transportschäden nach Übergabe sind nicht Gegenstand der freiwilligen Verkäufergarantie.",
       claimProcedure: `Zur Geltendmachung genügt eine formlose Mitteilung unter Vorlage des Kauf- und Garantiebelegs per Telefon (${BUSINESS_PHONE_DISPLAY}), E-Mail (${BUSINESS_EMAIL}) oder persönlich nach Terminvereinbarung.`,
       statutoryRightsNotice:
         "Wichtiger gesetzlicher Hinweis (§ 479 Abs. 1 Nr. 1 BGB): Ihre gesetzlichen Rechte bei Mängeln (Gewährleistung nach §§ 437 ff. BGB) bestehen unabhängig von einer Verkäufergarantie, können gegenüber dem Verkäufer unentgeltlich in Anspruch genommen werden und werden durch die Garantie in keiner Weise eingeschränkt.",
@@ -130,6 +130,7 @@ export type Service = {
   intro: string;
   symptoms: string[];
   approach: string;
+  /** Must be an exact, unedited quote from a published Google review (§ 5b UWG). */
   customerNote?: { quote: string; author: string };
 };
 
@@ -149,8 +150,8 @@ export const services: Service[] = [
     approach:
       "Kurz per WhatsApp (gerne mit Typenschild-Foto) oder Telefon melden für eine schnelle Rückmeldung direkt vom Inhaber.",
     customerNote: {
-      quote: "Spontaner Termin, gute Beratung und volle Fachkenntnis. Preis-Leistung absolut fair.",
-      author: "Google-Rezension (Osnabrück)",
+      quote: "Schnelle und kompetente Beratung bei unserer Waschmaschine. Preis war vollkommen in Ordnung. Absolute Empfehlung!",
+      author: "A. U. (Google Maps)",
     },
   },
   {
@@ -168,7 +169,7 @@ export const services: Service[] = [
     approach:
       "Typenschild per WhatsApp senden, ich prüfe das passende Teil persönlich.",
     customerNote: {
-      quote: "Herr Hannachi konnte schon am Telefon schnell und kostenfrei einen hilfreichen Tipp geben.",
+      quote: 'Herr Hannachi konnte schon am Telefon schnell und kostenfrei einen hilfreichen Tipp zu unserem Geschirrspüler geben. So geht "Kundenbindung".',
       author: "Roman Osinsky (Google Maps)",
     },
   },
@@ -187,8 +188,8 @@ export const services: Service[] = [
     approach:
       "Bei Kühlgeräten kurz anrufen oder per WhatsApp schreiben für eine schnelle persönliche Rückmeldung.",
     customerNote: {
-      quote: "Sehr zuverlässig, kompetent und preislich absolut fair. Sehr zu empfehlen.",
-      author: "Myra Bonnici (Google Maps)",
+      quote: "Ich habe angerufen und konnte direkt einen Termin für den nächsten Tag bekommen. Sehr fair im Preis, Herr Hannachi war ausgesprochen freundlich und die Kommunikation via WhatsApp war sehr unkompliziert.",
+      author: "Pia B (Google Maps)",
     },
   },
   {
@@ -206,8 +207,8 @@ export const services: Service[] = [
     approach:
       "Typenschild per WhatsApp senden oder anrufen — Kamal Hannachi klärt Teil oder Gerätewunsch direkt persönlich.",
     customerNote: {
-      quote: "Sehr freundlich, unkomplizierte Abstimmung per WhatsApp und schnelle Terminvereinbarung.",
-      author: "Pia B (Google Maps)",
+      quote: "Spontaner Termin, gute Beratung und volle Fachkenntnis. Dieser Mann ist das Geld wert!",
+      author: "Debeka Servicebüro (Google Maps)",
     },
   },
 ];
@@ -252,7 +253,7 @@ export const sparePartsHighlights = [
   },
   {
     title: "Markengeräte auf Anfrage",
-    desc: "Ausgewählte geprüfte Geräte nach Verfügbarkeit.",
+    desc: "Ausgewählte Geräte nach Verfügbarkeit.",
   },
   {
     title: "Verkäufergarantie",
