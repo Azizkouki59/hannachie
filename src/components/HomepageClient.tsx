@@ -191,8 +191,8 @@ export default function HomepageClient() {
       label: `Google (${place.userRatingCount})`,
       icon: Star,
     },
-    { value: 1, suffix: " : 1", label: "Direkt mit Inhaber", icon: Shield },
-    { prefix: "Mo.–Sa. ", value: 18, suffix: " Uhr", label: liveStatus?.short ?? "Ab 08:00 erreichbar", icon: Clock },
+    { value: 1, suffix: " : 1", label: "Persönlich", icon: Shield },
+    { prefix: "Mo–Sa ", value: 18, suffix: " Uhr", label: liveStatus?.short ?? "Ab 08:00 erreichbar", icon: Clock },
   ];
 
   const handleSelectDevice = (device: string) => {
@@ -486,7 +486,7 @@ export default function HomepageClient() {
                         </span>
                         <span
                           data-compact-label="true"
-                          className="relative z-10 w-full truncate text-[10.5px] min-[375px]:text-[11px] xl:text-xs font-semibold leading-tight"
+                          className="relative z-10 w-full line-clamp-2 hyphens-auto [overflow-wrap:anywhere] min-[375px]:[overflow-wrap:normal] text-[10.5px] min-[375px]:text-[11px] xl:text-xs font-semibold leading-tight"
                         >
                           {item.label}
                         </span>
@@ -532,7 +532,7 @@ export default function HomepageClient() {
                           transition={{ type: "spring", stiffness: 480, damping: 26 }}
                           onClick={() => handleToggleSymptom(problem)}
                           aria-pressed={active}
-                          className={`inline-flex min-h-[40px] sm:min-h-[36px] items-center justify-center gap-1 rounded-xl border px-2 py-1.5 text-[11px] font-semibold transition-colors text-center leading-tight cursor-pointer ${
+                          className={`inline-flex min-h-[44px] sm:min-h-[36px] items-center justify-center gap-1 rounded-xl border px-1.5 sm:px-2 py-1.5 text-[11px] font-semibold transition-colors text-center leading-[1.2] cursor-pointer ${
                             active
                               ? "border-emerald-400/70 bg-emerald-500/20 text-emerald-100"
                               : "border-white/12 bg-white/[0.04] text-white/85 hover:border-white/25 hover:bg-white/[0.08] hover:text-white"
@@ -541,7 +541,7 @@ export default function HomepageClient() {
                           {active && (
                             <Check size={11} className="text-emerald-300 shrink-0" aria-hidden="true" />
                           )}
-                          <span className="truncate">{problem}</span>
+                          <span className="line-clamp-2 [text-wrap:balance]">{problem}</span>
                         </motion.button>
                       );
                     })}
@@ -735,12 +735,12 @@ export default function HomepageClient() {
                     className="group/stat flex items-center gap-3 px-3.5 py-3 sm:px-4 sm:py-3.5 min-w-0 odd:border-r odd:border-white/[0.08] lg:odd:border-r-0 transition-colors duration-200 hover:bg-white/[0.03]"
                   >
                     <span
-                      className={`flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border ${iconToneClass}`}
+                      className={`hidden min-[375px]:flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border ${iconToneClass}`}
                     >
                       <Icon size={16} aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
-                      <p className="text-[15px] sm:text-[17px] font-bold tracking-tight text-white leading-tight tabular-nums truncate">
+                      <p className="text-[14px] min-[400px]:text-[15px] sm:text-[17px] font-bold tracking-tight text-white leading-tight tabular-nums truncate">
                         <CountUp
                           prefix={prefix}
                           target={value}
@@ -937,7 +937,7 @@ export default function HomepageClient() {
           <section
             id="kundenstimmen"
             aria-busy="true"
-            className="border-t border-primary/8 dark:border-white/10 bg-surface dark:bg-slate-950 py-7 sm:py-10"
+            className="border-t border-primary/8 dark:border-white/10 bg-surface dark:bg-slate-950 py-9 sm:py-16"
           >
             <div className="container-page">
               <div className="h-[320px] w-full rounded-2xl border border-primary/10 dark:border-white/10 bg-white/80 dark:bg-slate-900/70" />
@@ -953,7 +953,7 @@ export default function HomepageClient() {
       ══════════════════════════════════════════════════════════════════ */}
       <section
         id="anfrage"
-        className="cv-auto section relative scroll-mt-[72px] lg:scroll-mt-[84px] overflow-hidden bg-surface dark:bg-slate-950 border-t border-slate-200/80 dark:border-white/10"
+        className="cv-auto section relative scroll-mt-[72px] lg:scroll-mt-[84px] overflow-hidden bg-white dark:bg-slate-900 border-t border-slate-200/80 dark:border-white/10"
       >
         <SectionAmbientMesh variant="inquiry" />
         <div className="container-page relative z-10">

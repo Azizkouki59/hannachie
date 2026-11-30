@@ -696,7 +696,7 @@ export default function SparePartsExplorer3D({
                   type="button"
                   onClick={() => triggerRotate("left")}
                   aria-label="3D-Modell nach links drehen"
-                  className="inline-flex min-h-[42px] items-center justify-center gap-1 rounded-xl border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-800 px-2 text-[11.5px] font-extrabold text-primary dark:text-slate-100 hover:border-accent hover:text-accent active:scale-95 transition-all cursor-pointer touch-manipulation"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-1 rounded-xl border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-800 px-1 min-[375px]:px-2 text-[11.5px] font-extrabold text-primary dark:text-slate-100 hover:border-accent hover:text-accent active:scale-95 transition-all cursor-pointer touch-manipulation"
                 >
                   <RotateCcw size={13} className="text-accent shrink-0" aria-hidden="true" />
                   <span className="truncate">Links</span>
@@ -705,7 +705,7 @@ export default function SparePartsExplorer3D({
                   type="button"
                   onClick={() => triggerRotate("right")}
                   aria-label="3D-Modell nach rechts drehen"
-                  className="inline-flex min-h-[42px] items-center justify-center gap-1 rounded-xl border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-800 px-2 text-[11.5px] font-extrabold text-primary dark:text-slate-100 hover:border-accent hover:text-accent active:scale-95 transition-all cursor-pointer touch-manipulation"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-1 rounded-xl border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-800 px-1 min-[375px]:px-2 text-[11.5px] font-extrabold text-primary dark:text-slate-100 hover:border-accent hover:text-accent active:scale-95 transition-all cursor-pointer touch-manipulation"
                 >
                   <span className="truncate">Rechts</span>
                   <RotateCw size={13} className="text-accent shrink-0" aria-hidden="true" />
@@ -714,7 +714,7 @@ export default function SparePartsExplorer3D({
                   type="button"
                   onClick={() => handleStepPart(-1)}
                   aria-label="Vorheriges Teil im 3D-Modell"
-                  className="inline-flex min-h-[42px] items-center justify-center gap-0.5 rounded-xl border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-800 px-2 text-[11.5px] font-extrabold text-primary dark:text-slate-100 hover:border-accent hover:text-accent active:scale-95 transition-all cursor-pointer touch-manipulation"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-0.5 rounded-xl border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-800 px-1 min-[375px]:px-2 text-[11.5px] font-extrabold text-primary dark:text-slate-100 hover:border-accent hover:text-accent active:scale-95 transition-all cursor-pointer touch-manipulation"
                 >
                   <ChevronLeft size={14} className="text-accent shrink-0" aria-hidden="true" />
                   <span className="truncate">Teil</span>
@@ -723,7 +723,7 @@ export default function SparePartsExplorer3D({
                   type="button"
                   onClick={() => handleStepPart(1)}
                   aria-label="Nächstes Teil im 3D-Modell"
-                  className="inline-flex min-h-[42px] items-center justify-center gap-0.5 rounded-xl border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-800 px-2 text-[11.5px] font-extrabold text-primary dark:text-slate-100 hover:border-accent hover:text-accent active:scale-95 transition-all cursor-pointer touch-manipulation"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-0.5 rounded-xl border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-800 px-1 min-[375px]:px-2 text-[11.5px] font-extrabold text-primary dark:text-slate-100 hover:border-accent hover:text-accent active:scale-95 transition-all cursor-pointer touch-manipulation"
                 >
                   <span className="truncate">Teil</span>
                   <ChevronRight size={14} className="text-accent shrink-0" aria-hidden="true" />

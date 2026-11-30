@@ -645,7 +645,7 @@ export function GoogleReviewsSection({
     <section
       id="kundenstimmen"
       aria-labelledby="google-reviews-heading"
-      className="cv-auto relative overflow-hidden border-t border-slate-200/80 dark:border-white/10 bg-surface dark:bg-slate-950 py-9 sm:py-12"
+      className="cv-auto relative overflow-hidden border-t border-slate-200/80 dark:border-white/10 bg-surface dark:bg-slate-950 py-9 sm:py-16"
     >
       <SectionAmbientMesh variant="reviews" />
       <div className="container-page relative z-10">
@@ -699,26 +699,26 @@ export function GoogleReviewsSection({
                       rel="noopener noreferrer"
                       onClick={() => triggerHapticFeedback(30)}
                       data-compact-label="true"
-                      className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-accent hover:bg-accent-dark px-3 sm:px-3.5 py-2 text-[11.5px] sm:text-xs font-semibold text-white transition-colors sm:whitespace-nowrap min-w-0"
+                      className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-accent hover:bg-accent-dark px-2.5 sm:px-3.5 py-2 text-[11.5px] sm:text-xs font-semibold text-white transition-colors sm:whitespace-nowrap min-w-0"
                     >
                       <MessageSquarePlus size={14} className="shrink-0" aria-hidden="true" />
                       <span className="truncate">
                         Auf <span translate="no" className="notranslate">Google</span> bewerten
                       </span>
-                      <ExternalLink size={12} className="hidden min-[380px]:inline shrink-0" aria-hidden="true" />
+                      <ExternalLink size={12} className="hidden min-[430px]:inline shrink-0" aria-hidden="true" />
                     </a>
                     <a
                       href={mapsReviewsUri}
                       target="_blank"
                       rel="noopener noreferrer"
                       data-compact-label="true"
-                      className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-slate-800 px-3 sm:px-3.5 py-2 text-[11.5px] sm:text-xs font-semibold text-primary dark:text-slate-100 hover:border-accent/50 transition-colors sm:whitespace-nowrap min-w-0"
+                      className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-slate-800 px-2.5 sm:px-3.5 py-2 text-[11.5px] sm:text-xs font-semibold text-primary dark:text-slate-100 hover:border-accent/50 transition-colors sm:whitespace-nowrap min-w-0"
                     >
                       <span className="truncate">
                         Alle {place.userRatingCount} auf{" "}
                         <span translate="no" className="notranslate">Google</span>
                       </span>
-                      <ExternalLink size={12} className="hidden min-[380px]:inline shrink-0" aria-hidden="true" />
+                      <ExternalLink size={12} className="hidden min-[430px]:inline shrink-0" aria-hidden="true" />
                     </a>
                     {mode === "full" && (
                       <button

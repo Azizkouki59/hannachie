@@ -446,175 +446,29 @@ export function MobileQuickActions({
   );
 }
 
-/* ── Auto-Playing Brand Logo Ticker (Tailwind animate-brand-ticker) ── */
-interface BrandMeta {
-  name: string;
-  tagline: string;
-  accentColor: string;
-  monogram: string;
-  wordmarkClass: string;
-}
-
-const BRAND_LOGO_CATALOG: Record<string, BrandMeta> = {
-  Miele: {
-    name: "Miele",
-    tagline: "Premium Hausgeräte",
-    accentColor: "#C8102E",
-    monogram: "M",
-    wordmarkClass: "font-serif italic tracking-tight font-black text-[17px]",
-  },
-  Bosch: {
-    name: "BOSCH",
-    tagline: "Technik fürs Leben",
-    accentColor: "#E20015",
-    monogram: "B",
-    wordmarkClass: "font-sans tracking-[0.14em] font-black text-[15px]",
-  },
-  Siemens: {
-    name: "SIEMENS",
-    tagline: "Hausgeräte & IQ-Serie",
-    accentColor: "#009999",
-    monogram: "S",
-    wordmarkClass: "font-sans tracking-[0.12em] font-extrabold text-[15px]",
-  },
-  AEG: {
-    name: "AEG",
-    tagline: "Waschen · Kochen · Kühlen",
-    accentColor: "#D50032",
-    monogram: "A",
-    wordmarkClass: "font-sans tracking-[0.18em] font-black text-[16px]",
-  },
-  Bauknecht: {
-    name: "Bauknecht",
-    tagline: "Wasch- & Kühltechnik",
-    accentColor: "#005A9C",
-    monogram: "BK",
-    wordmarkClass: "font-sans tracking-tight font-extrabold text-[15px]",
-  },
-  Whirlpool: {
-    name: "Whirlpool",
-    tagline: "6th Sense Geräte",
-    accentColor: "#F59E0B",
-    monogram: "W",
-    wordmarkClass: "font-sans tracking-tight font-bold text-[15px]",
-  },
-  Samsung: {
-    name: "SAMSUNG",
-    tagline: "EcoBubble & Digital Inverter",
-    accentColor: "#1428A0",
-    monogram: "S",
-    wordmarkClass: "font-sans tracking-[0.14em] font-black text-[14px]",
-  },
-  LG: {
-    name: "LG",
-    tagline: "DirectDrive & Smart Inverter",
-    accentColor: "#A50034",
-    monogram: "LG",
-    wordmarkClass: "font-sans tracking-wider font-black text-[16px]",
-  },
-  Beko: {
-    name: "beko",
-    tagline: "Wasch- & Spülgeräte",
-    accentColor: "#0072CE",
-    monogram: "b",
-    wordmarkClass: "font-sans lowercase tracking-tight font-black text-[17px]",
-  },
-  Liebherr: {
-    name: "LIEBHERR",
-    tagline: "Kühl- & Gefrierspezialist",
-    accentColor: "#D97706",
-    monogram: "LH",
-    wordmarkClass: "font-sans tracking-[0.13em] font-black text-[14px]",
-  },
-  Gorenje: {
-    name: "gorenje",
-    tagline: "Küche & Hausgeräte",
-    accentColor: "#0284C7",
-    monogram: "g",
-    wordmarkClass: "font-sans lowercase tracking-wide font-extrabold text-[16px]",
-  },
-  Constructa: {
-    name: "Constructa",
-    tagline: "BSH Markenqualität",
-    accentColor: "#1E3A8A",
-    monogram: "C",
-    wordmarkClass: "font-sans tracking-tight font-extrabold text-[15px]",
-  },
-  Neff: {
-    name: "NEFF",
-    tagline: "Küchen- & Hausgeräte",
-    accentColor: "#EA580C",
-    monogram: "N",
-    wordmarkClass: "font-sans tracking-[0.16em] font-black text-[15px]",
-  },
-  Zanussi: {
-    name: "ZANUSSI",
-    tagline: "Electrolux Gruppe",
-    accentColor: "#CA8A04",
-    monogram: "Z",
-    wordmarkClass: "font-sans tracking-[0.12em] font-extrabold text-[14px]",
-  },
-  Privileg: {
-    name: "privileg",
-    tagline: "Haushaltsgeräte Service",
-    accentColor: "#0F766E",
-    monogram: "P",
-    wordmarkClass: "font-sans tracking-wide font-extrabold text-[15px]",
-  },
-  Jura: {
-    name: "JURA",
-    tagline: "Kaffeevollautomaten",
-    accentColor: "#B91C1C",
-    monogram: "J",
-    wordmarkClass: "font-sans tracking-[0.2em] font-black text-[15px]",
-  },
-  DeLonghi: {
-    name: "De'Longhi",
-    tagline: "Kaffee & Espresso",
-    accentColor: "#0F2A4A",
-    monogram: "DL",
-    wordmarkClass: "font-serif tracking-tight font-bold text-[16px]",
-  },
+/* ── Auto-Playing Brand Wordmark Ticker (Tailwind animate-brand-ticker) ──
+   A calm, monochrome "logo wall": each manufacturer is set as a plain
+   typographic wordmark in the site's ink colour. No imitated logos, colours
+   or slogans (trademarks), only the brand name as a compatibility hint. */
+const BRAND_WORDMARKS: Record<string, { name: string; className: string }> = {
+  Miele: { name: "Miele", className: "font-serif italic font-bold tracking-tight text-[19px]" },
+  Bosch: { name: "BOSCH", className: "font-extrabold tracking-[0.16em] text-[15px]" },
+  Siemens: { name: "SIEMENS", className: "font-bold tracking-[0.14em] text-[15px]" },
+  AEG: { name: "AEG", className: "font-black tracking-[0.2em] text-[16px]" },
+  Bauknecht: { name: "Bauknecht", className: "font-bold tracking-tight text-[17px]" },
+  Whirlpool: { name: "Whirlpool", className: "font-semibold tracking-tight text-[17px]" },
+  Samsung: { name: "SAMSUNG", className: "font-extrabold tracking-[0.14em] text-[14px]" },
+  LG: { name: "LG", className: "font-black tracking-wider text-[18px]" },
+  Beko: { name: "beko", className: "font-extrabold lowercase tracking-tight text-[19px]" },
+  Liebherr: { name: "LIEBHERR", className: "font-extrabold tracking-[0.14em] text-[14px]" },
+  Gorenje: { name: "gorenje", className: "font-bold lowercase tracking-wide text-[17px]" },
+  Constructa: { name: "Constructa", className: "font-bold tracking-tight text-[17px]" },
+  Neff: { name: "NEFF", className: "font-black tracking-[0.18em] text-[15px]" },
+  Zanussi: { name: "ZANUSSI", className: "font-bold tracking-[0.14em] text-[14px]" },
+  Privileg: { name: "privileg", className: "font-bold tracking-wide text-[17px]" },
+  Jura: { name: "JURA", className: "font-black tracking-[0.22em] text-[15px]" },
+  DeLonghi: { name: "De'Longhi", className: "font-serif font-bold tracking-tight text-[18px]" },
 };
-
-function BrandEmblem({ meta }: { meta: BrandMeta }) {
-  return (
-    <span
-      translate="no"
-      className="notranslate relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/8 dark:border-white/10 bg-surface dark:bg-slate-800/80 transition-transform duration-200 group-hover/brand:scale-105"
-      style={{
-        boxShadow: `inset 0 0 0 1px ${meta.accentColor}22`,
-      }}
-      aria-hidden="true"
-    >
-      <svg viewBox="0 0 36 36" className="h-6 w-6" fill="none">
-        <circle
-          cx="18"
-          cy="18"
-          r="14"
-          stroke={meta.accentColor}
-          strokeWidth="2"
-          strokeOpacity="0.28"
-        />
-        <path
-          d="M18 4 A14 14 0 0 1 32 18"
-          stroke={meta.accentColor}
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-        <text
-          x="18"
-          y="22"
-          textAnchor="middle"
-          fill={meta.accentColor}
-          className="notranslate font-sans text-[10.5px] font-black"
-        >
-          {meta.monogram}
-        </text>
-      </svg>
-    </span>
-  );
-}
 
 export function Marquee({
   items,
@@ -644,36 +498,19 @@ export function Marquee({
       >
         {loopItems.map((rawName, i) => {
           const isDuplicate = !prefersReduced && i >= items.length;
-          const meta: BrandMeta = BRAND_LOGO_CATALOG[rawName] || {
+          const mark = BRAND_WORDMARKS[rawName] || {
             name: rawName,
-            tagline: "Alle Modelle & Serien",
-            accentColor: "#0284C7",
-            monogram: rawName.slice(0, 2).toUpperCase(),
-            wordmarkClass: "font-sans tracking-tight font-extrabold text-[15px]",
+            className: "font-bold tracking-tight text-[17px]",
           };
 
           const content = (
-            <>
-              <BrandEmblem meta={meta} />
-              <span className="flex flex-col text-left leading-none">
-                <span className="flex items-center gap-1.5">
-                  <span
-                    dir="ltr"
-                    translate="no"
-                    className={`notranslate ${meta.wordmarkClass} text-primary dark:text-slate-100 group-hover/brand:text-accent dark:group-hover/brand:text-accent-light transition-colors`}
-                  >
-                    {meta.name}
-                  </span>
-                  <span
-                    className="h-1.5 w-1.5 rounded-full shrink-0"
-                    style={{ backgroundColor: meta.accentColor }}
-                  />
-                </span>
-                <span className="mt-1 text-[10px] font-semibold text-ink-muted whitespace-nowrap">
-                  {meta.tagline}
-                </span>
-              </span>
-            </>
+            <span
+              dir="ltr"
+              translate="no"
+              className={`notranslate whitespace-nowrap leading-none ${mark.className} text-slate-600 dark:text-slate-300 group-hover/brand:text-primary dark:group-hover/brand:text-white transition-colors`}
+            >
+              {mark.name}
+            </span>
           );
 
           if (onSelectBrand) {
@@ -684,8 +521,8 @@ export function Marquee({
                 tabIndex={isDuplicate ? -1 : undefined}
                 aria-hidden={isDuplicate ? true : undefined}
                 onClick={() => onSelectBrand(rawName)}
-                title={`${rawName} Geräte & Ersatzteile anfragen`}
-                className="group/brand inline-flex min-h-[52px] shrink-0 items-center gap-3 rounded-2xl border border-primary/10 dark:border-white/10 bg-white dark:bg-slate-900 px-3.5 sm:px-4 py-2 shadow-xs transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-accent/55 hover:shadow-[0_8px_20px_-8px_rgba(2,132,199,0.22)] active:scale-[0.98] cursor-pointer"
+                title={`${rawName}: Ersatzteile & Geräte anfragen`}
+                className="group/brand inline-flex h-[52px] min-w-[132px] shrink-0 items-center justify-center rounded-2xl border border-primary/8 dark:border-white/10 bg-white dark:bg-slate-900 px-6 transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-primary/25 dark:hover:border-white/25 hover:shadow-[0_6px_18px_-10px_rgba(15,23,42,0.35)] active:scale-[0.98] cursor-pointer"
               >
                 {content}
               </button>
@@ -696,7 +533,7 @@ export function Marquee({
             <div
               key={`${rawName}-${i}`}
               aria-hidden={isDuplicate ? true : undefined}
-              className="group/brand inline-flex min-h-[52px] shrink-0 items-center gap-3 rounded-2xl border border-primary/10 dark:border-white/10 bg-white dark:bg-slate-900 px-3.5 sm:px-4 py-2 shadow-xs transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-accent/55 hover:shadow-[0_8px_20px_-8px_rgba(2,132,199,0.22)]"
+              className="group/brand inline-flex h-[52px] min-w-[132px] shrink-0 items-center justify-center rounded-2xl border border-primary/8 dark:border-white/10 bg-white dark:bg-slate-900 px-6 transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-primary/25 dark:hover:border-white/25 hover:shadow-[0_6px_18px_-10px_rgba(15,23,42,0.35)]"
             >
               {content}
             </div>

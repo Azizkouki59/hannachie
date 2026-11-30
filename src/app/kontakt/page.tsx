@@ -98,7 +98,7 @@ export default function Kontakt({
         title="Kontakt & Direktanfrage"
         intro="Direkt bei Kamal Hannachi in Osnabrück – einfach per WhatsApp schreiben, anrufen oder kurz das Formular ausfüllen."
       />
-      <section className="py-8 sm:py-12 bg-surface dark:bg-slate-950">
+      <section className="py-9 sm:py-16 bg-surface dark:bg-slate-950">
         <div className="container-page grid gap-6 lg:gap-8 lg:grid-cols-12 lg:items-start">
           {/* Calm, Steady Direct Contact & Location Sidebar (No 3D Tilt) */}
           <aside className="min-w-0 self-start space-y-4 lg:col-span-4 lg:sticky lg:top-24">

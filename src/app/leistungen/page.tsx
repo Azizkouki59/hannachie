@@ -96,7 +96,7 @@ export default function LeistungenPage() {
       </section>
 
       {/* 1. The 4 Core Appliances at a Glance (Steady Cards, No 3D Wobble) */}
-      <section className="py-8 sm:py-12 bg-surface dark:bg-slate-950 border-b border-slate-200/80 dark:border-white/10">
+      <section className="py-9 sm:py-16 bg-surface dark:bg-slate-950 border-b border-slate-200/80 dark:border-white/10">
         <div className="container-page">
           <div className="mb-6">
             <p className="eyebrow">
@@ -189,7 +189,7 @@ export default function LeistungenPage() {
       </div>
 
       {/* 3. Simple 3-Step Process & Supported Brands */}
-      <section className="py-9 sm:py-12 bg-white dark:bg-slate-900 border-t border-slate-200/80 dark:border-white/10">
+      <section className="py-9 sm:py-16 bg-white dark:bg-slate-900 border-t border-slate-200/80 dark:border-white/10">
         <div className="container-page space-y-6">
           <div className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-surface dark:bg-slate-950 p-5 sm:p-7">
             <p className="eyebrow">
