@@ -1,9 +1,25 @@
+# Dependencies
 node_modules/
-build/
+
+# Build output
 dist/
+build/
 coverage/
-.DS_Store
-*.log
+server.js
+
+# Local data (inquiries, admin sessions, live status)
+.data/
+
+# Cloudflare
+.wrangler/
+.dev.vars*
+
+# Environment
 .env*
 !.env.example
-.data/
+
+# Editors / OS
+.DS_Store
+.vscode/
+.idea/
+*.log

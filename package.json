@@ -1,7 +1,8 @@
 {
-  "name": "react-example",
+  "name": "hannachi-de",
+  "version": "1.0.0",
+  "description": "hannachi.de – Website & admin console for Hannachi Elektrohaushaltsgeräte & Ersatzteile, Osnabrück",
   "private": true,
-  "version": "0.0.0",
   "type": "module",
   "packageManager": "bun@1.4.4",
   "scripts": {
@@ -24,7 +25,6 @@
     "firebase": "^13.4.0",
     "framer-motion": "^14.14.0",
     "lucide-react": "^0.546.0",
-    "motion": "^12.23.24",
     "qrcode.react": "^4.2.0",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
@@ -38,8 +38,6 @@
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "autoprefixer": "^10.4.21",
-    "esbuild": "^0.25.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2"
