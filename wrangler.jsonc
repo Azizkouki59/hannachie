@@ -9,5 +9,9 @@
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
-  }
+  },
+  // Persistent storage for inquiries, admin sessions and the live website status
+  "kv_namespaces": [
+    { "binding": "HANNACHI_KV", "id": "f0ca2c4bd707472f91e390888b80abf1" }
+  ]
 }
