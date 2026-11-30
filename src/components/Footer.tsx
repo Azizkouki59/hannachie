@@ -82,7 +82,7 @@ export default function Footer() {
                 href={business.facebookUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Hannachi Elektrohaushaltsgeräte & Ersatzteile auf Facebook besuchen"
+                aria-label="Auf Facebook folgen: @hannachi.elektroservice (öffnet neues Fenster)"
                 data-testid="footer-facebook-link"
                 className="group inline-flex w-full sm:w-auto min-h-[46px] items-center justify-between sm:justify-start gap-2.5 rounded-xl border border-white/12 bg-white/[0.05] hover:bg-[#1877F2] hover:border-[#1877F2] px-3.5 py-2 text-xs font-semibold text-white transition-all"
               >
@@ -255,7 +255,7 @@ export default function Footer() {
                   type="button"
                   onClick={openConsentManager}
                   className="inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-1.5 hover:text-white transition-colors text-left cursor-pointer"
-                  aria-label="Cookie- und Datenschutzeinstellungen anpassen oder widerrufen"
+                  aria-label="Cookie-Einstellungen anpassen oder widerrufen"
                 >
                   <Sliders size={13} className="text-sky-400" aria-hidden="true" />
                   <span>Cookie-Einstellungen</span>

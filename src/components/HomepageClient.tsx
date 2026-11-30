@@ -368,16 +368,16 @@ export default function HomepageClient() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
                 className="group mt-3 inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/12 bg-white/[0.06] py-1.5 pl-2.5 pr-3.5 text-[13px] text-white/85 hover:bg-white/10 hover:border-white/20 transition-colors"
-                aria-label={`${ratingFormatted} von 5 Sternen aus ${place.userRatingCount} Google-Bewertungen ansehen`}
               >
                 <span className="flex items-center gap-0.5 text-amber-400" aria-hidden="true">
                   {Array.from({ length: 5 }, (_, i) => (
                     <Star key={i} size={13} className="fill-current" />
                   ))}
                 </span>
-                <span aria-hidden="true">
+                <span>
                   <strong className="font-bold text-white">{ratingFormatted}</strong> ·{" "}
                   {place.userRatingCount} Google-Bewertungen
+                  <span className="sr-only"> (von 5 Sternen) ansehen</span>
                 </span>
                 <ChevronRight
                   size={14}

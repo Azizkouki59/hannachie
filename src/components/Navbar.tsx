@@ -206,7 +206,6 @@ export default function Navbar() {
               href="/"
               onClick={() => triggerHapticFeedback(35)}
               className="group relative inline-flex flex-col items-stretch whitespace-nowrap py-1 focus-visible:outline-offset-4 rounded-xl"
-              aria-label="Hannachi Elektrohaushaltsgeräte Service & Ersatzteile-Shop: zur Startseite"
             >
               <span
                 dir="ltr"
@@ -221,7 +220,6 @@ export default function Navbar() {
                 className="mt-[2px] h-[2px] w-full rounded-full bg-gradient-to-r from-[#003399] via-[#0055D4] to-[#60A5FA] dark:from-[#38BDF8] dark:via-[#60A5FA] dark:to-white/90"
               />
               <span
-                aria-hidden="true"
                 dir="ltr"
                 translate="no"
                 className="notranslate mt-[2.5px] flex items-center justify-between gap-1.5 text-[8.5px] min-[375px]:text-[9px] sm:text-[9.5px] lg:text-[10px] font-extrabold uppercase tracking-[0.18em] leading-none text-[#003399]/80 dark:text-sky-200/90"
@@ -229,6 +227,7 @@ export default function Navbar() {
                 <span className="sm:hidden">Hausgeräte · Seit {business.founded}</span>
                 <span className="hidden sm:inline">Elektrohaushaltsgeräte · Osnabrück</span>
               </span>
+              <span className="sr-only">, zur Startseite</span>
             </Link>
           </div>
 
@@ -304,7 +303,7 @@ export default function Navbar() {
               }`}
               aria-expanded={open}
               aria-controls="mobile-nav-drawer"
-              aria-label={open ? "Menü schließen" : "Seitenmenü öffnen"}
+              aria-label={open ? "Menü schließen" : "Menü öffnen"}
               onClick={() => {
                 triggerHapticFeedback(35);
                 if (!open && contactWidgetOpen) {

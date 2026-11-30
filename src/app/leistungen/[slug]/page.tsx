@@ -282,58 +282,58 @@ export default function ServicePage({ params }: Props) {
                   </span>
                 </div>
 
-                <dl className="divide-y divide-primary/8 dark:divide-white/10 text-xs sm:text-[13px]">
-                  <div className="py-3 flex items-start gap-2.5">
+                <ul className="divide-y divide-primary/8 dark:divide-white/10 text-xs sm:text-[13px]">
+                  <li className="py-3 flex items-start gap-2.5">
                     <MapPin
                       size={15}
                       className="mt-0.5 shrink-0 text-accent"
                       aria-hidden="true"
                     />
                     <div>
-                      <dt className="font-bold text-primary dark:text-slate-100">
+                      <p className="font-bold text-primary dark:text-slate-100">
                         Region &amp; Termine
-                      </dt>
-                      <dd className="text-ink-muted mt-0.5">
+                      </p>
+                      <p className="text-ink-muted mt-0.5">
                         <span translate="no" className="notranslate">
                           {business.city}
                         </span>{" "}
                         &amp; Umgebung · Termine nach Vereinbarung
-                      </dd>
+                      </p>
                     </div>
-                  </div>
-                  <div className="py-3 flex items-start gap-2.5">
+                  </li>
+                  <li className="py-3 flex items-start gap-2.5">
                     <PackageSearch
                       size={15}
                       className="mt-0.5 shrink-0 text-accent"
                       aria-hidden="true"
                     />
                     <div>
-                      <dt className="font-bold text-primary dark:text-slate-100">
+                      <p className="font-bold text-primary dark:text-slate-100">
                         Beratung &amp; Angebot
-                      </dt>
-                      <dd className="text-ink-muted mt-0.5">
+                      </p>
+                      <p className="text-ink-muted mt-0.5">
                         Persönliche Fachberatung · Original-Ersatzteile nach{" "}
                         <span translate="no" className="notranslate">
                           E-Nr.
                         </span>{" "}
                         · Ausgewählte Markengeräte auf Anfrage
-                      </dd>
+                      </p>
                     </div>
-                  </div>
-                  <div className="py-3 flex items-start gap-2.5">
+                  </li>
+                  <li className="py-3 flex items-start gap-2.5">
                     <Clock
                       size={15}
                       className="mt-0.5 shrink-0 text-accent"
                       aria-hidden="true"
                     />
                     <div>
-                      <dt className="font-bold text-primary dark:text-slate-100">
+                      <p className="font-bold text-primary dark:text-slate-100">
                         Erreichbarkeit
-                      </dt>
-                      <dd className="text-ink-muted mt-0.5">{business.hours}</dd>
+                      </p>
+                      <p className="text-ink-muted mt-0.5">{business.hours}</p>
                     </div>
-                  </div>
-                </dl>
+                  </li>
+                </ul>
 
                 <div className="mt-4 pt-4 border-t border-slate-200/70 dark:border-white/10 flex flex-col gap-2.5">
                   <button

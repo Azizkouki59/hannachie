@@ -545,7 +545,7 @@ export default function SideContactWidget({
                     rel="noopener noreferrer"
                     onClick={() => triggerHapticFeedback(50)}
                     data-testid="contact-widget-facebook-link"
-                    aria-label="Hannachi Elektrohaushaltsgeräte & Ersatzteile auf Facebook besuchen"
+                    aria-label="Auf Facebook folgen: @hannachi.elektroservice (öffnet neues Fenster)"
                     className="group flex min-h-[44px] w-full min-w-0 items-center justify-between gap-2.5 rounded-xl border border-[#1877F2]/40 bg-[#1877F2]/15 hover:bg-[#1877F2] px-3 py-2 text-xs font-bold text-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
                   >
                     <span className="flex min-w-0 flex-1 items-center gap-2">

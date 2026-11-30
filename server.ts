@@ -1,5 +1,6 @@
 import "dotenv/config";
 import express, { type NextFunction, type Request, type Response } from "express";
+import compression from "compression";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -631,6 +632,8 @@ async function createApp() {
   app.set("trust proxy", 1);
 
   app.use(applySecurityHeaders);
+  // gzip/deflate for HTML, JS, CSS and JSON (images are already compressed)
+  app.use(compression({ threshold: 1024 }));
   app.use("/api/admin", rejectCrossSiteAdminWrites);
 
   // The former marketplace pages now live under /leistungen.

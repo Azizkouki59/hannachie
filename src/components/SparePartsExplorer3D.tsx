@@ -713,7 +713,7 @@ export default function SparePartsExplorer3D({
                 <button
                   type="button"
                   onClick={() => handleStepPart(-1)}
-                  aria-label="Vorheriges Bauteil im 3D-Modell wählen"
+                  aria-label="Vorheriges Teil im 3D-Modell"
                   className="inline-flex min-h-[42px] items-center justify-center gap-0.5 rounded-xl border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-800 px-2 text-[11.5px] font-extrabold text-primary dark:text-slate-100 hover:border-accent hover:text-accent active:scale-95 transition-all cursor-pointer touch-manipulation"
                 >
                   <ChevronLeft size={14} className="text-accent shrink-0" aria-hidden="true" />
@@ -722,7 +722,7 @@ export default function SparePartsExplorer3D({
                 <button
                   type="button"
                   onClick={() => handleStepPart(1)}
-                  aria-label="Nächstes Bauteil im 3D-Modell wählen"
+                  aria-label="Nächstes Teil im 3D-Modell"
                   className="inline-flex min-h-[42px] items-center justify-center gap-0.5 rounded-xl border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-800 px-2 text-[11.5px] font-extrabold text-primary dark:text-slate-100 hover:border-accent hover:text-accent active:scale-95 transition-all cursor-pointer touch-manipulation"
                 >
                   <span className="truncate">Teil</span>
