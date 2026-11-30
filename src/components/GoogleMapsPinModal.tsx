@@ -7,8 +7,8 @@
 // the address under the pin is looked up. Full screen on phones.
 //
 // Map engine: Google Maps JS when a key is configured, otherwise a small
-// built-in OpenStreetMap tile map (no extra library). Either way the map is
-// only loaded after the customer agrees in the dialog (DSGVO / § 25 TDDDG).
+// built-in OpenStreetMap tile map (no extra library), loaded only once the
+// customer opens the picker.
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
@@ -356,14 +356,6 @@ function GoogleCenterPinMap({ command, onMoveStart, onMoveEnd }: CenterPinMapPro
 
 /* ───────────────────────────────── Dialog ───────────────────────────────── */
 
-function readOsmConsent(): boolean {
-  try {
-    return window.localStorage.getItem(OSM_CONSENT_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
 export default function GoogleMapsPinModal({
   isOpen,
   initialLat,
@@ -433,8 +425,15 @@ export default function GoogleMapsPinModal({
     setEditing(false);
     setHasMoved(false);
     setIsMoving(false);
-    setOsmConsent(readOsmConsent());
-    if (start.hasCoords && !initialStreet?.trim()) lookupAddress(start.pos);
+    // Opening the picker is the customer's explicit request for the map
+    // (see Datenschutz: Art. 6 Abs. 1 lit. f DSGVO, § 25 Abs. 2 Nr. 2 TDDDG).
+    try {
+      window.localStorage.setItem(OSM_CONSENT_KEY, "1");
+    } catch {
+      // ignore storage errors
+    }
+    setOsmConsent(true);
+    if (!initialStreet?.trim()) lookupAddress(start.pos);
   }, [isOpen, initialLat, initialLng, initialZip, initialStreet, lookupAddress]);
 
   // Lock page scroll + Escape to close

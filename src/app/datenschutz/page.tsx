@@ -283,18 +283,18 @@ export default function Datenschutz() {
                     Karte zur Standortwahl (<NoTx>OpenStreetMap</NoTx>):
                   </strong>{" "}
                   Im Anfrageformular können Sie Ihren Standort optional auf einer Karte wählen.
-                  Die Kartenkacheln werden erst geladen, nachdem Sie im Dialog auf
-                  „Karte laden“ tippen (
-                  <strong>
-                    <NoTx>Art. 6 Abs. 1 lit. a DSGVO</NoTx>
-                  </strong>
-                  , <NoTx>§ 25 TDDDG</NoTx>). Dabei wird Ihre IP-Adresse an die{" "}
+                  Die Kartenkacheln werden nur geladen, wenn Sie die Kartenauswahl selbst
+                  öffnen. Dabei wird Ihre IP-Adresse an die{" "}
                   <NoTx>OpenStreetMap Foundation</NoTx> (St John’s Innovation Centre, Cowley
                   Road, Cambridge, CB4 0WS, Vereinigtes Königreich) übertragen; für das
                   Vereinigte Königreich besteht ein Angemessenheitsbeschluss der EU-Kommission.
-                  Ihre Entscheidung wird lokal im Browser gespeichert und kann durch Löschen der
-                  Website-Daten widerrufen werden. Ohne Karte können Sie Ihre Adresse jederzeit
-                  auch per Suche oder Eingabe angeben.
+                  Rechtsgrundlage ist unser berechtigtes Interesse, die von Ihnen ausdrücklich
+                  angeforderte Kartenfunktion bereitzustellen (
+                  <strong>
+                    <NoTx>Art. 6 Abs. 1 lit. f DSGVO</NoTx>
+                  </strong>
+                  , <NoTx>§ 25 Abs. 2 Nr. 2 TDDDG</NoTx>). Die Karte ist freiwillig; Ihre
+                  Adresse können Sie auch per Suche oder Eingabe angeben.
                 </p>
 
                 <p>
