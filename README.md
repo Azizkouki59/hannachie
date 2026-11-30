@@ -11,6 +11,7 @@ Personal advice · original spare parts by E-Nr. · tested brand appliances
 [![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Three.js](https://img.shields.io/badge/Three.js-3D-0F2A4A?logo=threedotjs&logoColor=white)](https://threejs.org/)
+[![CI](https://github.com/azizkouki59/hannachie/actions/workflows/ci.yml/badge.svg)](https://github.com/azizkouki59/hannachie/actions/workflows/ci.yml)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?logo=cloudflare&logoColor=white)](https://workers.cloudflare.com/)
 
 [**hannachi.de**](https://hannachi.de) · [Features](#features) · [Quick start](#quick-start) · [Deployment](#deployment) · [Project structure](#project-structure)
@@ -95,6 +96,7 @@ The site runs at **http://localhost:3000** and the admin console at **/admin**.
 | `npm run build` | Production build into `dist/` |
 | `npm start` | Production Node server (serves `dist/` and `/api/*`) |
 | `npm run lint` | TypeScript check (`tsc --noEmit`) |
+| `npm test` | Unit tests (Node’s built-in test runner) |
 | `npm run deploy:cf` | Build and deploy to Cloudflare Workers |
 
 ### Environment variables
@@ -142,6 +144,7 @@ Data is stored in `.data/`. Back up that folder.
 ├── public/                  # Static files: images, icons, fonts, sitemap, headers
 ├── design/                  # Source files for the brand visuals
 ├── docs/screenshots/        # Images used in this README
+├── .github/workflows/       # CI: typecheck, tests, build on every push
 └── src/
     ├── App.tsx              # Router, layout and structured data
     ├── app/                 # Pages (home, leistungen, ueber-uns, kontakt, legal, admin…)

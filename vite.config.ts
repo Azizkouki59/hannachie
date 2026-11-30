@@ -27,7 +27,6 @@ export default defineConfig(() => {
         'next/link': path.resolve(rootDir, './src/shims/next-link.tsx'),
         'next/image': path.resolve(rootDir, './src/shims/next-image.tsx'),
         'next/navigation': path.resolve(rootDir, './src/shims/next-navigation.ts'),
-        'next/font/google': path.resolve(rootDir, './src/shims/next-font-google.ts'),
         'next': path.resolve(rootDir, './src/shims/next.ts'),
       },
     },

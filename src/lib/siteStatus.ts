@@ -42,7 +42,8 @@ const BLOCKED_WORDING = [
 
 export function findBlockedWording(text: string): string | null {
   for (const re of BLOCKED_WORDING) {
-    const m = text.match(re);
+    // Return the whole word ("Reparaturservice"), not just the matched stem.
+    const m = text.match(new RegExp(`[\\p{L}-]*${re.source}[\\p{L}-]*`, "iu"));
     if (m) return m[0];
   }
   return null;
@@ -148,6 +149,13 @@ function formatGermanDate(isoDay: string): string {
   return `${String(d).padStart(2, "0")}.${String(m).padStart(2, "0")}.`;
 }
 
+/** "Morgen" or the weekday name of the next opening day (Mon–Sat). */
+function nextOpenDayLabel(day: number): string {
+  let next = (day + 1) % 7;
+  if (next === 0) next = 1;
+  return next === (day + 1) % 7 ? "Morgen" : DAY_NAMES[next];
+}
+
 function scheduleStatus(now: Date): ResolvedLiveStatus {
   const { day, minutes } = berlinParts(now);
   const isWorkday = day >= 1 && day <= 6;
@@ -157,16 +165,14 @@ function scheduleStatus(now: Date): ResolvedLiveStatus {
   if (isWorkday && minutes < OPEN_MIN) {
     return { tone: "closed", label: "Heute ab 08:00 Uhr erreichbar", short: "Heute ab 08:00", whatsAppHint: true, note: "", manual: false };
   }
-  let next = (day + 1) % 7;
-  if (next === 0) next = 1;
-  const when = next === (day + 1) % 7 ? "Morgen" : DAY_NAMES[next];
+  const when = nextOpenDayLabel(day);
   return { tone: "closed", label: `${when} ab 08:00 Uhr erreichbar`, short: `${when} ab 08:00`, whatsAppHint: true, note: "", manual: false };
 }
 
 /** What the website shows right now, combining the admin setting with opening hours. */
 export function resolveLiveStatus(status: SiteStatus | null | undefined, now: Date = new Date()): ResolvedLiveStatus {
   const s = status ?? DEFAULT_SITE_STATUS;
-  const today = berlinParts(now).date;
+  const { date: today, day } = berlinParts(now);
   const note = s.note || "";
 
   if (s.mode === "vacation" && s.vacationUntil && s.vacationUntil >= today) {
@@ -187,7 +193,7 @@ export function resolveLiveStatus(status: SiteStatus | null | undefined, now: Da
       return { tone: "away", label: "Gerade unterwegs · Rückmeldung so schnell wie möglich", short: "Gerade unterwegs", whatsAppHint: true, note, manual: true };
     }
     if (s.mode === "closed") {
-      return { tone: "closed", label: "Heute nicht erreichbar · Morgen ab 08:00 Uhr wieder da", short: "Heute geschlossen", whatsAppHint: true, note, manual: true };
+      return { tone: "closed", label: `Heute nicht erreichbar · ${nextOpenDayLabel(day)} ab 08:00 Uhr wieder da`, short: "Heute geschlossen", whatsAppHint: true, note, manual: true };
     }
   }
   return { ...scheduleStatus(now), note: s.mode === "auto" ? note : "" };

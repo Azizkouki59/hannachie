@@ -8,10 +8,7 @@ import React, {
   useState,
 } from "react";
 import { getBrowserPositionWithFallback } from "@/lib/geolocation";
-import {
-  reverseGeocodePosition,
-  type VerifiedLocationInfo,
-} from "@/lib/repairRequest";
+import type { VerifiedLocationInfo } from "@/lib/repairRequest";
 
 const SESSION_PLACE_KEY = "hannachi_detected_place_v1";
 
@@ -134,6 +131,7 @@ export function UserPlaceProvider({ children }: { children: React.ReactNode }) {
         };
       }
 
+      const { reverseGeocodePosition } = await import("@/lib/repairRequest");
       const resolved = await reverseGeocodePosition(
         geo.lat,
         geo.lng,

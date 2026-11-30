@@ -1073,8 +1073,8 @@ export type SubmitResult = {
 };
 
 const STORAGE_KEY = "hannachi_repair_inquiries_v1";
-const DRAFT_STORAGE_KEY = "hannachi_repair_draft_v1";
-export const REPAIR_DRAFT_EVENT = "hannachi-repair-draft-change";
+import { DRAFT_STORAGE_KEY, REPAIR_DRAFT_EVENT } from "@/lib/draftKeys";
+export { REPAIR_DRAFT_EVENT };
 const DRAFT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 export type SerializableRepairValues = Omit<RepairValues, "photo">;

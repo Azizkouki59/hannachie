@@ -21,12 +21,8 @@ import { business, type ServiceNotice } from "@/data/site";
 import { herrHannachiImage } from "@/data/images";
 import { useQuickRequest } from "@/components/QuickRequestSheet";
 import { triggerHapticFeedback } from "@/lib/haptics";
-import {
-  clearRepairDraft,
-  loadRepairDraft,
-  REPAIR_DRAFT_EVENT,
-  type RepairDraft,
-} from "@/lib/repairRequest";
+import type { RepairDraft } from "@/lib/repairRequest";
+import { hasStoredDraft, REPAIR_DRAFT_EVENT } from "@/lib/draftKeys";
 import {
   buildWhatsAppDirectUrl,
   formatQuickWhatsAppMessage,
@@ -56,17 +52,26 @@ export default function SideContactWidget({
   const containerRef = useRef<HTMLElement | null>(null);
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [savedDraft, setSavedDraft] = useState<RepairDraft | null>(() => loadRepairDraft());
+  const [savedDraft, setSavedDraft] = useState<RepairDraft | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
     const syncDraft = () => {
-      setSavedDraft(loadRepairDraft());
+      // Load the request module only when a draft actually exists.
+      if (!hasStoredDraft()) {
+        setSavedDraft(null);
+        return;
+      }
+      void import("@/lib/repairRequest").then((m) => {
+        if (!cancelled) setSavedDraft(m.loadRepairDraft());
+      });
     };
     syncDraft();
     window.addEventListener(REPAIR_DRAFT_EVENT, syncDraft);
     window.addEventListener("storage", syncDraft);
     return () => {
+      cancelled = true;
       window.removeEventListener(REPAIR_DRAFT_EVENT, syncDraft);
       window.removeEventListener("storage", syncDraft);
     };
@@ -210,7 +215,7 @@ export default function SideContactWidget({
   const handleDiscardDraft = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
     triggerHapticFeedback(50);
-    clearRepairDraft();
+    void import("@/lib/repairRequest").then((m) => m.clearRepairDraft());
     setSavedDraft(null);
   };
 
