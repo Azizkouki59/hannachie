@@ -689,7 +689,7 @@ export default function RepairForm({
               onMouseUp={handleSliderMouseUp}
               onMouseLeave={handleSliderMouseUp}
               onWheel={(e) => handleSliderWheel(e, deviceSliderRef.current)}
-              className="mb-2 flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar snap-x snap-mandatory py-0.5 touch-pan-x select-none cursor-grab active:cursor-grabbing"
+              className="mb-2 flex flex-nowrap items-center gap-1.5 overflow-x-auto edge-fade-x pr-6 no-scrollbar snap-x snap-mandatory py-0.5 touch-pan-x select-none cursor-grab active:cursor-grabbing"
             >
               {QUICK_DEVICE_CHIPS.map((chip) => {
                 const isSelected = device.trim().toLowerCase() === chip.value.toLowerCase();
@@ -731,7 +731,7 @@ export default function RepairForm({
                 setDevice(e.target.value);
                 clearFieldError("device");
               }}
-              placeholder="z. B. Bosch Waschmaschine, Miele Geschirrspüler, Kühlschrank"
+              placeholder="z. B. Bosch Waschmaschine"
               className={`w-full min-h-[46px] rounded-xl border bg-slate-50/75 dark:bg-slate-950 px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all ${
                 errors.device
                   ? "border-red-500 focus:border-red-500 focus:ring-red-500/15"
@@ -882,7 +882,7 @@ export default function RepairForm({
                     onMouseUp={handleSliderMouseUp}
                     onMouseLeave={handleSliderMouseUp}
                     onWheel={(e) => handleSliderWheel(e, locationSliderRef.current)}
-                    className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar snap-x snap-mandatory py-0.5 touch-pan-x select-none cursor-grab active:cursor-grabbing"
+                    className="flex flex-nowrap items-center gap-1.5 overflow-x-auto edge-fade-x pr-6 no-scrollbar snap-x snap-mandatory py-0.5 touch-pan-x select-none cursor-grab active:cursor-grabbing"
                   >
                     <button
                       type="button"

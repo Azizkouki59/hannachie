@@ -295,6 +295,13 @@
     display: none;
   }
 
+  /* Soft fade on the right edge so horizontally scrolling chip rows
+     read as "more to swipe" instead of looking cut off. */
+  .edge-fade-x {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+
   /* Skip layout & paint work for off-screen below-the-fold sections */
   .cv-auto {
     content-visibility: auto;
@@ -303,19 +310,13 @@
 }
 
 /* ── Custom keyframes & SkillLoop-inspired effects ── */
-@keyframes rise    { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
-@keyframes fade-in { from { opacity: 0; }                              to { opacity: 1; }                   }
+
 @keyframes shimmer { from { background-position: -200% center; }      to { background-position: 200% center; } }
 @keyframes float   { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-@keyframes pulse-ring { 0% { transform: scale(.8); opacity: 1; } 100% { transform: scale(2.2); opacity: 0; } }
 
 /* Real physical light-surface sheen keyframes */
 
 /* Sweeping light sheen across badges (Inspired by skillloop.tn) */
-@keyframes badge-sheen {
-  0% { transform: translateX(-120%); }
-  35%, 100% { transform: translateX(120%); }
-}
 
 /* Ambient organic drifting orbs (Inspired by skillloop.tn) */
 @keyframes orb-drift {
@@ -334,105 +335,10 @@
 }
 
 /* Visible diagonal ambient light sweep behind page headers */
-@keyframes hero-sheen-sweep {
-  0% {
-    transform: translate3d(-45%, -8%, 0) rotate(-12deg);
-    opacity: 0.45;
-  }
-  50% {
-    transform: translate3d(28%, 6%, 0) rotate(-12deg);
-    opacity: 0.95;
-  }
-  100% {
-    transform: translate3d(-45%, -8%, 0) rotate(-12deg);
-    opacity: 0.45;
-  }
-}
 
-@keyframes hero-ring-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-@keyframes hero-wave-flow {
-  0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(-50%, 0, 0); }
-}
-
-@keyframes hero-orb-one {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(-42px, 26px, 0) scale(1.16); }
-}
-
-@keyframes hero-orb-two {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(40px, -24px, 0) scale(1.18); }
-}
-
-@keyframes hero-node-pulse {
-  0%, 100% { transform: translateX(-50%) scale(0.92); opacity: 0.6; }
-  50% { transform: translateX(-50%) scale(1.3); opacity: 1; }
-}
-
-@keyframes hero-wrench-turn {
-  0%, 100% { transform: rotate(-14deg) translateY(0px); }
-  50% { transform: rotate(16deg) translateY(-4px); }
-}
-
-@keyframes hero-coil-glow {
-  0%, 100% { opacity: 0.45; transform: translateY(0px) scale(0.98); }
-  50% { opacity: 0.95; transform: translateY(-5px) scale(1.04); }
-}
-
-@keyframes hero-van-glide {
-  0% { transform: translate3d(-8%, 0, 0); opacity: 0; }
-  12% { opacity: 0.95; }
-  88% { opacity: 0.95; }
-  100% { transform: translate3d(105%, 0, 0); opacity: 0; }
-}
-
-@keyframes hero-drum-cycle {
-  0% { transform: rotate(0deg); }
-  40% { transform: rotate(220deg); }
-  52% { transform: rotate(240deg); }
-  92% { transform: rotate(-120deg); }
-  100% { transform: rotate(-100deg); }
-}
-
-.hero-rise { animation: rise .62s cubic-bezier(.16,1,.3,1) both; }
-.fade-in   { animation: fade-in .48s ease both; }
 .float     { animation: float 6s ease-in-out infinite; }
-.orb-drift { animation: orb-drift 16s ease-in-out infinite; }
-.orb-drift-reverse { animation: orb-drift-reverse 20s ease-in-out infinite; }
-.hero-orb-float-1 { animation: hero-orb-one 16s ease-in-out infinite; will-change: transform; }
-.hero-orb-float-2 { animation: hero-orb-two 19s ease-in-out infinite; will-change: transform; }
-/* Realistic gentle drum rotation (slow spin + subtle tumble pause) */
-.hero-ring-cw { animation: hero-ring-spin 26s linear infinite; will-change: transform; }
-.hero-ring-ccw { animation: hero-ring-spin 34s linear infinite reverse; will-change: transform; }
-.hero-wave-slide { animation: hero-wave-flow 20s linear infinite; will-change: transform; }
-.hero-pulse-node { animation: hero-node-pulse 4.5s ease-in-out infinite; }
-.hero-wrench-swing { animation: hero-wrench-turn 7.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; transform-origin: 50% 50%; will-change: transform; }
-.hero-coil-pulse { animation: hero-coil-glow 7s ease-in-out infinite; will-change: transform, opacity; }
-.hero-van-route { animation: hero-van-glide 18s cubic-bezier(0.35, 0, 0.25, 1) infinite; will-change: transform, opacity; }
-.hero-ambient-sheen {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(56, 189, 248, 0.07) 38%,
-    rgba(14, 165, 233, 0.13) 50%,
-    rgba(56, 189, 248, 0.06) 62%,
-    transparent 100%
-  );
-  animation: hero-sheen-sweep 16s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-.animate-live-ping { animation: live-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite; }
 
 /* Architectural precision aperture & hero specular optics */
-@keyframes hero-horizon-breathe {
-  0%, 100% { opacity: 0.42; transform: scaleX(0.92); }
-  50% { opacity: 0.92; transform: scaleX(1.04); }
-}
 
 /* ── Silky 120fps GPU-composited Hannachi Banner Crest & Wordmark Animations ──
    Uses pure compositor-thread transforms (rotate3d / translate3d) with zero SVG
@@ -445,46 +351,6 @@
 @keyframes hannachi-orbit-ccw {
   from { transform: rotate3d(0, 0, 1, 360deg); }
   to { transform: rotate3d(0, 0, 1, 0deg); }
-}
-
-@keyframes hannachi-bar-sheen {
-  0%, 30% {
-    transform: translate3d(-135%, 0, 0);
-    opacity: 0;
-  }
-  44% {
-    opacity: 0.95;
-  }
-  72% {
-    transform: translate3d(340%, 0, 0);
-    opacity: 0;
-  }
-  100% {
-    transform: translate3d(340%, 0, 0);
-    opacity: 0;
-  }
-}
-
-@keyframes hannachi-crest-enter {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 4px, 0) scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-@keyframes hannachi-letter-enter {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 7px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
 }
 
 @keyframes hero-hairline-glide {
@@ -505,31 +371,6 @@
   }
 }
 
-.hannachi-orbit-cw {
-  animation: hannachi-orbit-cw 5.2s linear infinite;
-  will-change: transform;
-  transform-origin: center;
-}
-
-.hannachi-orbit-ccw {
-  animation: hannachi-orbit-ccw 6.8s linear infinite;
-  will-change: transform;
-  transform-origin: center;
-}
-
-.hannachi-bar-sheen {
-  animation: hannachi-bar-sheen 5.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-  will-change: transform, opacity;
-}
-
-.hannachi-crest-enter {
-  animation: hannachi-crest-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.hannachi-letter-enter {
-  animation: hannachi-letter-enter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
 .hero-hairline-glide {
   animation: hero-hairline-glide 9.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   will-change: transform, opacity;
@@ -545,16 +386,10 @@
   transform-origin: center;
   will-change: transform;
 }
-.hero-horizon-glint {
-  animation: hero-horizon-breathe 8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-  transform-origin: center;
-}
 
-/* Automatically pause off-screen backdrop animations for 0% idle GPU/CPU drain */
 [data-offscreen="true"] .hero-aperture-cw,
 [data-offscreen="true"] .hero-aperture-ccw,
-[data-offscreen="true"] .hero-hairline-glide,
-[data-offscreen="true"] .hero-horizon-glint {
+[data-offscreen="true"] .hero-hairline-glide {
   animation-play-state: paused !important;
 }
 
@@ -566,32 +401,6 @@
 @media (hover: hover) and (pointer: fine) {
   .hero-glass-console:hover {
     border-color: rgba(125, 211, 252, 0.32);
-  }
-}
-
-/* Responsive hover-only specular light glide for primary Hero CTA */
-.hero-cta-specular {
-  position: relative;
-  overflow: hidden;
-}
-.hero-cta-specular::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    108deg,
-    transparent 24%,
-    rgba(255, 255, 255, 0.26) 48%,
-    rgba(255, 255, 255, 0.06) 58%,
-    transparent 76%
-  );
-  transform: translate3d(-125%, 0, 0);
-  pointer-events: none;
-  transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-@media (hover: hover) and (pointer: fine) {
-  .hero-cta-specular:hover::after {
-    transform: translate3d(125%, 0, 0);
   }
 }
 
@@ -611,40 +420,6 @@
   isolation: isolate;
   overflow: hidden;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 18px 36px -12px rgba(2, 6, 23, 0.65);
-}
-
-/* Card peek gradient sheet (Inspired by skillloop.tn card-peek) */
-.card-peek {
-  background: linear-gradient(to top, rgba(15, 23, 42, 0.88) 40%, transparent);
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  padding: 2.25rem 1rem 0.85rem;
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  pointer-events: none;
-}
-.group:hover .card-peek {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Gradient text shimmer */
-.text-gradient-shimmer {
-  background: linear-gradient(90deg, #38BDF8, #0EA5E9, #818CF8, #38BDF8);
-  background-size: 200%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shimmer 4s linear infinite;
-}
-
-/* Calm static studio ambient mesh (zero idle GPU/CPU drain) */
-.ambient-mesh-a,
-.ambient-mesh-b,
-.ambient-mesh-c {
-  will-change: auto;
 }
 
 /* Hover-only specular sweep for primary WhatsApp CTAs (zero idle GPU work) */
@@ -679,60 +454,8 @@
 }
 
 /* Magic UI-inspired rotating hairline border beam for active device selector pill */
-@keyframes border-beam-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.active-border-beam {
-  position: relative;
-  isolation: isolate;
-}
-.active-border-beam::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1.5px;
-  pointer-events: none;
-  z-index: 2;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg,
-    transparent 230deg,
-    rgba(125, 211, 252, 0.9) 295deg,
-    rgba(255, 255, 255, 0.95) 325deg,
-    rgba(16, 185, 129, 0.85) 348deg,
-    transparent 360deg
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0.92;
-}
-.active-border-beam-rotor {
-  animation: border-beam-spin 5.5s linear infinite;
-  will-change: transform;
-}
 
 /* Calm live pulse ring restricted strictly to active WhatsApp ready / Startklar indicators */
-@keyframes status-live-ring {
-  0% {
-    transform: scale(1);
-    opacity: 0.72;
-  }
-  75%, 100% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
-}
-.status-live-ring {
-  animation: status-live-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
 
 /* Infinite horizontal brand logo ticker */
 @keyframes brand-ticker {
@@ -1010,69 +733,6 @@
 }
 
 /* Circular Contact Widget: Dynamic Frosted Aura, Soft Breathing Ring & Specular Light Sweep */
-@keyframes contact-aura-drift {
-  0% {
-    transform: translate3d(-18px, 16px, 0) scale(0.88) rotate(0deg);
-    opacity: 0.52;
-  }
-  25% {
-    transform: translate3d(18px, -16px, 0) scale(1.25) rotate(90deg);
-    opacity: 0.88;
-  }
-  50% {
-    transform: translate3d(-16px, -22px, 0) scale(1.08) rotate(180deg);
-    opacity: 0.64;
-  }
-  75% {
-    transform: translate3d(22px, -10px, 0) scale(1.38) rotate(270deg);
-    opacity: 0.86;
-  }
-  100% {
-    transform: translate3d(18px, 20px, 0) scale(1.48) rotate(360deg);
-    opacity: 0.76;
-  }
-}
-
-@keyframes contact-breathing-ring-1 {
-  0% {
-    transform: scale(0.92);
-    opacity: 0.9;
-  }
-  50% {
-    opacity: 0.5;
-  }
-  100% {
-    transform: scale(1.65);
-    opacity: 0;
-  }
-}
-
-@keyframes contact-breathing-ring-2 {
-  0% {
-    transform: scale(0.92);
-    opacity: 0;
-  }
-  20% {
-    transform: scale(0.92);
-    opacity: 0.8;
-  }
-  70% {
-    opacity: 0.35;
-  }
-  100% {
-    transform: scale(1.95);
-    opacity: 0;
-  }
-}
-
-@keyframes contact-button-bob {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-5px);
-  }
-}
 
 @keyframes contact-light-sweep {
   0%, 40% {
@@ -1092,89 +752,17 @@
   }
 }
 
-.contact-frosted-aura {
-  background: radial-gradient(
-    circle at 35% 35%,
-    rgba(56, 189, 248, 0.55),
-    rgba(14, 165, 233, 0.28) 55%,
-    transparent 75%
-  );
-  animation: contact-aura-drift 10s ease-in-out infinite;
-}
-
-.contact-breathing-ring-1 {
-  animation: contact-breathing-ring-1 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-}
-
-.contact-breathing-ring-2 {
-  animation: contact-breathing-ring-2 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-}
-
-.contact-button-floating {
-  animation: contact-button-bob 3.6s ease-in-out infinite;
-}
-
-.contact-light-sweep {
-  background: linear-gradient(
-    105deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.52) 50%,
-    transparent 80%
-  );
-  animation: contact-light-sweep 4.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-}
-
-.contact-widget-trigger-wrap:hover .contact-button-floating,
-.contact-widget-trigger-wrap:focus-within .contact-button-floating,
-.contact-widget-trigger-wrap:hover .contact-breathing-ring-1,
-.contact-widget-trigger-wrap:focus-within .contact-breathing-ring-1,
-.contact-widget-trigger-wrap:hover .contact-breathing-ring-2,
-.contact-widget-trigger-wrap:focus-within .contact-breathing-ring-2,
-.contact-widget-trigger-wrap:hover .contact-light-sweep {
-  animation-play-state: paused;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .card:hover,
-  .card[data-card-reveal="visible"]:hover,
-  .orb-drift,
-  .orb-drift-reverse,
-  .ambient-mesh-a,
-  .ambient-mesh-b,
-  .ambient-mesh-c,
-  .btn-shimmer-beam::before,
-  .active-border-beam-rotor,
-  .status-live-ring,
-  .animate-brand-ticker,
-  .hannachi-orbit-cw,
-  .hannachi-orbit-ccw,
-  .hannachi-bar-sheen,
-  .hannachi-crest-enter,
-  .hannachi-letter-enter,
-  .hero-hairline-glide,
-  .hero-orb-float-1,
-  .hero-orb-float-2,
-  .hero-ring-cw,
-  .hero-ring-ccw,
-  .hero-aperture-cw,
-  .hero-aperture-ccw,
-  .hero-horizon-glint,
-  .hero-wave-slide,
-  .hero-pulse-node,
-  .hero-wrench-swing,
-  .hero-coil-pulse,
-  .hero-van-route,
-  .hero-ambient-sheen,
-  .contact-frosted-aura,
-  .contact-breathing-ring-1,
-  .contact-breathing-ring-2,
-  .contact-button-floating,
-  .contact-light-sweep {
+.card[data-card-reveal="visible"]:hover,
+.btn-shimmer-beam::before,
+.animate-brand-ticker,
+.hero-hairline-glide,
+.hero-aperture-cw,
+.hero-aperture-ccw {
     animation: none !important;
   }
 }
-
-
 
 /* ── Performance on phones & tablets ───────────────────────────────────────
    Backdrop blur over scrolling content and heavy background animations are
@@ -1197,7 +785,6 @@
     will-change: auto !important;
   }
 }
-
 
 /* ── Readability on phones ────────────────────────────────────────────────
    Raises tiny body/caption sizes to a comfortable minimum on phones while
@@ -1291,4 +878,21 @@ img {
     animation: none;
     display: none;
   }
+}
+
+/* Print / save-as-PDF: show everything that normally reveals on scroll,
+   and drop floating UI that only makes sense on screen. */
+@media print {
+  .cv-auto { content-visibility: visible !important; }
+  [data-motion-reveal],
+  .card[data-card-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .fixed { display: none !important; }
+}
+
+@keyframes badge-sheen {
+  0% { transform: translateX(-120%); }
+  35%, 100% { transform: translateX(120%); }
 }

@@ -384,7 +384,7 @@ export default function SparePartsExplorer3D({
                   <div
                     role="group"
                     aria-label={`Häufige Probleme bei ${activeMeta.label}`}
-                    className="-mx-3 px-3 pr-9 sm:mx-0 sm:px-0 sm:pr-0 flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto sm:overflow-visible snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-0.5 sm:pb-0"
+                    className="-mx-3 px-3 pr-9 sm:mx-0 sm:px-0 sm:pr-0 edge-fade-x sm:[mask-image:none] sm:[-webkit-mask-image:none] flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto sm:overflow-visible snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-0.5 sm:pb-0"
                   >
                     {activeMeta.symptomShortcuts.map((shortcut) => {
                       const isActive = activeSymptomId === shortcut.id;
@@ -777,7 +777,7 @@ export default function SparePartsExplorer3D({
             <div
               role="group"
               aria-label={`Bauteile für ${activeMeta.label}`}
-              className="-mx-3 px-3 sm:mx-0 sm:px-0 flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto sm:overflow-visible snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="-mx-3 px-3 sm:mx-0 sm:px-0 edge-fade-x sm:[mask-image:none] sm:[-webkit-mask-image:none] flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto sm:overflow-visible snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {activeMeta.parts.map((part) => {
                 const isSelected = selectedPartId === part.id;

@@ -703,7 +703,10 @@ export function GoogleReviewsSection({
                     >
                       <MessageSquarePlus size={14} className="shrink-0" aria-hidden="true" />
                       <span className="truncate">
-                        Auf <span translate="no" className="notranslate">Google</span> bewerten
+                        <span className="min-[400px]:hidden">Jetzt bewerten</span>
+                        <span className="hidden min-[400px]:inline">
+                          Auf <span translate="no" className="notranslate">Google</span> bewerten
+                        </span>
                       </span>
                       <ExternalLink size={12} className="hidden min-[430px]:inline shrink-0" aria-hidden="true" />
                     </a>
