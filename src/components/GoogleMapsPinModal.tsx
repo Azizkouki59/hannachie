@@ -7,10 +7,11 @@
 // the address under the pin is looked up. Full screen on phones.
 //
 // Map engine: Google Maps JS when a key is configured, otherwise a small
-// built-in OpenStreetMap tile map (no extra library), loaded only once the
-// customer opens the picker.
+// built-in OpenStreetMap tile map (no extra library). Its tiles are served
+// through our own domain (/api/map-tile), so no visitor data reaches a third
+// party. Google Maps would need consent, so it stays behind the consent gate.
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { APIProvider, Map as GoogleMap, useMap } from "@vis.gl/react-google-maps";
@@ -25,6 +26,7 @@ import {
 } from "@/lib/repairRequest";
 import { useUserPlace } from "@/lib/userPlace";
 import { useConsent } from "@/lib/consent";
+import OsmTileMap, { MAX_ZOOM, MIN_ZOOM, clampZoom, type CenterPinMapProps, type LatLng, type MapCommand } from "@/components/OsmTileMap";
 
 export interface GoogleMapsPinModalProps {
   isOpen: boolean;
@@ -36,14 +38,7 @@ export interface GoogleMapsPinModalProps {
   onConfirm: (location: VerifiedLocationInfo) => void;
 }
 
-type LatLng = { lat: number; lng: number };
 
-const MIN_ZOOM = 5;
-const MAX_ZOOM = 19;
-const TILE = 256;
-const OSM_CONSENT_KEY = "hannachi-osm-map-consent";
-
-const clampZoom = (z: number) => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z));
 const round6 = (n: number) => Number(n.toFixed(6));
 
 function resolveInitialPosition(
@@ -69,244 +64,6 @@ function resolveInitialPosition(
     defaultZip: initialZip?.trim() || area.value,
     hasCoords,
   };
-}
-
-/* ───────────────────────── Web Mercator helpers ───────────────────────── */
-
-const worldSize = (z: number) => TILE * 2 ** z;
-const lngToX = (lng: number, z: number) => ((lng + 180) / 360) * worldSize(z);
-const latToY = (lat: number, z: number) => {
-  const s = Math.sin((Math.max(-85, Math.min(85, lat)) * Math.PI) / 180);
-  return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * worldSize(z);
-};
-const xToLng = (x: number, z: number) => (x / worldSize(z)) * 360 - 180;
-const yToLat = (y: number, z: number) => {
-  const n = Math.PI - (2 * Math.PI * y) / worldSize(z);
-  return (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
-};
-
-type MapCommand = { center: LatLng; zoom: number; tick: number };
-
-interface CenterPinMapProps {
-  command: MapCommand;
-  onMoveStart: () => void;
-  onMoveEnd: (center: LatLng, zoom: number) => void;
-}
-
-/* ───────────────────── OpenStreetMap tile map (built-in) ───────────────────── */
-
-function OsmCenterPinMap({ command, onMoveStart, onMoveEnd }: CenterPinMapProps) {
-  const boxRef = useRef<HTMLDivElement | null>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-  // View = map centre in world pixels at integer zoom z.
-  const [view, setView] = useState(() => ({
-    z: command.zoom,
-    x: lngToX(command.center.lng, command.zoom),
-    y: latToY(command.center.lat, command.zoom),
-  }));
-  const viewRef = useRef(view);
-  viewRef.current = view;
-  const [pinchScale, setPinchScale] = useState(1);
-
-  const pointers = useRef(new Map<number, { x: number; y: number }>());
-  const gesture = useRef({ moved: false, lastX: 0, lastY: 0, startDist: 0, scale: 1, lastTap: 0 });
-  const wheelLock = useRef(0);
-
-  const emitEnd = useCallback(
-    (v: { x: number; y: number; z: number }) => {
-      onMoveEnd({ lat: yToLat(v.y, v.z), lng: xToLng(v.x, v.z) }, v.z);
-    },
-    [onMoveEnd]
-  );
-
-  // External camera commands (search, GPS, +/- buttons)
-  useEffect(() => {
-    const z = clampZoom(command.zoom);
-    setView({ z, x: lngToX(command.center.lng, z), y: latToY(command.center.lat, z) });
-  }, [command]);
-
-  useEffect(() => {
-    const el = boxRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([entry]) => {
-      setSize({ w: entry.contentRect.width, h: entry.contentRect.height });
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  const zoomBy = useCallback(
-    (delta: number) => {
-      const v = viewRef.current;
-      const z = clampZoom(v.z + delta);
-      if (z === v.z) return;
-      const f = 2 ** (z - v.z);
-      const next = { z, x: v.x * f, y: v.y * f };
-      setView(next);
-      emitEnd(next);
-    },
-    [emitEnd]
-  );
-
-  useEffect(() => {
-    const el = boxRef.current;
-    if (!el) return;
-    const onWheel = (e: WheelEvent) => {
-      e.preventDefault();
-      const now = Date.now();
-      if (now - wheelLock.current < 220) return;
-      wheelLock.current = now;
-      onMoveStart();
-      zoomBy(e.deltaY < 0 ? 1 : -1);
-    };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
-  }, [zoomBy, onMoveStart]);
-
-  const dist = () => {
-    const [a, b] = [...pointers.current.values()];
-    return Math.hypot(b.x - a.x, b.y - a.y);
-  };
-
-  const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
-    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    const g = gesture.current;
-    if (pointers.current.size === 2) {
-      g.startDist = Math.max(20, dist());
-      g.scale = 1;
-    } else {
-      g.moved = false;
-      g.lastX = e.clientX;
-      g.lastY = e.clientY;
-    }
-  };
-
-  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (!pointers.current.has(e.pointerId)) return;
-    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    const g = gesture.current;
-    if (pointers.current.size >= 2) {
-      g.scale = Math.max(0.25, Math.min(4, dist() / g.startDist));
-      if (!g.moved) onMoveStart();
-      g.moved = true;
-      setPinchScale(g.scale);
-      return;
-    }
-    const dx = e.clientX - g.lastX;
-    const dy = e.clientY - g.lastY;
-    if (!g.moved && Math.hypot(dx, dy) < 4) return;
-    if (!g.moved) onMoveStart();
-    g.moved = true;
-    g.lastX = e.clientX;
-    g.lastY = e.clientY;
-    setView((v) => {
-      const max = worldSize(v.z);
-      return { ...v, x: v.x - dx, y: Math.max(0, Math.min(max, v.y - dy)) };
-    });
-  };
-
-  const onPointerEnd = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const wasPinch = pointers.current.size >= 2;
-    pointers.current.delete(e.pointerId);
-    const g = gesture.current;
-    if (wasPinch) {
-      if (pointers.current.size === 1) {
-        // Continue as a pan with the remaining finger.
-        const [p] = [...pointers.current.values()];
-        g.lastX = p.x;
-        g.lastY = p.y;
-      }
-      const dz = Math.round(Math.log2(g.scale));
-      setPinchScale(1);
-      g.scale = 1;
-      const v = viewRef.current;
-      const z = clampZoom(v.z + dz);
-      const f = 2 ** (z - v.z);
-      const next = { z, x: v.x * f, y: v.y * f };
-      setView(next);
-      if (pointers.current.size === 0) emitEnd(next);
-      return;
-    }
-    if (pointers.current.size > 0) return;
-    if (g.moved) {
-      emitEnd(viewRef.current);
-      return;
-    }
-    // Double tap zooms in
-    const now = Date.now();
-    if (now - g.lastTap < 300) {
-      g.lastTap = 0;
-      onMoveStart();
-      zoomBy(1);
-    } else {
-      g.lastTap = now;
-    }
-  };
-
-  // Visible tiles
-  const tiles: Array<{ key: string; src: string; left: number; top: number }> = [];
-  if (size.w > 0 && size.h > 0) {
-    const { x, y, z } = view;
-    const n = 2 ** z;
-    const left = x - size.w / 2;
-    const top = y - size.h / 2;
-    const x0 = Math.floor(left / TILE);
-    const x1 = Math.floor((left + size.w) / TILE);
-    const y0 = Math.max(0, Math.floor(top / TILE));
-    const y1 = Math.min(n - 1, Math.floor((top + size.h) / TILE));
-    for (let tx = x0; tx <= x1; tx++) {
-      for (let ty = y0; ty <= y1; ty++) {
-        const wx = ((tx % n) + n) % n;
-        tiles.push({
-          key: `${z}/${tx}/${ty}`,
-          src: `https://tile.openstreetmap.org/${z}/${wx}/${ty}.png`,
-          left: Math.round(tx * TILE - left),
-          top: Math.round(ty * TILE - top),
-        });
-      }
-    }
-  }
-
-  return (
-    <div
-      ref={boxRef}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerEnd}
-      onPointerCancel={onPointerEnd}
-      role="application"
-      aria-label="Karte. Mit einem Finger verschieben, mit zwei Fingern zoomen."
-      className="absolute inset-0 overflow-hidden bg-[#e8e4dc] dark:bg-slate-800 touch-none select-none cursor-grab active:cursor-grabbing"
-    >
-      <div
-        className="absolute inset-0 origin-center"
-        style={{ transform: pinchScale !== 1 ? `scale(${pinchScale})` : undefined }}
-      >
-        {tiles.map((t) => (
-          <img
-            key={t.key}
-            src={t.src}
-            alt=""
-            draggable={false}
-            width={TILE}
-            height={TILE}
-            className="absolute max-w-none pointer-events-none"
-            style={{ left: t.left, top: t.top, width: TILE, height: TILE }}
-          />
-        ))}
-      </div>
-      <a
-        href="https://www.openstreetmap.org/copyright"
-        target="_blank"
-        rel="noopener noreferrer"
-        onPointerDown={(e) => e.stopPropagation()}
-        className="absolute bottom-0 left-0 z-10 rounded-tr-md bg-white/85 px-1.5 py-0.5 text-[10px] text-slate-700"
-      >
-        © OpenStreetMap
-      </a>
-    </div>
-  );
 }
 
 /* ───────────────────────── Google Maps (when a key exists) ───────────────────────── */
@@ -384,13 +141,12 @@ export default function GoogleMapsPinModal({
   const [isSearching, setIsSearching] = useState(false);
   const [gpsLocating, setGpsLocating] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [osmConsent, setOsmConsent] = useState(false);
   const lookupSeq = useRef(0);
   const lookupTimer = useRef<number | undefined>(undefined);
 
   const mapsApiKey = String(import.meta.env?.VITE_GOOGLE_MAPS_API_KEY || "").trim();
   const useGoogle = Boolean(mapsApiKey && !mapsApiKey.startsWith("MY_GOOGLE_MAPS"));
-  const mapAllowed = useGoogle ? canLoadExternalMedia : osmConsent;
+  const mapAllowed = useGoogle ? canLoadExternalMedia : true;
 
   useEffect(() => setMounted(true), []);
 
@@ -425,14 +181,6 @@ export default function GoogleMapsPinModal({
     setEditing(false);
     setHasMoved(false);
     setIsMoving(false);
-    // Opening the picker is the customer's explicit request for the map
-    // (see Datenschutz: Art. 6 Abs. 1 lit. f DSGVO, § 25 Abs. 2 Nr. 2 TDDDG).
-    try {
-      window.localStorage.setItem(OSM_CONSENT_KEY, "1");
-    } catch {
-      // ignore storage errors
-    }
-    setOsmConsent(true);
     if (!initialStreet?.trim()) lookupAddress(start.pos);
   }, [isOpen, initialLat, initialLng, initialZip, initialStreet, lookupAddress]);
 
@@ -528,16 +276,7 @@ export default function GoogleMapsPinModal({
 
   const allowMap = () => {
     triggerHapticFeedback(30);
-    if (useGoogle) {
-      saveCustomPreferences(true);
-    } else {
-      try {
-        window.localStorage.setItem(OSM_CONSENT_KEY, "1");
-      } catch {
-        // ignore storage errors
-      }
-      setOsmConsent(true);
-    }
+    saveCustomPreferences(true);
   };
 
   const handleConfirm = () => {
@@ -559,7 +298,6 @@ export default function GoogleMapsPinModal({
 
   if (!mounted || typeof document === "undefined") return null;
 
-  const providerName = useGoogle ? "Google Maps" : "OpenStreetMap";
   const mapProps: CenterPinMapProps = { command, onMoveStart: handleMoveStart, onMoveEnd: handleMoveEnd };
   const roundBtn =
     "flex h-11 w-11 items-center justify-center rounded-full bg-white text-primary shadow-lg ring-1 ring-black/5 active:scale-95 transition-transform disabled:opacity-40 dark:bg-slate-900 dark:text-slate-100 dark:ring-white/10 cursor-pointer";
@@ -649,7 +387,7 @@ export default function GoogleMapsPinModal({
                       <GoogleCenterPinMap {...mapProps} />
                     </APIProvider>
                   ) : (
-                    <OsmCenterPinMap {...mapProps} />
+                    <OsmTileMap {...mapProps} />
                   )}
 
                   {/* Fixed centre pin: lifts while the map moves */}
@@ -696,7 +434,7 @@ export default function GoogleMapsPinModal({
                     </span>
                     <p className="text-sm font-bold text-primary dark:text-slate-100">Karte anzeigen?</p>
                     <p className="text-xs leading-relaxed text-ink-muted">
-                      Die Karte wird von <strong>{providerName}</strong> geladen. Dabei wird Ihre IP-Adresse an den
+                      Die Karte wird von <strong>Google Maps</strong> geladen. Dabei wird Ihre IP-Adresse an den
                       Anbieter übertragen.{" "}
                       <a href="/datenschutz" className="underline underline-offset-2">
                         Datenschutz

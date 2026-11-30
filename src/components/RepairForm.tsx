@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { business } from "@/data/site";
 import GoogleMapsPinModal from "@/components/GoogleMapsPinModal";
+import OsmTileMap from "@/components/OsmTileMap";
 import {
   clearRepairDraft,
   emptyValues,
@@ -577,7 +578,10 @@ export default function RepairForm({
   const previewLat = verifiedLocation?.lat ?? 52.2668;
   const previewLng = verifiedLocation?.lng ?? 8.0498;
   const previewZoom = verifiedLocation ? 15 : 6;
-  const mapPreviewEmbedUrl = `https://maps.google.com/maps?q=${previewLat},${previewLng}&z=${previewZoom}&hl=de&output=embed`;
+  const mapPreviewCommand = useMemo(
+    () => ({ center: { lat: previewLat, lng: previewLng }, zoom: previewZoom, tick: 0 }),
+    [previewLat, previewLng, previewZoom]
+  );
 
   return (
     <>
@@ -1002,8 +1006,8 @@ export default function RepairForm({
                       <button
                         type="button"
                         onClick={handleOpenPinModal}
-                        title="Pin auf Deutschland-Karte / Google Maps setzen"
-                        aria-label="Pin auf Deutschland-Karte / Google Maps setzen"
+                        title="Standort auf Karte wählen"
+                        aria-label="Standort auf Karte wählen"
                         className="inline-flex h-7 items-center gap-1 rounded-lg bg-red-600/12 hover:bg-red-600/20 text-red-700 dark:bg-red-500/20 dark:text-red-300 px-2 text-[11px] font-semibold transition-colors cursor-pointer"
                       >
                         <MapPin size={11} className="shrink-0" aria-hidden="true" />
@@ -1015,13 +1019,15 @@ export default function RepairForm({
                   {/* Interactive Germany / Google Maps Visual Map Preview Card */}
                   <div className="relative overflow-hidden rounded-xl border border-slate-200/90 dark:border-white/12 bg-slate-100 dark:bg-slate-900">
                     <div className="relative h-[136px] sm:h-[154px] w-full">
-                      <iframe
-                        title="Deutschland & Google Maps Standortvorschau"
-                        src={mapPreviewEmbedUrl}
-                        className="pointer-events-none h-full w-full border-0"
-                        loading="lazy"
-                        referrerPolicy="no-referrer-when-downgrade"
-                      />
+                      {/* Preview from our own tile proxy: no request to Google/OSM from the browser */}
+                      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+                        <OsmTileMap
+                          interactive={false}
+                          command={mapPreviewCommand}
+                          onMoveStart={() => {}}
+                          onMoveEnd={() => {}}
+                        />
+                      </div>
 
                       {/* Center Pin Overlay */}
                       <div

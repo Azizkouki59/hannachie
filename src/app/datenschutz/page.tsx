@@ -280,21 +280,16 @@ export default function Datenschutz() {
 
                 <p>
                   <strong className="font-semibold text-primary dark:text-slate-100">
-                    Karte zur Standortwahl (<NoTx>OpenStreetMap</NoTx>):
+                    Karten ohne Einwilligung (<NoTx>OpenStreetMap</NoTx>):
                   </strong>{" "}
-                  Im Anfrageformular können Sie Ihren Standort optional auf einer Karte wählen.
-                  Die Kartenkacheln werden nur geladen, wenn Sie die Kartenauswahl selbst
-                  öffnen. Dabei wird Ihre IP-Adresse an die{" "}
-                  <NoTx>OpenStreetMap Foundation</NoTx> (St John’s Innovation Centre, Cowley
-                  Road, Cambridge, CB4 0WS, Vereinigtes Königreich) übertragen; für das
-                  Vereinigte Königreich besteht ein Angemessenheitsbeschluss der EU-Kommission.
-                  Rechtsgrundlage ist unser berechtigtes Interesse, die von Ihnen ausdrücklich
-                  angeforderte Kartenfunktion bereitzustellen (
-                  <strong>
-                    <NoTx>Art. 6 Abs. 1 lit. f DSGVO</NoTx>
-                  </strong>
-                  , <NoTx>§ 25 Abs. 2 Nr. 2 TDDDG</NoTx>). Die Karte ist freiwillig; Ihre
-                  Adresse können Sie auch per Suche oder Eingabe angeben.
+                  Im Anfrageformular (Standortwahl) und auf der Kontaktseite zeigen wir eine
+                  Karte, solange Sie <NoTx>Google Maps</NoTx> nicht freigegeben haben.
+                  Die Kartenbilder (© <NoTx>OpenStreetMap</NoTx>-Mitwirkende) werden über
+                  unseren eigenen Server ausgeliefert. Ihre IP-Adresse wird dabei nicht an{" "}
+                  <NoTx>OpenStreetMap</NoTx> oder andere Dritte übertragen; unser Server ruft
+                  die Kartenbilder ohne Bezug zu Ihrer Person ab und speichert sie
+                  zwischen. Die Karte ist freiwillig; Ihre Adresse können Sie auch per Suche
+                  oder Eingabe angeben.
                 </p>
 
                 <p>

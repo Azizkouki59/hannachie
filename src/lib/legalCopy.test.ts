@@ -48,3 +48,16 @@ test('no unverified "echte Bewertungen" claims', () => {
     assert.doesNotMatch(read(f), /Echte (Stimmen|Kundenstimmen|Bewertungen)|echten Google-Bewertungen/, f);
   }
 });
+
+test("browser code never contacts map/geocoding providers directly (IP transfer)", () => {
+  // Tiles and geocoding go through our own server (/api/map-tile, /api/geocode).
+  for (const f of files.filter((f) => !f.startsWith("src/server/"))) {
+    assert.doesNotMatch(read(f), /tile\.openstreetmap\.org|nominatim\.openstreetmap\.org/, f);
+  }
+});
+
+test('display name does not use "Service" (could suggest repair work)', () => {
+  for (const f of files) {
+    assert.doesNotMatch(read(f), /Elektrohaushaltsgeräte Service/, f);
+  }
+});

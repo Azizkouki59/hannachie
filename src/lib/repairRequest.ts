@@ -198,86 +198,11 @@ export async function reverseGeocodePosition(
       }
     }
   } catch {
-    // Fall through to direct Nominatim fallback if server proxy is temporarily unavailable
+    // Server lookup unavailable: fall back to the nearest known area below
   }
 
-  // 2) Secondary fallback: Direct Nominatim (only if backend proxy failed)
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4500);
-    const response = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${cleanLat}&lon=${cleanLng}&accept-language=de&addressdetails=1`,
-      {
-        signal: controller.signal,
-        headers: { Accept: "application/json" },
-      }
-    );
-    clearTimeout(timeoutId);
+  // No direct browser request to third-party geocoders (would send the visitor's IP).
 
-    if (response.ok) {
-      const data = (await response.json()) as {
-        address?: {
-          road?: string;
-          pedestrian?: string;
-          footway?: string;
-          house_number?: string;
-          postcode?: string;
-          city?: string;
-          town?: string;
-          village?: string;
-          municipality?: string;
-          suburb?: string;
-        };
-      };
-      const addr = data.address;
-      if (addr) {
-        const streetName = sanitizeSingleLine(
-          addr.road || addr.pedestrian || addr.footway || "",
-          120
-        );
-        const houseNum = addr.house_number
-          ? ` ${sanitizeSingleLine(addr.house_number, 20)}`
-          : "";
-        const cleanSuburb = sanitizeSingleLine(addr.suburb || "", 80);
-        const resolvedCity = sanitizeSingleLine(
-          addr.city ||
-            addr.town ||
-            addr.village ||
-            addr.municipality ||
-            (isNearOsnabrueck ? nearestArea.city : ""),
-          80
-        );
-        const resolvedZip = sanitizeSingleLine(
-          addr.postcode || (isNearOsnabrueck && !resolvedCity ? nearestArea.zip : ""),
-          20
-        );
-        const resolvedStreet = streetName
-          ? `${streetName}${houseNum}`
-          : cleanSuburb && cleanSuburb.toLowerCase() !== resolvedCity.toLowerCase()
-          ? cleanSuburb
-          : "";
-        const zipAndCity =
-          [resolvedZip, resolvedCity].filter(Boolean).join(" ").trim() ||
-          (isNearOsnabrueck ? nearestArea.value : formattedCoords);
-
-        return {
-          lat: cleanLat,
-          lng: cleanLng,
-          accuracy: Math.max(5, Math.round(accuracy)),
-          formattedCoords,
-          streetAddress: resolvedStreet,
-          zipAndCity,
-          postalCode: resolvedZip || undefined,
-          city: resolvedCity || undefined,
-          formattedAddress: [resolvedStreet, zipAndCity].filter(Boolean).join(", "),
-          mapsUrl,
-          source: "gps",
-        };
-      }
-    }
-  } catch {
-    // Fall through to safe coordinate/local fallback
-  }
 
   return {
     lat: cleanLat,

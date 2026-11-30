@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TILE_CACHE_SECONDS, fetchUpstreamTile, parseTilePath } from "./mapTiles.ts";
 import {
   isSafeGoogleMapsUrl,
   isValidBase64ImageDataUrl,
@@ -711,6 +712,26 @@ export async function handleApiRequest(
   const method = request.method.toUpperCase();
 
   // ── Public Endpoints ───────────────────────────────────────────────────────
+  // Map tiles via our own domain (visitor IPs never reach the tile provider).
+  const tile = method === "GET" ? parseTilePath(pathname) : null;
+  if (tile) {
+    const cache = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
+    const cacheKey = new Request(`https://hannachi.de/api/map-tile/${tile.z}/${tile.x}/${tile.y}.png`);
+    const cached = cache ? await cache.match(cacheKey) : undefined;
+    if (cached) return cached;
+    const data = await fetchUpstreamTile(tile);
+    if (!data) return new Response(null, { status: 502 });
+    const res = new Response(data, {
+      status: 200,
+      headers: {
+        "Content-Type": "image/png",
+        "Cache-Control": `public, max-age=${TILE_CACHE_SECONDS}`,
+      },
+    });
+    if (cache) await cache.put(cacheKey, res.clone());
+    return res;
+  }
+
   if (pathname === "/api/health" && method === "GET") {
     return jsonResponse(
       { ok: true, service: "hannachi-web", timestamp: new Date().toISOString() },

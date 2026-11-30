@@ -18,7 +18,7 @@ export interface GoogleMapsTopicChip {
 }
 
 /**
- * Google Maps Review Topic Filter Chips for Hannachi Elektrohaushaltsgeräte Service
+ * Google Maps Review Topic Filter Chips for Hannachi Elektrohaushaltsgeräte
  */
 export const GOOGLE_MAPS_TOPIC_CHIPS: GoogleMapsTopicChip[] = [
   {
@@ -107,7 +107,7 @@ export interface DetailedGoogleReview {
 }
 
 /**
- * Verified real Google Maps customer reviews for Hannachi Elektrohaushaltsgeräte Service (Osnabrück).
+ * Verified real Google Maps customer reviews for Hannachi Elektrohaushaltsgeräte (Osnabrück).
  * Only authentic reviewer names and texts published on Google Maps / hannachi.de are included.
  */
 export const googleReviews82: DetailedGoogleReview[] = [
@@ -273,24 +273,6 @@ export const googleReviews82: DetailedGoogleReview[] = [
     category: "waschmaschine",
     topicTags: ["waschmaschinenreparatur", "schnelle_abwicklung", "schnelle_hilfe", "ersatzteile"],
     likesCount: 4,
-    verified: true,
-  },
-  {
-    id: "google-review-myra-bonnici",
-    author: "Myra Bonnici",
-    rating: 5,
-    text: "Schnelle Terminvergabe und super Service rund um unsere Waschmaschine. Sehr freundlich, kompetent und preislich absolut fair.",
-    textEn:
-      "Quick appointment scheduling and great service around our washing machine. Very friendly, competent and absolutely fair pricing.",
-    relativeTime: "Auf Google Maps",
-    isNew: true,
-    serviceTag: "Waschmaschine",
-    localGuide: "Local Guide · 53 Fotos",
-    ownerReply:
-      "Herzlichen Dank für Ihre Bewertung, Frau Bonnici! Schön, dass wir Ihnen schnell weiterhelfen konnten.",
-    category: "waschmaschine",
-    topicTags: ["waschmaschinenreparatur", "schnelle_terminvergabe", "schnelle_reparatur"],
-    likesCount: 3,
     verified: true,
   },
 ];

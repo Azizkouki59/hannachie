@@ -348,7 +348,7 @@ export default function Navbar() {
             >
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-semibold text-[#003399] dark:text-accent-light">
-                  Elektrohaushaltsgeräte Service &amp; Ersatzteile-Shop Alle Fabrikate
+                  Elektrohaushaltsgeräte &amp; Ersatzteile-Shop Alle Fabrikate
                 </span>
                 <span className="text-[11px] font-medium text-ink-muted dark:text-white/55">
                   Seit {business.founded}

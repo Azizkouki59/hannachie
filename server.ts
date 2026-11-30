@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express, { type NextFunction, type Request, type Response } from "express";
 import compression from "compression";
+import { MAP_TILE_PREFIX, TILE_CACHE_SECONDS, fetchUpstreamTile, parseTilePath } from "./src/server/mapTiles.ts";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -575,8 +576,8 @@ function applySecurityHeaders(_req: Request, res: Response, next: NextFunction) 
     ? "script-src 'self' https://maps.googleapis.com https://maps.gstatic.com https://apis.google.com https://accounts.google.com"
     : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com https://maps.gstatic.com https://apis.google.com https://accounts.google.com";
   const connectSrc = isProd
-    ? "connect-src 'self' https://nominatim.openstreetmap.org https://maps.googleapis.com https://places.googleapis.com https://*.googleapis.com https://maps.gstatic.com https://accounts.google.com"
-    : "connect-src 'self' ws: wss: https://nominatim.openstreetmap.org https://maps.googleapis.com https://places.googleapis.com https://*.googleapis.com https://maps.gstatic.com https://accounts.google.com";
+    ? "connect-src 'self' https://maps.googleapis.com https://places.googleapis.com https://*.googleapis.com https://maps.gstatic.com https://accounts.google.com"
+    : "connect-src 'self' ws: wss: https://maps.googleapis.com https://places.googleapis.com https://*.googleapis.com https://maps.gstatic.com https://accounts.google.com";
 
   // Tailored CSP allowing self-hosted assets/fonts, interactive Google Maps JS API & vector workers
   // (only loaded on demand when user opens the pin picker), OpenStreetMap reverse geocoding, and WhatsApp handoff.
@@ -588,7 +589,7 @@ function applySecurityHeaders(_req: Request, res: Response, next: NextFunction) 
       scriptSrc,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' data: https://fonts.gstatic.com",
-      "img-src 'self' https://tile.openstreetmap.org data: blob: https://hannachi.de https://maps.gstatic.com https://maps.googleapis.com https://*.ggpht.com https://*.googleusercontent.com",
+      "img-src 'self' data: blob: https://hannachi.de https://maps.gstatic.com https://maps.googleapis.com https://*.ggpht.com https://*.googleusercontent.com",
       connectSrc,
       "worker-src 'self' blob:",
       "frame-src https://maps.google.com https://www.google.com https://accounts.google.com https://*.firebaseapp.com",
@@ -710,6 +711,43 @@ async function createApp() {
   });
 
   // ── Health check endpoint ──────────────────────────────────────────────────
+  // Map tiles for the location picker, served from our own domain (no IP
+  // transfer to the tile provider). Small in-memory cache + per-IP limit.
+  const tileCache = new Map<string, Buffer>();
+  const tileHits = new Map<string, { count: number; reset: number }>();
+  app.get(`${MAP_TILE_PREFIX}*`, async (req: Request, res: Response) => {
+    const tile = parseTilePath(req.path);
+    if (!tile) {
+      res.status(404).end();
+      return;
+    }
+    const ip = req.ip || "unknown";
+    const now = Date.now();
+    const hit = tileHits.get(ip);
+    if (!hit || hit.reset < now) {
+      if (tileHits.size > 5000) tileHits.clear();
+      tileHits.set(ip, { count: 1, reset: now + 60_000 });
+    } else if (++hit.count > 600) {
+      res.status(429).end();
+      return;
+    }
+    const key = `${tile.z}/${tile.x}/${tile.y}`;
+    let body = tileCache.get(key);
+    if (!body) {
+      const data = await fetchUpstreamTile(tile);
+      if (!data) {
+        res.status(502).end();
+        return;
+      }
+      body = Buffer.from(data);
+      if (tileCache.size >= 1500) tileCache.delete(tileCache.keys().next().value as string);
+      tileCache.set(key, body);
+    }
+    res.setHeader("Content-Type", "image/png");
+    res.setHeader("Cache-Control", `public, max-age=${TILE_CACHE_SECONDS}`);
+    res.status(200).send(body);
+  });
+
   app.get("/api/health", (_req: Request, res: Response) => {
     res.setHeader("Cache-Control", "no-store");
     res.status(200).json({

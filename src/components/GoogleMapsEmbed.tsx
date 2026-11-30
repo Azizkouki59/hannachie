@@ -42,6 +42,8 @@ import {
   useUserPlace,
 } from "@/lib/userPlace";
 import { triggerHapticFeedback } from "@/lib/haptics";
+import { useConsent } from "@/lib/consent";
+import OsmTileMap from "@/components/OsmTileMap";
 
 export type ContactMapViewMode = "service-area" | "pin";
 
@@ -926,6 +928,43 @@ function IframeMapFallbackView({
   );
 }
 
+/**
+ * Shown until the visitor agrees to Google Maps: an OpenStreetMap map served
+ * through our own server (no third-party request), with a pin and an opt-in
+ * button for the interactive Google map.
+ */
+function ConsentFreeMapView({
+  center,
+  zoom,
+  onLoadGoogle,
+}: {
+  center: { lat: number; lng: number };
+  zoom: number;
+  onLoadGoogle: () => void;
+}) {
+  const command = useMemo(() => ({ center, zoom, tick: 0 }), [center.lat, center.lng, zoom]);
+  return (
+    <div className="absolute inset-0">
+      <OsmTileMap command={command} onMoveStart={() => {}} onMoveEnd={() => {}} />
+      <div className="pointer-events-none absolute left-1/2 top-1/2 z-[5] -translate-x-1/2 -translate-y-full" aria-hidden="true">
+        <div className="flex flex-col items-center">
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-red-600 text-white shadow-lg ring-[3px] ring-white">
+            <MapPin size={18} strokeWidth={2.4} />
+          </div>
+          <div className="-mt-1 h-3 w-[3px] rounded-b bg-red-700" />
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={onLoadGoogle}
+        className="absolute bottom-2.5 right-2.5 z-10 inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-white/95 px-2.5 text-[11px] font-semibold text-primary shadow-md ring-1 ring-black/5 hover:bg-white dark:bg-slate-900/95 dark:text-slate-100 cursor-pointer"
+      >
+        Google Maps laden
+      </button>
+    </div>
+  );
+}
+
 export default function GoogleMapsEmbed({
   className = "relative h-[250px] min-[380px]:h-[280px] sm:h-[310px] lg:h-[330px] w-full",
   title = "Hannachi Standort Osnabrück auf Google Maps",
@@ -936,6 +975,7 @@ export default function GoogleMapsEmbed({
 }: GoogleMapsEmbedProps) {
   const { place } = useGoogleLivePlace();
   const { detectedPlace, detectMyPlace } = useUserPlace();
+  const { canLoadExternalMedia, saveCustomPreferences } = useConsent();
   const hqCoordinates = place.coordinates;
   const placeAddress = place.shortFormattedAddress;
   const toggleGroupId = useId();
@@ -1306,6 +1346,18 @@ export default function GoogleMapsEmbed({
             onLoadNow={() => {
               triggerHapticFeedback(20);
               setHasEnteredViewport(true);
+            }}
+          />
+        ) : !canLoadExternalMedia ? (
+          <ConsentFreeMapView
+            center={
+              activeUserCoordinates ??
+              (selectedArea ? { lat: selectedArea.lat, lng: selectedArea.lng } : business.coordinates)
+            }
+            zoom={Math.round(zoom)}
+            onLoadGoogle={() => {
+              triggerHapticFeedback(20);
+              saveCustomPreferences(true);
             }}
           />
         ) : hasUsableMapsKey ? (

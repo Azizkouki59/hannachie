@@ -328,7 +328,7 @@ export default function HomepageClient() {
                       trigger="mount"
                       delay={0.05}
                       segments={[
-                        { text: "Elektrohaushaltsgeräte Service & " },
+                        { text: "Elektrohaushaltsgeräte & " },
                         {
                           text: "Ersatzteile-Shop Alle Fabrikate",
                           className: "text-[#60A5FA]",
