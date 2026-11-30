@@ -859,7 +859,7 @@ export default function RepairForm({
                   className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50/80 hover:bg-white dark:bg-slate-950/70 dark:hover:bg-slate-800 px-3.5 py-2.5 text-xs sm:text-[13px] font-semibold text-primary dark:text-slate-200 hover:border-accent/45 transition-all cursor-pointer"
                 >
                   <MapIcon size={15} className="text-red-600 dark:text-red-400 shrink-0" aria-hidden="true" />
-                  <span>Pin auf Karte setzen (Google Maps)</span>
+                  <span>Standort auf Karte wählen</span>
                 </button>
               </div>
             ) : (
