@@ -65,7 +65,7 @@ export const herrHannachiImage = createImageAsset(
   "pro2"
 );
 
-// Showroom photo (bright Fachhandel consultation & spare parts space) used on "Über uns" & Marketplace.
+// Showroom photo (bright Fachhandel consultation & spare parts space) (kept for admin brand assets).
 export const showroomImage = createImageAsset(
   "showroom",
   1264,

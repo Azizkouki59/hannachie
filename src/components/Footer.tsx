@@ -128,14 +128,6 @@ export default function Footer() {
                 </Link>
               </li>
             ))}
-            <li>
-              <Link
-                href="/marktplatz"
-                className="inline-flex min-h-[44px] sm:min-h-0 w-full items-center hover:text-accent transition-colors"
-              >
-                Aktueller Bestand
-              </Link>
-            </li>
           </FooterCol>
 
           {/* Geräte & Ersatzteile */}

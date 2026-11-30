@@ -37,12 +37,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://hannachi.de/marktplatz</loc>
-    <lastmod>2026-11-27</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://hannachi.de/anfrage</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>

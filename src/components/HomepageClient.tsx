@@ -36,6 +36,7 @@ import ApplianceLogo from "@/components/ApplianceLogo";
 import { buildWhatsAppDirectUrl, formatQuickWhatsAppMessage } from "@/utils/whatsapp";
 import { herrHannachiImage } from "@/data/images";
 import { generatedPhotos, type GeneratedPhotoAsset } from "@/data/generatedPhotos";
+import { useLiveStatus } from "@/lib/useSiteStatus";
 import { usePreloadHeroImages } from "@/lib/usePreloadHeroImages";
 import { useGoogleLivePlace } from "@/lib/googlePlaceLive";
 import { hapticTap, triggerHapticFeedback } from "@/lib/haptics";
@@ -145,6 +146,7 @@ const helpPillars: Array<{
 
 export default function HomepageClient() {
   const { place, ratingFormatted } = useGoogleLivePlace();
+  const liveStatus = useLiveStatus();
   const { isMobileViewport } = usePreloadHeroImages();
   const prefersReducedMotion = useReducedMotion();
   const heroSectionRef = useRef<HTMLElement>(null);
@@ -190,7 +192,7 @@ export default function HomepageClient() {
       icon: Star,
     },
     { value: 1, suffix: " : 1", label: "Direkt mit Inhaber", icon: Shield },
-    { prefix: "Mo.–Sa. ", value: 18, suffix: " Uhr", label: "Ab 08:00 erreichbar", icon: Clock },
+    { prefix: "Mo.–Sa. ", value: 18, suffix: " Uhr", label: liveStatus?.short ?? "Ab 08:00 erreichbar", icon: Clock },
   ];
 
   const handleSelectDevice = (device: string) => {

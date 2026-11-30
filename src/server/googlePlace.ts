@@ -1,7 +1,7 @@
 // Shared Google Places (New) lookup used by the Node server and the Cloudflare Worker.
 // Returns live rating, opening hours and up to 5 reviews exactly as published on Google.
 
-import { isSafeHttpsUrl } from "../utils/sanitize";
+import { isSafeHttpsUrl } from "../utils/sanitize.ts";
 
 function safeUrl(val: unknown): string {
   return isSafeHttpsUrl(val) ? String(val).trim() : "";

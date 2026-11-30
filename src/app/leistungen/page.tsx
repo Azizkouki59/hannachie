@@ -7,7 +7,6 @@ import {
   Check,
   ChevronRight,
   MessageCircle,
-  Package,
   Phone,
   ShieldCheck,
 } from "lucide-react";
@@ -92,13 +91,6 @@ export default function LeistungenPage() {
                 {business.phoneDisplay}
               </span>
             </a>
-            <Link
-              href="/marktplatz"
-              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-primary dark:text-slate-100 hover:border-accent/50 transition-colors whitespace-nowrap"
-            >
-              <Package size={14} className="text-accent shrink-0" aria-hidden="true" />
-              <span>Aktueller Bestand</span>
-            </Link>
           </div>
         </div>
       </section>

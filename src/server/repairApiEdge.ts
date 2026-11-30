@@ -24,16 +24,7 @@ import {
   type AdminTimeSlot,
   type TicketCompletionDetails,
 } from "../lib/adminTypes.ts";
-import {
-  DEFAULT_MARKETPLACE_SETTINGS,
-  MARKETPLACE_CATEGORIES,
-  stripDemoMarketplaceItems,
-  type MarketplaceAvailabilityStatus,
-  type MarketplaceCategoryId,
-  type MarketplaceItem,
-  type MarketplacePhoto,
-  type MarketplaceSettings,
-} from "../data/marketplaceItems.ts";
+import { DEFAULT_SITE_STATUS, sanitizeSiteStatus, type SiteStatus } from "../lib/siteStatus.ts";
 
 // ── Optional Cloudflare KV Binding Interface ─────────────────────────────────
 export interface EdgeKvNamespace {
@@ -73,8 +64,6 @@ let runtimeHmacSecret: string | null = null;
 
 // Isolate-scoped state (backed by optional HANNACHI_KV when configured)
 let edgeTickets: AdminRepairTicket[] | null = null;
-let edgeMarketplaceItems: MarketplaceItem[] | null = null;
-let edgeMarketplaceSettings: MarketplaceSettings | null = null;
 
 function getClientIp(request: Request): string {
   const cfIp = request.headers.get("cf-connecting-ip");
@@ -488,76 +477,6 @@ async function persistTicketsEdge(
   }
 }
 
-async function loadMarketplaceItemsEdge(env: EdgeApiEnv): Promise<MarketplaceItem[]> {
-  if (env.HANNACHI_KV) {
-    try {
-      const raw = await env.HANNACHI_KV.get("hannachi:marketplace_items", "json");
-      if (Array.isArray(raw)) {
-        const cleaned = stripDemoMarketplaceItems(raw as MarketplaceItem[]);
-        edgeMarketplaceItems = cleaned;
-        return cleaned;
-      }
-    } catch {
-      // Fallback to isolate store
-    }
-  }
-  if (edgeMarketplaceItems) return edgeMarketplaceItems;
-  edgeMarketplaceItems = [];
-  return [];
-}
-
-async function persistMarketplaceItemsEdge(
-  items: MarketplaceItem[],
-  env: EdgeApiEnv
-): Promise<void> {
-  const cleaned = stripDemoMarketplaceItems(items);
-  edgeMarketplaceItems = cleaned;
-  if (env.HANNACHI_KV) {
-    try {
-      await env.HANNACHI_KV.put("hannachi:marketplace_items", JSON.stringify(cleaned));
-    } catch {
-      // Keep isolate copy
-    }
-  }
-}
-
-async function loadMarketplaceSettingsEdge(env: EdgeApiEnv): Promise<MarketplaceSettings> {
-  if (env.HANNACHI_KV) {
-    try {
-      const raw = (await env.HANNACHI_KV.get(
-        "hannachi:marketplace_settings",
-        "json"
-      )) as Partial<MarketplaceSettings> | null;
-      if (raw && typeof raw === "object") {
-        edgeMarketplaceSettings = { hideSoldPublicly: Boolean(raw.hideSoldPublicly) };
-        return edgeMarketplaceSettings;
-      }
-    } catch {
-      // Fallback
-    }
-  }
-  if (edgeMarketplaceSettings) return edgeMarketplaceSettings;
-  edgeMarketplaceSettings = { ...DEFAULT_MARKETPLACE_SETTINGS };
-  return edgeMarketplaceSettings;
-}
-
-async function persistMarketplaceSettingsEdge(
-  settings: MarketplaceSettings,
-  env: EdgeApiEnv
-): Promise<void> {
-  edgeMarketplaceSettings = settings;
-  if (env.HANNACHI_KV) {
-    try {
-      await env.HANNACHI_KV.put(
-        "hannachi:marketplace_settings",
-        JSON.stringify(settings)
-      );
-    } catch {
-      // Keep isolate copy
-    }
-  }
-}
-
 // ── Domain Sanitization Helpers (Matched to server.ts) ───────────────────────
 function resolveDefaultCoordsForZip(
   zipText: string,
@@ -582,26 +501,6 @@ function resolveDefaultCoordsForZip(
   if (z.includes("49170") || z.includes("hagen")) return { lat: 52.1967, lng: 7.9794, accuracy: 50 };
   if (z.includes("49191") || z.includes("belm")) return { lat: 52.3025, lng: 8.1361, accuracy: 50 };
   return { lat: 52.2647082, lng: 8.0567763, accuracy: 40 };
-}
-
-function sanitizePhotosList(rawPhotos: unknown): MarketplacePhoto[] {
-  if (!Array.isArray(rawPhotos)) return [];
-  const cleaned: MarketplacePhoto[] = [];
-  for (let i = 0; i < rawPhotos.length && cleaned.length < 12; i++) {
-    const entry = rawPhotos[i];
-    if (!entry || typeof entry !== "object") continue;
-    const obj = entry as Record<string, unknown>;
-    const url = typeof obj.url === "string" ? obj.url.trim() : "";
-    const isSafeUrl =
-      (/^\/uploads\/ph-[a-z0-9-]+\.(webp|jpg|jpeg|png)$/i.test(url)) ||
-      isValidBase64ImageDataUrl(url);
-    if (!isSafeUrl || url.length > 2_500_000) continue;
-    const id =
-      sanitizeSingleLine(obj.id, 60) || `ph-${Date.now().toString(36)}-${i}`;
-    const label = sanitizeSingleLine(obj.label, 60);
-    cleaned.push(label ? { id, url, label } : { id, url });
-  }
-  return cleaned;
 }
 
 function sanitizeCompletionDetails(raw: unknown): TicketCompletionDetails | null {
@@ -819,6 +718,44 @@ export async function handleApiRequest(
     );
   }
 
+  // ── Live website status (admin "Website" tab → public site) ──────────────
+  if (pathname === "/api/site-status" && method === "GET") {
+    let status: SiteStatus = { ...DEFAULT_SITE_STATUS };
+    if (env.HANNACHI_KV) {
+      try {
+        const raw = (await env.HANNACHI_KV.get("hannachi:site_status", "json")) as Partial<SiteStatus> | null;
+        if (raw) {
+          const parsed = sanitizeSiteStatus(raw);
+          if (parsed.ok) {
+            status = {
+              ...parsed.status,
+              setOn: typeof raw.setOn === "string" ? raw.setOn : parsed.status.setOn,
+              updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : "",
+            };
+          }
+        }
+      } catch {
+        // defaults
+      }
+    }
+    return jsonResponse({ ok: true, status }, 200, { "Cache-Control": "public, max-age=30" });
+  }
+
+  if (pathname === "/api/admin/site-status" && method === "PUT") {
+    if (!(await isAuthorizedAdminRequest(request, env))) {
+      return jsonResponse({ ok: false, error: "Nicht autorisiert." }, 401);
+    }
+    const body = await parseJsonObjectBody(request, 8_000);
+    if (!body.ok) return body.response;
+    const result = sanitizeSiteStatus(body.data);
+    if (!result.ok) return jsonResponse({ ok: false, error: result.error }, 400);
+    if (!env.HANNACHI_KV) {
+      return jsonResponse({ ok: false, error: "Speicher (KV) ist nicht verbunden." }, 503);
+    }
+    await env.HANNACHI_KV.put("hannachi:site_status", JSON.stringify(result.status));
+    return jsonResponse({ ok: true, status: result.status }, 200);
+  }
+
   if (pathname === "/api/google-place" && method === "GET") {
     return handleGooglePlace(request, env);
   }
@@ -878,14 +815,6 @@ export async function handleApiRequest(
     }
     const payload = await forwardGeocodeQuery(rawQuery, env.GOOGLE_MAPS_API_KEY || "");
     return jsonResponse(payload, 200);
-  }
-
-  if (pathname === "/api/marketplace" && method === "GET") {
-    const [items, settings] = await Promise.all([
-      loadMarketplaceItemsEdge(env),
-      loadMarketplaceSettingsEdge(env),
-    ]);
-    return jsonResponse({ ok: true, items, settings }, 200);
   }
 
   if (pathname === "/api/repair-request" && method === "POST") {
@@ -1117,59 +1046,6 @@ export async function handleApiRequest(
     }
     const clearCookie = buildAdminSessionCookieHeader(request, "", 0);
     return jsonResponse({ ok: true }, 200, { "Set-Cookie": clearCookie });
-  }
-
-  // ── Protected Admin Marketplace Photo Upload Endpoints ─────────────────────
-  if (pathname === "/api/admin/marketplace/upload" && method === "POST") {
-    if (!(await isAuthorizedAdminRequest(request, env))) {
-      return jsonResponse({ ok: false, error: "Nicht autorisiert." }, 401);
-    }
-
-    const parsedJson = await parseJsonObjectBody(request, 12 * 1024 * 1024);
-    if (!parsedJson.ok) return parsedJson.response;
-    const raw = parsedJson.data;
-
-    const dataUrl = typeof raw.dataUrl === "string" ? raw.dataUrl.trim() : "";
-    const match = /^data:image\/(webp|jpeg|jpg|png);base64,([A-Za-z0-9+/=]+)$/i.exec(
-      dataUrl
-    );
-    if (!match || !isValidBase64ImageDataUrl(dataUrl)) {
-      return jsonResponse(
-        { ok: false, error: "Ungültiges Bildformat oder Bildsignatur. Erlaubt sind WebP, JPEG und PNG." },
-        400
-      );
-    }
-    if (dataUrl.length > 2_500_000) {
-      return jsonResponse(
-        { ok: false, error: "Bildgröße überschreitet das Edge-Limit (max. 2,5 MB)." },
-        400
-      );
-    }
-
-    const photoId = `ph-${Date.now().toString(36)}-${randomHex(4)}`;
-    const label = sanitizeSingleLine(raw.label, 60);
-    const approxBytes = Math.floor((match[2].length * 3) / 4);
-
-    return jsonResponse(
-      {
-        ok: true,
-        photo: label
-          ? { id: photoId, url: dataUrl, label }
-          : { id: photoId, url: dataUrl },
-        bytes: approxBytes,
-      },
-      201
-    );
-  }
-
-  if (
-    pathname.startsWith("/api/admin/marketplace/upload/") &&
-    method === "DELETE"
-  ) {
-    if (!(await isAuthorizedAdminRequest(request, env))) {
-      return jsonResponse({ ok: false, error: "Nicht autorisiert." }, 401);
-    }
-    return jsonResponse({ ok: true }, 200);
   }
 
   // ── Protected Admin Tickets Endpoints ──────────────────────────────────────
@@ -1582,290 +1458,14 @@ export async function handleApiRequest(
     nextList[idx] = updated;
     await persistTicketsEdge(nextList, env);
 
-    let updatedMarketplaceItems: MarketplaceItem[] | undefined;
-    if (
-      nextCompletionDetails?.outcome === "sold" &&
-      nextCompletionDetails.marketplaceItemId
-    ) {
-      const mpItems = await loadMarketplaceItemsEdge(env);
-      const targetIdx = mpItems.findIndex(
-        (m) => m.id === nextCompletionDetails.marketplaceItemId
-      );
-      if (targetIdx >= 0) {
-        const nowIso = new Date().toISOString();
-        const nextMpItems = mpItems.map((m, i) =>
-          i === targetIdx
-            ? {
-                ...m,
-                availability: "Verkauft (Abgeschlossen)" as MarketplaceAvailabilityStatus,
-                soldAt: nowIso,
-                linkedTicketId: updated.id,
-                updatedAt: nowIso,
-              }
-            : m
-        );
-        await persistMarketplaceItemsEdge(nextMpItems, env);
-        updatedMarketplaceItems = nextMpItems;
-      }
-    }
-
     return jsonResponse(
       {
         ok: true,
         ticket: updated,
         savedToWebsite: true,
-        ...(updatedMarketplaceItems ? { updatedMarketplaceItems } : {}),
       },
       200
     );
-  }
-
-  // ── Protected Admin Marketplace Endpoints ──────────────────────────────────
-  if (pathname === "/api/admin/marketplace/settings" && method === "PATCH") {
-    if (!(await isAuthorizedAdminRequest(request, env))) {
-      return jsonResponse({ ok: false, error: "Nicht autorisiert." }, 401);
-    }
-    const parsedJson = await parseJsonObjectBody(request);
-    if (!parsedJson.ok) return parsedJson.response;
-    const raw = parsedJson.data;
-    const current = await loadMarketplaceSettingsEdge(env);
-    const nextSettings: MarketplaceSettings = {
-      hideSoldPublicly:
-        typeof raw.hideSoldPublicly === "boolean"
-          ? raw.hideSoldPublicly
-          : current.hideSoldPublicly,
-    };
-    await persistMarketplaceSettingsEdge(nextSettings, env);
-    return jsonResponse({ ok: true, settings: nextSettings }, 200);
-  }
-
-  if (pathname === "/api/admin/marketplace" && method === "POST") {
-    if (!(await isAuthorizedAdminRequest(request, env))) {
-      return jsonResponse({ ok: false, error: "Nicht autorisiert." }, 401);
-    }
-
-    const parsedJson = await parseJsonObjectBody(request, 6 * 1024 * 1024);
-    if (!parsedJson.ok) return parsedJson.response;
-    const raw = parsedJson.data;
-
-    const nowIso = new Date().toISOString();
-    const allowedCategories: Exclude<MarketplaceCategoryId, "all">[] = [
-      "washing_drying",
-      "cooling",
-      "dishwashers",
-      "ovens_stoves",
-      "spare_parts",
-    ];
-    const category = allowedCategories.includes(
-      raw.category as Exclude<MarketplaceCategoryId, "all">
-    )
-      ? (raw.category as Exclude<MarketplaceCategoryId, "all">)
-      : "washing_drying";
-
-    const catMeta =
-      MARKETPLACE_CATEGORIES.find((c) => c.id === category) ||
-      MARKETPLACE_CATEGORIES[1];
-
-    const conditionType =
-      raw.conditionType === "new_part" || category === "spare_parts"
-        ? "new_part"
-        : "refurbished";
-
-    const title = sanitizeSingleLine(raw.title, 160) || `${catMeta.label} Angebot`;
-    const brand = sanitizeSingleLine(raw.brand, 80) || "Miele";
-    const skuOrEnr = sanitizeSingleLine(raw.skuOrEnr, 80) || "Auf Anfrage";
-    const shortSpecs =
-      sanitizeSingleLine(raw.shortSpecs, 180) ||
-      "Geprüfte Markenqualität · Sofort abholbereit in Osnabrück";
-
-    const rawBullets = Array.isArray(raw.bulletSpecs) ? raw.bulletSpecs : [];
-    const bullet1 = sanitizeSingleLine(rawBullets[0], 160) || shortSpecs;
-    const bullet2 =
-      sanitizeSingleLine(rawBullets[1], 160) ||
-      (conditionType === "new_part"
-        ? "Original- / Erstausrüsterqualität mit Typenschild-Abgleich (E-Nr. / PNC)"
-        : "Komplett geprüft, gereinigt und im mehrstufigen Testlauf abgenommen");
-    const bullet3 =
-      sanitizeSingleLine(rawBullets[2], 160) ||
-      (conditionType === "new_part"
-        ? "Persönliche Beratung & Original-Ersatzteile nach Terminvereinbarung in Osnabrück"
-        : "Inklusive schriftlicher Verkäufergarantie bei Übergabe in Osnabrück");
-
-    const availability: MarketplaceAvailabilityStatus =
-      raw.availability === "Reserviert (Anfrage möglich)"
-        ? "Reserviert (Anfrage möglich)"
-        : raw.availability === "Verkauft (Abgeschlossen)"
-        ? "Verkauft (Abgeschlossen)"
-        : "Sofort verfügbar in Osnabrück";
-
-    const itemId =
-      sanitizeSingleLine(raw.id, 60) ||
-      `mp-${Date.now().toString(36)}-${randomDigits3()}`;
-
-    const current = await loadMarketplaceItemsEdge(env);
-    const existingIdx = current.findIndex((i) => i.id === itemId);
-    const existingItem = existingIdx >= 0 ? current[existingIdx] : null;
-    const photos = sanitizePhotosList(raw.photos);
-
-    const newItem: MarketplaceItem = {
-      id: itemId,
-      createdAt: existingItem?.createdAt || nowIso,
-      updatedAt: nowIso,
-      isDemo: false,
-      skuOrEnr,
-      title,
-      brand,
-      category,
-      categoryLabel: catMeta.label,
-      deviceTypeForForm:
-        sanitizeSingleLine(raw.deviceTypeForForm, 80) || catMeta.defaultDeviceForForm,
-      conditionType,
-      conditionBadge:
-        conditionType === "new_part" ? "Neu · Originalteil" : "Geprüft & Aufbereitet",
-      warrantyBadge:
-        conditionType === "new_part"
-          ? "Geprüfte Passgenauigkeit"
-          : "Inkl. schriftlicher Garantie",
-      shortSpecs,
-      bulletSpecs: [bullet1, bullet2, bullet3],
-      detailedSpecs:
-        Array.isArray(raw.detailedSpecs) && raw.detailedSpecs.length > 0
-          ? (raw.detailedSpecs as { label: string; value: string }[])
-              .slice(0, 10)
-              .map((r) => ({
-                label: sanitizeSingleLine(r?.label, 80) || "Merkmal",
-                value: sanitizeSingleLine(r?.value, 160) || "-",
-              }))
-          : [
-              { label: "Hersteller & Marke", value: brand },
-              { label: "E-Nr. / Teilenummer", value: skuOrEnr },
-              { label: "Kategorie", value: catMeta.label },
-              { label: "Eckdaten", value: shortSpecs },
-              {
-                label: "Zustand",
-                value:
-                  conditionType === "new_part"
-                    ? "Neuware · Originalteil"
-                    : "Geprüft & Aufbereitet",
-              },
-              {
-                label: "Garantie / Gewährleistung",
-                value:
-                  conditionType === "new_part"
-                    ? "Geprüfte Passgenauigkeit nach Typenschild"
-                    : "Inkl. schriftlicher Verkäufergarantie auf Kaufbeleg",
-              },
-            ],
-      warrantyTerms:
-        sanitizeText(raw.warrantyTerms, 600, true) ||
-        (conditionType === "new_part"
-          ? "Neuware in Original-/Erstausrüsterqualität. Vor Übergabe gleichen wir Ihre E-Nr. / PNC vom Typenschild ab."
-          : "Sie erhalten beim Kauf dieses Geräts eine schriftliche Verkäufergarantie von Hannachi Elektrohaushaltsgeräte & Ersatzteile."),
-      pickupInfo:
-        sanitizeText(raw.pickupInfo, 400, true) ||
-        "Persönliche Übergabe oder Lieferung in 49082 Osnabrück & Umgebung nach Terminvereinbarung.",
-      availability,
-      priceLabel: "Preis auf Anfrage",
-      imageKey: catMeta.defaultImageKey,
-      photos,
-      searchKeywords: [
-        brand.toLowerCase(),
-        skuOrEnr.toLowerCase(),
-        title.toLowerCase(),
-        catMeta.label.toLowerCase(),
-      ],
-      inquiryTopic: category === "spare_parts" ? "spare_parts" : "device_purchase",
-      inquiryPreset:
-        category === "spare_parts"
-          ? `Ersatzteil-Anfrage / Reservierung: ${title} (${skuOrEnr} · Neu · Originalteil)`
-          : `Unverbindliche Reservierung / Preisanfrage: ${title} (${skuOrEnr} · Geprüft & Aufbereitet inkl. schriftlicher Garantie)`,
-    };
-
-    const nextItems =
-      existingIdx >= 0
-        ? current.map((i, idx) => (idx === existingIdx ? newItem : i))
-        : [newItem, ...current];
-
-    await persistMarketplaceItemsEdge(nextItems, env);
-    return jsonResponse({ ok: true, item: newItem, items: nextItems }, 201);
-  }
-
-  if (
-    pathname.startsWith("/api/admin/marketplace/") &&
-    (method === "PATCH" || method === "DELETE")
-  ) {
-    if (!(await isAuthorizedAdminRequest(request, env))) {
-      return jsonResponse({ ok: false, error: "Nicht autorisiert." }, 401);
-    }
-
-    const itemId = sanitizeSingleLine(
-      decodeURIComponent(pathname.slice("/api/admin/marketplace/".length)),
-      60
-    );
-    const current = await loadMarketplaceItemsEdge(env);
-
-    if (method === "DELETE") {
-      const filtered = current.filter((i) => i.id !== itemId);
-      await persistMarketplaceItemsEdge(filtered, env);
-      return jsonResponse({ ok: true, items: filtered }, 200);
-    }
-
-    const idx = current.findIndex((i) => i.id === itemId);
-    if (idx === -1) {
-      return jsonResponse({ ok: false, error: "Angebot nicht gefunden." }, 404);
-    }
-
-    const parsedJson = await parseJsonObjectBody(request, 6 * 1024 * 1024);
-    if (!parsedJson.ok) return parsedJson.response;
-    const raw = parsedJson.data;
-
-    const existing = current[idx];
-    const nextAvailability: MarketplaceAvailabilityStatus =
-      raw.availability === "Reserviert (Anfrage möglich)" ||
-      raw.availability === "Sofort verfügbar in Osnabrück" ||
-      raw.availability === "Verkauft (Abgeschlossen)"
-        ? raw.availability
-        : existing.availability;
-
-    const updated: MarketplaceItem = {
-      ...existing,
-      updatedAt: new Date().toISOString(),
-      title:
-        typeof raw.title === "string" && raw.title.trim().length > 0
-          ? sanitizeSingleLine(raw.title, 160)
-          : existing.title,
-      brand:
-        typeof raw.brand === "string" && raw.brand.trim().length > 0
-          ? sanitizeSingleLine(raw.brand, 80)
-          : existing.brand,
-      skuOrEnr:
-        typeof raw.skuOrEnr === "string" && raw.skuOrEnr.trim().length > 0
-          ? sanitizeSingleLine(raw.skuOrEnr, 80)
-          : existing.skuOrEnr,
-      shortSpecs:
-        typeof raw.shortSpecs === "string" && raw.shortSpecs.trim().length > 0
-          ? sanitizeSingleLine(raw.shortSpecs, 180)
-          : existing.shortSpecs,
-      availability: nextAvailability,
-      soldAt:
-        nextAvailability === "Verkauft (Abgeschlossen)"
-          ? existing.soldAt || new Date().toISOString()
-          : undefined,
-      linkedTicketId:
-        typeof raw.linkedTicketId === "string" && raw.linkedTicketId.trim().length > 0
-          ? sanitizeSingleLine(raw.linkedTicketId, 30)
-          : nextAvailability === "Verkauft (Abgeschlossen)"
-          ? existing.linkedTicketId
-          : undefined,
-      photos: Array.isArray(raw.photos)
-        ? sanitizePhotosList(raw.photos)
-        : existing.photos,
-    };
-
-    const nextItems = [...current];
-    nextItems[idx] = updated;
-    await persistMarketplaceItemsEdge(nextItems, env);
-    return jsonResponse({ ok: true, item: updated, items: nextItems }, 200);
   }
 
   return jsonResponse({ ok: false, error: "API endpoint not found" }, 404);

@@ -335,7 +335,7 @@ export default function ServicesDirectory() {
           <div className="flex items-center gap-3 shrink-0">
             <span
               key={totalMatchingDevices === 1 ? "tot-1" : "tot-n"}
-              className="hidden xl:inline text-xs font-medium text-ink-faint tabular-nums whitespace-nowrap"
+              className="hidden xl:inline text-xs font-medium text-ink-muted tabular-nums whitespace-nowrap"
             >
               {totalMatchingDevices} {totalMatchingDevices === 1 ? "Gerätegruppe" : "Gerätegruppen"}
             </span>

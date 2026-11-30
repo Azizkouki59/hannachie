@@ -19,9 +19,6 @@ import { QRCodeSVG } from "qrcode.react";
 import { business } from "@/data/site";
 import { HANNACHI_BRAND_ASSETS } from "@/components/HannachiBrandLogo";
 import { generatedPhotos } from "@/data/generatedPhotos";
-import hannachiEmblemProImg from "@/assets/images/hannachi_emblem_pro_1795861794802.jpg";
-import hannachiMonogramHProImg from "@/assets/images/hannachi_monogram_h_pro_1795861795038.jpg";
-import hannachiHeritageSealProImg from "@/assets/images/hannachi_heritage_seal_pro_1795861795892.jpg";
 import hannachiSignageLockupProImg from "@/assets/images/hannachi_signage_lockup_pro_1795861797429.jpg";
 
 interface AdminBrandCardStudioProps {
@@ -32,11 +29,7 @@ export type LogoVariationId =
   | "emblem-official"
   | "symbol-h"
   | "lockup-light"
-  | "lockup-dark"
-  | "seal-1x1"
-  | "emblem-pro"
-  | "monogram-pro"
-  | "seal-pro";
+  | "lockup-dark";
 
 export type CardLayoutId =
   | "signature_midnight"
@@ -200,57 +193,6 @@ const NAVY_SKY_LOGO_VARIATIONS: Array<{
     filename: "hannachi-lockup-dark-3200x800.png",
     darkBg: true,
   },
-  {
-    id: "seal-1x1",
-    shortLabel: "Vektor-Siegel",
-    badge: "Original-Siegel · Vektor SVG & 2160 px",
-    title: "Offizielles Qualitäts- & Herkunftssiegel (2160×2160)",
-    subtitle:
-      "Klares Vektor-Siegel mit Edelstahl-Skala und Hannachi-Emblem für Urkunden, Stempel & Web",
-    src: HANNACHI_BRAND_ASSETS.seal1x1Png,
-    svgDownload: HANNACHI_BRAND_ASSETS.seal1x1Svg,
-    svgFilename: "hannachi-seal-1x1.svg",
-    filename: "hannachi-seal-1x1-2160.png",
-    darkBg: true,
-  },
-  {
-    id: "emblem-pro",
-    shortLabel: "Emblem 3D",
-    badge: "Derivat 01 · Edelstahl-Lünette",
-    title: "Hannachi Studio-Emblem mit Edelstahl-Bevel",
-    subtitle:
-      "Hochwertige 3D-Weiterentwicklung des Hauptlogos: tiefes Saphirblau, Lichtbogen & rubinroter Schriftzug",
-    src: hannachiEmblemProImg,
-    svgDownload: HANNACHI_BRAND_ASSETS.emblemSvg,
-    svgFilename: "hannachi-emblem.svg",
-    filename: "hannachi-emblem-edelstahl-3d.jpg",
-    darkBg: true,
-  },
-  {
-    id: "monogram-pro",
-    shortLabel: "H-Signet Pro",
-    badge: "Derivat 02 · Architektur-Monogramm",
-    title: "Geschliffenes „H“-Signet auf Porzellanweiß",
-    subtitle:
-      "Kompakte Marken-Ableitung mit identischem Saphir-Oval, Lichtbogen und facettiertem rubinrotem „H“",
-    src: hannachiMonogramHProImg,
-    svgDownload: HANNACHI_BRAND_ASSETS.symbolSvg,
-    svgFilename: "hannachi-symbol.svg",
-    filename: "hannachi-h-signet-architektur.jpg",
-  },
-  {
-    id: "seal-pro",
-    shortLabel: "Titan-Siegel Pro",
-    badge: "Derivat 03 · Präzisions-Siegel (Neu)",
-    title: "Titan-Präzisionssiegel „Osnabrück · Seit 1990“",
-    subtitle:
-      "Veredelte Neuauflage mit gebürstetem Titan-Ring, Saphir-Skala, Rubin-Rauten und Hannachi-Oval",
-    src: hannachiHeritageSealProImg,
-    svgDownload: HANNACHI_BRAND_ASSETS.seal1x1Svg,
-    svgFilename: "hannachi-seal-1x1.svg",
-    filename: "hannachi-titan-siegel-1990.jpg",
-    darkBg: true,
-  },
 ];
 
 const GENERATED_BRAND_ASSETS: Array<{
@@ -270,37 +212,28 @@ const GENERATED_BRAND_ASSETS: Array<{
     filename: "hannachi-fachhandel-schild-16x9.jpg",
   },
   {
-    id: "seal-16x9-banner",
-    title: "Hannachi Marken-Banner 4K (3840×2160)",
-    subtitle:
-      "Präzisionssiegel & komplette Wortmarke für Rechnungskopf, Schaufenster & Präsentationen",
-    src: HANNACHI_BRAND_ASSETS.seal16x9Png,
-    filename: "hannachi-seal-16x9-3840x2160.png",
-    contain: true,
-  },
-  {
-    id: "atelier-brand-hero",
-    title: "Hannachi Fachgeschäft & Prüfplatz (Markenfoto)",
-    subtitle:
-      "Edelstahl-Waschtrommel, Prüftechnik & Hannachi-Plakette im Atelier-Licht",
-    src: generatedPhotos.heroAtelierStage.src,
-    filename: "hannachi-atelier-pruefplatz.jpg",
-  },
-  {
     id: "parts-brand-showcase",
-    title: "Original-Ersatzteile & Hannachi Medaillon",
+    title: "Werbegrafik „E-Nr. genügt“ (Ersatzteile)",
     subtitle:
-      "Heizstab, Kugellager, Laugenpumpe, Motorkohlen & Dichtung neben dem Marken-Emblem",
+      "Typenschild & Ersatzteile als Linien-Grafik – für Facebook, WhatsApp-Status & Schaufenster",
     src: generatedPhotos.pillarSpareParts.src,
-    filename: "hannachi-ersatzteile-medaillon.jpg",
+    filename: "hannachi-grafik-ersatzteile.jpg",
   },
   {
     id: "showroom-appliances-brand",
-    title: "Hannachi Fachhandel Showroom (Markenfoto)",
+    title: "Werbegrafik „Geprüfte Markengeräte“",
     subtitle:
-      "Ausgewählte Waschmaschinen, Trockner & Geschirrspüler im Atelier-Showroom",
+      "Waschmaschine, Trockner & Geschirrspüler – für An- & Verkauf-Posts",
     src: generatedPhotos.pillarAppliances.src,
-    filename: "hannachi-fachhandel-showroom.jpg",
+    filename: "hannachi-grafik-markengeraete.jpg",
+  },
+  {
+    id: "consultation-visual",
+    title: "Werbegrafik „Persönlich beim Inhaber“",
+    subtitle:
+      "Checkliste Gerät · E-Nr. · Teil · Termin – für Beratung & Terminhinweise",
+    src: generatedPhotos.pillarConsultation.src,
+    filename: "hannachi-grafik-beratung.jpg",
   },
   {
     id: "app-icon-1024",
@@ -316,20 +249,20 @@ const GENERATED_BRAND_ASSETS: Array<{
 const DEFAULT_STATE = {
   layoutId: "signature_midnight" as CardLayoutId,
   accentId: "ruby_sapphire" as AccentPaletteId,
-  selectedLogoId: "emblem-official" as LogoVariationId,
+  selectedLogoId: "symbol-h" as LogoVariationId,
   logoFraming: "seamless" as LogoFraming,
   cornerStyle: "rounded" as CornerStyle,
   personName: "Kamal Hannachi",
   personRole: "Inhaber · Fachberatung & Ersatzteile",
   brandTitle: "Hannachi",
-  brandSubtitle: "Elektrohaushaltsgeräte & Ersatzteile",
-  customTagline: "Persönliche Fachberatung · Original-Ersatzteile (E-Nr.) · Markengeräte",
+  brandSubtitle: "Hausgeräte & Ersatzteile",
+  customTagline: "Original-Ersatzteile nach E-Nr. · Geprüfte Markengeräte",
   contactPhone: business.phoneDisplay,
   contactEmail: business.email,
   contactLocation: `${business.street} · ${business.zip} ${business.city}`,
   qrUrl: "https://hannachi.de",
   qrLabel: "hannachi.de",
-  qrHint: "Online-Termin & WhatsApp",
+  qrHint: "WhatsApp & Termine",
   heritageBadge: "Osnabrück · Seit 1990",
   brandsLine: "Miele · Bosch · Siemens · AEG · Bauknecht · Liebherr · Neff",
   showQr: true,
@@ -510,6 +443,12 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
       NAVY_SKY_LOGO_VARIATIONS[0],
     [selectedLogoId]
   );
+  // The back already carries the "Hannachi" title, so it uses the pure "H" signet
+  // instead of repeating the name a second time inside the logo.
+  const backLogo = useMemo(
+    () => NAVY_SKY_LOGO_VARIATIONS.find((l) => l.id === "symbol-h") || activeLogo,
+    [activeLogo]
+  );
 
   const activeAccent = useMemo(
     () => ACCENT_PALETTES.find((p) => p.id === accentId) || ACCENT_PALETTES[0],
@@ -563,11 +502,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
     ];
     const logoOrder: LogoVariationId[] = [
       "emblem-official",
-      "emblem-pro",
       "symbol-h",
-      "monogram-pro",
-      "seal-pro",
-      "seal-1x1",
       "lockup-dark",
       "lockup-light",
     ];
@@ -592,7 +527,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
     setLayoutId(nextLayout);
     setAccentId(nextAccent);
     setSelectedLogoId(nextLogo);
-    setLogoFraming(nextLogo === "seal-1x1" ? "framed" : "seamless");
+    setLogoFraming("seamless");
 
     notify(`Neues Design generiert: ${layoutMeta.name}`);
   };
@@ -658,7 +593,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
     }
 
     const displayBrand = brandTitle.trim() || "Hannachi";
-    const displaySub = brandSubtitle.trim() || "Elektrohaushaltsgeräte & Ersatzteile";
+    const displaySub = brandSubtitle.trim() || "Hausgeräte & Ersatzteile";
 
     if (side === "front") {
       if (layoutId === "atelier_porcelain") {
@@ -1511,10 +1446,10 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
 
       // Center stage: Logo + optional QR
       if (showQr) {
-        await drawLogoToCanvas(ctx, activeLogo.src, 220, 202, 230, 210, {
+        await drawLogoToCanvas(ctx, backLogo.src, 220, 202, 230, 210, {
           framed: isFramedLogo,
           radius: 22,
-          bgColor: activeLogo.darkBg ? "#020617" : "#FFFFFF",
+          bgColor: backLogo.darkBg ? "#020617" : "#FFFFFF",
           borderColor: activeAccent.secondary,
         });
 
@@ -1539,10 +1474,10 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
           13
         );
       } else {
-        await drawLogoToCanvas(ctx, activeLogo.src, W / 2 - 135, 196, 270, 235, {
+        await drawLogoToCanvas(ctx, backLogo.src, W / 2 - 135, 196, 270, 235, {
           framed: isFramedLogo,
           radius: 24,
-          bgColor: activeLogo.darkBg ? "#020617" : "#FFFFFF",
+          bgColor: backLogo.darkBg ? "#020617" : "#FFFFFF",
           borderColor: activeAccent.secondary,
         });
       }
@@ -1653,7 +1588,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
 
   const radiusClass = cornerStyle === "rounded" ? "rounded-2xl" : "rounded-none";
   const displayBrand = brandTitle.trim() || "Hannachi";
-  const displaySub = brandSubtitle.trim() || "Elektrohaushaltsgeräte & Ersatzteile";
+  const displaySub = brandSubtitle.trim() || "Hausgeräte & Ersatzteile";
 
   return (
     <section className="space-y-8" aria-label="Hannachi Marken- und Visitenkarten-Studio">
@@ -1664,6 +1599,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
         className="sr-only pointer-events-none"
       >
         <QRCodeSVG
+                            title={`QR-Code: ${qrUrl || "https://hannachi.de"}`}
           value={qrUrl || "https://hannachi.de"}
           size={240}
           level="M"
@@ -2380,6 +2316,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                         />
                         <div className="bg-white p-1.5 sm:p-2 rounded-xl shadow-xs">
                           <QRCodeSVG
+                            title={`QR-Code: ${qrUrl || "https://hannachi.de"}`}
                             value={qrUrl || "https://hannachi.de"}
                             size={96}
                             level="M"
@@ -2518,6 +2455,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                         style={{ borderColor: activeAccent.secondaryDeep }}
                       >
                         <QRCodeSVG
+                            title={`QR-Code: ${qrUrl || "https://hannachi.de"}`}
                           value={qrUrl || "https://hannachi.de"}
                           size={68}
                           level="M"
@@ -2634,6 +2572,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                   {showQr && (
                     <div className="bg-white text-[#071126] rounded-xl p-2 flex flex-col items-center shrink-0 shadow-md">
                       <QRCodeSVG
+                            title={`QR-Code: ${qrUrl || "https://hannachi.de"}`}
                         value={qrUrl || "https://hannachi.de"}
                         size={78}
                         level="M"
@@ -2788,6 +2727,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                         style={{ backgroundColor: activeAccent.primary }}
                       />
                       <QRCodeSVG
+                            title={`QR-Code: ${qrUrl || "https://hannachi.de"}`}
                         value={qrUrl || "https://hannachi.de"}
                         size={96}
                         level="M"
@@ -2888,7 +2828,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                       className={`w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center overflow-hidden ${
                         logoFraming === "framed"
                           ? `p-2 rounded-xl border-2 shadow-md ${
-                              activeLogo.darkBg ? "bg-[#020617]" : "bg-white"
+                              backLogo.darkBg ? "bg-[#020617]" : "bg-white"
                             }`
                           : ""
                       }`}
@@ -2899,7 +2839,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                       }
                     >
                       <img
-                        src={activeLogo.src}
+                        src={backLogo.src}
                         alt="Hannachi Logo"
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-contain"
@@ -2914,6 +2854,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                         }}
                       >
                         <QRCodeSVG
+                            title={`QR-Code: ${qrUrl || "https://hannachi.de"}`}
                           value={qrUrl || "https://hannachi.de"}
                           size={76}
                           level="M"

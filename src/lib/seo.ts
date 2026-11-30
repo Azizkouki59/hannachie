@@ -95,19 +95,6 @@ export function getRouteSeo(cleanPath: string): RouteSeoConfig {
     };
   }
 
-  if (normalizedPath === "/marktplatz" || normalizedPath === "/angebote") {
-    return {
-      title: "Ausgewählte Markengeräte auf Anfrage | Hannachi Osnabrück",
-      description:
-        "Geprüfte Markengeräte auf Anfrage in Osnabrück: persönliche Empfehlung von Kamal Hannachi inklusive schriftlicher Verkäufergarantie.",
-      robots: "index,follow,max-image-preview:large",
-      index: true,
-      follow: true,
-      canonicalPath: "/marktplatz",
-      canonicalUrl: toCanonicalUrl("/marktplatz"),
-    };
-  }
-
   if (normalizedPath === "/simulator") {
     return {
       title: BASE_TITLE,
@@ -120,7 +107,12 @@ export function getRouteSeo(cleanPath: string): RouteSeoConfig {
     };
   }
 
-  if (normalizedPath === "/leistungen" || normalizedPath === "/geraete") {
+  if (
+    normalizedPath === "/leistungen" ||
+    normalizedPath === "/geraete" ||
+    normalizedPath === "/marktplatz" ||
+    normalizedPath === "/angebote"
+  ) {
     return {
       title: "Geräte, Beratung & Ersatzteile | Hannachi Osnabrück",
       description: `Über ${yearsOfExperience} Jahre Erfahrung in Osnabrück: persönliche Fachberatung, Original-Ersatzteile nach Typenschild und ausgewählte Markengeräte auf Anfrage.`,
@@ -265,7 +257,12 @@ export function getRouteBreadcrumbs(cleanPath: string): BreadcrumbItem[] {
     return [homeCrumb];
   }
 
-  if (normalizedPath === "/leistungen" || normalizedPath === "/geraete") {
+  if (
+    normalizedPath === "/leistungen" ||
+    normalizedPath === "/geraete" ||
+    normalizedPath === "/marktplatz" ||
+    normalizedPath === "/angebote"
+  ) {
     return [homeCrumb, { name: "Geräte & Ersatzteile", path: "/leistungen" }];
   }
 
@@ -282,8 +279,6 @@ export function getRouteBreadcrumbs(cleanPath: string): BreadcrumbItem[] {
   }
 
   const routeMap: Record<string, string> = {
-    "/marktplatz": "Markengeräte auf Anfrage",
-    "/angebote": "Markengeräte auf Anfrage",
     "/anfrage": "Persönliche Anfrage",
     "/ueber-uns": "Über uns",
     "/kundenbewertungen": "Kundenbewertungen",

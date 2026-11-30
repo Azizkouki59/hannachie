@@ -25,6 +25,7 @@ import {
   MapPin,
   MessageCircle,
   Package,
+  Globe,
   Pencil,
   Phone,
   Plus,
@@ -39,6 +40,7 @@ import {
   Square,
   Trash2,
   Wrench,
+  ClipboardList,
   X,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
@@ -82,13 +84,8 @@ import {
   shareTicketNative,
   type TicketExportType,
 } from "@/lib/adminClient";
-import {
-  isMarketplaceItemSold,
-  saveLocalMarketplaceItems,
-  type MarketplaceItem,
-} from "@/data/marketplaceItems";
-import AdminMarketplaceManager from "@/components/AdminMarketplaceManager";
 import AdminBrandCardStudio from "@/components/AdminBrandCardStudio";
+import AdminWebsiteControl from "@/components/AdminWebsiteControl";
 import GoogleCalendarScheduler from "@/components/GoogleCalendarScheduler";
 import HannachiBrandLogo from "@/components/HannachiBrandLogo";
 import { isSafeGoogleMapsUrl } from "@/utils/sanitize";
@@ -193,7 +190,7 @@ export default function AdminPage() {
 
   // Workspace Tabs (Orders | Today/Schedule | Marketplace | Visitenkarte & Logo)
   const [activeTab, setActiveTab] = useState<
-    "orders" | "schedule" | "marketplace" | "branding"
+    "orders" | "schedule" | "website" | "branding"
   >("orders");
 
   // Simple Filters & Sorting
@@ -205,8 +202,6 @@ export default function AdminPage() {
   const [sortBy, setSortBy] = useState<"newest" | "urgency" | "scheduled">("newest");
   const [showExtraFilters, setShowExtraFilters] = useState(false);
 
-  // Marketplace items cache for ticket cross-linking (real stock only)
-  const [marketplaceItems, setMarketplaceItems] = useState<MarketplaceItem[]>([]);
 
   // WhatsApp template dropdown state & Customer History drawer
   const [openWaMenuId, setOpenWaMenuId] = useState<string | null>(null);
@@ -249,7 +244,6 @@ export default function AdminPage() {
     finalGrossInput: string;
     warrantyMonths: number;
     confirmedBy: string;
-    selectedMarketplaceItemId: string;
   } | null>(null);
   const [savingCompletion, setSavingCompletion] = useState(false);
 
@@ -353,29 +347,8 @@ export default function AdminPage() {
 
     void restoreSession();
 
-    // Sync Marketplace items for cross-linking inside Tickets / Completion Modal (real stock only)
-    fetch("/api/marketplace", { cache: "no-store", credentials: "include" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { ok?: boolean; items?: MarketplaceItem[] } | null) => {
-        if (active && data?.ok && Array.isArray(data.items)) {
-          setMarketplaceItems(data.items);
-          saveLocalMarketplaceItems(data.items);
-        }
-      })
-      .catch(() => {
-        // Keep empty list on error
-      });
-
-    const onMpUpdated = (e: Event) => {
-      const custom = e as CustomEvent<MarketplaceItem[]>;
-      if (Array.isArray(custom.detail)) {
-        setMarketplaceItems(custom.detail);
-      }
-    };
-    window.addEventListener("hannachi:marketplace-updated", onMpUpdated);
     return () => {
       active = false;
-      window.removeEventListener("hannachi:marketplace-updated", onMpUpdated);
     };
   }, [fetchTickets]);
 
@@ -495,17 +468,12 @@ export default function AdminPage() {
           const data = (await res.json()) as {
             ok?: boolean;
             ticket?: AdminRepairTicket;
-            updatedMarketplaceItems?: MarketplaceItem[];
           };
           if (data.ok && data.ticket) {
             const authoritative = data.ticket;
             setTickets((prev) =>
               prev.map((t) => (t.id === ticketId ? authoritative : t))
             );
-          }
-          if (Array.isArray(data.updatedMarketplaceItems)) {
-            setMarketplaceItems(data.updatedMarketplaceItems);
-            saveLocalMarketplaceItems(data.updatedMarketplaceItems);
           }
           showToast(toastMessage);
           return;
@@ -934,10 +902,6 @@ export default function AdminPage() {
       warrantyMonths,
       confirmedBy:
         resolved.completionDetails?.confirmedBy || "Kamal Hannachi",
-      selectedMarketplaceItemId:
-        resolved.completionDetails?.marketplaceItemId ||
-        resolved.marketplaceItemId ||
-        "",
     });
   };
 
@@ -954,18 +918,12 @@ export default function AdminPage() {
       finalGrossInput,
       warrantyMonths,
       confirmedBy,
-      selectedMarketplaceItemId,
     } = completionModal;
 
     const normalizedNum = parseFloat(finalGrossInput.replace(",", ".").trim());
     const grossVal =
       Number.isFinite(normalizedNum) && normalizedNum > 0 ? normalizedNum : 0;
     const deviceHeading = formatTicketDeviceLabel(ticket);
-
-    const linkedMpItem =
-      outcome === "sold" && selectedMarketplaceItemId
-        ? marketplaceItems.find((i) => i.id === selectedMarketplaceItemId)
-        : undefined;
 
     const cleanSummary =
       workOrSaleSummary.trim() ||
@@ -982,12 +940,6 @@ export default function AdminPage() {
       warrantyMonths: Math.max(0, Math.min(60, warrantyMonths)),
       finalGrossAmount: grossVal,
       savedToWebsite: true,
-      ...(linkedMpItem
-        ? {
-            marketplaceItemId: linkedMpItem.id,
-            marketplaceItemTitle: linkedMpItem.title,
-          }
-        : {}),
     };
 
     const nextItems = buildSingleGrossInvoiceItems(grossVal, cleanSummary);
@@ -1000,26 +952,6 @@ export default function AdminPage() {
       },
     }));
 
-    // Optimistically sync linked Marketplace item to "Verkauft (Abgeschlossen)"
-    if (linkedMpItem) {
-      const soldAtIso = new Date().toISOString();
-      setMarketplaceItems((prev) => {
-        const updatedList = prev.map((m) =>
-          m.id === linkedMpItem.id
-            ? {
-                ...m,
-                availability: "Verkauft (Abgeschlossen)" as const,
-                soldAt: soldAtIso,
-                linkedTicketId: ticket.id,
-                updatedAt: soldAtIso,
-              }
-            : m
-        );
-        saveLocalMarketplaceItems(updatedList);
-        return updatedList;
-      });
-    }
-
     await updateTicket(
       ticket.id,
       {
@@ -1028,17 +960,9 @@ export default function AdminPage() {
         technicianNotes: cleanSummary,
         invoiceItems: nextItems,
         completionDetails,
-        ...(linkedMpItem
-          ? {
-              marketplaceItemId: linkedMpItem.id,
-              marketplaceItemTitle: linkedMpItem.title,
-            }
-          : {}),
       },
       outcome === "sold"
-        ? linkedMpItem
-          ? `Als Verkauft bestätigt · Marktplatz-Artikel „${linkedMpItem.title}“ abgeschlossen`
-          : `Als Verkauft bestätigt & auf Website gespeichert (${ticket.id})`
+        ? `Als Verkauft bestätigt & gespeichert (${ticket.id})`
         : `Als Service / Garantie bestätigt & gespeichert (${ticket.id})`,
       ticket
     );
@@ -1529,7 +1453,7 @@ export default function AdminPage() {
                   : "text-ink-muted hover:text-ink hover:bg-slate-50 dark:hover:bg-slate-800/60"
               }`}
             >
-              <Wrench className="w-4 h-4 shrink-0" />
+              <ClipboardList className="w-4 h-4 shrink-0" />
               <span className="truncate max-w-full">
                 Aufträge ({counts.all})
               </span>
@@ -1548,15 +1472,16 @@ export default function AdminPage() {
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab("marketplace")}
+              onClick={() => setActiveTab("website")}
+              data-testid="admin-tab-website-btn"
               className={`min-h-[46px] md:min-h-[42px] rounded-lg px-1.5 md:px-4 py-1.5 md:py-2 text-[11px] md:text-sm font-semibold transition-colors flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-2 cursor-pointer ${
-                activeTab === "marketplace"
+                activeTab === "website"
                   ? "bg-primary text-white dark:bg-accent dark:text-white"
                   : "text-ink-muted hover:text-ink hover:bg-slate-50 dark:hover:bg-slate-800/60"
               }`}
             >
-              <Package className="w-4 h-4 shrink-0" />
-              <span className="truncate max-w-full">Marktplatz</span>
+              <Globe className="w-4 h-4 shrink-0" />
+              <span className="truncate max-w-full">Website</span>
             </button>
             <button
               type="button"
@@ -1576,25 +1501,8 @@ export default function AdminPage() {
 
           {activeTab === "branding" ? (
             <AdminBrandCardStudio onToast={showToast} />
-          ) : activeTab === "marketplace" ? (
-            <AdminMarketplaceManager
-              adminToken={token || ""}
-              onToast={showToast}
-              onItemsChanged={(items) => setMarketplaceItems(items)}
-              onMarketplaceSaleTicketCreated={(newTicket, openExport) => {
-                setTickets((prev) => {
-                  const filtered = prev.filter((t) => t.id !== newTicket.id);
-                  const next = [newTicket, ...filtered];
-                  syncDraftsFromTickets(next);
-                  return next;
-                });
-                if (openExport) {
-                  setTicketDocType("warranty_sale");
-                  setPrintTickets([newTicket]);
-                  setIsPrintPreviewOpen(true);
-                }
-              }}
-            />
+          ) : activeTab === "website" ? (
+            <AdminWebsiteControl token={token} onToast={showToast} />
           ) : activeTab === "schedule" ? (
             <section aria-label="Tagesplan und Termine" className="space-y-5">
               {/* Google Calendar Live Integration & 1-Click Sync */}
@@ -2025,7 +1933,7 @@ export default function AdminPage() {
                     [
                       { id: "all" as const, label: "Alle", count: counts.all },
                       { id: "repair" as const, label: "Ersatzteile & Garantie", count: counts.repair },
-                      { id: "marketplace" as const, label: "Marktplatz / Verkauf", count: counts.marketplace },
+                      { id: "marketplace" as const, label: "Verkauf", count: counts.marketplace },
                       { id: "home_visit" as const, label: "Lieferung vor Ort", count: counts.home_visit },
                       { id: "workshop" as const, label: "Übergabe nach Termin", count: counts.workshop },
                     ]
@@ -3552,60 +3460,12 @@ export default function AdminPage() {
                       }`}
                     >
                       <div className="flex items-center gap-2 font-extrabold text-sm">
-                        <Wrench className="w-4 h-4 shrink-0" />
+                        <ClipboardList className="w-4 h-4 shrink-0" />
                         <span>Übergabe / Garantie</span>
                       </div>
                     </button>
                   </div>
                 </div>
-
-                {/* Optional Marketplace Inventory Linking when outcome === "sold" */}
-                {completionModal.outcome === "sold" && marketplaceItems.length > 0 && (
-                  <div className="rounded-xl border border-primary/15 dark:border-white/15 bg-background dark:bg-slate-950 p-3 space-y-1.5">
-                    <label
-                      htmlFor="completion-marketplace-link"
-                      className="block text-xs font-bold text-ink"
-                    >
-                      Marktplatz-Artikel verknüpfen (optional, wird auf „Verkauft“ gesetzt):
-                    </label>
-                    <select
-                      id="completion-marketplace-link"
-                      value={completionModal.selectedMarketplaceItemId}
-                      onChange={(e) => {
-                        const chosenId = e.target.value;
-                        const found = marketplaceItems.find((i) => i.id === chosenId);
-                        setCompletionModal((prev) =>
-                          prev
-                            ? {
-                                ...prev,
-                                selectedMarketplaceItemId: chosenId,
-                                partsOrSerial:
-                                  !prev.partsOrSerial && found?.skuOrEnr
-                                    ? found.skuOrEnr
-                                    : prev.partsOrSerial,
-                              }
-                            : null
-                        );
-                      }}
-                      className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-surface dark:bg-slate-900 border border-primary/15 dark:border-white/15 text-base sm:text-xs font-semibold text-ink focus:outline-none focus:border-accent"
-                    >
-                      <option value="">
-                        Kein Marktplatz-Artikel (nur Handelsbeleg)
-                      </option>
-                      {marketplaceItems
-                        .filter(
-                          (m) =>
-                            !isMarketplaceItemSold(m) ||
-                            m.id === completionModal.selectedMarketplaceItemId
-                        )
-                        .map((m) => (
-                          <option key={m.id} value={m.id}>
-                            {m.brand} · {m.title} ({m.skuOrEnr})
-                          </option>
-                        ))}
-                    </select>
-                  </div>
-                )}
 
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-1">

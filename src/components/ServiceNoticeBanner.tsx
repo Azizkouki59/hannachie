@@ -3,6 +3,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CalendarClock, Info, PackageSearch, X } from "lucide-react";
 import { business, type ServiceNotice } from "@/data/site";
+import { useLiveStatus, useSiteStatus } from "@/lib/useSiteStatus";
 
 export type ServiceNoticeBannerProps = {
   notice?: ServiceNotice | string | null;
@@ -12,8 +13,29 @@ export default function ServiceNoticeBanner({
   notice = business.serviceNotice,
 }: ServiceNoticeBannerProps) {
   const [dismissed, setDismissed] = useState(false);
+  const siteStatus = useSiteStatus();
+  const live = useLiveStatus();
 
   const normalized = (() => {
+    // 1. Announcement written in the admin "Website" tab
+    if (siteStatus?.announcement.enabled && siteStatus.announcement.text) {
+      return {
+        active: true,
+        type: "vacation" as const,
+        label: "Aktuell",
+        message: siteStatus.announcement.text,
+      };
+    }
+    // 2. Vacation set in the admin
+    if (live?.tone === "vacation") {
+      return {
+        active: true,
+        type: "vacation" as const,
+        label: "Urlaub",
+        message: `${live.label}${live.note ? ` · ${live.note}` : ""}. WhatsApp-Nachrichten sind jederzeit möglich.`,
+      };
+    }
+    // 3. Static notice from site.ts
     if (!notice) return null;
     if (typeof notice === "string") {
       const trimmed = notice.trim();

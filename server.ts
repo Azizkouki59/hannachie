@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { fetchGooglePlace } from "./src/server/googlePlace.ts";
+import { DEFAULT_SITE_STATUS, sanitizeSiteStatus, type SiteStatus } from "./src/lib/siteStatus.ts";
 import {
   hasValidImageMagicBytes,
   isSafeGoogleMapsUrl,
@@ -23,16 +24,6 @@ import {
   type AdminTimeSlot,
   type TicketCompletionDetails,
 } from "./src/lib/adminTypes.ts";
-import {
-  DEFAULT_MARKETPLACE_SETTINGS,
-  MARKETPLACE_CATEGORIES,
-  stripDemoMarketplaceItems,
-  type MarketplaceAvailabilityStatus,
-  type MarketplaceCategoryId,
-  type MarketplaceItem,
-  type MarketplacePhoto,
-  type MarketplaceSettings,
-} from "./src/data/marketplaceItems.ts";
 
 
 const __filename = fileURLToPath(import.meta.url);
@@ -47,10 +38,7 @@ const isProd =
   fs.existsSync(path.join(DIST_DIR, "index.html"));
 const PORT = Number(process.env.PORT) || 3000;
 const DATA_DIR = path.resolve(__dirname, ".data");
-const UPLOADS_DIR = path.join(DATA_DIR, "uploads");
 const TICKETS_FILE = path.join(DATA_DIR, "admin-tickets.json");
-const MARKETPLACE_FILE = path.join(DATA_DIR, "marketplace-items.json");
-const MARKETPLACE_SETTINGS_FILE = path.join(DATA_DIR, "marketplace-settings.json");
 const ADMIN_SESSIONS_FILE = path.join(DATA_DIR, "admin-sessions.json");
 const ADMIN_SESSION_COOKIE = "hannachi_admin_session";
 
@@ -61,27 +49,6 @@ function writeJsonAtomicSync(filePath: string, data: unknown): void {
   const tmpPath = `${filePath}.${process.pid}.${crypto.randomBytes(4).toString("hex")}.tmp`;
   fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), "utf8");
   fs.renameSync(tmpPath, filePath);
-}
-
-function sanitizePhotosList(rawPhotos: unknown): MarketplacePhoto[] {
-  if (!Array.isArray(rawPhotos)) return [];
-  const cleaned: MarketplacePhoto[] = [];
-  for (let i = 0; i < rawPhotos.length && cleaned.length < 12; i++) {
-    const entry = rawPhotos[i];
-    if (!entry || typeof entry !== "object") continue;
-    const obj = entry as Record<string, unknown>;
-    const url = typeof obj.url === "string" ? obj.url.trim() : "";
-    const isSafeUrl =
-      (/^\/uploads\/ph-[a-z0-9-]+\.(webp|jpg|jpeg|png)$/i.test(url)) ||
-      isValidBase64ImageDataUrl(url);
-    if (!isSafeUrl || url.length > 2_500_000) continue;
-    const id =
-      sanitizeSingleLine(obj.id, 60) ||
-      `ph-${Date.now().toString(36)}-${i}`;
-    const label = sanitizeSingleLine(obj.label, 60);
-    cleaned.push(label ? { id, url, label } : { id, url });
-  }
-  return cleaned;
 }
 
 function sanitizeCompletionDetails(raw: unknown): TicketCompletionDetails | null {
@@ -310,70 +277,6 @@ function persistStoredTickets(tickets: AdminRepairTicket[]): void {
     writeJsonAtomicSync(TICKETS_FILE, tickets);
   } catch {
     // Keep in-memory copy if filesystem is read-only
-  }
-}
-
-let memoryMarketplaceItems: MarketplaceItem[] | null = null;
-
-function loadStoredMarketplaceItems(): MarketplaceItem[] {
-  if (memoryMarketplaceItems) return memoryMarketplaceItems;
-  try {
-    if (fs.existsSync(MARKETPLACE_FILE)) {
-      const raw = fs.readFileSync(MARKETPLACE_FILE, "utf8");
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        const cleaned = stripDemoMarketplaceItems(parsed as MarketplaceItem[]);
-        memoryMarketplaceItems = cleaned;
-        if (cleaned.length !== parsed.length) {
-          persistStoredMarketplaceItems(cleaned);
-        }
-        return memoryMarketplaceItems;
-      }
-    }
-  } catch {
-    // Start cleanly with zero mock listings
-  }
-  memoryMarketplaceItems = [];
-  persistStoredMarketplaceItems([]);
-  return [];
-}
-
-function persistStoredMarketplaceItems(items: MarketplaceItem[]): void {
-  const cleaned = stripDemoMarketplaceItems(items);
-  memoryMarketplaceItems = cleaned;
-  try {
-    writeJsonAtomicSync(MARKETPLACE_FILE, cleaned);
-  } catch {
-    // Keep in-memory copy if filesystem is read-only
-  }
-}
-
-let memoryMarketplaceSettings: MarketplaceSettings | null = null;
-
-function loadMarketplaceSettings(): MarketplaceSettings {
-  if (memoryMarketplaceSettings) return memoryMarketplaceSettings;
-  try {
-    if (fs.existsSync(MARKETPLACE_SETTINGS_FILE)) {
-      const raw = fs.readFileSync(MARKETPLACE_SETTINGS_FILE, "utf8");
-      const parsed = JSON.parse(raw) as Partial<MarketplaceSettings>;
-      memoryMarketplaceSettings = {
-        hideSoldPublicly: Boolean(parsed?.hideSoldPublicly),
-      };
-      return memoryMarketplaceSettings;
-    }
-  } catch {
-    // Fallback to default
-  }
-  memoryMarketplaceSettings = { ...DEFAULT_MARKETPLACE_SETTINGS };
-  return memoryMarketplaceSettings;
-}
-
-function persistMarketplaceSettings(settings: MarketplaceSettings): void {
-  memoryMarketplaceSettings = settings;
-  try {
-    writeJsonAtomicSync(MARKETPLACE_SETTINGS_FILE, settings);
-  } catch {
-    // Keep in-memory copy
   }
 }
 
@@ -730,139 +633,10 @@ async function createApp() {
   app.use(applySecurityHeaders);
   app.use("/api/admin", rejectCrossSiteAdminWrites);
 
-  // Serve persisted user-uploaded marketplace photos from .data/uploads/
-  try {
-    if (!fs.existsSync(UPLOADS_DIR)) {
-      fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-    }
-  } catch {
-    // Ignore if read-only
-  }
-  app.use(
-    "/uploads",
-    express.static(UPLOADS_DIR, {
-      maxAge: "30d",
-      immutable: true,
-      fallthrough: false,
-      setHeaders: (res, filePath) => {
-        res.setHeader("Content-Disposition", "inline");
-        if (filePath.endsWith(".webp")) {
-          res.setHeader("Content-Type", "image/webp");
-        } else if (filePath.endsWith(".jpg") || filePath.endsWith(".jpeg")) {
-          res.setHeader("Content-Type", "image/jpeg");
-        } else if (filePath.endsWith(".png")) {
-          res.setHeader("Content-Type", "image/png");
-        }
-      },
-    })
-  );
-
-  // Scoped higher body limit for authenticated photo upload endpoint (compressed client images)
-  app.post(
-    "/api/admin/marketplace/upload",
-    express.json({ limit: "15mb" }),
-    (req: Request, res: Response) => {
-      res.setHeader("Cache-Control", "no-store");
-      if (!isAuthorizedAdminRequest(req)) {
-        res.status(401).json({ ok: false, error: "Nicht autorisiert." });
-        return;
-      }
-
-      const raw = (req.body || {}) as {
-        dataUrl?: unknown;
-        label?: unknown;
-      };
-      const dataUrl = typeof raw.dataUrl === "string" ? raw.dataUrl.trim() : "";
-      const match = /^data:image\/(webp|jpeg|jpg|png);base64,([A-Za-z0-9+/=]+)$/i.exec(
-        dataUrl
-      );
-
-      if (!match) {
-        res.status(400).json({
-          ok: false,
-          error: "Ungültiges Bildformat. Erlaubt sind WebP, JPEG und PNG.",
-        });
-        return;
-      }
-
-      const extRaw = match[1].toLowerCase();
-      const ext = extRaw === "jpeg" ? "jpg" : extRaw;
-      const buffer = Buffer.from(match[2], "base64");
-
-      if (buffer.length === 0 || buffer.length > 8 * 1024 * 1024) {
-        res.status(400).json({
-          ok: false,
-          error: "Bildgröße außerhalb des zulässigen Bereichs (max. 8 MB).",
-        });
-        return;
-      }
-
-      if (!hasValidImageMagicBytes(buffer, ext)) {
-        res.status(400).json({
-          ok: false,
-          error: "Ungültige Bilddatei-Signatur. Erlaubt sind WebP, JPEG und PNG.",
-        });
-        return;
-      }
-
-      try {
-        if (!fs.existsSync(UPLOADS_DIR)) {
-          fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-        }
-        const photoId = `ph-${Date.now().toString(36)}-${crypto
-          .randomBytes(4)
-          .toString("hex")}`;
-        const fileName = `${photoId}.${ext}`;
-        fs.writeFileSync(path.join(UPLOADS_DIR, fileName), buffer);
-        const label = sanitizeSingleLine(raw.label, 60);
-
-        res.status(201).json({
-          ok: true,
-          photo: label
-            ? { id: photoId, url: `/uploads/${fileName}`, label }
-            : { id: photoId, url: `/uploads/${fileName}` },
-          bytes: buffer.length,
-        });
-      } catch {
-        res.status(500).json({
-          ok: false,
-          error: "Bild konnte nicht auf dem Server gespeichert werden.",
-        });
-      }
-    }
-  );
-
-  app.delete(
-    "/api/admin/marketplace/upload/:filename",
-    (req: Request, res: Response) => {
-      res.setHeader("Cache-Control", "no-store");
-      if (!isAuthorizedAdminRequest(req)) {
-        res.status(401).json({ ok: false, error: "Nicht autorisiert." });
-        return;
-      }
-
-      const base = path.basename(String(req.params.filename || ""));
-      if (!/^ph-[a-z0-9-]+\.(webp|jpg|jpeg|png)$/i.test(base)) {
-        res.status(400).json({ ok: false, error: "Ungültiger Dateiname." });
-        return;
-      }
-
-      const resolvedUploadsDir = path.resolve(UPLOADS_DIR);
-      const fullPath = path.resolve(resolvedUploadsDir, base);
-      if (!fullPath.startsWith(resolvedUploadsDir + path.sep)) {
-        res.status(400).json({ ok: false, error: "Ungültiger Dateipfad." });
-        return;
-      }
-      try {
-        if (fs.existsSync(fullPath)) {
-          fs.unlinkSync(fullPath);
-        }
-      } catch {
-        // Ignore cleanup failure
-      }
-      res.status(200).json({ ok: true });
-    }
-  );
+  // The former marketplace pages now live under /leistungen.
+  app.get(["/marktplatz", "/angebote"], (_req: Request, res: Response) => {
+    res.redirect(301, "/leistungen");
+  });
 
   app.use(express.json({ limit: "2mb" }));
 
@@ -878,6 +652,58 @@ async function createApp() {
       return;
     }
     next(err);
+  });
+
+  // ── Live website status (set in admin → shown on the public site) ─────────
+  const SITE_STATUS_FILE = path.join(DATA_DIR, "site-status.json");
+  let siteStatusCache: SiteStatus | null = null;
+  const loadSiteStatus = (): SiteStatus => {
+    if (siteStatusCache) return siteStatusCache;
+    try {
+      if (fs.existsSync(SITE_STATUS_FILE)) {
+        const raw = JSON.parse(fs.readFileSync(SITE_STATUS_FILE, "utf8")) as Partial<SiteStatus>;
+        const parsed = sanitizeSiteStatus(raw);
+        if (parsed.ok) {
+          // keep the day/time the status was originally set
+          siteStatusCache = {
+            ...parsed.status,
+            setOn: typeof raw.setOn === "string" ? raw.setOn : parsed.status.setOn,
+            updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : "",
+          };
+          return siteStatusCache;
+        }
+      }
+    } catch {
+      // fall back to defaults
+    }
+    siteStatusCache = { ...DEFAULT_SITE_STATUS };
+    return siteStatusCache;
+  };
+
+  app.get("/api/site-status", (_req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "public, max-age=30");
+    res.status(200).json({ ok: true, status: loadSiteStatus() });
+  });
+
+  app.put("/api/admin/site-status", (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store");
+    if (!isAuthorizedAdminRequest(req)) {
+      res.status(401).json({ ok: false, error: "Nicht autorisiert." });
+      return;
+    }
+    const result = sanitizeSiteStatus(req.body);
+    if (!result.ok) {
+      res.status(400).json({ ok: false, error: result.error });
+      return;
+    }
+    try {
+      writeJsonAtomicSync(SITE_STATUS_FILE, result.status);
+    } catch {
+      res.status(500).json({ ok: false, error: "Status konnte nicht gespeichert werden." });
+      return;
+    }
+    siteStatusCache = result.status;
+    res.status(200).json({ ok: true, status: result.status });
   });
 
   // ── Health check endpoint ──────────────────────────────────────────────────
@@ -2207,39 +2033,10 @@ async function createApp() {
     nextList[idx] = updated;
     persistStoredTickets(nextList);
 
-    // Synchronize linked marketplace item as Sold if ticket completion confirms a sale
-    let updatedMarketplaceItems: MarketplaceItem[] | undefined;
-    if (
-      nextCompletionDetails?.outcome === "sold" &&
-      nextCompletionDetails.marketplaceItemId
-    ) {
-      const mpItems = loadStoredMarketplaceItems();
-      const targetIdx = mpItems.findIndex(
-        (m) => m.id === nextCompletionDetails.marketplaceItemId
-      );
-      if (targetIdx >= 0) {
-        const nowIso = new Date().toISOString();
-        const nextMpItems = mpItems.map((m, i) =>
-          i === targetIdx
-            ? {
-                ...m,
-                availability: "Verkauft (Abgeschlossen)" as MarketplaceAvailabilityStatus,
-                soldAt: nowIso,
-                linkedTicketId: updated.id,
-                updatedAt: nowIso,
-              }
-            : m
-        );
-        persistStoredMarketplaceItems(nextMpItems);
-        updatedMarketplaceItems = nextMpItems;
-      }
-    }
-
     res.status(200).json({
       ok: true,
       ticket: updated,
       savedToWebsite: true,
-      ...(updatedMarketplaceItems ? { updatedMarketplaceItems } : {}),
     });
   });
 
@@ -2257,277 +2054,6 @@ async function createApp() {
     res.status(200).json({ ok: true });
   });
 
-  // ── Public & Admin Marketplace Catalog Endpoints (/api/marketplace) ─────────
-  app.get("/api/marketplace", (_req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    const items = loadStoredMarketplaceItems();
-    const settings = loadMarketplaceSettings();
-    res.status(200).json({ ok: true, items, settings });
-  });
-
-  app.patch("/api/admin/marketplace/settings", (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    if (!isAuthorizedAdminRequest(req)) {
-      res.status(401).json({ ok: false, error: "Nicht autorisiert." });
-      return;
-    }
-    const raw = (req.body || {}) as Record<string, unknown>;
-    const current = loadMarketplaceSettings();
-    const nextSettings: MarketplaceSettings = {
-      hideSoldPublicly:
-        typeof raw.hideSoldPublicly === "boolean"
-          ? raw.hideSoldPublicly
-          : current.hideSoldPublicly,
-    };
-    persistMarketplaceSettings(nextSettings);
-    res.status(200).json({ ok: true, settings: nextSettings });
-  });
-
-  app.post("/api/admin/marketplace", (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    if (!isAuthorizedAdminRequest(req)) {
-      res.status(401).json({ ok: false, error: "Nicht autorisiert." });
-      return;
-    }
-
-    const raw = (req.body || {}) as Record<string, unknown>;
-    const nowIso = new Date().toISOString();
-    const allowedCategories: Exclude<MarketplaceCategoryId, "all">[] = [
-      "washing_drying",
-      "cooling",
-      "dishwashers",
-      "ovens_stoves",
-      "spare_parts",
-    ];
-    const category = allowedCategories.includes(
-      raw.category as Exclude<MarketplaceCategoryId, "all">
-    )
-      ? (raw.category as Exclude<MarketplaceCategoryId, "all">)
-      : "washing_drying";
-
-    const catMeta =
-      MARKETPLACE_CATEGORIES.find((c) => c.id === category) ||
-      MARKETPLACE_CATEGORIES[1];
-
-    const conditionType =
-      raw.conditionType === "new_part" || category === "spare_parts"
-        ? "new_part"
-        : "refurbished";
-
-    const title =
-      sanitizeSingleLine(raw.title, 160) || `${catMeta.label} Angebot`;
-    const brand = sanitizeSingleLine(raw.brand, 80) || "Miele";
-    const skuOrEnr = sanitizeSingleLine(raw.skuOrEnr, 80) || "Auf Anfrage";
-    const shortSpecs =
-      sanitizeSingleLine(raw.shortSpecs, 180) ||
-      "Geprüfte Markenqualität · Sofort abholbereit in Osnabrück";
-
-    const rawBullets = Array.isArray(raw.bulletSpecs) ? raw.bulletSpecs : [];
-    const bullet1 =
-      sanitizeSingleLine(rawBullets[0], 160) ||
-      shortSpecs;
-    const bullet2 =
-      sanitizeSingleLine(rawBullets[1], 160) ||
-      (conditionType === "new_part"
-        ? "Original- / Erstausrüsterqualität mit Typenschild-Abgleich (E-Nr. / PNC)"
-        : "Komplett geprüft, gereinigt und im mehrstufigen Testlauf abgenommen");
-    const bullet3 =
-      sanitizeSingleLine(rawBullets[2], 160) ||
-      (conditionType === "new_part"
-        ? "Persönliche Beratung & Original-Ersatzteile nach Terminvereinbarung in Osnabrück"
-        : "Inklusive schriftlicher Verkäufergarantie bei Übergabe in Osnabrück");
-
-    const availability: MarketplaceAvailabilityStatus =
-      raw.availability === "Reserviert (Anfrage möglich)"
-        ? "Reserviert (Anfrage möglich)"
-        : raw.availability === "Verkauft (Abgeschlossen)"
-        ? "Verkauft (Abgeschlossen)"
-        : "Sofort verfügbar in Osnabrück";
-
-    const itemId =
-      sanitizeSingleLine(raw.id, 60) ||
-      `mp-${Date.now().toString(36)}-${crypto.randomInt(100, 999)}`;
-
-    const current = loadStoredMarketplaceItems();
-    const existingIdx = current.findIndex((i) => i.id === itemId);
-    const existingItem = existingIdx >= 0 ? current[existingIdx] : null;
-    const photos = sanitizePhotosList(raw.photos);
-
-    const newItem: MarketplaceItem = {
-      id: itemId,
-      createdAt: existingItem?.createdAt || nowIso,
-      updatedAt: nowIso,
-      isDemo: false,
-      skuOrEnr,
-      title,
-      brand,
-      category,
-      categoryLabel: catMeta.label,
-      deviceTypeForForm:
-        sanitizeSingleLine(raw.deviceTypeForForm, 80) ||
-        catMeta.defaultDeviceForForm,
-      conditionType,
-      conditionBadge:
-        conditionType === "new_part"
-          ? "Neu · Originalteil"
-          : "Geprüft & Aufbereitet",
-      warrantyBadge:
-        conditionType === "new_part"
-          ? "Geprüfte Passgenauigkeit"
-          : "Inkl. schriftlicher Garantie",
-      shortSpecs,
-      bulletSpecs: [bullet1, bullet2, bullet3],
-      detailedSpecs: Array.isArray(raw.detailedSpecs) && raw.detailedSpecs.length > 0
-        ? (raw.detailedSpecs as { label: string; value: string }[]).slice(0, 10).map((r) => ({
-            label: sanitizeSingleLine(r?.label, 80) || "Merkmal",
-            value: sanitizeSingleLine(r?.value, 160) || "-",
-          }))
-        : [
-            { label: "Hersteller & Marke", value: brand },
-            { label: "E-Nr. / Teilenummer", value: skuOrEnr },
-            { label: "Kategorie", value: catMeta.label },
-            { label: "Eckdaten", value: shortSpecs },
-            {
-              label: "Zustand",
-              value:
-                conditionType === "new_part"
-                  ? "Neuware · Originalteil"
-                  : "Geprüft & Aufbereitet",
-            },
-            {
-              label: "Garantie / Gewährleistung",
-              value:
-                conditionType === "new_part"
-                  ? "Geprüfte Passgenauigkeit nach Typenschild"
-                  : "Inkl. schriftlicher Verkäufergarantie auf Kaufbeleg",
-            },
-          ],
-      warrantyTerms:
-        sanitizeText(raw.warrantyTerms, 600, true) ||
-        (conditionType === "new_part"
-          ? "Neuware in Original-/Erstausrüsterqualität. Vor Übergabe gleichen wir Ihre E-Nr. / PNC vom Typenschild ab."
-          : "Sie erhalten beim Kauf dieses Geräts eine schriftliche Verkäufergarantie von Hannachi Elektrohaushaltsgeräte & Ersatzteile."),
-      pickupInfo:
-        sanitizeText(raw.pickupInfo, 400, true) ||
-        "Persönliche Übergabe oder Lieferung in 49082 Osnabrück & Umgebung nach Terminvereinbarung.",
-      availability,
-      priceLabel: "Preis auf Anfrage",
-      imageKey: catMeta.defaultImageKey,
-      photos,
-      searchKeywords: [
-        brand.toLowerCase(),
-        skuOrEnr.toLowerCase(),
-        title.toLowerCase(),
-        catMeta.label.toLowerCase(),
-      ],
-      inquiryTopic: category === "spare_parts" ? "spare_parts" : "device_purchase",
-      inquiryPreset:
-        category === "spare_parts"
-          ? `Ersatzteil-Anfrage / Reservierung: ${title} (${skuOrEnr} · Neu · Originalteil)`
-          : `Unverbindliche Reservierung / Preisanfrage: ${title} (${skuOrEnr} · Geprüft & Aufbereitet inkl. schriftlicher Garantie)`,
-    };
-
-    const nextItems =
-      existingIdx >= 0
-        ? current.map((i, idx) => (idx === existingIdx ? newItem : i))
-        : [newItem, ...current];
-
-    persistStoredMarketplaceItems(nextItems);
-    res.status(201).json({ ok: true, item: newItem, items: nextItems });
-  });
-
-  app.patch("/api/admin/marketplace/:id", (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    if (!isAuthorizedAdminRequest(req)) {
-      res.status(401).json({ ok: false, error: "Nicht autorisiert." });
-      return;
-    }
-
-    const itemId = sanitizeSingleLine(req.params.id, 60);
-    const raw = (req.body || {}) as Record<string, unknown>;
-    const current = loadStoredMarketplaceItems();
-    const idx = current.findIndex((i) => i.id === itemId);
-    if (idx === -1) {
-      res.status(404).json({ ok: false, error: "Angebot nicht gefunden." });
-      return;
-    }
-
-    const existing = current[idx];
-    const nextAvailability: MarketplaceAvailabilityStatus =
-      raw.availability === "Reserviert (Anfrage möglich)" ||
-      raw.availability === "Sofort verfügbar in Osnabrück" ||
-      raw.availability === "Verkauft (Abgeschlossen)"
-        ? raw.availability
-        : existing.availability;
-
-    const nextTitle =
-      typeof raw.title === "string" && raw.title.trim().length > 0
-        ? sanitizeSingleLine(raw.title, 160)
-        : existing.title;
-
-    const nextBrand =
-      typeof raw.brand === "string" && raw.brand.trim().length > 0
-        ? sanitizeSingleLine(raw.brand, 80)
-        : existing.brand;
-
-    const nextSku =
-      typeof raw.skuOrEnr === "string" && raw.skuOrEnr.trim().length > 0
-        ? sanitizeSingleLine(raw.skuOrEnr, 80)
-        : existing.skuOrEnr;
-
-    const nextShortSpecs =
-      typeof raw.shortSpecs === "string" && raw.shortSpecs.trim().length > 0
-        ? sanitizeSingleLine(raw.shortSpecs, 180)
-        : existing.shortSpecs;
-
-    const nextPhotos = Array.isArray(raw.photos)
-      ? sanitizePhotosList(raw.photos)
-      : existing.photos;
-
-    const nextLinkedTicketId =
-      typeof raw.linkedTicketId === "string" && raw.linkedTicketId.trim().length > 0
-        ? sanitizeSingleLine(raw.linkedTicketId, 30)
-        : nextAvailability === "Verkauft (Abgeschlossen)"
-        ? existing.linkedTicketId
-        : undefined;
-
-    const updated: MarketplaceItem = {
-      ...existing,
-      updatedAt: new Date().toISOString(),
-      title: nextTitle,
-      brand: nextBrand,
-      skuOrEnr: nextSku,
-      shortSpecs: nextShortSpecs,
-      availability: nextAvailability,
-      soldAt:
-        nextAvailability === "Verkauft (Abgeschlossen)"
-          ? existing.soldAt || new Date().toISOString()
-          : undefined,
-      linkedTicketId: nextLinkedTicketId,
-      photos: nextPhotos,
-    };
-
-    const nextItems = [...current];
-    nextItems[idx] = updated;
-    persistStoredMarketplaceItems(nextItems);
-    res.status(200).json({ ok: true, item: updated, items: nextItems });
-  });
-
-  app.delete("/api/admin/marketplace/:id", (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    if (!isAuthorizedAdminRequest(req)) {
-      res.status(401).json({ ok: false, error: "Nicht autorisiert." });
-      return;
-    }
-
-    const itemId = sanitizeSingleLine(req.params.id, 60);
-    const current = loadStoredMarketplaceItems();
-    const filtered = current.filter((i) => i.id !== itemId);
-    persistStoredMarketplaceItems(filtered);
-    res.status(200).json({ ok: true, items: filtered });
-  });
-
-  // Return JSON 404 for unknown /api/* routes
   app.use("/api", (_req: Request, res: Response) => {
     res.status(404).json({ ok: false, error: "API endpoint not found" });
   });

@@ -49,7 +49,6 @@ function lazyWithRetry<P extends object>(
   });
 }
 
-const MarktplatzPage = lazyWithRetry(() => import("@/app/marktplatz/page"));
 const LeistungenPage = lazyWithRetry(() => import("@/app/leistungen/page"));
 const ServicePage = lazyWithRetry(() => import("@/app/leistungen/[slug]/page"));
 const AnfragePage = lazyWithRetry(() => import("@/app/anfrage/page"));
@@ -289,7 +288,6 @@ function AppLiveWidgets({
 
 function getRouteOrder(path: string): number {
   if (path === "/") return 0;
-  if (path === "/marktplatz" || path === "/angebote") return 0.5;
   if (path === "/leistungen" || path === "/geraete") return 1;
   if (path.startsWith("/leistungen/")) return 1.5;
   if (path === "/simulator") return 2;
@@ -399,7 +397,7 @@ export default function App() {
   const renderRoute = () => {
     try {
       if (cleanPath === "/") return <Home />;
-      if (cleanPath === "/marktplatz" || cleanPath === "/angebote") return <MarktplatzPage />;
+      if (cleanPath === "/marktplatz" || cleanPath === "/angebote") return <LeistungenPage />;
       if (cleanPath === "/leistungen" || cleanPath === "/geraete") return <LeistungenPage />;
       if (cleanPath.startsWith("/leistungen/")) {
         const slug = decodeURIComponent(cleanPath.slice("/leistungen/".length));
@@ -507,7 +505,7 @@ export default function App() {
               </main>
               {!isAdminRoute && <Footer />}
               <AppLiveWidgets isAdminRoute={isAdminRoute} cleanPath={cleanPath} />
-              <CookieConsentBanner />
+              {!isAdminRoute && <CookieConsentBanner />}
               <CardScrollRevealObserver routeKey={cleanPath} />
               </div>
             </div>
