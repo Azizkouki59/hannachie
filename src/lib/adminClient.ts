@@ -122,7 +122,10 @@ export type WhatsAppTemplateKind =
   | "price_estimate"
   | "question"
   | "pickup_ready"
-  | "sold_thanks";
+  | "sold_thanks"
+  | "part_ordered"
+  | "part_arrived"
+  | "review_request";
 
 export const WHATSAPP_TEMPLATE_OPTIONS: {
   id: Exclude<WhatsAppTemplateKind, "auto" | "pickup_ready">;
@@ -155,10 +158,28 @@ export const WHATSAPP_TEMPLATE_OPTIONS: {
     shortDesc: "Fragt nach E-Nr.-Foto oder kurzem Fehlerhinweis",
   },
   {
+    id: "part_ordered",
+    label: "Ersatzteil ist bestellt",
+    shortLabel: "Teil bestellt",
+    shortDesc: "Info: Teil ist bestellt, Sie melden sich bei Eingang",
+  },
+  {
+    id: "part_arrived",
+    label: "Ersatzteil ist eingetroffen",
+    shortLabel: "Teil ist da",
+    shortDesc: "Teil liegt zur Abholung bereit – Termin vereinbaren",
+  },
+  {
     id: "sold_thanks",
     label: "Abschluss & Garantiebestätigung",
     shortLabel: "Abschluss & Garantie",
     shortDesc: "Bestätigung nach Kauf, Teileübergabe oder Garantiefall",
+  },
+  {
+    id: "review_request",
+    label: "Um Google-Bewertung bitten",
+    shortLabel: "Bewertung anfragen",
+    shortDesc: "Freundliche Bitte mit direktem Link zur Google-Bewertung",
   },
 ];
 
@@ -214,6 +235,12 @@ export function buildAdminWhatsAppReplyUrl(
     statusText = `zu Ihrer Anfrage (*${ticket.id}*) haben wir noch eine kurze Rückfrage zu *${deviceHeading}*: Könnten Sie uns bitte ein kurzes Foto vom *Typenschild (E-Nr. / PNC)* hier in WhatsApp senden?`;
   } else if (templateKind === "pickup_ready") {
     statusText = `gute Nachrichten: Ihr *${deviceHeading}* (Vorgang *${ticket.id}*) ist geprüft und bereit zur Lieferung / Übergabe nach Terminabsprache.`;
+  } else if (templateKind === "part_ordered") {
+    statusText = `das passende Ersatzteil für Ihr *${deviceHeading}*${ticket.model ? ` (${ticket.model})` : ""} ist bestellt. Sobald es bei uns eingetroffen ist, melden wir uns sofort bei Ihnen.`;
+  } else if (templateKind === "part_arrived") {
+    statusText = `gute Nachrichten: Ihr Ersatzteil für *${deviceHeading}* ist eingetroffen und liegt für Sie bereit. Wann passt Ihnen die Abholung oder Übergabe?`;
+  } else if (templateKind === "review_request") {
+    statusText = `vielen Dank, dass Sie sich für Hannachi entschieden haben! Wenn Sie zufrieden waren, würden wir uns sehr über eine kurze Google-Bewertung freuen: ${business.mapsWriteReviewUrl}`;
   } else if (templateKind === "sold_thanks") {
     const gMonths = comp?.warrantyMonths ?? (comp?.outcome === "sold" ? 12 : 6);
     statusText =
@@ -241,6 +268,18 @@ export function buildAdminWhatsAppReplyUrl(
           .filter((part) => Boolean(part && !part.includes("Werkstatt")))
           .join(", ")
       : "";
+
+  if (templateKind === "review_request") {
+    const short = [
+      `Guten Tag ${ticket.name},`,
+      "",
+      statusText,
+      "",
+      `Herzliche Grüße`,
+      `Kamal Hannachi · Osnabrück`,
+    ].join("\n");
+    return buildWhatsAppDirectUrl(short, intlPhone);
+  }
 
   const message = [
     `✨ Guten Tag ${ticket.name},`,

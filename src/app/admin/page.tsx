@@ -86,6 +86,7 @@ import {
 } from "@/lib/adminClient";
 import AdminBrandCardStudio from "@/components/AdminBrandCardStudio";
 import AdminWebsiteControl from "@/components/AdminWebsiteControl";
+import AdminInsights, { formatWaiting } from "@/components/AdminInsights";
 import GoogleCalendarScheduler from "@/components/GoogleCalendarScheduler";
 import HannachiBrandLogo from "@/components/HannachiBrandLogo";
 import { isSafeGoogleMapsUrl } from "@/utils/sanitize";
@@ -1795,6 +1796,15 @@ export default function AdminPage() {
           ) : (
             <>
 
+          <AdminInsights
+            tickets={tickets}
+            onShowNew={() => {
+              setStatusFilter("new");
+              setSortBy("newest");
+            }}
+            onShowSchedule={() => setActiveTab("schedule")}
+          />
+
           {/* Compact 3-Column Status Strip */}
           <section aria-label="Auftragsübersicht" className="grid grid-cols-3 items-stretch gap-2.5 sm:gap-3.5">
             <button
@@ -2136,6 +2146,28 @@ export default function AdminPage() {
                             <span dir="ltr" translate="no" className="notranslate">
                               {safeDateTimeLabel(ticket.createdAt)}
                             </span>
+                            {normalizeSimpleStatus(ticket.status) === "new" &&
+                              (() => {
+                                const w = formatWaiting(ticket.createdAt);
+                                if (!w.text) return null;
+                                const late = w.hours >= 24;
+                                return (
+                                  <span
+                                    className={`font-sans rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                                      late
+                                        ? "bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300"
+                                        : "bg-sky-100 text-sky-800 dark:bg-sky-950/50 dark:text-sky-300"
+                                    }`}
+                                  >
+                                    Wartet {w.text}
+                                  </span>
+                                );
+                              })()}
+                            {ticket.status === "parts_ordered" && (
+                              <span className="font-sans rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-950/50 dark:text-amber-300">
+                                Teil bestellt
+                              </span>
+                            )}
                             {ticket.urgency !== "normal" && (
                               <span className="font-sans font-semibold text-red-600 dark:text-red-400">
                                 · {ADMIN_URGENCY_META[ticket.urgency]?.label || "Dringend"}
@@ -2589,7 +2621,15 @@ export default function AdminPage() {
                                       )}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      onClick={() => setOpenWaMenuId(null)}
+                                      onClick={() => {
+                                        setOpenWaMenuId(null);
+                                        // Keep the order status in step with what the customer was told
+                                        if (tpl.id === "part_ordered" && ticket.status !== "completed") {
+                                          void updateTicket(ticket.id, { status: "parts_ordered" }, "Status: Ersatzteil bestellt");
+                                        } else if (tpl.id === "part_arrived" && ticket.status === "parts_ordered") {
+                                          void updateTicket(ticket.id, { status: "in_progress" }, "Status: Ersatzteil ist da");
+                                        }
+                                      }}
                                       className="min-h-[42px] sm:min-h-0 flex flex-col justify-center rounded-xl sm:rounded-lg px-3 py-2 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition-colors"
                                     >
                                       <div className="text-sm sm:text-xs font-semibold text-ink">
