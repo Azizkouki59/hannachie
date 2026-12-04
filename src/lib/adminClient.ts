@@ -167,7 +167,7 @@ export const WHATSAPP_TEMPLATE_OPTIONS: {
     id: "part_arrived",
     label: "Ersatzteil ist eingetroffen",
     shortLabel: "Teil ist da",
-    shortDesc: "Teil liegt zur Abholung bereit – Termin vereinbaren",
+    shortDesc: "Teil liegt zur Abholung bereit, Termin vereinbaren",
   },
   {
     id: "sold_thanks",
@@ -323,7 +323,7 @@ export function buildAdminEmailReplyUrl(ticket: AdminRepairTicket): string {
   const totals = calculateTicketTotals(ticket.invoiceItems || []);
   const priceText = totals.grossTotal > 0 ? formatEuro(totals.grossTotal) : "";
 
-  const subject = `Ihre Anfrage (${ticket.id}) – ${deviceHeading} | Hannachi Osnabrück`;
+  const subject = `Ihre Anfrage (${ticket.id}): ${deviceHeading} | Hannachi Osnabrück`;
   const lines = [
     `Guten Tag ${ticket.name},`,
     "",

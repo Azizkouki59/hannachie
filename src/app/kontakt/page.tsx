@@ -95,16 +95,16 @@ export default function Kontakt({
   return (
     <>
       <PageHeader
-        title="Sprechen Sie uns an."
-        intro="Direkt bei Kamal Hannachi in Osnabrück. Per WhatsApp, Telefon oder Kurzformular."
+        title="Melden Sie sich einfach"
+        intro="Sie erreichen Kamal Hannachi direkt, am schnellsten per WhatsApp, telefonisch oder über das kurze Formular."
       />
-      <section className="py-16 sm:py-24 bg-[#f5f5f7] dark:bg-[#0a0a0a]">
+      <section className="py-16 sm:py-24 bg-surface dark:bg-slate-950">
         <div className="container-page grid gap-6 lg:gap-8 lg:grid-cols-12 lg:items-start">
           {/* Calm, Steady Direct Contact & Location Sidebar (No 3D Tilt) */}
           <aside className="min-w-0 self-start space-y-4 lg:col-span-4 lg:sticky lg:top-[84px]">
-            <div className="rounded-[28px] bg-white dark:bg-[#1d1d1f] p-6 sm:p-7 space-y-5">
+            <div className="rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-white dark:bg-slate-900 p-6 sm:p-7 space-y-5">
               <div>
-                <p className="text-[13px] text-[#6e6e73] dark:text-[#a1a1a6]">
+                <p className="text-[13px] text-ink-muted dark:text-slate-400">
                   Inhaber
                 </p>
                 <p translate="no" className="notranslate mt-0.5 text-[24px] font-semibold tracking-[-0.02em] text-primary dark:text-white">
@@ -178,10 +178,10 @@ export default function Kontakt({
             </div>
 
             {/* Clean Location Map Card */}
-            <div className="overflow-hidden rounded-[28px] bg-white dark:bg-[#1d1d1f]">
-              <div className="flex items-center justify-between gap-2 border-b border-black/[0.06] dark:border-white/10 px-4 py-3">
+            <div className="overflow-hidden rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-white dark:bg-slate-900">
+              <div className="flex items-center justify-between gap-2 border-b border-primary/[0.08] dark:border-white/10 px-4 py-3">
                 <span className="flex items-center gap-1.5 text-xs font-semibold text-primary dark:text-slate-100">
-                  <MapPin size={14} className="text-[#86868b] shrink-0" aria-hidden="true" />
+                  <MapPin size={14} className="text-accent dark:text-accent-light shrink-0" aria-hidden="true" />
                   <span>
                     Anfahrt ·{" "}
                     <span translate="no" className="notranslate">
@@ -217,13 +217,14 @@ export default function Kontakt({
           <div id="anfrage" className="min-w-0 scroll-mt-24 lg:col-span-8 space-y-6">
             <div className="px-1">
               <h2 className="text-[28px] sm:text-[36px] font-semibold tracking-[-0.025em] leading-tight text-primary dark:text-white">
-                Kurzformular – direkt per{" "}
+                Kurzformular für Ihre{" "}
                 <span translate="no" className="notranslate">
                   WhatsApp
                 </span>
+                -Anfrage
               </h2>
-              <p className="mt-2 text-[17px] text-[#6e6e73] dark:text-[#a1a1a6]">
-                Name, Gerät, Problem, E-Mail und optional Standort (Auto-GPS) – fertig in 30 Sekunden.
+              <p className="mt-2 text-[17px] text-ink-muted dark:text-slate-300">
+                Name, Gerät und Ihr Anliegen genügen. Auf Wunsch können Sie auch kurz Ihren Standort mitgeben.
               </p>
             </div>
             <RepairForm
@@ -249,7 +250,7 @@ function ContactItem({
 }) {
   return (
     <div className="flex gap-3 items-start">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f5f5f7] dark:bg-white/10 text-[#1d1d1f] dark:text-white">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/10 dark:bg-accent/20 text-accent dark:text-accent-light">
         <Icon size={16} aria-hidden="true" />
       </span>
       <div className="min-w-0">

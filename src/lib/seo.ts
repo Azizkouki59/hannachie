@@ -23,7 +23,7 @@ export type FaqItem = {
 
 const BASE_TITLE = "Hannachi Hausgeräte & Ersatzteile | Osnabrück seit 1990";
 const BASE_DESCRIPTION =
-  "Unabhängiger Fachhandel in Osnabrück seit 1990: persönliche Beratung, Original-Ersatzteile nach Typenschild und ausgewählte Markengeräte auf Anfrage.";
+  "Ihr Fachhandel für Hausgeräte in Osnabrück seit 1990: persönliche Beratung bei Kamal Hannachi, Original-Ersatzteile nach Typenschild und ausgewählte Markengeräte auf Anfrage.";
 const OG_IMAGE_URL = `${business.url}/images/og-hannachi.jpg`;
 const OG_IMAGE_ALT =
   "Kamal Hannachi: Fachhandel für Elektrohaushaltsgeräte und Original-Ersatzteile in Osnabrück";
@@ -43,27 +43,27 @@ export const HOMEPAGE_FAQ_ITEMS: FaqItem[] = [
   {
     question: "Wie finde ich das passende Original-Ersatzteil für mein Haushaltsgerät?",
     answer:
-      "Fotografieren Sie einfach das Typenschild Ihres Geräts (meist im Türrahmen der Waschmaschine, seitlich an der Geschirrspülertür, im Innenraum des Kühlschranks oder im Backofenrahmen) und senden Sie es unverbindlich per WhatsApp oder über das Anfrageformular. Anhand der Gerätedaten prüft Kamal Hannachi die genaue Teilekompatibilität und Verfügbarkeit.",
+      "Fotografieren Sie einfach das Typenschild Ihres Geräts (meist im Türrahmen der Waschmaschine, seitlich an der Geschirrspülertür, im Kühlschrank-Innenraum oder am Backofenrahmen) und schicken Sie es mir unverbindlich per WhatsApp oder über das Anfrageformular. Anhand der E-Nummer suche ich das passende Teil heraus und sage Ihnen direkt, ob es verfügbar ist.",
   },
   {
     question: "Für welche Marken und Haushaltsgeräte bietet Hannachi Beratung und Ersatzteile an?",
     answer:
-      "Als unabhängiger Fachhandel seit 1990 berät Kamal Hannachi persönlich zu Waschmaschinen, Geschirrspülern, Kühl- und Gefriergeräten, Backöfen, Herden, Wäschetrocknern und Kaffeevollautomaten aller gängigen Hersteller wie Miele, Bosch, Siemens, AEG, Bauknecht, Liebherr, Neff, Constructa, Jura und DeLonghi.",
+      "Seit 1990 berät Kamal Hannachi in Osnabrück persönlich zu Waschmaschinen, Geschirrspülern, Kühl- und Gefriergeräten, Backöfen, Herden, Wäschetrocknern und Kaffeevollautomaten aller gängigen Marken, darunter Miele, Bosch, Siemens, AEG, Bauknecht, Liebherr, Neff, Constructa, Jura und DeLonghi.",
   },
   {
     question: "Wie hilft mir der interaktive 3D-Ersatzteil-Explorer auf hannachi.de?",
     answer:
-      "Im 3D-Explorer können Sie sechs typische Haushaltsgeräte drehen, öffnen und einzelne Verschleißteile direkt anklicken. So erkennen Sie die genaue Fachbezeichnung des betroffenen Bauteils und können mit einem Tipp direkt eine passende Ersatzteil-Anfrage vorbereiten.",
+      "Im 3D-Modell können Sie sechs typische Haushaltsgeräte drehen, öffnen und einzelne Verschleißteile direkt antippen. So sehen Sie sofort, wie das gesuchte Bauteil heißt, und können es mit einem Klick in Ihre Anfrage übernehmen.",
   },
   {
     question: "Bietet Hannachi auch ausgewählte Markengeräte mit Garantie an?",
     answer:
-      "Ja. Neben Original- und Qualitäts-Ersatzteilen bietet Kamal Hannachi auf Anfrage ausgewählte Markengeräte nach aktuellem Bestand. Jedes abgegebene Gerät enthält eine transparente persönliche Beratung sowie eine schriftliche Verkäufergarantie gemäß den Bedingungen im Impressum.",
+      "Ja. Neben Original- und Qualitäts-Ersatzteilen hat Kamal Hannachi auf Anfrage auch ausgewählte Markengeräte nach aktuellem Bestand. Dazu gehören immer eine ehrliche persönliche Beratung und eine schriftliche Verkäufergarantie gemäß den Bedingungen im Impressum.",
   },
   {
     question: "Wie erreiche ich Kamal Hannachi und wie laufen Termine in Osnabrück ab?",
     answer:
-      "Kamal Hannachi arbeitet persönlich allein und nach vorheriger Terminvereinbarung für Osnabrück und Umgebung (Mo. bis Sa., 08:00 bis 18:00 Uhr). Am schnellsten erreichen Sie ihn direkt per Telefon unter 0170 3493494 oder per WhatsApp.",
+      "Kamal Hannachi führt den Fachhandel persönlich allein und nimmt sich nach kurzer Terminabsprache gerne Zeit für Sie in Osnabrück und Umgebung (Mo. bis Sa., 08:00 bis 18:00 Uhr). Am schnellsten erreichen Sie ihn direkt per Telefon unter 0170 3493494 oder per WhatsApp.",
   },
 ];
 
@@ -115,7 +115,7 @@ export function getRouteSeo(cleanPath: string): RouteSeoConfig {
   ) {
     return {
       title: "Geräte, Beratung & Ersatzteile | Hannachi Osnabrück",
-      description: `Über ${yearsOfExperience} Jahre Erfahrung in Osnabrück: persönliche Fachberatung, Original-Ersatzteile nach Typenschild und ausgewählte Markengeräte auf Anfrage.`,
+      description: `Seit über ${yearsOfExperience} Jahren in Osnabrück: ehrliche Beratung zu Hausgeräten, Original-Ersatzteile nach Typenschild und ausgewählte Markengeräte auf Anfrage.`,
       robots: "index,follow,max-image-preview:large",
       index: true,
       follow: true,
@@ -133,7 +133,7 @@ export function getRouteSeo(cleanPath: string): RouteSeoConfig {
       const canonicalPath = `/leistungen/${service.slug}`;
       return {
         title: `${service.title}: Beratung & Teile | Hannachi Osnabrück`,
-        description: `${service.short} Persönliche Fachberatung und Original-Ersatzteile in Osnabrück seit 1990, Termine nach Vereinbarung.`,
+        description: `${service.short} Persönliche Beratung und Original-Ersatzteile in Osnabrück seit 1990, Termine nach Absprache.`,
         robots: "index,follow,max-image-preview:large",
         index: true,
         follow: true,
@@ -147,7 +147,7 @@ export function getRouteSeo(cleanPath: string): RouteSeoConfig {
     return {
       title: "Persönliche Anfrage & Ersatzteile | Hannachi Osnabrück",
       description:
-        "Direkte Anfrage an Kamal Hannachi in Osnabrück: Hausgeräte-Beratung, Original-Ersatzteile nach Typenschild oder ausgewählte Markengeräte.",
+        "Schreiben Sie Kamal Hannachi in Osnabrück direkt: persönliche Beratung zu Hausgeräten, Original-Ersatzteile nach Typenschild oder ausgewählte Markengeräte.",
       robots: "index,follow,max-image-preview:large",
       index: true,
       follow: true,
@@ -160,7 +160,7 @@ export function getRouteSeo(cleanPath: string): RouteSeoConfig {
     return {
       title: "Über Kamal Hannachi | Hausgeräte-Fachhandel seit 1990",
       description:
-        "Seit 1990 in Osnabrück: Inhaber Kamal Hannachi steht für ehrliche Fachberatung, Original-Ersatzteile nach Typenschild und Markengeräte auf Anfrage.",
+        "Seit 1990 in Osnabrück für Sie da: Inhaber Kamal Hannachi steht für ehrliche Beratung, Original-Ersatzteile nach Typenschild und Markengeräte auf Anfrage.",
       robots: "index,follow,max-image-preview:large",
       index: true,
       follow: true,
@@ -173,7 +173,7 @@ export function getRouteSeo(cleanPath: string): RouteSeoConfig {
     return {
       title: "Google-Bewertungen & Kundenstimmen | Hannachi Osnabrück",
       description:
-        "Kundenstimmen aus Osnabrück und Umgebung: Über 80 Google-Bewertungen für Hannachi Elektrohaushaltsgeräte & Ersatzteile.",
+        "Das schreiben Kundinnen und Kunden aus Osnabrück und Umgebung: über 80 Google-Bewertungen für Hannachi Elektrohaushaltsgeräte & Ersatzteile.",
       robots: "index,follow,max-image-preview:large",
       index: true,
       follow: true,
@@ -186,7 +186,7 @@ export function getRouteSeo(cleanPath: string): RouteSeoConfig {
     return {
       title: "Kontakt & Termine nach Vereinbarung | Hannachi Osnabrück",
       description:
-        "Direkt per WhatsApp oder Telefon erreichbar: Fachberatung, Original-Ersatzteile nach Typenschild und Termine nach Vereinbarung in Osnabrück.",
+        "Direkt per WhatsApp oder Telefon erreichbar: persönliche Beratung, Original-Ersatzteile nach Typenschild und Termine nach Absprache in Osnabrück.",
       robots: "index,follow,max-image-preview:large",
       index: true,
       follow: true,

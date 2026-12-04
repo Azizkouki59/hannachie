@@ -4,14 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   motion,
-  AnimatePresence,
   useReducedMotion,
 } from "framer-motion";
 import {
   Phone,
   Star,
   ChevronRight,
-  ArrowRight,
   Shield,
   Award,
   MessageCircle,
@@ -19,32 +17,23 @@ import {
   PackageSearch,
   ShieldCheck,
   Clock,
-  Check,
 } from "lucide-react";
 import {
   FadeUp,
-  StaggerContainer,
-  StaggerItem,
   CountUp,
-  RevealText,
   BrandLogoTicker,
 } from "@/components/animations";
 import { business, yearsOfExperience } from "@/data/site";
 import type { RequestTypeId } from "@/components/RepairForm";
 import type { InquiryMode } from "@/lib/repairRequest";
-import ApplianceLogo from "@/components/ApplianceLogo";
 import { buildWhatsAppDirectUrl, formatQuickWhatsAppMessage } from "@/utils/whatsapp";
 import { herrHannachiImage } from "@/data/images";
 import { generatedPhotos, type GeneratedPhotoAsset } from "@/data/generatedPhotos";
 import { useLiveStatus } from "@/lib/useSiteStatus";
 import { usePreloadHeroImages } from "@/lib/usePreloadHeroImages";
 import { useGoogleLivePlace } from "@/lib/googlePlaceLive";
-import { hapticTap, triggerHapticFeedback } from "@/lib/haptics";
-import { HeroAnimatedBackdrop, SectionAmbientMesh } from "@/components/HeroAnimatedBackdrop";
-import {
-  resolveExplorerAppliance,
-  type ExplorerApplianceId,
-} from "@/components/explorer3d/types";
+import { triggerHapticFeedback } from "@/lib/haptics";
+import type { ExplorerApplianceId } from "@/components/explorer3d/types";
 
 const SparePartsExplorer3D = lazy(() => import("@/components/SparePartsExplorer3D"));
 const GoogleReviewsSection = lazy(() =>
@@ -67,44 +56,6 @@ const FEATURED_APPLIANCE_BRANDS = [
   "DeLonghi",
 ];
 
-const DEFAULT_QUICK_TOPICS = [
-  "Persönliche Beratung",
-  "Ersatzteil (E-Nr.)",
-  "An- & Verkauf",
-] as const;
-
-const heroQuickDevices = [
-  {
-    label: "Waschmaschine",
-    device: "Waschmaschine",
-    badgeClass: "bg-sky-500/20 text-sky-300 border-sky-400/30",
-    quickProblems: ["Persönliche Beratung", "Ersatzteil (E-Nr.)", "An- & Verkauf"],
-  },
-  {
-    label: "Kühlschrank",
-    device: "Kühlschrank / Gefriergerät",
-    badgeClass: "bg-cyan-500/20 text-cyan-300 border-cyan-400/30",
-    quickProblems: ["Persönliche Beratung", "Dichtung / Thermostat", "An- & Verkauf"],
-  },
-  {
-    label: "Geschirrspüler",
-    device: "Geschirrspüler",
-    badgeClass: "bg-teal-500/20 text-teal-300 border-teal-400/30",
-    quickProblems: ["Persönliche Beratung", "Pumpe / Aquastop", "An- & Verkauf"],
-  },
-  {
-    label: "Herd / Ofen",
-    device: "Backofen / Herd",
-    badgeClass: "bg-amber-500/20 text-amber-300 border-amber-400/30",
-    quickProblems: ["Persönliche Beratung", "Heizelement / Schalter", "An- & Verkauf"],
-  },
-  {
-    label: "Sonstiges",
-    device: "Sonstiges",
-    badgeClass: "bg-indigo-500/20 text-indigo-300 border-indigo-400/30",
-    quickProblems: ["Persönliche Beratung", "Ersatzteil (E-Nr.)", "An- & Verkauf"],
-  },
-] as const;
 
 const helpPillars: Array<{
   badge: string;
@@ -118,27 +69,27 @@ const helpPillars: Array<{
   {
     badge: "Original & Qualität",
     title: "Ersatzteile",
-    subline: "Exakt nach Typenschild (E-Nr.)",
+    subline: "Passgenau nach Typenschild (E-Nr.) herausgesucht",
     requestType: "check_parts",
-    prefillTopic: "Ersatzteil nach Typenschild (E-Nr.) gesucht",
+    prefillTopic: "Ich suche ein passendes Ersatzteil nach Typenschild (E-Nr.)",
     icon: ShieldCheck,
     photo: generatedPhotos.pillarSpareParts,
   },
   {
     badge: "Aktueller Bestand",
     title: "An- & Verkauf",
-    subline: "Markengeräte mit Verkäufergarantie",
+    subline: "Ausgewählte Markengeräte mit schriftlicher Garantie",
     requestType: "replacement_offer",
-    prefillTopic: "Anfrage zu An- & Verkauf ausgewählter Markengeräte",
+    prefillTopic: "Ich interessiere mich für ein Markengerät aus Ihrem Bestand",
     icon: Shield,
     photo: generatedPhotos.pillarAppliances,
   },
   {
     badge: `Seit ${business.founded}`,
     title: "Fachberatung",
-    subline: `Direkt bei ${business.owner}`,
+    subline: `Ehrliche Einschätzung direkt von ${business.owner}`,
     requestType: "check_parts",
-    prefillTopic: "Persönliche Beratung zu meinem Elektrohaushaltsgerät",
+    prefillTopic: "Ich hätte gern eine kurze persönliche Beratung zu meinem Gerät",
     icon: PackageSearch,
     photo: generatedPhotos.pillarConsultation,
   },
@@ -147,15 +98,12 @@ const helpPillars: Array<{
 export default function HomepageClient() {
   const { place, ratingFormatted } = useGoogleLivePlace();
   const liveStatus = useLiveStatus();
-  const { isMobileViewport } = usePreloadHeroImages();
+  usePreloadHeroImages();
   const prefersReducedMotion = useReducedMotion();
   const heroSectionRef = useRef<HTMLElement>(null);
 
-  const [selectedDevice, setSelectedDevice] = useState<string>("");
   const [explorerAppliance, setExplorerAppliance] =
     useState<ExplorerApplianceId>("waschmaschine");
-  const [customOtherDevice, setCustomOtherDevice] = useState<string>("");
-  const [selectedSymptom, setSelectedSymptom] = useState<string>("");
   const [formPrefillDevice, setFormPrefillDevice] = useState<string>("");
   const [formPrefillSymptom, setFormPrefillSymptom] = useState<string>("");
   const [formPrefillBrand, setFormPrefillBrand] = useState<string>("");
@@ -163,17 +111,6 @@ export default function HomepageClient() {
   const [selectedRequestType, setSelectedRequestType] =
     useState<RequestTypeId>("check_parts");
   const [selectionSeq, setSelectionSeq] = useState<number>(0);
-
-  const activeHeroDeviceObj =
-    heroQuickDevices.find((d) => d.device === selectedDevice) ?? null;
-  const activeQuickTopics = activeHeroDeviceObj
-    ? activeHeroDeviceObj.quickProblems
-    : DEFAULT_QUICK_TOPICS;
-
-  const resolvedHeroDevice =
-    selectedDevice === "Sonstiges"
-      ? customOtherDevice.trim()
-      : selectedDevice;
 
   const stats: Array<{
     prefix?: string;
@@ -183,7 +120,7 @@ export default function HomepageClient() {
     label: string;
     icon: typeof Award;
   }> = [
-    { value: yearsOfExperience, suffix: "+", label: "Jahre Erfahrung", icon: Award },
+    { value: yearsOfExperience, suffix: "+", label: "Jahre in Osnabrück", icon: Award },
     {
       value: place.rating,
       decimals: 1,
@@ -191,30 +128,9 @@ export default function HomepageClient() {
       label: `Google-Bewertung (${place.userRatingCount})`,
       icon: Star,
     },
-    { value: 1, suffix: " : 1", label: "Persönliche Beratung", icon: Shield },
+    { value: 100, suffix: " %", label: "Direkt beim Inhaber", icon: Shield },
     { prefix: "Mo–Sa ", value: 18, suffix: " Uhr", label: liveStatus?.short ?? "Ab 08:00 erreichbar", icon: Clock },
   ];
-
-  const handleSelectDevice = (device: string) => {
-    hapticTap();
-    setSelectedDevice((prev) => {
-      const next = prev === device ? "" : device;
-      if (next !== "Sonstiges") {
-        setCustomOtherDevice("");
-      }
-      return next;
-    });
-    setSelectedSymptom("");
-    const resolved = resolveExplorerAppliance(device);
-    if (resolved) {
-      setExplorerAppliance(resolved);
-    }
-  };
-
-  const handleToggleSymptom = (symptom: string) => {
-    hapticTap();
-    setSelectedSymptom((prev) => (prev === symptom ? "" : symptom));
-  };
 
   const scrollAndFocusForm = () => {
     const el = document.getElementById("anfrage");
@@ -231,33 +147,20 @@ export default function HomepageClient() {
 
   const handleScrollToRequest = () => {
     triggerHapticFeedback(35);
-    setFormPrefillDevice(resolvedHeroDevice);
-    setFormPrefillSymptom(selectedSymptom);
+    setFormPrefillDevice("");
+    setFormPrefillSymptom("");
     setFormPrefillBrand("");
     setSelectionSeq((n) => n + 1);
     scrollAndFocusForm();
   };
 
-  const whatsappDeviceButtonLabel =
-    selectedDevice === "Sonstiges"
-      ? customOtherDevice.trim()
-      : activeHeroDeviceObj?.label || "";
-
-  const heroWhatsAppMessage = formatQuickWhatsAppMessage({
-    device: resolvedHeroDevice || undefined,
-    detail: selectedSymptom || undefined,
-    closingLine:
-      resolvedHeroDevice && !selectedSymptom
-        ? "Ich habe eine kurze Anfrage zu diesem Gerät."
-        : undefined,
-  });
-
+  const heroWhatsAppMessage = formatQuickWhatsAppMessage({});
   const heroDirectWhatsappHref = buildWhatsAppDirectUrl(heroWhatsAppMessage);
 
   const handleSelectPillar = (reqType: RequestTypeId, prefillTopic: string) => {
     triggerHapticFeedback(35);
     setSelectedRequestType(reqType);
-    setFormPrefillDevice(resolvedHeroDevice);
+    setFormPrefillDevice("");
     setFormPrefillSymptom(prefillTopic);
     setFormPrefillBrand("");
     setSelectionSeq((n) => n + 1);
@@ -294,18 +197,6 @@ export default function HomepageClient() {
     scrollAndFocusForm();
   };
 
-  const handleScrollToExplorer = () => {
-    hapticTap();
-    if (resolvedHeroDevice) {
-      const resolved = resolveExplorerAppliance(resolvedHeroDevice);
-      if (resolved) {
-        setExplorerAppliance(resolved);
-      }
-    }
-    const el = document.getElementById("3d-explorer");
-    el?.scrollIntoView({ behavior: "smooth" });
-  };
-
   return (
     <>
       {/* ══════════════════════════════════════════════════════════════════
@@ -313,14 +204,14 @@ export default function HomepageClient() {
       ══════════════════════════════════════════════════════════════════ */}
       <section
         ref={heroSectionRef}
-        className="relative overflow-x-clip bg-white dark:bg-black pt-14 sm:pt-20 lg:pt-24"
+        className="relative overflow-x-clip bg-white dark:bg-slate-950 pt-14 sm:pt-20 lg:pt-24"
       >
         <div className="container-page relative z-10 text-center">
           <motion.p
             initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="text-[17px] sm:text-[21px] font-semibold text-[#bf4800] dark:text-[#ff9f0a]"
+            className="text-[16px] sm:text-[18px] font-semibold tracking-wide text-accent dark:text-accent-light"
           >
             Seit {business.founded} in{" "}
             <span translate="no" className="notranslate">
@@ -332,24 +223,22 @@ export default function HomepageClient() {
             initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-2 text-[44px] min-[400px]:text-[52px] sm:text-[72px] lg:text-[88px] font-semibold leading-[1.04] tracking-[-0.035em] text-[#1d1d1f] dark:text-[#f5f5f7]"
+            className="mt-2 text-[44px] min-[400px]:text-[52px] sm:text-[72px] lg:text-[84px] font-semibold leading-[1.05] tracking-[-0.035em] text-primary dark:text-slate-100"
           >
-            Hausgeräte.
+            Hausgeräte &amp; Ersatzteile
             <br />
-            Ersatzteile.
-            <br />
-            Persönlich.
+            persönlich beraten
           </motion.h1>
 
           <motion.p
             initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto mt-5 sm:mt-6 max-w-[34ch] text-[19px] sm:text-[24px] leading-snug text-[#6e6e73] dark:text-[#a1a1a6]"
+            className="mx-auto mt-5 sm:mt-6 max-w-[36ch] text-[19px] sm:text-[24px] leading-snug text-ink-muted dark:text-slate-300"
           >
-            Original-Ersatzteile nach Typenschild, ausgewählte Markengeräte und ehrliche Beratung
-            von{" "}
-            <span translate="no" className="notranslate text-[#1d1d1f] dark:text-[#f5f5f7]">
+            Original-Ersatzteile nach Typenschild, ausgewählte Markengeräte und eine ehrliche
+            Einschätzung direkt von{" "}
+            <span translate="no" className="notranslate font-medium text-primary dark:text-white">
               {business.owner}
             </span>
             .
@@ -365,9 +254,9 @@ export default function HomepageClient() {
               type="button"
               onClick={handleScrollToRequest}
               data-testid="hero-direct-form-btn"
-              className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center rounded-full bg-accent hover:bg-accent-hover px-7 text-[17px] text-white transition-colors cursor-pointer"
+              className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center rounded-full bg-accent hover:bg-accent-hover px-7 text-[17px] font-medium text-white transition-colors cursor-pointer"
             >
-              Anfrage senden
+              Anfrage schicken
             </button>
             <a
               href={heroDirectWhatsappHref}
@@ -375,7 +264,7 @@ export default function HomepageClient() {
               rel="noopener noreferrer"
               onClick={() => triggerHapticFeedback(50)}
               data-testid="hero-direct-whatsapp-btn"
-              className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center gap-2 rounded-full border border-accent dark:border-accent-light px-7 text-[17px] text-accent dark:text-accent-light hover:bg-accent hover:text-white dark:hover:bg-accent-light dark:hover:text-black transition-colors"
+              className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center gap-2 rounded-full border border-accent dark:border-accent-light px-7 text-[17px] font-medium text-accent dark:text-accent-light hover:bg-accent hover:text-white dark:hover:bg-accent-light dark:hover:text-slate-950 transition-colors"
             >
               <MessageCircle size={18} className="shrink-0" aria-hidden="true" />
               <span translate="no" className="notranslate">WhatsApp</span>
@@ -387,9 +276,9 @@ export default function HomepageClient() {
             initial={prefersReducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.4 }}
-            className="mt-6 inline-flex min-h-[40px] items-center gap-2 text-[15px] text-[#6e6e73] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white transition-colors"
+            className="mt-6 inline-flex min-h-[40px] items-center gap-2 text-[15px] text-ink-muted dark:text-slate-300 hover:text-accent dark:hover:text-white transition-colors"
           >
-            <span className="star-cascade flex items-center gap-0.5 text-[#1d1d1f] dark:text-[#f5f5f7]" aria-hidden="true">
+            <span className="star-cascade flex items-center gap-0.5 text-accent dark:text-accent-light" aria-hidden="true">
               {Array.from({ length: 5 }, (_, i) => (
                 <Star key={i} size={13} className="fill-current" />
               ))}
@@ -408,7 +297,7 @@ export default function HomepageClient() {
             transition={{ duration: 1.1, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="relative mx-auto mt-12 sm:mt-16 w-full max-w-[880px]"
           >
-            <div className="relative aspect-[4/5] sm:aspect-[16/11] w-full overflow-hidden rounded-[28px] sm:rounded-[36px] bg-[#f5f5f7] dark:bg-[#1d1d1f]">
+            <div className="relative aspect-[4/5] sm:aspect-[16/11] w-full overflow-hidden rounded-[28px] sm:rounded-[36px] bg-surface dark:bg-slate-900 border border-primary/[0.08] dark:border-white/10">
               <Image
                 src={herrHannachiImage}
                 alt="Kamal Hannachi: Fachhandel für Hausgeräte & Ersatzteile in Osnabrück"
@@ -423,9 +312,9 @@ export default function HomepageClient() {
                 className="object-cover object-[50%_18%]"
               />
             </div>
-            <p className="mt-4 text-[14px] text-[#86868b]">
+            <p className="mt-4 text-[14px] text-ink-faint dark:text-slate-400">
               <span translate="no" className="notranslate">{business.owner}</span>, Inhaber.
-              Termine nach Vereinbarung.
+              Termine nach kurzer Absprache.
             </p>
           </motion.div>
         </div>
@@ -436,10 +325,10 @@ export default function HomepageClient() {
             {stats.map(({ prefix, value, decimals, suffix, label }) => (
               <div key={label} className="min-w-0">
                 <dt className="sr-only">{label}</dt>
-                <dd className="text-[34px] sm:text-[44px] font-semibold tracking-[-0.03em] leading-none text-[#1d1d1f] dark:text-[#f5f5f7] tabular-nums">
+                <dd className="text-[34px] sm:text-[44px] font-semibold tracking-[-0.03em] leading-none text-primary dark:text-slate-100 tabular-nums">
                   <CountUp prefix={prefix} target={value} decimals={decimals} suffix={suffix} />
                 </dd>
-                <dd className="mt-2 text-[14px] sm:text-[15px] text-[#6e6e73] dark:text-[#a1a1a6]">
+                <dd className="mt-2 text-[14px] sm:text-[15px] text-ink-muted dark:text-slate-400">
                   {label}
                 </dd>
               </div>
@@ -453,11 +342,11 @@ export default function HomepageClient() {
       ══════════════════════════════════════════════════════════════════ */}
       <section
         aria-label="Marken, für die Ersatzteile erhältlich sind"
-        className="border-y border-black/[0.06] dark:border-white/10 bg-white dark:bg-black py-6 sm:py-8"
+        className="border-y border-primary/[0.08] dark:border-white/10 bg-white dark:bg-slate-950 py-6 sm:py-8"
       >
         <div className="container-page space-y-1.5">
-          <p className="text-center text-[14px] text-[#86868b] pb-2">
-            Ersatzteile &amp; Beratung für alle gängigen Marken
+          <p className="text-center text-[14px] text-ink-faint dark:text-slate-400 pb-2">
+            Originalteile und Beratung für alle gängigen Marken
           </p>
           <BrandLogoTicker
             items={FEATURED_APPLIANCE_BRANDS}
@@ -474,10 +363,10 @@ export default function HomepageClient() {
           <section
             id="3d-explorer"
             aria-busy="true"
-            className="border-b border-black/[0.06] dark:border-white/10 bg-slate-950 py-7 sm:py-10"
+            className="border-b border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-950 py-7 sm:py-10"
           >
             <div className="container-page">
-              <div className="h-[440px] sm:h-[520px] w-full rounded-[22px] border border-white/10 bg-slate-900/70" />
+              <div className="h-[440px] sm:h-[520px] w-full rounded-[22px] border border-primary/[0.08] dark:border-white/10 bg-white/80 dark:bg-slate-900/70" />
             </div>
           </section>
         }
@@ -496,19 +385,19 @@ export default function HomepageClient() {
       <section
         id="leistungen"
         aria-labelledby="how-we-help-heading"
-        className="cv-auto relative bg-white dark:bg-black py-20 sm:py-28"
+        className="cv-auto relative bg-white dark:bg-slate-950 py-20 sm:py-28"
       >
         <div className="container-page relative z-10">
           <FadeUp>
             <div className="text-center max-w-2xl mx-auto">
               <h2
                 id="how-we-help-heading"
-                className="text-[36px] sm:text-[48px] lg:text-[56px] font-semibold leading-[1.07] tracking-[-0.03em] text-[#1d1d1f] dark:text-[#f5f5f7]"
+                className="text-[36px] sm:text-[48px] lg:text-[56px] font-semibold leading-[1.07] tracking-[-0.03em] text-primary dark:text-slate-100"
               >
-                Alles für Ihr Gerät. An einem Ort.
+                Wie ich Ihnen helfen kann
               </h2>
-              <p className="mt-4 text-[19px] sm:text-[21px] text-[#6e6e73] dark:text-[#a1a1a6]">
-                Alle Marken. Termine nach Vereinbarung.
+              <p className="mt-4 text-[19px] sm:text-[21px] text-ink-muted dark:text-slate-300">
+                Für alle bekannten Marken, unkompliziert und nach persönlicher Absprache.
               </p>
             </div>
           </FadeUp>
@@ -519,17 +408,17 @@ export default function HomepageClient() {
                 key={pillar.title}
                 type="button"
                 onClick={() => handleSelectPillar(pillar.requestType, pillar.prefillTopic)}
-                className="group flex h-full flex-col overflow-hidden rounded-[28px] bg-[#f5f5f7] dark:bg-[#1d1d1f] text-center cursor-pointer transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.01]"
+                className="group flex h-full flex-col overflow-hidden rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 text-center cursor-pointer transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.01]"
               >
                 <div className="px-6 pt-9 sm:pt-10">
-                  <h3 className="text-[28px] font-semibold tracking-[-0.025em] leading-tight text-[#1d1d1f] dark:text-[#f5f5f7]">
+                  <h3 className="text-[28px] font-semibold tracking-[-0.025em] leading-tight text-primary dark:text-slate-100">
                     {pillar.title}
                   </h3>
-                  <p className="mt-2 text-[17px] text-[#6e6e73] dark:text-[#a1a1a6]">
+                  <p className="mt-2 text-[17px] text-ink-muted dark:text-slate-300">
                     {pillar.subline}
                   </p>
-                  <span className="mt-4 inline-flex items-center gap-0.5 text-[17px] text-accent dark:text-accent-light group-hover:underline">
-                    Anfragen
+                  <span className="mt-4 inline-flex items-center gap-0.5 text-[17px] font-medium text-accent dark:text-accent-light group-hover:underline">
+                    Kurz anfragen
                     <ChevronRight size={17} aria-hidden="true" />
                   </span>
                 </div>
@@ -551,16 +440,16 @@ export default function HomepageClient() {
         </div>
       </section>
 
-      {/* Simple call-to-action band */}
-      <section className="cv-auto bg-black py-20 sm:py-28 text-center">
+      {/* Deep Royal Navy call-to-action band matching Hannachi brand palette */}
+      <section className="cv-auto bg-hero-gradient py-20 sm:py-28 text-center">
         <div className="container-page">
           <FadeUp>
-            <h2 className="mx-auto max-w-[18ch] text-[36px] sm:text-[48px] lg:text-[56px] font-semibold leading-[1.07] tracking-[-0.03em] text-[#f5f5f7]">
-              Typenschild fotografieren. Fertig.
+            <h2 className="mx-auto max-w-[18ch] text-[36px] sm:text-[48px] lg:text-[56px] font-semibold leading-[1.07] tracking-[-0.03em] text-white">
+              Einfach das Typenschild fotografieren
             </h2>
-            <p className="mx-auto mt-4 max-w-[40ch] text-[19px] sm:text-[21px] text-[#a1a1a6]">
-              Schicken Sie ein Foto per WhatsApp. Sie bekommen eine unverbindliche Auskunft zu Teil
-              und Preis.
+            <p className="mx-auto mt-4 max-w-[42ch] text-[19px] sm:text-[21px] text-slate-300">
+              Schicken Sie mir das Foto kurz per WhatsApp. Ich suche das passende Teil heraus und
+              sage Ihnen unverbindlich Bescheid, was es kostet.
             </p>
             <div className="mt-8 flex flex-col min-[420px]:flex-row items-center justify-center gap-3 sm:gap-4">
               <a
@@ -568,15 +457,15 @@ export default function HomepageClient() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => triggerHapticFeedback(35)}
-                className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center gap-2 rounded-full bg-accent hover:bg-accent-hover px-7 text-[17px] text-white transition-colors"
+                className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center gap-2 rounded-full bg-accent hover:bg-accent-hover px-7 text-[17px] font-medium text-white transition-colors"
               >
                 <MessageCircle size={18} className="shrink-0" aria-hidden="true" />
-                Foto per <span translate="no" className="notranslate">WhatsApp</span> senden
+                Foto per <span translate="no" className="notranslate">WhatsApp</span> schicken
               </a>
               <a
                 href={place.phoneHref}
                 onClick={() => triggerHapticFeedback(35)}
-                className="inline-flex min-h-[48px] items-center justify-center gap-1 px-4 text-[17px] text-[#2997ff] hover:underline tabular-nums"
+                className="inline-flex min-h-[48px] items-center justify-center gap-1 px-4 text-[17px] text-accent-light hover:underline tabular-nums"
               >
                 <span>Anrufen:&nbsp;</span>
                 <span dir="ltr" translate="no" className="notranslate">
@@ -597,10 +486,10 @@ export default function HomepageClient() {
           <section
             id="kundenstimmen"
             aria-busy="true"
-            className="border-t border-black/[0.06] dark:border-white/10 bg-surface dark:bg-slate-950 py-9 sm:py-16"
+            className="border-t border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-950 py-9 sm:py-16"
           >
             <div className="container-page">
-              <div className="h-[320px] w-full rounded-[22px] border border-black/[0.08] dark:border-white/10 bg-white/80 dark:bg-slate-900/70" />
+              <div className="h-[320px] w-full rounded-[22px] border border-primary/[0.08] dark:border-white/10 bg-white/80 dark:bg-slate-900/70" />
             </div>
           </section>
         }
@@ -613,20 +502,20 @@ export default function HomepageClient() {
       ══════════════════════════════════════════════════════════════════ */}
       <section
         id="anfrage"
-        className="cv-auto relative scroll-mt-[60px] overflow-hidden bg-[#f5f5f7] dark:bg-[#0a0a0a] py-20 sm:py-28"
+        className="cv-auto relative scroll-mt-[68px] overflow-hidden bg-white dark:bg-slate-950 border-t border-primary/[0.08] dark:border-white/10 py-20 sm:py-28"
       >
         <div className="container-page relative z-10">
           <FadeUp>
             <div className="max-w-xl mx-auto text-center mb-10 sm:mb-14">
-              <h2 className="text-[36px] sm:text-[48px] font-semibold leading-[1.07] tracking-[-0.03em] text-[#1d1d1f] dark:text-[#f5f5f7]">
-                Anfrage senden.
+              <h2 className="text-[36px] sm:text-[48px] font-semibold leading-[1.07] tracking-[-0.03em] text-primary dark:text-slate-100">
+                Schreiben Sie mir kurz
               </h2>
-              <p className="mt-3 text-[19px] text-[#6e6e73] dark:text-[#a1a1a6]">
-                Kurz ausfüllen –{" "}
+              <p className="mt-3 text-[19px] text-ink-muted dark:text-slate-300">
+                Ein paar Angaben reichen, danach öffnet sich direkt Ihr{" "}
                 <span translate="no" className="notranslate">
                   WhatsApp
-                </span>{" "}
-                öffnet sich sofort.
+                </span>
+                -Chat mit mir.
               </p>
             </div>
           </FadeUp>
@@ -637,7 +526,7 @@ export default function HomepageClient() {
                 fallback={
                   <div
                     aria-busy="true"
-                    className="min-h-[380px] w-full rounded-[22px] border border-black/[0.06] dark:border-white/10 bg-white dark:bg-slate-900"
+                    className="min-h-[380px] w-full rounded-[22px] border border-primary/[0.08] dark:border-white/10 bg-white dark:bg-slate-900"
                   />
                 }
               >
@@ -652,9 +541,9 @@ export default function HomepageClient() {
               </Suspense>
             </div>
 
-            <aside className="lg:col-span-4 min-w-0 w-full lg:sticky lg:top-[80px]">
-              <div className="relative overflow-hidden rounded-[28px] bg-white dark:bg-[#1d1d1f] p-6 sm:p-7 text-[#1d1d1f] dark:text-[#f5f5f7] space-y-5">
-                  <div className="flex items-center gap-4 pb-5 border-b border-black/[0.08] dark:border-white/10">
+            <aside className="lg:col-span-4 min-w-0 w-full lg:sticky lg:top-[84px]">
+              <div className="relative overflow-hidden rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-7 text-primary dark:text-slate-100 space-y-5">
+                  <div className="flex items-center gap-4 pb-5 border-b border-primary/[0.08] dark:border-white/10">
                     <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full">
                       <Image
                         src={herrHannachiImage}
@@ -669,7 +558,7 @@ export default function HomepageClient() {
                       />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[13px] text-[#6e6e73] dark:text-[#a1a1a6]">
+                      <p className="text-[13px] text-ink-muted dark:text-slate-400">
                         Inhaber
                       </p>
                       <h3
@@ -678,7 +567,7 @@ export default function HomepageClient() {
                       >
                         {business.owner}
                       </h3>
-                      <p className="text-[13px] text-[#6e6e73] dark:text-[#a1a1a6]">
+                      <p className="text-[13px] text-ink-muted dark:text-slate-400">
                         Seit {business.founded} ·{" "}
                         <span translate="no" className="notranslate">
                           {business.city}
@@ -691,7 +580,7 @@ export default function HomepageClient() {
                     <a
                       href={place.phoneHref}
                       onClick={() => triggerHapticFeedback(35)}
-                      className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-accent hover:bg-accent-hover px-4 py-3 text-[17px] text-white transition-colors"
+                      className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-accent hover:bg-accent-hover px-4 py-3 text-[17px] font-medium text-white transition-colors"
                     >
                       <Phone size={16} className="shrink-0" aria-hidden="true" />
                       <span dir="ltr" translate="no" className="notranslate tabular-nums">
@@ -703,7 +592,7 @@ export default function HomepageClient() {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => triggerHapticFeedback(35)}
-                      className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-accent dark:border-accent-light px-4 py-3 text-[17px] text-accent dark:text-accent-light hover:bg-accent hover:text-white transition-colors"
+                      className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-accent dark:border-accent-light px-4 py-3 text-[17px] font-medium text-accent dark:text-accent-light hover:bg-accent hover:text-white transition-colors"
                     >
                       <MessageCircle size={16} className="shrink-0" aria-hidden="true" />
                       <span>
@@ -712,15 +601,15 @@ export default function HomepageClient() {
                     </a>
                   </div>
 
-                  <div className="pt-5 border-t border-black/[0.08] dark:border-white/10 space-y-2.5 text-[14px] text-[#6e6e73] dark:text-[#a1a1a6]">
+                  <div className="pt-5 border-t border-primary/[0.08] dark:border-white/10 space-y-2.5 text-[14px] text-ink-muted dark:text-slate-400">
                     <p className="flex items-center gap-2">
-                      <Clock size={15} className="shrink-0" aria-hidden="true" />
+                      <Clock size={15} className="shrink-0 text-accent dark:text-accent-light" aria-hidden="true" />
                       <span className="tabular-nums">Mo.–Sa., 08:00–18:00 Uhr</span>
                     </p>
                     <p className="flex items-start gap-2">
                       <MapPin
                         size={14}
-                        className="shrink-0 mt-0.5"
+                        className="shrink-0 mt-0.5 text-accent dark:text-accent-light"
                         aria-hidden="true"
                       />
                       <span translate="no" className="notranslate">
@@ -728,12 +617,12 @@ export default function HomepageClient() {
                       </span>
                     </p>
                     <p className="pt-1">
-                      Termine nach Vereinbarung ·{" "}
+                      Termine nach Absprache ·{" "}
                       <Link
                         href="/kontakt"
                         className="text-accent dark:text-accent-light hover:underline"
                       >
-                        Anfahrt
+                        Anfahrt ansehen
                       </Link>
                     </p>
                   </div>

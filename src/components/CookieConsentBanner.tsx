@@ -84,7 +84,7 @@ export default function CookieConsentBanner() {
               ? { duration: 0.12 }
               : { type: "spring", stiffness: 380, damping: 32 }
           }
-          className="pointer-events-auto mx-auto max-w-4xl max-h-[calc(100dvh-8.75rem-env(safe-area-inset-bottom))] lg:max-h-[85dvh] overflow-y-auto overscroll-contain rounded-[22px] bg-[#1d1d1f]/95 backdrop-blur-xl p-4 sm:p-6 text-white shadow-[0_20px_60px_-20px_rgba(0,0,0,0.5)]"
+          className="pointer-events-auto mx-auto max-w-4xl max-h-[calc(100dvh-8.75rem-env(safe-area-inset-bottom))] lg:max-h-[85dvh] overflow-y-auto overscroll-contain rounded-[22px] border border-white/10 bg-primary/95 dark:bg-slate-900/95 backdrop-blur-xl p-4 sm:p-6 text-white shadow-[0_20px_60px_-20px_rgba(6,14,32,0.6)]"
         >
           {/* Mobile Swipe-Down Handle */}
           <div
@@ -147,20 +147,20 @@ export default function CookieConsentBanner() {
             {/* Description */}
             {/* Phones: short first layer so the page stays visible; full text from sm up */}
             <p className="sm:hidden text-[13px] text-white/85 leading-relaxed">
-              Keine Werbe- oder Tracking-Cookies. Nur{" "}
+              Auf dieser Seite gibt es keine Werbe- oder Tracking-Cookies. Nur{" "}
               <strong translate="no" className="notranslate text-white">Google Maps</strong>{" "}
-              lädt erst nach Ihrer Zustimmung – jederzeit widerrufbar.
+              lädt erst nach Ihrer Zustimmung, jederzeit widerrufbar.
             </p>
             <p
               id="cookie-consent-desc"
               className="hidden sm:block text-xs sm:text-sm text-white/80 leading-relaxed"
             >
-              Wir setzen keine Werbe- oder Tracking-Cookies ein. Lediglich technisch notwendige
-              Einstellungen (z. B. Hell-/Dunkelmodus, Formular-Entwurf) werden gemäß{" "}
+              Auf dieser Website setzen wir keine Werbe- oder Tracking-Cookies ein. Nur technisch notwendige
+              Einstellungen (z. B. Hell-/Dunkelmodus oder ein begonnener Formular-Entwurf) werden gemäß{" "}
               <strong translate="no" className="notranslate text-white">
                 § 25 Abs. 2 TDDDG
               </strong>{" "}
-              lokal gespeichert. Optional können Sie{" "}
+              lokal gespeichert. Wenn Sie möchten, können Sie zusätzlich{" "}
               <strong translate="no" className="notranslate text-white">
                 Google Maps
               </strong>{" "}
@@ -205,7 +205,7 @@ export default function CookieConsentBanner() {
                     checked
                     disabled
                     aria-label="Essenzielle Funktionen immer aktiv"
-                    className="mt-1 h-4 w-4 rounded accent-[#0071e3] cursor-not-allowed opacity-80"
+                    className="mt-1 h-4 w-4 rounded accent-accent cursor-not-allowed opacity-80"
                   />
                 </div>
 

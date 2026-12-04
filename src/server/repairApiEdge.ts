@@ -2,7 +2,6 @@ import { z } from "zod";
 import { TILE_CACHE_SECONDS, fetchUpstreamTile, parseTilePath } from "./mapTiles.ts";
 import {
   isSafeGoogleMapsUrl,
-  isValidBase64ImageDataUrl,
   sanitizeSingleLine,
   sanitizeText,
 } from "../utils/sanitize.ts";
@@ -106,12 +105,6 @@ function generateReferenceId(): string {
   return `HN-${code}`;
 }
 
-function randomDigits3(): number {
-  const bytes = new Uint32Array(1);
-  crypto.getRandomValues(bytes);
-  return 100 + (bytes[0] % 900);
-}
-
 // ── Security Headers ─────────────────────────────────────────────────────────
 export const SECURITY_HEADERS: Record<string, string> = {
   "X-Content-Type-Options": "nosniff",
@@ -128,7 +121,7 @@ export const SECURITY_HEADERS: Record<string, string> = {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' data: https://fonts.gstatic.com",
     "img-src 'self' data: blob: https://hannachi.de https://maps.gstatic.com https://maps.googleapis.com https://*.ggpht.com https://*.googleusercontent.com",
-    "connect-src 'self' https://nominatim.openstreetmap.org https://maps.googleapis.com https://places.googleapis.com https://*.googleapis.com https://maps.gstatic.com https://accounts.google.com",
+    "connect-src 'self' https://maps.googleapis.com https://places.googleapis.com https://*.googleapis.com https://maps.gstatic.com https://accounts.google.com",
     "worker-src 'self' blob:",
     "frame-src https://maps.google.com https://www.google.com https://accounts.google.com https://*.firebaseapp.com",
     "object-src 'none'",
@@ -607,7 +600,7 @@ const coordinatesSchema = z
 const repairIntakeSchema = z
   .object({
     inquiryMode: z.enum(["repair", "question"]).default("repair"),
-    visitType: z.enum(["home_visit", "workshop"]).default("home_visit"),
+    visitType: z.enum(["home_visit", "workshop"]).default("workshop"),
     device: z.string().trim().min(1).max(120),
     customDevice: z.string().trim().max(120).optional().default(""),
     brand: z.string().trim().max(120).optional().default(""),
@@ -648,20 +641,13 @@ const repairIntakeSchema = z
   })
   .superRefine((val, ctx) => {
     if (
-      (val.device.includes("Anderes") || val.device === "Sonstiges") &&
+      val.device === "Anderes Gerät (Sonstiges)" &&
       val.customDevice.trim().length < 2
     ) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["customDevice"],
         message: "Bitte nennen Sie kurz Ihr Gerät.",
-      });
-    }
-    if (val.visitType === "home_visit" && val.zip.trim().length < 3) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["zip"],
-        message: "Bitte wählen Sie Ihren Einsatzort in Osnabrück & Umgebung.",
       });
     }
   });
@@ -862,9 +848,25 @@ export async function handleApiRequest(
       );
     }
 
+    const rawZip = sanitizeSingleLine(rawBody.zip, 80);
+    const rawStreet = sanitizeSingleLine(rawBody.streetAddress, 200);
+    const rawCoordinates =
+      rawBody.coordinates && typeof rawBody.coordinates === "object"
+        ? rawBody.coordinates
+        : null;
+    const hasLocationInput =
+      rawZip.length > 0 || rawStreet.length > 0 || rawCoordinates !== null;
+
     const sanitizedInput = {
       inquiryMode: rawBody.inquiryMode === "question" ? "question" : "repair",
-      visitType: rawBody.visitType === "workshop" ? "workshop" : "home_visit",
+      visitType:
+        rawBody.visitType === "home_visit"
+          ? "home_visit"
+          : rawBody.visitType === "workshop"
+            ? "workshop"
+            : hasLocationInput
+              ? "home_visit"
+              : "workshop",
       device: sanitizeSingleLine(rawBody.device, 120),
       customDevice: sanitizeSingleLine(rawBody.customDevice, 120),
       brand: sanitizeSingleLine(rawBody.brand, 120),
@@ -876,14 +878,11 @@ export async function handleApiRequest(
           : "normal",
       callbackTime:
         sanitizeSingleLine(rawBody.callbackTime, 120) || "Jederzeit erreichbar",
-      zip: sanitizeSingleLine(rawBody.zip, 80),
-      streetAddress: sanitizeSingleLine(rawBody.streetAddress, 200),
+      zip: rawZip,
+      streetAddress: rawStreet,
       mapsLocationUrl: sanitizeSingleLine(rawBody.mapsLocationUrl, 500),
       locationVerified: Boolean(rawBody.locationVerified),
-      coordinates:
-        rawBody.coordinates && typeof rawBody.coordinates === "object"
-          ? rawBody.coordinates
-          : null,
+      coordinates: rawCoordinates,
       name: sanitizeSingleLine(rawBody.name, 120),
       phone: sanitizeSingleLine(rawBody.phone, 30),
       email: sanitizeSingleLine(rawBody.email, 160),
@@ -949,7 +948,7 @@ export async function handleApiRequest(
       problem: parsed.data.problem,
       urgency: parsed.data.urgency,
       callbackTime: parsed.data.callbackTime || "Jederzeit erreichbar",
-      zip: isHomeVisit ? parsed.data.zip : "49082 Osnabrück",
+      zip: isHomeVisit && parsed.data.zip ? parsed.data.zip : "49082 Osnabrück",
       streetAddress: isHomeVisit
         ? parsed.data.streetAddress || ""
         : "Iburger Straße 5, Im Hof",

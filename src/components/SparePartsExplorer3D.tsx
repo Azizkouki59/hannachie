@@ -27,7 +27,7 @@ import {
   getApplianceMeta,
   type ExplorerApplianceId,
 } from "@/components/explorer3d/types";
-import { FadeUp, RevealText } from "@/components/animations";
+import { FadeUp } from "@/components/animations";
 import {
   buildWhatsAppDirectUrl,
   formatQuickWhatsAppMessage,
@@ -55,7 +55,7 @@ function StudioFallbackPoster({ label }: { label: string }) {
         3D-Bauteilansicht · {label}
       </p>
       <p className="mt-1 text-xs text-ink-muted">
-        Wird lokal geladen, ohne externe Skripte…
+        Wird lokal geladen…
       </p>
     </div>
   );
@@ -274,7 +274,7 @@ export default function SparePartsExplorer3D({
       ref={sectionRef}
       id="3d-explorer"
       aria-labelledby="explorer-3d-heading"
-      className="section relative scroll-mt-16 lg:scroll-mt-20 bg-[#f5f5f7] dark:bg-[#0a0a0a]"
+      className="section relative scroll-mt-16 lg:scroll-mt-20 bg-surface dark:bg-slate-950"
     >
       <div className="container-page">
         {/* Clean Minimal Section Header */}
@@ -282,12 +282,12 @@ export default function SparePartsExplorer3D({
           <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
             <h2
               id="explorer-3d-heading"
-              className="text-[36px] sm:text-[48px] lg:text-[56px] font-semibold leading-[1.07] tracking-[-0.03em] text-[#1d1d1f] dark:text-[#f5f5f7]"
+              className="text-[36px] sm:text-[48px] lg:text-[56px] font-semibold leading-[1.07] tracking-[-0.03em] text-primary dark:text-slate-100"
             >
-              Das richtige Teil. In 3D.
+              Bauteile im 3D-Modell entdecken
             </h2>
-            <p className="mt-4 text-[19px] sm:text-[21px] text-[#6e6e73] dark:text-[#a1a1a6]">
-              Gerät drehen, Bauteil antippen und direkt anfragen.
+            <p className="mt-4 text-[19px] sm:text-[21px] text-ink-muted dark:text-slate-300">
+              Drehen Sie das Gerät, tippen Sie das gesuchte Teil an und fragen Sie direkt nach.
             </p>
             <button
               type="button"
@@ -297,7 +297,7 @@ export default function SparePartsExplorer3D({
               }}
               className="mt-4 inline-flex min-h-[40px] items-center gap-0.5 text-[17px] text-accent dark:text-accent-light hover:underline cursor-pointer touch-manipulation"
             >
-              <span>Anderes Gerät anfragen</span>
+              <span>Anderes Gerät? Direkt anfragen</span>
               <ChevronRight size={17} aria-hidden="true" />
             </button>
           </div>
@@ -352,7 +352,7 @@ export default function SparePartsExplorer3D({
                 <div className="flex items-center justify-between gap-2 shrink-0">
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary dark:text-slate-200">
                     <AlertCircle size={13} className="text-accent shrink-0" aria-hidden="true" />
-                    <span>Welches Problem tritt auf?</span>
+                    <span>Was macht Probleme?</span>
                   </span>
                   {activeSymptom && (
                     <button
@@ -395,7 +395,7 @@ export default function SparePartsExplorer3D({
                           aria-pressed={isActive}
                           className={`snap-start shrink-0 inline-flex min-h-[44px] sm:min-h-[32px] items-center gap-1.5 rounded-xl sm:rounded-lg border px-3 sm:px-2.5 py-2 sm:py-1 text-xs sm:text-[11.5px] font-semibold transition-all active:scale-[0.97] cursor-pointer touch-manipulation whitespace-nowrap ${
                             isActive
-                              ? "border-amber-500 bg-amber-500 text-white shadow-xs"
+                              ? "border-accent bg-accent text-white shadow-xs"
                               : "border-primary/12 dark:border-white/12 bg-white dark:bg-slate-800/90 text-primary dark:text-slate-200 hover:border-accent hover:text-accent"
                           }`}
                         >
@@ -501,7 +501,7 @@ export default function SparePartsExplorer3D({
                     is3DInteractive ? "text-white/95" : "text-ink-muted dark:text-slate-300"
                   }`}
                 >
-                  {is3DInteractive ? "3D aktiv · Tippen zum Sperren" : "Antippen für 3D-Steuerung"}
+                  {is3DInteractive ? "3D aktiv · Tippen zum Sperren" : "Antippen zum Drehen"}
                 </span>
               </button>
             </div>
@@ -588,7 +588,7 @@ export default function SparePartsExplorer3D({
                   className="pointer-events-auto inline-flex min-h-[40px] max-w-full items-center gap-2 truncate rounded-xl border border-accent/35 bg-white/96 dark:bg-slate-900/96 px-3.5 py-1.5 text-[11px] font-semibold text-primary dark:text-white shadow-sm active:scale-95 transition-transform cursor-pointer touch-manipulation"
                 >
                   <Move3d size={13} className="text-accent shrink-0" aria-hidden="true" />
-                  <span className="truncate">Antippen zum 3D-Zoom &amp; Drehen</span>
+                  <span className="truncate">Antippen zum Drehen &amp; Zoomen</span>
                 </button>
               </div>
             ) : (

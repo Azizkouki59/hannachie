@@ -101,23 +101,23 @@ export default function AdminInsights({
     data.prev7 > 0 ? Math.round(((data.last7 - data.prev7) / data.prev7) * 100) : data.last7 > 0 ? 100 : 0;
 
   const card =
-    "flex min-h-[92px] flex-col justify-between gap-1.5 rounded-xl border bg-white dark:bg-slate-900 px-3.5 py-3 sm:px-4 text-left shadow-[0_1px_2px_rgba(15,23,42,0.03)]";
+    "flex min-h-[96px] flex-col justify-between gap-1.5 rounded-[22px] border bg-white dark:bg-slate-900 px-4 py-3.5 sm:px-5 sm:py-4 text-left shadow-[0_2px_10px_rgba(11,28,61,0.03)] transition-colors";
 
   return (
-    <section aria-label="Überblick" className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+    <section aria-label="Überblick" className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       <button
         type="button"
         onClick={onShowNew}
-        className={`${card} cursor-pointer transition-colors ${
+        className={`${card} cursor-pointer ${
           urgent
             ? "border-red-300 bg-red-50/70 dark:border-red-500/50 dark:bg-red-950/30"
-            : "border-slate-200/80 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20"
+            : "border-primary/[0.08] dark:border-white/10 hover:border-accent/40 dark:hover:border-accent-light/40"
         }`}
       >
         <span className={`flex items-center gap-1.5 text-xs font-semibold ${urgent ? "text-red-700 dark:text-red-300" : "text-ink-muted"}`}>
-          <Hourglass size={14} aria-hidden="true" /> Wartet auf Antwort
+          <Hourglass size={14} className={urgent ? "text-red-600 dark:text-red-400" : "text-accent dark:text-accent-light"} aria-hidden="true" /> Wartet auf Antwort
         </span>
-        <span className="text-2xl font-bold text-ink tabular-nums">{data.waitingCount}</span>
+        <span className="text-2xl font-extrabold tracking-tight text-primary dark:text-white tabular-nums">{data.waitingCount}</span>
         <span className={`text-[11px] ${urgent ? "font-semibold text-red-700 dark:text-red-300" : "text-ink-muted"}`}>
           {data.oldest ? `Älteste ${data.oldest.text}` : "Alles beantwortet"}
         </span>
@@ -126,33 +126,33 @@ export default function AdminInsights({
       <button
         type="button"
         onClick={onShowSchedule}
-        className={`${card} cursor-pointer border-slate-200/80 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 transition-colors`}
+        className={`${card} cursor-pointer border-primary/[0.08] dark:border-white/10 hover:border-accent/40 dark:hover:border-accent-light/40`}
       >
         <span className="flex items-center gap-1.5 text-xs font-semibold text-ink-muted">
-          <CalendarDays size={14} aria-hidden="true" /> Termine heute
+          <CalendarDays size={14} className="text-accent dark:text-accent-light" aria-hidden="true" /> Termine heute
         </span>
-        <span className="text-2xl font-bold text-ink tabular-nums">{data.todayCount}</span>
+        <span className="text-2xl font-extrabold tracking-tight text-primary dark:text-white tabular-nums">{data.todayCount}</span>
         <span className="text-[11px] text-ink-muted">
           {data.todayCount > 0 ? `Nächster: ${data.nextSlot || "nach Vereinbarung"}` : "Keine Termine"}
         </span>
       </button>
 
-      <div className={`${card} border-slate-200/80 dark:border-white/10`}>
+      <div className={`${card} border-primary/[0.08] dark:border-white/10`}>
         <span className="flex items-center gap-1.5 text-xs font-semibold text-ink-muted">
-          <Euro size={14} aria-hidden="true" /> Umsatz {data.monthName}
+          <Euro size={14} className="text-accent dark:text-accent-light" aria-hidden="true" /> Umsatz {data.monthName}
         </span>
-        <span className="text-2xl font-bold text-ink tabular-nums">{formatEuro(data.revenue)}</span>
+        <span className="text-2xl font-extrabold tracking-tight text-primary dark:text-white tabular-nums">{formatEuro(data.revenue)}</span>
         <span className="text-[11px] text-ink-muted">
           {data.sales} {data.sales === 1 ? "Abschluss" : "Abschlüsse"}
           {data.revenuePrev > 0 ? ` · Vormonat ${formatEuro(data.revenuePrev)}` : ""}
         </span>
       </div>
 
-      <div className={`${card} border-slate-200/80 dark:border-white/10`}>
+      <div className={`${card} border-primary/[0.08] dark:border-white/10`}>
         <span className="flex items-center gap-1.5 text-xs font-semibold text-ink-muted">
-          <TrendingUp size={14} aria-hidden="true" /> Anfragen 7 Tage
+          <TrendingUp size={14} className="text-accent dark:text-accent-light" aria-hidden="true" /> Anfragen 7 Tage
         </span>
-        <span className="text-2xl font-bold text-ink tabular-nums">{data.last7}</span>
+        <span className="text-2xl font-extrabold tracking-tight text-primary dark:text-white tabular-nums">{data.last7}</span>
         <span
           className={`text-[11px] ${
             trend > 0 ? "text-emerald-700 dark:text-emerald-400 font-semibold" : trend < 0 ? "text-amber-700 dark:text-amber-400 font-semibold" : "text-ink-muted"

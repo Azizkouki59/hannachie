@@ -45,7 +45,7 @@ export default function Datenschutz() {
         readTime="Stand: 2026 · DSGVO & TDDDG"
       />
 
-      <section className="section bg-white dark:bg-black text-primary dark:text-slate-100">
+      <section className="section bg-white dark:bg-slate-950 text-primary dark:text-slate-100">
         <div className="container-page">
           <div className="mx-auto max-w-3xl space-y-8 leading-relaxed">
             {/* Meta & Jump Anchor Bar */}
@@ -91,9 +91,9 @@ export default function Datenschutz() {
             {/* 1. Verantwortliche Stelle */}
             <section
               id="verantwortlicher"
-              className="scroll-mt-24 rounded-[28px] bg-[#f5f5f7] dark:bg-[#1d1d1f] p-6 sm:p-7 space-y-3"
+              className="scroll-mt-24 rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-7 space-y-3"
             >
-              <div className="flex items-center gap-2 text-[#86868b]">
+              <div className="flex items-center gap-2 text-accent dark:text-accent-light">
                 <ShieldCheck size={20} aria-hidden="true" />
                 <h2 className="text-[24px] sm:text-[28px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
                   1. Verantwortlicher (<NoTx>Art. 4 Nr. 7 DSGVO</NoTx>)
@@ -134,7 +134,7 @@ export default function Datenschutz() {
 
             {/* 2. Hosting, SSL & lokale Schriftarten */}
             <section id="hosting" className="scroll-mt-24 space-y-3">
-              <div className="flex items-center gap-2 text-[#86868b]">
+              <div className="flex items-center gap-2 text-accent dark:text-accent-light">
                 <Database size={18} aria-hidden="true" />
                 <h2 className="text-[24px] sm:text-[28px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
                   2. Hosting, Server-Logfiles &amp; lokale Schriften
@@ -160,9 +160,9 @@ export default function Datenschutz() {
             {/* 3. Anfrageformular, Telefon, E-Mail & WhatsApp */}
             <section
               id="whatsapp"
-              className="scroll-mt-24 space-y-3.5 rounded-[28px] bg-[#f5f5f7] dark:bg-[#1d1d1f] p-6 sm:p-8"
+              className="scroll-mt-24 space-y-3.5 rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-8"
             >
-              <div className="flex items-center gap-2 text-[#86868b]">
+              <div className="flex items-center gap-2 text-accent dark:text-accent-light">
                 <MessageCircle size={20} aria-hidden="true" />
                 <h2 className="text-[24px] sm:text-[28px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
                   3. Kontaktaufnahme, Formular &amp; <NoTx>WhatsApp</NoTx>
@@ -234,7 +234,7 @@ export default function Datenschutz() {
 
             {/* 4. Google Maps, Standort-Erkennung, Bewertungen & externe Links */}
             <section id="google" className="scroll-mt-24 space-y-3">
-              <div className="flex items-center gap-2 text-[#86868b]">
+              <div className="flex items-center gap-2 text-accent dark:text-accent-light">
                 <MapPin size={18} aria-hidden="true" />
                 <h2 className="text-[24px] sm:text-[28px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
                   4. <NoTx>Google Maps</NoTx>, Standort-Erkennung &amp; externe Links
@@ -328,9 +328,9 @@ export default function Datenschutz() {
             {/* 6. Ihre Rechte & Aufsichtsbehörde */}
             <section
               id="rechte"
-              className="scroll-mt-24 space-y-4 rounded-[28px] bg-[#f5f5f7] dark:bg-[#1d1d1f] p-6 sm:p-7"
+              className="scroll-mt-24 space-y-4 rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-7"
             >
-              <div className="flex items-center gap-2 text-[#86868b]">
+              <div className="flex items-center gap-2 text-accent dark:text-accent-light">
                 <Eye size={20} aria-hidden="true" />
                 <h2 className="text-[24px] sm:text-[28px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
                   6. Ihre Rechte nach <NoTx>DSGVO</NoTx>

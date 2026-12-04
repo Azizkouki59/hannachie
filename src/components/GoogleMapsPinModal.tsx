@@ -232,7 +232,7 @@ export default function GoogleMapsPinModal({
   const handleSearch = async () => {
     const q = query.trim();
     if (q.length < 2) {
-      setNotice("Bitte Ort, PLZ oder Straße eingeben.");
+      setNotice("Bitte geben Sie Ort, PLZ oder Straße ein.");
       return;
     }
     setIsSearching(true);
@@ -240,7 +240,7 @@ export default function GoogleMapsPinModal({
     try {
       const result = await geocodePlaceQuery(q);
       if (!result.ok) {
-        setNotice(result.error || "Adresse nicht gefunden. Bitte Eingabe prüfen.");
+        setNotice(result.error || "Die Adresse wurde nicht gefunden. Schauen Sie bitte kurz drüber.");
         return;
       }
       const found = result.location;
@@ -410,7 +410,7 @@ export default function GoogleMapsPinModal({
 
                   {!hasMoved && (
                     <div className="pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-slate-900/85 px-3.5 py-1.5 text-xs font-semibold text-white shadow-md">
-                      Karte verschieben – der Pin bleibt in der Mitte
+                      Karte verschieben, der rote Pin bleibt in der Mitte
                     </div>
                   )}
 
@@ -475,7 +475,7 @@ export default function GoogleMapsPinModal({
                   ) : (
                     <>
                       <p className="truncate text-sm font-semibold text-primary dark:text-slate-100">
-                        {street || "Straße unbekannt – bitte ergänzen"}
+                        {street || "Straße noch nicht erkannt, einfach kurz ergänzen"}
                       </p>
                       <p className="truncate text-xs text-ink-muted">{zip}</p>
                     </>

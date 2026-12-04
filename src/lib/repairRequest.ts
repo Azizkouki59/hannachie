@@ -494,7 +494,7 @@ const step1ObjectSchema = z.object({
 });
 
 export const step1Schema = step1ObjectSchema.superRefine((val, ctx) => {
-  if (val.device && (val.device.includes("Anderes") || val.device === "Sonstiges")) {
+  if (val.device === "Anderes Gerät (Sonstiges)") {
     if (!val.customDevice || val.customDevice.trim().length < 2) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
@@ -545,15 +545,7 @@ const step3ObjectSchema = z.object({
   callbackTime: z.string().optional(),
 });
 
-export const step3Schema = step3ObjectSchema.superRefine((val, ctx) => {
-  if (val.visitType === "home_visit" && val.zip.trim().length < 3) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ["zip"],
-      message: "Bitte PLZ / Ort angeben.",
-    });
-  }
-});
+export const step3Schema = step3ObjectSchema;
 
 export const quickQuestionSchema = z
   .object({
@@ -589,15 +581,6 @@ export const quickQuestionSchema = z
         "Bitte gültige E-Mail eingeben."
       ),
     photo: photoSchema,
-  })
-  .superRefine((val, ctx) => {
-    if (val.visitType === "home_visit" && val.zip.trim().length < 3) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["zip"],
-        message: "Bitte PLZ / Ort angeben.",
-      });
-    }
   });
 
 export const modelsByDeviceAndBrand: Record<string, Record<string, string[]>> = {
@@ -772,7 +755,7 @@ export const repairFormSchema = step1ObjectSchema
   .merge(step2Schema)
   .merge(step3ObjectSchema)
   .superRefine((val, ctx) => {
-    if (val.device && (val.device.includes("Anderes") || val.device === "Sonstiges")) {
+    if (val.device === "Anderes Gerät (Sonstiges)") {
       if (!val.customDevice || val.customDevice.trim().length < 2) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
@@ -781,14 +764,6 @@ export const repairFormSchema = step1ObjectSchema
             "Bitte nennen Sie kurz Ihr Gerät (z. B. Dampfgarer, Siebträger).",
         });
       }
-    }
-    if (val.visitType === "home_visit" && val.zip.trim().length < 3) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["zip"],
-        message:
-          "Bitte wählen Sie Ihren Ort (Osnabrück & Umgebung) oder markieren Sie Ihren Standort auf Google Maps.",
-      });
     }
   });
 

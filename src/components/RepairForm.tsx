@@ -252,7 +252,7 @@ export default function RepairForm({
     if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
       setGpsStatus("error");
       setGpsNotice(
-        "GPS wird vom Browser nicht unterstützt – Sie können Ihren Pin direkt auf der Karte setzen oder den Ort antippen."
+        "Ihr Browser unterstützt leider kein GPS. Sie können einfach Ihren Pin auf der Karte setzen oder den Ort antippen."
       );
       return;
     }
@@ -288,7 +288,7 @@ export default function RepairForm({
     } catch {
       setGpsStatus("error");
       setGpsNotice(
-        "GPS-Zugriff im Browser blockiert – setzen Sie Ihren Pin direkt auf der Karte oder wählen Sie Ihren Ort."
+        "Der Standortzugriff ist im Browser blockiert. Setzen Sie einfach den Pin auf der Karte oder wählen Sie Ihren Ort aus."
       );
     }
   }
@@ -338,19 +338,19 @@ export default function RepairForm({
   function validateForm(): SimpleFormErrors {
     const next: SimpleFormErrors = {};
     if (firstName.trim().length < 2) {
-      next.firstName = "Bitte Vorname eingeben.";
+      next.firstName = "Bitte tragen Sie Ihren Vornamen ein.";
     }
     if (device.trim().length < 2) {
-      next.device = "Bitte Gerät angeben (z. B. Waschmaschine).";
+      next.device = "Bitte geben Sie an, um welches Gerät es geht (z. B. Waschmaschine).";
     }
     if (problem.trim().length < 3) {
-      next.problem = "Bitte das Problem kurz beschreiben.";
+      next.problem = "Beschreiben Sie bitte kurz, worum es geht.";
     }
     if (email.trim() && !EMAIL_REGEX.test(email.trim())) {
-      next.email = "Bitte eine gültige E-Mail-Adresse eingeben.";
+      next.email = "Diese E-Mail-Adresse sieht noch nicht ganz richtig aus.";
     }
     if (!privacyAccepted) {
-      next.privacy = "Bitte kurz den Datenschutz bestätigen.";
+      next.privacy = "Bitte bestätigen Sie kurz den Datenschutzhinweis.";
     }
     return next;
   }
@@ -377,6 +377,9 @@ export default function RepairForm({
     setSubmitErrorMsg(null);
 
     const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
+    const cleanDevice = device.trim();
+    const isGenericDeviceLabel =
+      cleanDevice.toLowerCase() === "sonstiges" || cleanDevice.includes("Anderes");
     const cleanLocation = locationText.trim();
     const hasLocation =
       isLocationExpanded && (cleanLocation.length >= 2 || verifiedLocation !== null);
@@ -390,15 +393,16 @@ export default function RepairForm({
       ...emptyValues,
       inquiryMode: defaultMode,
       visitType: hasLocation ? "home_visit" : "workshop",
-      device: device.trim(),
-      customDevice: "",
+      device: cleanDevice,
+      customDevice: isGenericDeviceLabel ? cleanDevice : "",
       brand: "",
       model: "",
       problem: problem.trim(),
       urgency: "normal",
       callbackTime: "Jederzeit erreichbar",
       zip: hasLocation
-        ? resolvedLoc?.zipAndCity || cleanLocation || "49082 Osnabrück"
+        ? resolvedLoc?.zipAndCity ||
+          (cleanLocation.length >= 3 ? cleanLocation : "49082 Osnabrück")
         : "",
       streetAddress: hasLocation
         ? cleanLocation && cleanLocation !== (resolvedLoc?.zipAndCity || "")
@@ -423,7 +427,7 @@ export default function RepairForm({
 
     const immediateHandoff = prepareImmediateWhatsAppHandoff(submissionPayload);
     if (!immediateHandoff.whatsappUrl) {
-      setSubmitErrorMsg("Bitte prüfen Sie Ihre Angaben kurz und versuchen Sie es erneut.");
+      setSubmitErrorMsg("Schauen Sie bitte kurz über Ihre Angaben und versuchen Sie es noch einmal.");
       setStatus("error");
       return;
     }
@@ -489,7 +493,7 @@ export default function RepairForm({
     return (
       <div
         ref={successRef}
-        className="w-full max-w-full rounded-[28px] bg-white dark:bg-[#1d1d1f] p-6 sm:p-8 space-y-5"
+        className="w-full max-w-full rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-white dark:bg-slate-900 p-6 sm:p-8 space-y-5"
       >
         <div className="flex items-start gap-3.5">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#30d158]/15 text-[#248a3d] dark:text-[#30d158]">
@@ -501,8 +505,8 @@ export default function RepairForm({
             </h3>
             <p className="mt-1 text-xs sm:text-sm text-ink-muted leading-relaxed">
               Vielen Dank, {firstName.trim()}! Falls sich{" "}
-              <span translate="no" className="notranslate">WhatsApp</span> nicht automatisch
-              geöffnet hat, tippen Sie einfach auf den Button unten.
+              <span translate="no" className="notranslate">WhatsApp</span> nicht von selbst
+              geöffnet hat, tippen Sie einfach unten auf den Button.
             </p>
           </div>
         </div>
@@ -589,7 +593,7 @@ export default function RepairForm({
         ref={formRef}
         onSubmit={handleSubmit}
         noValidate
-        className={`relative overflow-hidden w-full max-w-full rounded-[28px] bg-white dark:bg-[#1d1d1f] text-primary dark:text-slate-100 ${
+        className={`relative overflow-hidden w-full max-w-full rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-white dark:bg-slate-900 text-primary dark:text-slate-100 ${
           compact ? "p-4 sm:p-5" : "p-5 sm:p-7"
         }`}
       >
@@ -627,7 +631,7 @@ export default function RepairForm({
                   clearFieldError("firstName");
                 }}
                 placeholder="Ihr Vorname"
-                className={`w-full min-h-[46px] rounded-xl border bg-white dark:bg-black px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all ${
+                className={`w-full min-h-[46px] rounded-xl border bg-white dark:bg-slate-950 px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all ${
                   errors.firstName
                     ? "border-red-500 focus:border-red-500 focus:ring-red-500/15"
                     : "border-slate-200 dark:border-white/12 focus:border-accent focus:ring-accent/15"
@@ -661,7 +665,7 @@ export default function RepairForm({
                   clearFieldError("lastName");
                 }}
                 placeholder="Ihr Nachname"
-                className={`w-full min-h-[46px] rounded-xl border bg-white dark:bg-black px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all ${
+                className={`w-full min-h-[46px] rounded-xl border bg-white dark:bg-slate-950 px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all ${
                   errors.lastName
                     ? "border-red-500 focus:border-red-500 focus:ring-red-500/15"
                     : "border-slate-200 dark:border-white/12 focus:border-accent focus:ring-accent/15"
@@ -735,8 +739,8 @@ export default function RepairForm({
                 setDevice(e.target.value);
                 clearFieldError("device");
               }}
-              placeholder="z. B. Bosch Waschmaschine"
-              className={`w-full min-h-[46px] rounded-xl border bg-white dark:bg-black px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all ${
+              placeholder="z. B. Waschmaschine von Bosch oder Miele"
+              className={`w-full min-h-[46px] rounded-xl border bg-white dark:bg-slate-950 px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all ${
                 errors.device
                   ? "border-red-500 focus:border-red-500 focus:ring-red-500/15"
                   : "border-slate-200 dark:border-white/12 focus:border-accent focus:ring-accent/15"
@@ -773,8 +777,8 @@ export default function RepairForm({
                 setProblem(e.target.value);
                 clearFieldError("problem");
               }}
-              placeholder="Kurz beschreiben: Problem, gesuchtes Ersatzteil (gerne mit E-Nr.) oder Gerätewunsch…"
-              className={`w-full min-h-[88px] rounded-xl border bg-white dark:bg-black px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all resize-y ${
+              placeholder="Schreiben Sie kurz, worum es geht, z. B. welches Ersatzteil Sie suchen (gerne mit E-Nr.) oder welches Gerät Sie interessiert…"
+              className={`w-full min-h-[88px] rounded-xl border bg-white dark:bg-slate-950 px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all resize-y ${
                 errors.problem
                   ? "border-red-500 focus:border-red-500 focus:ring-red-500/15"
                   : "border-slate-200 dark:border-white/12 focus:border-accent focus:ring-accent/15"
@@ -810,7 +814,7 @@ export default function RepairForm({
                 clearFieldError("email");
               }}
               placeholder="name@beispiel.de"
-              className={`w-full min-h-[46px] rounded-xl border bg-white dark:bg-black px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all ${
+              className={`w-full min-h-[46px] rounded-xl border bg-white dark:bg-slate-950 px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all ${
                 errors.email
                   ? "border-red-500 focus:border-red-500 focus:ring-red-500/15"
                   : "border-slate-200 dark:border-white/12 focus:border-accent focus:ring-accent/15"
@@ -854,7 +858,7 @@ export default function RepairForm({
                   className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-accent/35 bg-accent/[0.07] hover:bg-accent/[0.13] dark:border-sky-400/35 dark:bg-sky-500/12 dark:hover:bg-sky-500/20 px-3.5 py-2.5 text-xs sm:text-[13px] font-semibold text-accent dark:text-sky-200 transition-all cursor-pointer"
                 >
                   <LocateFixed size={15} className="shrink-0" aria-hidden="true" />
-                  <span>Standort per GPS erkennen</span>
+                  <span>Standort automatisch erkennen</span>
                 </button>
 
                 <button
@@ -863,7 +867,7 @@ export default function RepairForm({
                   className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50/80 hover:bg-white dark:bg-slate-950/70 dark:hover:bg-slate-800 px-3.5 py-2.5 text-xs sm:text-[13px] font-semibold text-primary dark:text-slate-200 hover:border-accent/45 transition-all cursor-pointer"
                 >
                   <MapIcon size={15} className="text-red-600 dark:text-red-400 shrink-0" aria-hidden="true" />
-                  <span>Standort auf Karte wählen</span>
+                  <span>Auf der Karte markieren</span>
                 </button>
               </div>
             ) : (
@@ -1052,7 +1056,7 @@ export default function RepairForm({
                           <p className="text-[11px] font-semibold text-white truncate">
                             {verifiedLocation
                               ? locationText || verifiedLocation.zipAndCity
-                              : "Deutschland / Osnabrück – Karte antippen für genauen Pin"}
+                              : "Deutschland / Osnabrück: Karte antippen für genauen Pin"}
                           </p>
                           <p className="text-[10px] text-white/80 truncate">
                             {verifiedLocation
@@ -1185,11 +1189,11 @@ export default function RepairForm({
               )}
             </motion.button>
             <p className="text-center text-[11px] text-ink-faint">
-              Öffnet{" "}
+              Anschließend öffnet sich{" "}
               <span translate="no" className="notranslate font-semibold">
                 WhatsApp
               </span>{" "}
-              direkt mit Ihrer fertigen Nachricht an{" "}
+              mit Ihrer fertigen Nachricht direkt an{" "}
               <span translate="no" className="notranslate">
                 {business.owner}
               </span>

@@ -260,7 +260,7 @@ function resolveDeviceDisplay(device: string, customDevice?: string): string {
   const isOther = isPlaceholderDevice(cleanDevice);
 
   if (isOther) {
-    return cleanCustom;
+    return cleanCustom || cleanDevice;
   }
   return cleanDevice;
 }
@@ -283,7 +283,7 @@ export function validateWhatsAppFields(
 
   if (device.length < 1) {
     errors.device = "Bitte Gerät wählen.";
-  } else if ((device.includes("Anderes") || device === "Sonstiges") && customDevice.length < 2) {
+  } else if (device === "Anderes Gerät (Sonstiges)" && customDevice.length < 2) {
     errors.customDevice = "Bitte Gerät kurz nennen (z. B. Trockner).";
   }
 

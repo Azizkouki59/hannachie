@@ -19,7 +19,6 @@ import {
 } from "lucide-react";
 import { business } from "@/data/site";
 import { isSafeHttpsUrl } from "@/utils/sanitize";
-import { SectionAmbientMesh } from "@/components/HeroAnimatedBackdrop";
 import {
   googleReviews82,
   GOOGLE_MAPS_TOPIC_CHIPS,
@@ -645,7 +644,7 @@ export function GoogleReviewsSection({
     <section
       id="kundenstimmen"
       aria-labelledby="google-reviews-heading"
-      className="cv-auto relative overflow-hidden bg-[#f5f5f7] dark:bg-[#0a0a0a] py-20 sm:py-28"
+      className="cv-auto relative overflow-hidden bg-surface dark:bg-slate-900/50 py-20 sm:py-28"
     >
       <div className="container-page relative z-10">
         {isLoading && allVerifiedReviews.length === 0 ? (
@@ -664,20 +663,20 @@ export function GoogleReviewsSection({
               <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-10">
                 <h2
                   id="google-reviews-heading"
-                  className="text-[36px] sm:text-[48px] lg:text-[56px] font-semibold leading-[1.07] tracking-[-0.03em] text-[#1d1d1f] dark:text-[#f5f5f7]"
+                  className="text-[36px] sm:text-[48px] lg:text-[56px] font-semibold leading-[1.07] tracking-[-0.03em] text-primary dark:text-slate-100"
                 >
-                  {ratingFormatted} Sterne. Von echten Kunden.
+                  {ratingFormatted} Sterne bei Google
                 </h2>
-                <p className="mt-4 text-[19px] sm:text-[21px] text-[#6e6e73] dark:text-[#a1a1a6]">
-                  {place.userRatingCount} Bewertungen auf{" "}
-                  <span translate="no" className="notranslate">Google Maps</span>.
+                <p className="mt-4 text-[19px] sm:text-[21px] text-ink-muted dark:text-slate-300">
+                  {place.userRatingCount} Bewertungen aus Osnabrück und Umgebung auf{" "}
+                  <span translate="no" className="notranslate">Google Maps</span>
                 </p>
               </div>
             </FadeUp>
             )}
             {/* Compact Unified Summary & Direct Google Action Header */}
             <FadeUp>
-              <div className="relative overflow-hidden rounded-[22px] bg-white dark:bg-[#1d1d1f] p-4 sm:p-5">
+              <div className="relative overflow-hidden rounded-[22px] border border-primary/[0.08] dark:border-white/10 bg-white dark:bg-slate-900 p-4 sm:p-5">
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-black/[0.06] dark:border-white/10 bg-slate-50 dark:bg-slate-800">
@@ -935,7 +934,7 @@ export function GoogleReviewsSection({
             {displayedReviews.length === 0 ? (
               <div className="rounded-[22px] border border-black/[0.08] dark:border-white/10 bg-white dark:bg-slate-900 p-8 text-center">
                 <p className="text-sm font-semibold text-primary dark:text-slate-100">
-                  Keine passenden Rezensionen für diesen Filter gefunden.
+                  Zu diesem Filter gibt es gerade keine passenden Bewertungen.
                 </p>
                 <button
                   type="button"

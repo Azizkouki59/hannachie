@@ -1029,7 +1029,7 @@ export function FloatingSupportLauncher({
           open
             ? "Kontaktmenü schließen"
             : isServiceNoticeActive
-            ? "WhatsApp & Kontakt öffnen – Hinweis zu geänderten Servicezeiten"
+            ? "WhatsApp & Kontakt öffnen (Hinweis zu geänderten Servicezeiten)"
             : "WhatsApp & Kontakt öffnen"
         }
         aria-expanded={open}
