@@ -164,11 +164,11 @@ function ServiceAreaMarkerWithInfo({
       {isSelected && infoOpen && marker && (
         <InfoWindow anchor={marker} maxWidth={210} onCloseClick={onCloseInfo}>
           <div className="p-0.5 text-slate-900">
-            <p className="text-xs font-extrabold">{area.label}</p>
+            <p className="text-xs font-semibold">{area.label}</p>
             <p className="text-[11px] text-slate-600 mt-0.5">
               PLZ {area.zip} · ca. {Math.max(1, distanceKm)} km ab Osnabrück
             </p>
-            <p className="text-[11px] font-bold text-sky-700 mt-1">
+            <p className="text-[11px] font-semibold text-sky-700 mt-1">
               Lieferung &amp; Übergabe nach Termin
             </p>
           </div>
@@ -308,7 +308,7 @@ function MapLazyPlaceholder({
         type="button"
         onClick={onLoadNow}
         data-testid="map-lazy-load-now-btn"
-        className="relative z-10 inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-primary/12 dark:border-white/15 bg-white/95 dark:bg-slate-950/95 px-4 py-2 text-xs font-bold text-primary dark:text-slate-100 shadow-sm hover:border-sky-500/50 active:scale-95 transition-all cursor-pointer"
+        className="relative z-10 inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-primary/12 dark:border-white/15 bg-white/95 dark:bg-slate-950/95 px-4 py-2 text-xs font-semibold text-primary dark:text-slate-100 shadow-sm hover:border-sky-500/50 active:scale-95 transition-all cursor-pointer"
       >
         {mode === "service-area" ? (
           <Radar size={14} className="text-sky-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
@@ -336,7 +336,7 @@ function MapLoadingBackdrop({ mode }: { mode: ContactMapViewMode }) {
         aria-hidden="true"
         className="absolute inset-0 opacity-45 dark:opacity-25 bg-[radial-gradient(#0284c7_1px,transparent_1px)] [background-size:18px_18px]"
       />
-      <div className="relative z-10 inline-flex items-center gap-2 rounded-xl border border-primary/10 dark:border-white/10 bg-white/90 dark:bg-slate-950/90 px-3.5 py-2 text-xs font-bold text-primary dark:text-slate-200 shadow-sm backdrop-blur-xs">
+      <div className="relative z-10 inline-flex items-center gap-2 rounded-xl border border-black/[0.08] dark:border-white/10 bg-white/90 dark:bg-slate-950/90 px-3.5 py-2 text-xs font-semibold text-primary dark:text-slate-200 shadow-sm backdrop-blur-xs">
         <span className="h-2 w-2 rounded-full bg-sky-500 animate-pulse" aria-hidden="true" />
         <span key={mode}>
           {mode === "service-area"
@@ -377,7 +377,7 @@ function MapTimeoutFallbackCard({
         className="pointer-events-none absolute inset-0 opacity-40 dark:opacity-20 bg-[radial-gradient(#0284c7_1px,transparent_1px)] [background-size:18px_18px]"
       />
 
-      <div className="relative z-10 w-full max-w-[272px] rounded-2xl border border-primary/12 dark:border-white/15 bg-white/95 dark:bg-slate-950/95 p-3 text-center shadow-lg">
+      <div className="relative z-10 w-full max-w-[272px] rounded-[22px] border border-primary/12 dark:border-white/15 bg-white/95 dark:bg-slate-950/95 p-3 text-center shadow-lg">
         <div className="mx-auto mb-1.5 flex h-8 w-8 items-center justify-center rounded-xl bg-sky-500/12 text-sky-600 dark:text-sky-400">
           {mode === "service-area" ? (
             <Radar size={16} aria-hidden="true" />
@@ -386,7 +386,7 @@ function MapTimeoutFallbackCard({
           )}
         </div>
 
-        <p className="text-xs font-extrabold text-primary dark:text-slate-100">
+        <p className="text-xs font-semibold text-primary dark:text-slate-100">
           Karte konnte nicht geladen werden
         </p>
         <p
@@ -418,7 +418,7 @@ function MapTimeoutFallbackCard({
             type="button"
             onClick={onRetry}
             data-testid="map-retry-btn"
-            className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full bg-primary dark:bg-accent px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:opacity-95 active:scale-95 transition-all cursor-pointer"
+            className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full bg-primary dark:bg-accent px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:opacity-95 active:scale-95 transition-all cursor-pointer"
           >
             <RotateCw size={13} aria-hidden="true" />
             <span>Erneut laden</span>
@@ -427,7 +427,7 @@ function MapTimeoutFallbackCard({
             href={mapsExternalHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-xl border border-primary/15 dark:border-white/15 bg-surface px-2.5 py-1.5 text-[11px] font-bold text-primary dark:text-slate-100 hover:text-accent transition-colors"
+            className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-xl border border-primary/15 dark:border-white/15 bg-surface px-2.5 py-1.5 text-[11px] font-semibold text-primary dark:text-slate-100 hover:text-accent transition-colors"
           >
             <span>
               <span translate="no" className="notranslate">Maps</span> öffnen
@@ -649,7 +649,7 @@ function InteractiveGoogleMapsView({
             onCloseClick={() => setHqInfoOpen(false)}
           >
             <div className="p-0.5 text-slate-900">
-              <p className="text-xs font-extrabold">{placeDisplayName}</p>
+              <p className="text-xs font-semibold">{placeDisplayName}</p>
               <p className="text-[11px] text-slate-600 mt-0.5">{placeAddress}</p>
               <p className="text-[11px] font-semibold text-sky-700 mt-1">
                 {placeHoursSummary}
@@ -685,14 +685,14 @@ function InteractiveGoogleMapsView({
                 onCloseClick={() => setUserInfoOpen(false)}
               >
                 <div className="p-0.5 text-slate-900">
-                  <p className="text-xs font-extrabold">
+                  <p className="text-xs font-semibold">
                     {userPlaceLabel || "Ihr aktueller Standort"}
                   </p>
                   <p className="text-[11px] text-slate-600 mt-0.5">
                     ca. {Math.max(1, userDistanceKm ?? 1)} km ab Osnabrück
                   </p>
                   <p
-                    className={`text-[11px] font-bold mt-1 ${
+                    className={`text-[11px] font-semibold mt-1 ${
                       userInServiceZone ? "text-emerald-700" : "text-amber-700"
                     }`}
                   >
@@ -1272,7 +1272,7 @@ export default function GoogleMapsEmbed({
     <div className="@container w-full">
       {/* Optional Inline Toggle Bar (when component manages its own mode switch) */}
       {showModeToggle && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-primary/8 dark:border-white/10 bg-surface px-3 sm:px-3.5 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.06] dark:border-white/10 bg-surface px-3 sm:px-3.5 py-2.5">
           <div
             role="group"
             aria-label="Kartenansicht umschalten"
@@ -1283,7 +1283,7 @@ export default function GoogleMapsEmbed({
               onClick={() => setMode("service-area")}
               aria-pressed={activeMode === "service-area"}
               data-testid="map-toggle-service-area-btn"
-              className={`relative inline-flex min-h-[42px] sm:min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 text-center text-xs font-extrabold leading-tight transition-colors cursor-pointer sm:whitespace-nowrap ${
+              className={`relative inline-flex min-h-[42px] sm:min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 text-center text-xs font-semibold leading-tight transition-colors cursor-pointer sm:whitespace-nowrap ${
                 activeMode === "service-area"
                   ? "text-white"
                   : "text-ink-muted hover:text-ink"
@@ -1309,7 +1309,7 @@ export default function GoogleMapsEmbed({
               onClick={() => setMode("pin")}
               aria-pressed={activeMode === "pin"}
               data-testid="map-toggle-pin-btn"
-              className={`relative inline-flex min-h-[42px] sm:min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 text-center text-xs font-extrabold leading-tight transition-colors cursor-pointer sm:whitespace-nowrap ${
+              className={`relative inline-flex min-h-[42px] sm:min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 text-center text-xs font-semibold leading-tight transition-colors cursor-pointer sm:whitespace-nowrap ${
                 activeMode === "pin"
                   ? "text-white"
                   : "text-ink-muted hover:text-ink"
@@ -1438,7 +1438,7 @@ export default function GoogleMapsEmbed({
                   duration: prefersReducedMotion ? 0.1 : 0.2,
                   ease: "easeOut",
                 }}
-                className="pointer-events-auto inline-flex max-w-full items-center gap-1.5 rounded-xl bg-sky-700/95 px-2.5 sm:px-3 py-1.5 text-[11px] font-extrabold text-white shadow-md backdrop-blur-xs"
+                className="pointer-events-auto inline-flex max-w-full items-center gap-1.5 rounded-xl bg-sky-700/95 px-2.5 sm:px-3 py-1.5 text-[11px] font-semibold text-white shadow-md backdrop-blur-xs"
               >
                 <LocateFixed
                   size={13}
@@ -1465,7 +1465,7 @@ export default function GoogleMapsEmbed({
                   duration: prefersReducedMotion ? 0.1 : 0.2,
                   ease: "easeOut",
                 }}
-                className="pointer-events-auto inline-flex max-w-full items-center gap-1.5 rounded-xl bg-slate-900/90 px-2.5 sm:px-3 py-1.5 text-[11px] font-extrabold text-white shadow-md backdrop-blur-xs"
+                className="pointer-events-auto inline-flex max-w-full items-center gap-1.5 rounded-xl bg-slate-900/90 px-2.5 sm:px-3 py-1.5 text-[11px] font-semibold text-white shadow-md backdrop-blur-xs"
               >
                 <Compass
                   size={13}
@@ -1500,7 +1500,7 @@ export default function GoogleMapsEmbed({
                   duration: prefersReducedMotion ? 0.1 : 0.2,
                   ease: "easeOut",
                 }}
-                className="pointer-events-auto inline-flex max-w-full items-center gap-1.5 rounded-xl bg-slate-900/90 px-2.5 sm:px-3 py-1.5 text-[11px] font-extrabold text-white shadow-md backdrop-blur-xs"
+                className="pointer-events-auto inline-flex max-w-full items-center gap-1.5 rounded-xl bg-slate-900/90 px-2.5 sm:px-3 py-1.5 text-[11px] font-semibold text-white shadow-md backdrop-blur-xs"
               >
                 <MapPin
                   size={13}
@@ -1530,7 +1530,7 @@ export default function GoogleMapsEmbed({
                 ? "1-Finger-Kartensteuerung aktiv. Tippen, um Seitenscrollen wieder freizugeben."
                 : "Tippen für 1-Finger-Kartensteuerung (sonst 2 Finger zum Verschieben)"
             }
-            className={`absolute bottom-2.5 left-2.5 z-10 inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] font-extrabold shadow-md backdrop-blur-xs active:scale-95 transition-all cursor-pointer touch-manipulation ${
+            className={`absolute bottom-2.5 left-2.5 z-10 inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold shadow-md backdrop-blur-xs active:scale-95 transition-all cursor-pointer touch-manipulation ${
               touchNavUnlocked
                 ? "border-sky-500 bg-sky-600/95 text-white hover:bg-sky-700"
                 : "border-primary/12 dark:border-white/15 bg-white/95 dark:bg-slate-900/95 text-primary dark:text-slate-100 hover:border-sky-500/50"
@@ -1597,7 +1597,7 @@ export default function GoogleMapsEmbed({
       </div>
 
       {/* Docked Container-Responsive Map Action Bar (Never obscures map markers on 320px phones or narrow sidebars) */}
-      <div className="border-t border-primary/8 dark:border-white/10 bg-surface dark:bg-slate-950/70 px-3 py-2.5 space-y-2">
+      <div className="border-t border-black/[0.06] dark:border-white/10 bg-surface dark:bg-slate-950/70 px-3 py-2.5 space-y-2">
         <div className="flex flex-col @md:flex-row @md:items-center @md:justify-between gap-2">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
@@ -1615,7 +1615,7 @@ export default function GoogleMapsEmbed({
                 duration: prefersReducedMotion ? 0.1 : 0.18,
                 ease: "easeOut",
               }}
-              className="flex items-center gap-1.5 text-xs font-bold text-primary dark:text-slate-100 min-w-0"
+              className="flex items-center gap-1.5 text-xs font-semibold text-primary dark:text-slate-100 min-w-0"
             >
               {activeUserCoordinates && userLocation.status === "located" ? (
                 userLocation.inServiceZone ? (
@@ -1685,7 +1685,7 @@ export default function GoogleMapsEmbed({
               aria-label="Meinen aktuellen Standort auf der Karte anzeigen"
               title="Karte auf meinen aktuellen Standort im Raum Osnabrück zentrieren"
               data-testid="map-show-my-location-btn"
-              className={`inline-flex min-h-[40px] sm:min-h-[36px] items-center justify-center gap-1.5 rounded-xl border px-2.5 sm:px-3 py-1.5 text-center text-xs font-bold leading-tight active:scale-95 transition-all cursor-pointer disabled:opacity-75 disabled:cursor-wait sm:whitespace-nowrap ${
+              className={`inline-flex min-h-[40px] sm:min-h-[36px] items-center justify-center gap-1.5 rounded-xl border px-2.5 sm:px-3 py-1.5 text-center text-xs font-semibold leading-tight active:scale-95 transition-all cursor-pointer disabled:opacity-75 disabled:cursor-wait sm:whitespace-nowrap ${
                 activeUserCoordinates
                   ? "border-sky-600 bg-sky-600 text-white hover:bg-sky-700"
                   : "border-primary/12 dark:border-white/15 bg-white dark:bg-slate-900 text-primary dark:text-slate-100 hover:border-sky-500/50 hover:text-sky-600 dark:hover:text-sky-400"
@@ -1720,7 +1720,7 @@ export default function GoogleMapsEmbed({
               href={mapsExternalHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] sm:min-h-[36px] items-center justify-center gap-1.5 rounded-xl border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-900 px-2.5 sm:px-3 py-1.5 text-center text-xs font-bold leading-tight text-primary dark:text-slate-100 hover:border-accent/50 hover:text-accent active:scale-95 transition-all sm:whitespace-nowrap"
+              className="inline-flex min-h-[40px] sm:min-h-[36px] items-center justify-center gap-1.5 rounded-xl border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-900 px-2.5 sm:px-3 py-1.5 text-center text-xs font-semibold leading-tight text-primary dark:text-slate-100 hover:border-accent/50 hover:text-accent active:scale-95 transition-all sm:whitespace-nowrap"
             >
               <Navigation size={12} className="text-sky-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
               <span
@@ -1756,7 +1756,7 @@ export default function GoogleMapsEmbed({
               <div className="flex items-start gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-[11px] font-semibold text-amber-900 dark:text-amber-100">
                 <Compass size={14} className="text-amber-600 dark:text-amber-300 shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="min-w-0 flex-1 leading-snug">
-                  <p className="font-extrabold">
+                  <p className="font-semibold">
                     Ihr Standort: {userLocation.placeLabel} (ca. {userLocation.distanceFromHqKm} km ab Osnabrück)
                   </p>
                   <p className="mt-0.5 opacity-90">
@@ -1764,7 +1764,7 @@ export default function GoogleMapsEmbed({
                     <button
                       type="button"
                       onClick={() => handleSelectArea(userLocation.nearestArea, true)}
-                      className="underline font-bold hover:text-accent cursor-pointer"
+                      className="underline font-semibold hover:text-accent cursor-pointer"
                     >
                       {userLocation.nearestArea.label}
                     </button>
@@ -1803,14 +1803,14 @@ export default function GoogleMapsEmbed({
                     <button
                       type="button"
                       onClick={handleShowMyLocation}
-                      className="underline font-bold text-sky-600 dark:text-sky-400 hover:opacity-80 cursor-pointer"
+                      className="underline font-semibold text-sky-600 dark:text-sky-400 hover:opacity-80 cursor-pointer"
                     >
                       Erneut versuchen
                     </button>
                     <button
                       type="button"
                       onClick={() => handleSelectArea(osnabrueckServiceAreas[0], true)}
-                      className="underline font-bold text-primary dark:text-slate-200 hover:text-accent cursor-pointer"
+                      className="underline font-semibold text-primary dark:text-slate-200 hover:text-accent cursor-pointer"
                     >
                       Osnabrück Zentrum
                     </button>
@@ -1855,11 +1855,11 @@ export default function GoogleMapsEmbed({
               ease: MAP_CROSSFADE_EASE,
             }}
             data-testid="service-area-municipalities-strip"
-            className="overflow-hidden border-t border-primary/8 dark:border-white/10 bg-primary/[0.025] dark:bg-slate-950/60"
+            className="overflow-hidden border-t border-black/[0.06] dark:border-white/10 bg-primary/[0.025] dark:bg-slate-950/60"
           >
             <div className="px-3 py-2.5 space-y-2">
               <div className="flex items-center justify-between gap-2 text-[11px]">
-                <span className="font-extrabold text-primary dark:text-slate-200 truncate">
+                <span className="font-semibold text-primary dark:text-slate-200 truncate">
                   Lieferung &amp; Übergabe in Ihrem Ort:
                 </span>
                 {selectedArea && (
@@ -1869,7 +1869,7 @@ export default function GoogleMapsEmbed({
                       triggerHapticFeedback(20);
                       handleSelectArea(null, false);
                     }}
-                    className="font-bold text-sky-600 dark:text-sky-400 hover:underline cursor-pointer shrink-0"
+                    className="font-semibold text-sky-600 dark:text-sky-400 hover:underline cursor-pointer shrink-0"
                   >
                     Gesamtregion (25 km)
                   </button>
@@ -1886,7 +1886,7 @@ export default function GoogleMapsEmbed({
                         triggerHapticFeedback(20);
                         handleSelectArea(active ? null : area, !active);
                       }}
-                      className={`min-h-[38px] sm:min-h-[32px] shrink-0 snap-start px-3 sm:px-2.5 py-1.5 sm:py-1 rounded-xl sm:rounded-lg text-xs sm:text-[11px] font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                      className={`min-h-[38px] sm:min-h-[32px] shrink-0 snap-start px-3 sm:px-2.5 py-1.5 sm:py-1 rounded-xl sm:rounded-lg text-xs sm:text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                         active
                           ? "bg-sky-600 text-white shadow-2xs"
                           : "bg-surface dark:bg-slate-900 border border-primary/12 dark:border-white/12 text-ink-muted hover:text-ink hover:border-sky-500/50"

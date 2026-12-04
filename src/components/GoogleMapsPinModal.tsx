@@ -326,7 +326,7 @@ export default function GoogleMapsPinModal({
             className="relative z-10 flex h-[100dvh] w-full flex-col overflow-hidden bg-white dark:bg-slate-900 sm:h-[min(760px,92dvh)] sm:max-w-xl sm:rounded-3xl sm:border sm:border-primary/15 sm:shadow-2xl dark:sm:border-white/15"
           >
             {/* Header + search */}
-            <div className="shrink-0 space-y-2.5 border-b border-primary/10 px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] dark:border-white/10 sm:px-4">
+            <div className="shrink-0 space-y-2.5 border-b border-black/[0.08] px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] dark:border-white/10 sm:px-4">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -336,7 +336,7 @@ export default function GoogleMapsPinModal({
                 >
                   <X size={20} />
                 </button>
-                <h3 className="min-w-0 flex-1 truncate text-base font-bold text-primary dark:text-slate-100">
+                <h3 className="min-w-0 flex-1 truncate text-base font-semibold text-primary dark:text-slate-100">
                   Standort wählen
                 </h3>
               </div>
@@ -366,7 +366,7 @@ export default function GoogleMapsPinModal({
                 <button
                   type="submit"
                   disabled={isSearching}
-                  className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-primary px-4 text-sm font-bold text-white disabled:opacity-60 dark:bg-accent cursor-pointer"
+                  className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-primary px-4 text-sm font-semibold text-white disabled:opacity-60 dark:bg-accent cursor-pointer"
                 >
                   {isSearching ? <Loader2 size={16} className="animate-spin" /> : "Suchen"}
                 </button>
@@ -428,11 +428,11 @@ export default function GoogleMapsPinModal({
                 </>
               ) : (
                 <div className="absolute inset-0 flex items-center justify-center p-5">
-                  <div className="w-full max-w-sm space-y-3 rounded-2xl border border-primary/10 bg-white p-5 text-center shadow-sm dark:border-white/10 dark:bg-slate-900">
+                  <div className="w-full max-w-sm space-y-3 rounded-[22px] border border-black/[0.08] bg-white p-5 text-center shadow-sm dark:border-white/10 dark:bg-slate-900">
                     <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-red-600 text-white">
                       <MapPin size={22} />
                     </span>
-                    <p className="text-sm font-bold text-primary dark:text-slate-100">Karte anzeigen?</p>
+                    <p className="text-sm font-semibold text-primary dark:text-slate-100">Karte anzeigen?</p>
                     <p className="text-xs leading-relaxed text-ink-muted">
                       Die Karte wird von <strong>Google Maps</strong> geladen. Dabei wird Ihre IP-Adresse an den
                       Anbieter übertragen.{" "}
@@ -443,7 +443,7 @@ export default function GoogleMapsPinModal({
                     <button
                       type="button"
                       onClick={allowMap}
-                      className="inline-flex h-11 w-full items-center justify-center rounded-full bg-primary text-sm font-bold text-white dark:bg-accent cursor-pointer"
+                      className="inline-flex h-11 w-full items-center justify-center rounded-full bg-primary text-sm font-semibold text-white dark:bg-accent cursor-pointer"
                     >
                       Karte laden
                     </button>
@@ -462,7 +462,7 @@ export default function GoogleMapsPinModal({
             </div>
 
             {/* Address + confirm */}
-            <div className="shrink-0 space-y-2.5 border-t border-primary/10 bg-white px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 dark:border-white/10 dark:bg-slate-900 sm:px-4">
+            <div className="shrink-0 space-y-2.5 border-t border-black/[0.08] bg-white px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 dark:border-white/10 dark:bg-slate-900 sm:px-4">
               <div className="flex items-start gap-3">
                 <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-400">
                   <MapPin size={18} />
@@ -521,7 +521,7 @@ export default function GoogleMapsPinModal({
                 }}
                 disabled={isMoving}
                 data-testid="map-picker-confirm-btn"
-                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-red-600 text-[15px] font-bold text-white shadow-md shadow-red-600/20 transition-colors hover:bg-red-700 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-red-600 text-[15px] font-semibold text-white shadow-md shadow-red-600/20 transition-colors hover:bg-red-700 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
               >
                 <Check size={18} strokeWidth={2.75} />
                 Diesen Standort übernehmen

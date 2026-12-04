@@ -367,7 +367,7 @@ export function GlassBadge({
       initial={prefersReduced ? false : { opacity: 0, scale: 0.94, y: 10 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={prefersReduced ? { duration: 0.01 } : { ...smoothRevealTransition, delay }}
-      className={`rounded-2xl border border-white/10 bg-slate-950/85 px-5 py-3 shadow-xl ${className}`}
+      className={`rounded-[22px] border border-white/10 bg-slate-950/85 px-5 py-3 shadow-xl ${className}`}
     >
       {children}
     </motion.div>
@@ -422,11 +422,11 @@ export function MobileQuickActions({
       transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
       className="fixed bottom-3 inset-x-3 z-40 sm:hidden pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="flex items-center justify-between gap-2 rounded-2xl border border-white/20 bg-primary-dark/95 p-2 shadow-2xl backdrop-blur-xl ring-1 ring-black/20">
+      <div className="flex items-center justify-between gap-2 rounded-[22px] border border-white/20 bg-primary-dark/95 p-2 shadow-2xl backdrop-blur-xl ring-1 ring-black/20">
         <button
           type="button"
           onClick={() => openQuickRequest("", "", "", "question")}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 py-3 text-xs font-bold text-white shadow-md transition-all active:scale-95 cursor-pointer"
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 py-3 text-xs font-semibold text-white shadow-md transition-all active:scale-95 cursor-pointer"
         >
           <MessageCircle size={15} />
           Direkte Frage
@@ -435,7 +435,7 @@ export function MobileQuickActions({
         <button
           type="button"
           onClick={() => openQuickRequest("", "", "", "repair")}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent py-3 text-xs font-bold text-white shadow-md transition-all active:scale-95 cursor-pointer"
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent py-3 text-xs font-semibold text-white shadow-md transition-all active:scale-95 cursor-pointer"
           aria-label={`Anfrage vorbereiten${phone ? ` (${phone})` : ""}`}
         >
           <PackageSearch size={15} />
@@ -524,7 +524,7 @@ export function Marquee({
                 aria-hidden={isDuplicate ? true : undefined}
                 onClick={() => onSelectBrand(rawName)}
                 title={`${rawName}: Ersatzteile & Geräte anfragen`}
-                className="group/brand inline-flex h-[52px] min-w-[132px] shrink-0 items-center justify-center rounded-2xl border border-primary/8 dark:border-white/10 bg-white dark:bg-slate-900 px-6 transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-primary/25 dark:hover:border-white/25 hover:shadow-[0_6px_18px_-10px_rgba(15,23,42,0.35)] active:scale-[0.98] cursor-pointer"
+                className="group/brand inline-flex h-[52px] min-w-[132px] shrink-0 items-center justify-center rounded-[22px] border border-black/[0.06] dark:border-white/10 bg-white dark:bg-slate-900 px-6 transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-primary/25 dark:hover:border-white/25 hover:shadow-[0_6px_18px_-10px_rgba(15,23,42,0.35)] active:scale-[0.98] cursor-pointer"
               >
                 {content}
               </button>
@@ -535,7 +535,7 @@ export function Marquee({
             <div
               key={`${rawName}-${i}`}
               aria-hidden={isDuplicate ? true : undefined}
-              className="group/brand inline-flex h-[52px] min-w-[132px] shrink-0 items-center justify-center rounded-2xl border border-primary/8 dark:border-white/10 bg-white dark:bg-slate-900 px-6 transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-primary/25 dark:hover:border-white/25 hover:shadow-[0_6px_18px_-10px_rgba(15,23,42,0.35)]"
+              className="group/brand inline-flex h-[52px] min-w-[132px] shrink-0 items-center justify-center rounded-[22px] border border-black/[0.06] dark:border-white/10 bg-white dark:bg-slate-900 px-6 transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-primary/25 dark:hover:border-white/25 hover:shadow-[0_6px_18px_-10px_rgba(15,23,42,0.35)]"
             >
               {content}
             </div>
@@ -899,7 +899,7 @@ export function FloatingSupportLauncher({
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
                 </span>
-                <span className="text-xs font-extrabold uppercase tracking-wider text-white">
+                <span className="text-xs font-semibold uppercase  text-white">
                   Direktkontakt <span translate="no" className="notranslate">Hannachi</span>
                 </span>
               </div>
@@ -928,7 +928,7 @@ export function FloatingSupportLauncher({
                   <Clock size={11} aria-hidden="true" />
                 </span>
                 <div className="min-w-0 leading-snug">
-                  <span className="font-extrabold uppercase tracking-wide text-amber-300 mr-1.5">
+                  <span className="font-semibold uppercase tracking-wide text-amber-300 mr-1.5">
                     {serviceNotice.label || "Servicezeiten"}:
                   </span>
                   <span className="text-white/90">{serviceNotice.message}</span>
@@ -945,14 +945,14 @@ export function FloatingSupportLauncher({
                   setOpen(false);
                   openQuickRequest("", "", "", "repair");
                 }}
-                className="w-full text-left group flex items-center justify-between rounded-2xl border border-accent/40 bg-accent p-3 text-xs font-bold text-white shadow-md shadow-accent/20 transition-all hover:bg-accent-dark cursor-pointer"
+                className="w-full text-left group flex items-center justify-between rounded-[22px] border border-accent/40 bg-accent p-3 text-xs font-semibold text-white shadow-md shadow-accent/20 transition-all hover:bg-accent-dark cursor-pointer"
               >
                 <span className="flex items-center gap-3">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white">
                     <Sparkles size={16} />
                   </span>
                   <span>
-                    <span className="block text-xs font-extrabold">Gerät / Ersatzteil anfragen</span>
+                    <span className="block text-xs font-semibold">Gerät / Ersatzteil anfragen</span>
                     <span className="block text-[11px] font-medium text-white/85">
                       Gerätekauf, Ersatzteil &amp; Garantie → <span translate="no" className="notranslate">WhatsApp</span>
                     </span>
@@ -972,14 +972,14 @@ export function FloatingSupportLauncher({
                   setOpen(false);
                   openQuickRequest("", "", "", "question");
                 }}
-                className="w-full text-left group flex items-center justify-between rounded-2xl border border-emerald-500/35 bg-emerald-500/15 p-3 text-xs font-bold text-emerald-300 transition-all hover:bg-emerald-700 hover:text-white hover:border-emerald-500 hover:shadow-md cursor-pointer"
+                className="w-full text-left group flex items-center justify-between rounded-[22px] border border-emerald-500/35 bg-emerald-500/15 p-3 text-xs font-semibold text-emerald-300 transition-all hover:bg-emerald-700 hover:text-white hover:border-emerald-500 hover:shadow-md cursor-pointer"
               >
                 <span className="flex items-center gap-3">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/25 text-emerald-300 group-hover:bg-white/20 group-hover:text-white transition-colors">
                     <MessageCircle size={16} />
                   </span>
                   <span>
-                    <span className="block text-xs font-extrabold">Direkte Frage stellen</span>
+                    <span className="block text-xs font-semibold">Direkte Frage stellen</span>
                     <span className="block text-[11px] font-medium text-emerald-200/75 group-hover:text-white/90">
                       Frage ausfüllen → fertig für <span translate="no" className="notranslate">WhatsApp</span>
                     </span>
@@ -1020,7 +1020,7 @@ export function FloatingSupportLauncher({
             permanentlyDisableIntroPulse();
           }
         }}
-        className={`floating-support-trigger group relative flex h-13 sm:h-14 items-center gap-2.5 rounded-2xl px-4 sm:px-5 text-white shadow-[0_14px_34px_rgba(14,165,233,0.42)] ring-2 transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/60 ${
+        className={`floating-support-trigger group relative flex h-13 sm:h-14 items-center gap-2.5 rounded-[22px] px-4 sm:px-5 text-white shadow-[0_14px_34px_rgba(14,165,233,0.42)] ring-2 transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/60 ${
           open
             ? "bg-primary-dark ring-white/20"
             : "bg-accent hover:bg-accent-dark ring-emerald-300/45"
@@ -1037,7 +1037,7 @@ export function FloatingSupportLauncher({
         {showIntroPulse && (
           <span
             aria-hidden="true"
-            className="floating-support-intro-halo pointer-events-none absolute -inset-1 rounded-2xl"
+            className="floating-support-intro-halo pointer-events-none absolute -inset-1 rounded-[22px]"
           />
         )}
         <AnimatePresence>
@@ -1049,7 +1049,7 @@ export function FloatingSupportLauncher({
               exit={{ opacity: 0, scale: 0.75, y: 4 }}
               transition={{ duration: 0.2 }}
               data-testid="floating-support-service-notice-blink-badge"
-              className="floating-service-notice-blink pointer-events-none absolute -top-2.5 -right-1 z-10 inline-flex items-center gap-1 rounded-full border border-white/85 bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-slate-950 shadow-md"
+              className="floating-service-notice-blink pointer-events-none absolute -top-2.5 -right-1 z-10 inline-flex items-center gap-1 rounded-full border border-white/85 bg-amber-400 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-950 shadow-md"
             >
               <span className="relative flex h-1.5 w-1.5 shrink-0">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-slate-950/70 opacity-80" />
@@ -1069,7 +1069,7 @@ export function FloatingSupportLauncher({
               animate={{ rotate: 0, opacity: 1 }}
               exit={{ rotate: 90, opacity: 0 }}
               transition={{ duration: 0.16 }}
-              className="flex items-center gap-2 text-xs sm:text-sm font-extrabold"
+              className="flex items-center gap-2 text-xs sm:text-sm font-semibold"
             >
               <X size={19} />
               <span>Schließen</span>
@@ -1081,7 +1081,7 @@ export function FloatingSupportLauncher({
               animate={{ rotate: 0, opacity: 1 }}
               exit={{ rotate: -90, opacity: 0 }}
               transition={{ duration: 0.16 }}
-              className="flex items-center gap-2 text-xs sm:text-sm font-extrabold whitespace-nowrap"
+              className="flex items-center gap-2 text-xs sm:text-sm font-semibold whitespace-nowrap"
             >
               <span className="inline-flex h-2 w-2 rounded-full bg-emerald-300 shrink-0" />
               <MessageCircle
@@ -1108,7 +1108,7 @@ export function FloatingSupportLauncher({
             transition={{ duration: 0.2 }}
             className="mt-2 flex max-w-[min(calc(100vw-2.25rem),17rem)] items-center gap-2 rounded-xl border border-amber-400/35 bg-primary-dark/95 px-2.5 py-1.5 text-[11px] text-white/90 shadow-lg backdrop-blur-xl ring-1 ring-white/10"
           >
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-amber-400/20 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-amber-300">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-amber-400/20 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300">
               <Info size={11} aria-hidden="true" />
               <span>{serviceNotice.label || "Info"}</span>
             </span>

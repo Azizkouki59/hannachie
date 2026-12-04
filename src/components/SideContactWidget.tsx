@@ -246,18 +246,18 @@ export default function SideContactWidget({
                       opacity: { duration: 0.16, ease: [0.16, 1, 0.3, 1] },
                     }
               }
-              className="pointer-events-auto origin-bottom-right relative mb-3 w-[min(calc(100vw-2rem),22.5rem)] max-h-[calc(100dvh-6.75rem)] overflow-y-auto overflow-x-hidden overscroll-contain rounded-2xl border border-white/15 bg-primary-dark/98 dark:bg-slate-900/98 p-4 sm:p-5 text-white shadow-[0_24px_60px_rgba(2,6,23,0.7)]"
+              className="pointer-events-auto origin-bottom-right relative mb-3 w-[min(calc(100vw-2rem),22.5rem)] max-h-[calc(100dvh-6.75rem)] overflow-y-auto overflow-x-hidden overscroll-contain rounded-[26px] bg-[#1d1d1f]/95 backdrop-blur-xl p-4 sm:p-5 text-white shadow-[0_24px_60px_-20px_rgba(0,0,0,0.6)]"
             >
               {/* Soft Sky-Blue Sheen inside Expanded Panel */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-20 -right-20 h-44 w-44 rounded-full bg-sky-500/20 blur-2xl"
+                className="hidden"
               />
 
               {/* Header with Hannachi portrait */}
               <div className="relative flex items-center justify-between gap-3 border-b border-white/10 pb-3.5">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border border-sky-400/50 bg-slate-800 shadow-inner">
+                  <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full bg-slate-800 shadow-inner">
                     <Image
                       src={herrHannachiImage}
                       alt={business.owner}
@@ -272,7 +272,7 @@ export default function SideContactWidget({
                     />
                   </div>
                   <div className="min-w-0">
-                    <h2 translate="no" className="notranslate text-sm font-extrabold tracking-tight text-white truncate">
+                    <h2 translate="no" className="notranslate text-sm font-semibold tracking-tight text-white truncate">
                       {business.owner}
                     </h2>
                     <p className="mt-0.5 text-xs text-white/65 truncate">
@@ -305,7 +305,7 @@ export default function SideContactWidget({
                 >
                   <Clock size={14} className="mt-0.5 shrink-0 text-amber-300" aria-hidden="true" />
                   <div className="min-w-0">
-                    <span className="font-bold text-amber-300 mr-1.5">
+                    <span className="font-semibold text-amber-300 mr-1.5">
                       {serviceNotice.label || "Hinweis"}:
                     </span>
                     <span className="text-white/90">{serviceNotice.message}</span>
@@ -321,10 +321,10 @@ export default function SideContactWidget({
                       type="button"
                       onClick={handleResumeDraft}
                       data-testid="contact-widget-resume-draft-btn"
-                      className="flex min-h-[46px] flex-1 min-w-0 items-center justify-between gap-2 rounded-lg bg-emerald-700 px-3 py-2 text-left text-xs font-bold text-white shadow-sm hover:bg-emerald-800 active:scale-[0.98] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                      className="flex min-h-[46px] flex-1 min-w-0 items-center justify-between gap-2 rounded-lg bg-emerald-700 px-3 py-2 text-left text-xs font-semibold text-white shadow-sm hover:bg-emerald-800 active:scale-[0.98] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                     >
                       <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-1.5 text-xs font-extrabold leading-tight">
+                        <span className="flex items-center gap-1.5 text-xs font-semibold leading-tight">
                           <RotateCcw size={13} className="shrink-0" aria-hidden="true" />
                           <span className="truncate">Fortsetzen ({draftStepLabel})</span>
                         </span>
@@ -367,7 +367,7 @@ export default function SideContactWidget({
                     setOpen(false);
                     openQuickRequest("", "", "", "repair");
                   }}
-                  className="btn-shimmer-beam flex min-h-[48px] w-full items-center justify-between gap-2.5 rounded-xl bg-accent px-3.5 py-3 text-xs font-bold text-white shadow-sm hover:bg-accent-dark transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                  className="btn-shimmer-beam flex min-h-[48px] w-full items-center justify-between gap-2.5 rounded-xl bg-accent px-3.5 py-3 text-xs font-semibold text-white shadow-sm hover:bg-accent-dark transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
                 >
                   <span className="flex items-center gap-2 min-w-0">
                     <PackageSearch size={16} className="shrink-0 text-sky-100" aria-hidden="true" />
@@ -400,7 +400,7 @@ export default function SideContactWidget({
                       triggerHapticFeedback(50);
                       window.setTimeout(() => setOpen(false), 450);
                     }}
-                    className="flex min-h-[48px] w-full items-center justify-between gap-2.5 rounded-xl border border-emerald-400/35 bg-emerald-600/20 px-3.5 py-3 text-xs font-bold text-emerald-200 hover:bg-emerald-700 hover:text-white active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                    className="flex min-h-[48px] w-full items-center justify-between gap-2.5 rounded-xl border border-emerald-400/35 bg-emerald-600/20 px-3.5 py-3 text-xs font-semibold text-emerald-200 hover:bg-emerald-700 hover:text-white active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                   >
                     <span className="flex items-center gap-2 min-w-0">
                       <MessageCircle size={16} className="shrink-0 text-emerald-400" aria-hidden="true" />
@@ -447,7 +447,7 @@ export default function SideContactWidget({
                           triggerHapticFeedback(35);
                           window.setTimeout(() => setOpen(false), 450);
                         }}
-                        className="flex min-h-[40px] items-center justify-center rounded-lg border border-emerald-400/20 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-bold text-emerald-200 hover:bg-emerald-700 hover:text-white active:scale-[0.96] transition-all"
+                        className="flex min-h-[40px] items-center justify-center rounded-lg border border-emerald-400/20 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-200 hover:bg-emerald-700 hover:text-white active:scale-[0.96] transition-all"
                       >
                         {quick.label}
                       </a>
@@ -474,7 +474,7 @@ export default function SideContactWidget({
                   <a
                     href={phoneHref}
                     onClick={() => triggerHapticFeedback(50)}
-                    className="flex min-h-[48px] flex-1 min-w-0 items-center justify-between gap-2 rounded-xl border border-white/12 bg-white/5 px-3 py-2 text-xs font-bold text-white hover:bg-white/10 active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                    className="flex min-h-[48px] flex-1 min-w-0 items-center justify-between gap-2 rounded-xl border border-white/12 bg-white/5 px-3 py-2 text-xs font-semibold text-white hover:bg-white/10 active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
                   >
                     <span className="flex items-center gap-2 min-w-0 tabular-nums">
                       <Phone size={15} className="text-sky-400 shrink-0" aria-hidden="true" />
@@ -551,7 +551,7 @@ export default function SideContactWidget({
                     onClick={() => triggerHapticFeedback(50)}
                     data-testid="contact-widget-facebook-link"
                     aria-label="Auf Facebook folgen: @hannachi.elektroservice (öffnet neues Fenster)"
-                    className="group flex min-h-[44px] w-full min-w-0 items-center justify-between gap-2.5 rounded-xl border border-[#1877F2]/40 bg-[#1877F2]/15 hover:bg-[#1877F2] px-3 py-2 text-xs font-bold text-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                    className="group flex min-h-[44px] w-full min-w-0 items-center justify-between gap-2.5 rounded-xl border border-[#1877F2]/40 bg-[#1877F2]/15 hover:bg-[#1877F2] px-3 py-2 text-xs font-semibold text-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
                   >
                     <span className="flex min-w-0 flex-1 items-center gap-2">
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#1877F2] text-white group-hover:bg-white group-hover:text-[#1877F2] transition-colors">
@@ -625,7 +625,7 @@ export default function SideContactWidget({
                     className="flex flex-col items-center justify-center"
                   >
                     <X size={19} strokeWidth={2.2} aria-hidden="true" />
-                    <span className="mt-0.5 text-[8px] font-bold uppercase tracking-normal leading-none">
+                    <span className="mt-0.5 text-[8px] font-semibold uppercase tracking-normal leading-none">
                       Schließen
                     </span>
                   </motion.span>
@@ -639,7 +639,7 @@ export default function SideContactWidget({
                     className="flex flex-col items-center justify-center"
                   >
                     <Phone size={18} strokeWidth={2.2} aria-hidden="true" />
-                    <span className="mt-0.5 text-[9.5px] font-bold uppercase tracking-wider leading-none">
+                    <span className="mt-0.5 text-[9.5px] font-semibold uppercase  leading-none">
                       Kontakt
                     </span>
                   </motion.span>
@@ -651,7 +651,7 @@ export default function SideContactWidget({
               <span
                 key={draftShortBadge}
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-1.5 -left-1.5 z-20 rounded-md border border-white/80 bg-emerald-700 px-1.5 py-0.5 text-[9.5px] font-extrabold leading-none text-white shadow-sm"
+                className="pointer-events-none absolute -top-1.5 -left-1.5 z-20 rounded-md border border-white/80 bg-emerald-700 px-1.5 py-0.5 text-[9.5px] font-semibold leading-none text-white shadow-sm"
               >
                 {draftShortBadge}
               </span>

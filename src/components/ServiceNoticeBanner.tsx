@@ -76,7 +76,7 @@ export default function ServiceNoticeBanner({
             <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
               <span
                 key={isMaintenance ? "sn-maint" : "sn-cal"}
-                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide text-amber-800 dark:text-amber-300"
+                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-300"
               >
                 {isMaintenance ? (
                   <PackageSearch size={11} aria-hidden="true" />

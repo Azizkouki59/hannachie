@@ -207,7 +207,7 @@ export default function Navbar() {
                 dir="ltr"
                 translate="no"
                 style={{ fontFamily: '"Georgia", "Times New Roman", Times, serif' }}
-                className="notranslate select-none italic font-bold tracking-[-0.01em] text-[26px] lg:text-[28px] leading-none text-[#1d1d1f] dark:text-white transition-opacity duration-150 group-hover:opacity-70"
+                className="notranslate select-none italic font-semibold tracking-[-0.01em] text-[26px] lg:text-[28px] leading-none text-[#1d1d1f] dark:text-white transition-opacity duration-150 group-hover:opacity-70"
               >
                 Hannachi
               </span>
@@ -345,10 +345,10 @@ export default function Navbar() {
                           setOpen(false);
                         }}
                         aria-current={active ? "page" : undefined}
-                        className={`flex min-h-[54px] sm:min-h-[58px] items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 transition-colors ${
+                        className={`flex min-h-[54px] sm:min-h-[58px] items-center justify-between gap-3 rounded-[22px] border px-3.5 py-2.5 transition-colors ${
                           active
                             ? "border-[#0071e3] bg-[#0071e3] dark:border-accent dark:bg-accent text-white shadow-xs"
-                            : "border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-white/[0.04] text-primary dark:text-white hover:bg-slate-100 dark:hover:bg-white/10"
+                            : "border-black/[0.06] dark:border-white/10 bg-slate-50/80 dark:bg-white/[0.04] text-primary dark:text-white hover:bg-slate-100 dark:hover:bg-white/10"
                         }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
@@ -382,7 +382,7 @@ export default function Navbar() {
                 })}
               </motion.ul>
 
-              <div className="mt-4 pt-3.5 border-t border-slate-200/80 dark:border-white/10 space-y-2.5">
+              <div className="mt-4 pt-3.5 border-t border-black/[0.06] dark:border-white/10 space-y-2.5">
                 <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2.5">
                   <motion.a
                     whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
@@ -416,14 +416,14 @@ export default function Navbar() {
                   </motion.a>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.03] px-3 py-2 text-[11px] text-ink-muted dark:text-white/70">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-black/[0.06] dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.03] px-3 py-2 text-[11px] text-ink-muted dark:text-white/70">
                   <span className="truncate">{place.hoursSummary}</span>
                   <a
                     href={business.facebookUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => triggerHapticFeedback(35)}
-                    className="inline-flex min-h-[44px] items-center px-1.5 -mr-1.5 font-bold text-[#0071e3] dark:text-sky-300 hover:underline shrink-0"
+                    className="inline-flex min-h-[44px] items-center px-1.5 -mr-1.5 font-semibold text-[#0071e3] dark:text-sky-300 hover:underline shrink-0"
                   >
                     <span translate="no" className="notranslate">
                       Facebook

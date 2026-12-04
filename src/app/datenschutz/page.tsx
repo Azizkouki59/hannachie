@@ -45,11 +45,11 @@ export default function Datenschutz() {
         readTime="Stand: 2026 · DSGVO & TDDDG"
       />
 
-      <section className="section bg-surface dark:bg-slate-950 text-primary dark:text-slate-100">
+      <section className="section bg-white dark:bg-black text-primary dark:text-slate-100">
         <div className="container-page">
           <div className="mx-auto max-w-3xl space-y-8 leading-relaxed">
             {/* Meta & Jump Anchor Bar */}
-            <div className="space-y-3 border-b border-slate-200/80 dark:border-white/10 pb-4">
+            <div className="space-y-3 border-b border-black/[0.06] dark:border-white/10 pb-4">
               <div className="flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-ink-muted dark:text-slate-400">
                 <div className="inline-flex items-center gap-2 font-semibold text-primary dark:text-slate-200">
                   <Clock3 size={16} className="text-accent shrink-0" aria-hidden="true" />
@@ -91,11 +91,11 @@ export default function Datenschutz() {
             {/* 1. Verantwortliche Stelle */}
             <section
               id="verantwortlicher"
-              className="scroll-mt-24 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 p-6 sm:p-7 space-y-3 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
+              className="scroll-mt-24 rounded-[28px] bg-[#f5f5f7] dark:bg-[#1d1d1f] p-6 sm:p-7 space-y-3"
             >
-              <div className="flex items-center gap-2 text-accent">
+              <div className="flex items-center gap-2 text-[#86868b]">
                 <ShieldCheck size={20} aria-hidden="true" />
-                <h2 className="text-lg sm:text-xl font-bold text-primary dark:text-slate-100">
+                <h2 className="text-[24px] sm:text-[28px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
                   1. Verantwortlicher (<NoTx>Art. 4 Nr. 7 DSGVO</NoTx>)
                 </h2>
               </div>
@@ -134,9 +134,9 @@ export default function Datenschutz() {
 
             {/* 2. Hosting, SSL & lokale Schriftarten */}
             <section id="hosting" className="scroll-mt-24 space-y-3">
-              <div className="flex items-center gap-2 text-accent">
+              <div className="flex items-center gap-2 text-[#86868b]">
                 <Database size={18} aria-hidden="true" />
-                <h2 className="text-lg sm:text-xl font-bold text-primary dark:text-slate-100">
+                <h2 className="text-[24px] sm:text-[28px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
                   2. Hosting, Server-Logfiles &amp; lokale Schriften
                 </h2>
               </div>
@@ -160,11 +160,11 @@ export default function Datenschutz() {
             {/* 3. Anfrageformular, Telefon, E-Mail & WhatsApp */}
             <section
               id="whatsapp"
-              className="scroll-mt-24 space-y-3.5 rounded-2xl border border-emerald-500/25 bg-emerald-50/70 dark:bg-emerald-500/[0.08] p-6 sm:p-7 shadow-[0_1px_3px_rgba(15,23,42,0.03)]"
+              className="scroll-mt-24 space-y-3.5 rounded-[28px] bg-[#f5f5f7] dark:bg-[#1d1d1f] p-6 sm:p-8"
             >
-              <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
+              <div className="flex items-center gap-2 text-[#86868b]">
                 <MessageCircle size={20} aria-hidden="true" />
-                <h2 className="text-lg sm:text-xl font-bold text-primary dark:text-slate-100">
+                <h2 className="text-[24px] sm:text-[28px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
                   3. Kontaktaufnahme, Formular &amp; <NoTx>WhatsApp</NoTx>
                 </h2>
               </div>
@@ -234,9 +234,9 @@ export default function Datenschutz() {
 
             {/* 4. Google Maps, Standort-Erkennung, Bewertungen & externe Links */}
             <section id="google" className="scroll-mt-24 space-y-3">
-              <div className="flex items-center gap-2 text-accent">
+              <div className="flex items-center gap-2 text-[#86868b]">
                 <MapPin size={18} aria-hidden="true" />
-                <h2 className="text-lg sm:text-xl font-bold text-primary dark:text-slate-100">
+                <h2 className="text-[24px] sm:text-[28px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
                   4. <NoTx>Google Maps</NoTx>, Standort-Erkennung &amp; externe Links
                 </h2>
               </div>
@@ -305,7 +305,7 @@ export default function Datenschutz() {
 
             {/* 5. Cookies, lokale Speicherung & Speicherdauer */}
             <section id="speicherdauer" className="scroll-mt-24 space-y-3">
-              <h2 className="text-lg sm:text-xl font-bold text-primary dark:text-slate-100">
+              <h2 className="text-[24px] sm:text-[28px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
                 5. Cookies, lokale Speicherung (<NoTx>§ 25 TDDDG</NoTx>) &amp; Speicherdauer
               </h2>
               <p className="text-sm sm:text-base text-ink-muted dark:text-slate-300">
@@ -328,11 +328,11 @@ export default function Datenschutz() {
             {/* 6. Ihre Rechte & Aufsichtsbehörde */}
             <section
               id="rechte"
-              className="scroll-mt-24 space-y-4 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 p-6 sm:p-7 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
+              className="scroll-mt-24 space-y-4 rounded-[28px] bg-[#f5f5f7] dark:bg-[#1d1d1f] p-6 sm:p-7"
             >
-              <div className="flex items-center gap-2 text-accent">
+              <div className="flex items-center gap-2 text-[#86868b]">
                 <Eye size={20} aria-hidden="true" />
-                <h2 className="text-lg sm:text-xl font-bold text-primary dark:text-slate-100">
+                <h2 className="text-[24px] sm:text-[28px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
                   6. Ihre Rechte nach <NoTx>DSGVO</NoTx>
                 </h2>
               </div>
@@ -360,7 +360,7 @@ export default function Datenschutz() {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-slate-200/80 dark:border-white/10 space-y-1 text-xs sm:text-sm text-ink-muted dark:text-slate-300">
+              <div className="pt-3 border-t border-black/[0.06] dark:border-white/10 space-y-1 text-xs sm:text-sm text-ink-muted dark:text-slate-300">
                 <p className="font-semibold text-primary dark:text-slate-100">
                   Beschwerderecht bei der Aufsichtsbehörde (<NoTx>Art. 77 DSGVO</NoTx>):
                 </p>

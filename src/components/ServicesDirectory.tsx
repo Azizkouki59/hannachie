@@ -93,15 +93,15 @@ function ApplianceCard({
   const showExtraTopics = isSmUp || showAllMobile;
 
   return (
-    <article className="card h-full flex flex-col justify-between rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 p-5 sm:p-6 transition-colors hover:border-accent/35">
+    <article className="h-full flex flex-col justify-between rounded-[28px] bg-[#f5f5f7] dark:bg-[#1d1d1f] p-6 sm:p-7">
       <div>
         {/* Clean Card Header */}
         <div className="flex items-start gap-3 sm:gap-3.5">
-          <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border border-accent/15 bg-accent/[0.08] text-accent">
+          <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full bg-white dark:bg-white/10 text-[#1d1d1f] dark:text-white">
             <DeviceIcon iconName={device.iconName} className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-base sm:text-lg font-bold text-primary dark:text-slate-100 leading-snug">
+            <h3 className="text-[19px] sm:text-[21px] font-semibold tracking-[-0.02em] text-primary dark:text-slate-100 leading-snug">
               {device.name}
             </h3>
             <p className="mt-1 text-xs sm:text-[13px] text-ink-muted leading-relaxed">
@@ -143,7 +143,7 @@ function ApplianceCard({
                   animate={{ opacity: 1, height: "auto" }}
                   exit={prefersReducedMotion ? undefined : { opacity: 0, height: 0 }}
                   transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-                  className="overflow-hidden border-t border-primary/8 dark:border-white/10 divide-y divide-primary/8 dark:divide-white/10"
+                  className="overflow-hidden border-t border-black/[0.06] dark:border-white/10 divide-y divide-primary/8 dark:divide-white/10"
                 >
                   {extraTopics.map((topic) => (
                     <li key={topic}>
@@ -178,7 +178,7 @@ function ApplianceCard({
                 setShowAllMobile((prev) => !prev);
               }}
               aria-expanded={showAllMobile}
-              className="flex min-h-[44px] w-full items-center justify-between border-t border-primary/8 dark:border-white/10 py-2 text-xs font-bold text-accent cursor-pointer"
+              className="flex min-h-[44px] w-full items-center justify-between border-t border-black/[0.06] dark:border-white/10 py-2 text-xs font-semibold text-accent cursor-pointer"
             >
               <span key={showAllMobile ? "sd-less" : "sd-more"}>
                 {showAllMobile
@@ -272,7 +272,7 @@ export default function ServicesDirectory() {
   return (
     <div className="w-full">
       {/* Sticky Filter & Search Toolbar */}
-      <div className="border-b border-primary/8 dark:border-white/10 bg-surface/98 dark:bg-slate-950/98 py-2.5 sm:py-3 sticky top-[68px] sm:top-[76px] lg:top-[82px] z-30">
+      <div className="border-b border-black/[0.06] dark:border-white/10 bg-white/80 dark:bg-black/75 backdrop-blur-xl py-2.5 sm:py-3 sticky top-[56px] lg:top-[60px] z-30">
         <div className="container-page flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 sm:gap-3">
           <nav
             aria-label="Kategorienavigation"
@@ -285,9 +285,9 @@ export default function ServicesDirectory() {
                 setSelectedCategory("all");
               }}
               aria-pressed={selectedCategory === "all"}
-              className={`relative shrink-0 min-h-[44px] lg:min-h-[38px] rounded-xl px-3.5 py-2 text-xs font-bold transition-colors active:scale-95 whitespace-nowrap cursor-pointer ${
+              className={`relative shrink-0 min-h-[44px] lg:min-h-[36px] rounded-full px-4 py-2 text-xs font-semibold transition-colors active:scale-95 whitespace-nowrap cursor-pointer ${
                 selectedCategory === "all"
-                  ? "text-white"
+                  ? "text-white dark:text-black"
                   : "text-ink-muted hover:bg-primary/5 dark:hover:bg-white/5 hover:text-primary dark:hover:text-slate-100"
               }`}
             >
@@ -296,7 +296,7 @@ export default function ServicesDirectory() {
                   layoutId="services-category-active-pill"
                   transition={{ type: "spring", stiffness: 420, damping: 32 }}
                   aria-hidden="true"
-                  className="absolute inset-0 rounded-xl bg-primary dark:bg-accent"
+                  className="absolute inset-0 rounded-full bg-[#1d1d1f] dark:bg-white"
                 />
               )}
               <span className="relative z-10">Alle Bereiche</span>
@@ -312,9 +312,9 @@ export default function ServicesDirectory() {
                     setSelectedCategory(cat.id);
                   }}
                   aria-pressed={isSelected}
-                  className={`relative shrink-0 min-h-[44px] lg:min-h-[38px] rounded-xl px-3.5 py-2 text-xs font-bold transition-colors active:scale-95 whitespace-nowrap cursor-pointer ${
+                  className={`relative shrink-0 min-h-[44px] lg:min-h-[36px] rounded-full px-4 py-2 text-xs font-semibold transition-colors active:scale-95 whitespace-nowrap cursor-pointer ${
                     isSelected
-                      ? "text-white"
+                      ? "text-white dark:text-black"
                       : "text-ink-muted hover:bg-primary/5 dark:hover:bg-white/5 hover:text-primary dark:hover:text-slate-100"
                   }`}
                 >
@@ -323,7 +323,7 @@ export default function ServicesDirectory() {
                       layoutId="services-category-active-pill"
                       transition={{ type: "spring", stiffness: 420, damping: 32 }}
                       aria-hidden="true"
-                      className="absolute inset-0 rounded-xl bg-primary dark:bg-accent"
+                      className="absolute inset-0 rounded-full bg-[#1d1d1f] dark:bg-white"
                     />
                   )}
                   <span className="relative z-10">{cat.shortTitle}</span>
@@ -350,7 +350,7 @@ export default function ServicesDirectory() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Gerät oder Bauteil suchen…"
-                className="w-full min-h-[44px] lg:min-h-[38px] rounded-xl border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-900 pl-9 pr-11 py-2 text-base sm:text-xs text-primary dark:text-slate-100 placeholder:text-ink-faint focus:border-accent focus:outline-none"
+                className="w-full min-h-[44px] lg:min-h-[38px] rounded-full border-0 bg-[#f5f5f7] dark:bg-[#1d1d1f] pl-9 pr-11 py-2 text-base sm:text-xs text-primary dark:text-slate-100 placeholder:text-ink-faint focus:border-accent focus:outline-none"
                 aria-label="Geräte oder Ersatzteile durchsuchen"
               />
               {searchQuery && (
@@ -369,7 +369,7 @@ export default function ServicesDirectory() {
       </div>
 
       {/* Directory Grid with Smooth Filter Transitions */}
-      <div className="container-page py-6 sm:py-8">
+      <div className="container-page py-14 sm:py-20">
         <AnimatePresence mode="wait" initial={false}>
           {filteredCategories.length === 0 ? (
             <motion.div
@@ -378,9 +378,9 @@ export default function ServicesDirectory() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="card text-center py-10 bg-white dark:bg-slate-900 rounded-2xl border border-primary/10 dark:border-white/10 p-6"
+              className="text-center py-12 bg-[#f5f5f7] dark:bg-[#1d1d1f] rounded-[28px] p-6"
             >
-              <p className="text-base font-bold text-primary dark:text-slate-100">
+              <p className="text-base font-semibold text-primary dark:text-slate-100">
                 Keine Einträge für „{searchQuery.trim()}“ gefunden.
               </p>
               <p className="mt-1.5 text-xs sm:text-sm text-ink-muted">
@@ -393,14 +393,14 @@ export default function ServicesDirectory() {
                     setSearchQuery("");
                     setSelectedCategory("all");
                   }}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-primary/15 dark:border-white/15 bg-surface dark:bg-slate-800 px-4 py-2 text-xs font-bold text-primary dark:text-slate-100 cursor-pointer"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-accent px-4 py-2 text-xs text-accent cursor-pointer"
                 >
                   Filter zurücksetzen
                 </button>
                 <button
                   type="button"
                   onClick={() => openQuickRequest("", searchQuery.trim(), "", "repair")}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-bold text-white cursor-pointer"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white cursor-pointer"
                 >
                   <span>Direkt anfragen</span>
                   <ArrowRight size={13} />
@@ -414,7 +414,7 @@ export default function ServicesDirectory() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="space-y-8 sm:space-y-10"
+              className="space-y-16 sm:space-y-20"
             >
               {filteredCategories.map((category, idx) => {
                 const categoryNumber = allCategories.findIndex((c) => c.id === category.id) + 1;
@@ -423,13 +423,11 @@ export default function ServicesDirectory() {
                   <section
                     key={category.id}
                     id={category.id}
-                    className="scroll-mt-44 md:scroll-mt-32"
+                    className="scroll-mt-40 md:scroll-mt-32"
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-slate-200/80 dark:border-white/10">
+                    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-5">
                       <div className="max-w-2xl">
-                        <div className="flex items-center gap-2 text-xs font-semibold text-accent tabular-nums">
-                          <span>{formattedNumber}. Bereich</span>
-                          <span aria-hidden="true" className="text-ink-faint">·</span>
+                        <div className="flex items-center gap-2 text-[14px] tabular-nums">
                           <span
                             key={category.devices.length === 1 ? "cat-1" : "cat-n"}
                             className="text-ink-muted"
@@ -438,7 +436,7 @@ export default function ServicesDirectory() {
                             {category.devices.length === 1 ? "Gerätegruppe" : "Gerätegruppen"}
                           </span>
                         </div>
-                        <h2 className="mt-1 text-xl sm:text-2xl font-bold text-primary dark:text-slate-100 tracking-tight text-balance">
+                        <h2 className="mt-1 text-[28px] sm:text-[36px] font-semibold text-primary dark:text-slate-100 tracking-[-0.025em] leading-tight text-balance">
                           {category.title}
                         </h2>
                         <p className="mt-1 text-xs sm:text-sm text-ink-muted leading-relaxed">

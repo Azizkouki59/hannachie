@@ -29,7 +29,7 @@ export default function Footer() {
               <p
                 translate="no"
                 style={{ fontFamily: '"Georgia", "Times New Roman", Times, serif' }}
-                className="notranslate italic text-2xl sm:text-3xl font-bold tracking-[-0.015em] text-[#1d1d1f] dark:text-[#f5f5f7] leading-none"
+                className="notranslate italic text-2xl sm:text-3xl font-semibold tracking-[-0.015em] text-[#1d1d1f] dark:text-[#f5f5f7] leading-none"
               >
                 {business.name}
               </p>

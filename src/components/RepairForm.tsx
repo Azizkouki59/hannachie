@@ -489,14 +489,14 @@ export default function RepairForm({
     return (
       <div
         ref={successRef}
-        className="w-full max-w-full rounded-2xl border border-emerald-500/30 bg-white dark:bg-slate-900 p-5 sm:p-7 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-5"
+        className="w-full max-w-full rounded-[28px] bg-white dark:bg-[#1d1d1f] p-6 sm:p-8 space-y-5"
       >
         <div className="flex items-start gap-3.5">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#30d158]/15 text-[#248a3d] dark:text-[#30d158]">
             <CheckCircle2 size={22} aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h3 className="text-lg sm:text-xl font-bold text-primary dark:text-white">
+            <h3 className="text-lg sm:text-xl font-semibold text-primary dark:text-white">
               <span translate="no" className="notranslate">WhatsApp</span> wird geöffnet
             </h3>
             <p className="mt-1 text-xs sm:text-sm text-ink-muted leading-relaxed">
@@ -508,7 +508,7 @@ export default function RepairForm({
         </div>
 
         {messageText && (
-          <pre className="whitespace-pre-wrap break-words rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-slate-950 p-3.5 font-sans text-xs sm:text-sm leading-relaxed text-primary dark:text-slate-200">
+          <pre className="whitespace-pre-wrap break-words rounded-xl border border-black/[0.06] dark:border-white/10 bg-slate-50/80 dark:bg-slate-950 p-3.5 font-sans text-xs sm:text-sm leading-relaxed text-primary dark:text-slate-200">
             {messageText}
           </pre>
         )}
@@ -519,7 +519,7 @@ export default function RepairForm({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => triggerHapticFeedback(40)}
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-emerald-700 hover:bg-emerald-800 px-4 py-3 text-sm font-semibold text-white shadow-xs transition-colors"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-accent hover:bg-accent-hover px-4 py-3 text-[17px] text-white transition-colors"
           >
             <MessageCircle size={17} className="shrink-0" aria-hidden="true" />
             <span>
@@ -530,7 +530,7 @@ export default function RepairForm({
           <button
             type="button"
             onClick={() => void handleCopyMessage()}
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-primary/15 dark:border-white/15 bg-surface dark:bg-slate-800 px-4 py-3 text-sm font-bold text-primary dark:text-slate-100 hover:border-accent transition-colors cursor-pointer"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-accent px-4 py-3 text-[17px] text-accent dark:text-accent-light hover:bg-accent hover:text-white transition-colors cursor-pointer"
           >
             {copied ? (
               <span key="rf-copied" className="inline-flex items-center gap-1.5">
@@ -546,11 +546,11 @@ export default function RepairForm({
           </button>
         </div>
 
-        <div className="pt-2 border-t border-primary/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="pt-2 border-t border-black/[0.08] dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
           <a
             href={business.phoneHref}
             onClick={() => triggerHapticFeedback(35)}
-            className="inline-flex min-h-[44px] items-center gap-1.5 font-bold text-primary dark:text-slate-200 hover:text-accent transition-colors"
+            className="inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-primary dark:text-slate-200 hover:text-accent transition-colors"
           >
             <Phone size={14} className="text-accent shrink-0" aria-hidden="true" />
             <span>
@@ -564,7 +564,7 @@ export default function RepairForm({
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex min-h-[44px] items-center gap-1.5 font-bold text-accent hover:underline cursor-pointer"
+            className="inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-accent hover:underline cursor-pointer"
           >
             <span>Neue Anfrage schreiben</span>
             <ArrowRight size={14} aria-hidden="true" />
@@ -589,7 +589,7 @@ export default function RepairForm({
         ref={formRef}
         onSubmit={handleSubmit}
         noValidate
-        className={`relative overflow-hidden w-full max-w-full rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 text-primary dark:text-slate-100 shadow-[0_1px_3px_rgba(15,23,42,0.04)] ${
+        className={`relative overflow-hidden w-full max-w-full rounded-[28px] bg-white dark:bg-[#1d1d1f] text-primary dark:text-slate-100 ${
           compact ? "p-4 sm:p-5" : "p-5 sm:p-7"
         }`}
       >
@@ -627,7 +627,7 @@ export default function RepairForm({
                   clearFieldError("firstName");
                 }}
                 placeholder="Ihr Vorname"
-                className={`w-full min-h-[46px] rounded-xl border bg-slate-50/75 dark:bg-slate-950 px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all ${
+                className={`w-full min-h-[46px] rounded-xl border bg-white dark:bg-black px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all ${
                   errors.firstName
                     ? "border-red-500 focus:border-red-500 focus:ring-red-500/15"
                     : "border-slate-200 dark:border-white/12 focus:border-accent focus:ring-accent/15"
@@ -661,7 +661,7 @@ export default function RepairForm({
                   clearFieldError("lastName");
                 }}
                 placeholder="Ihr Nachname"
-                className={`w-full min-h-[46px] rounded-xl border bg-slate-50/75 dark:bg-slate-950 px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all ${
+                className={`w-full min-h-[46px] rounded-xl border bg-white dark:bg-black px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all ${
                   errors.lastName
                     ? "border-red-500 focus:border-red-500 focus:ring-red-500/15"
                     : "border-slate-200 dark:border-white/12 focus:border-accent focus:ring-accent/15"
@@ -736,7 +736,7 @@ export default function RepairForm({
                 clearFieldError("device");
               }}
               placeholder="z. B. Bosch Waschmaschine"
-              className={`w-full min-h-[46px] rounded-xl border bg-slate-50/75 dark:bg-slate-950 px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all ${
+              className={`w-full min-h-[46px] rounded-xl border bg-white dark:bg-black px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all ${
                 errors.device
                   ? "border-red-500 focus:border-red-500 focus:ring-red-500/15"
                   : "border-slate-200 dark:border-white/12 focus:border-accent focus:ring-accent/15"
@@ -774,7 +774,7 @@ export default function RepairForm({
                 clearFieldError("problem");
               }}
               placeholder="Kurz beschreiben: Problem, gesuchtes Ersatzteil (gerne mit E-Nr.) oder Gerätewunsch…"
-              className={`w-full min-h-[88px] rounded-xl border bg-slate-50/75 dark:bg-slate-950 px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all resize-y ${
+              className={`w-full min-h-[88px] rounded-xl border bg-white dark:bg-black px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all resize-y ${
                 errors.problem
                   ? "border-red-500 focus:border-red-500 focus:ring-red-500/15"
                   : "border-slate-200 dark:border-white/12 focus:border-accent focus:ring-accent/15"
@@ -810,7 +810,7 @@ export default function RepairForm({
                 clearFieldError("email");
               }}
               placeholder="name@beispiel.de"
-              className={`w-full min-h-[46px] rounded-xl border bg-slate-50/75 dark:bg-slate-950 px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all ${
+              className={`w-full min-h-[46px] rounded-xl border bg-white dark:bg-black px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all ${
                 errors.email
                   ? "border-red-500 focus:border-red-500 focus:ring-red-500/15"
                   : "border-slate-200 dark:border-white/12 focus:border-accent focus:ring-accent/15"
@@ -1049,7 +1049,7 @@ export default function RepairForm({
                         className="absolute inset-0 flex items-end justify-between gap-2 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent p-2.5 text-left transition-opacity hover:opacity-95 cursor-pointer"
                       >
                         <div className="min-w-0">
-                          <p className="text-[11px] font-bold text-white truncate">
+                          <p className="text-[11px] font-semibold text-white truncate">
                             {verifiedLocation
                               ? locationText || verifiedLocation.zipAndCity
                               : "Deutschland / Osnabrück – Karte antippen für genauen Pin"}
@@ -1060,7 +1060,7 @@ export default function RepairForm({
                               : "Roten Pin auf Google Maps frei platzieren"}
                           </p>
                         </div>
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-red-600 px-2.5 py-1.5 text-[11px] font-bold text-white shadow-sm">
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-red-600 px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-sm">
                           <MapPin size={12} aria-hidden="true" />
                           <span>{verifiedLocation ? "Pin ändern" : "Pin setzen"}</span>
                         </span>
@@ -1068,7 +1068,7 @@ export default function RepairForm({
                     </div>
 
                     {verifiedLocation?.mapsUrl && (
-                      <div className="flex items-center justify-between gap-2 border-t border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 px-3 py-1.5 text-[11px]">
+                      <div className="flex items-center justify-between gap-2 border-t border-black/[0.06] dark:border-white/10 bg-white dark:bg-slate-900 px-3 py-1.5 text-[11px]">
                         <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-300 truncate">
                           <CheckCircle2 size={12} className="shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                           <span className="truncate">
@@ -1109,7 +1109,7 @@ export default function RepairForm({
               className={`flex min-h-[46px] items-start gap-3 rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed cursor-pointer transition-colors ${
                 errors.privacy
                   ? "border-red-500/60 bg-red-500/[0.05] text-primary dark:text-slate-200"
-                  : "border-slate-200/80 dark:border-white/10 bg-slate-50/60 dark:bg-slate-950/60 text-ink-muted"
+                  : "border-black/[0.06] dark:border-white/10 bg-slate-50/60 dark:bg-slate-950/60 text-ink-muted"
               }`}
             >
               <input
@@ -1167,7 +1167,7 @@ export default function RepairForm({
               transition={{ type: "spring", stiffness: 520, damping: 26 }}
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-emerald-700 hover:bg-emerald-800 px-5 py-3 text-sm font-semibold text-white shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
+              className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-accent hover:bg-accent-hover px-5 py-3 text-[17px] text-white transition-colors disabled:opacity-60 cursor-pointer"
             >
               {isSubmitting ? (
                 <span key="rf-submitting" className="inline-flex items-center gap-2">

@@ -190,7 +190,7 @@ export default function CookieConsentBanner() {
                       <span className="font-semibold text-white text-xs sm:text-sm">
                         Essenzielle Funktionen
                       </span>
-                      <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-bold text-sky-300 uppercase">
+                      <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300 uppercase">
                         Immer aktiv
                       </span>
                     </div>

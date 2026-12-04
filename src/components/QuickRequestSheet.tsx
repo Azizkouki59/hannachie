@@ -376,7 +376,7 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
                 fallback={
                   <div
                     aria-busy="true"
-                    className="min-h-[420px] animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800/60"
+                    className="min-h-[420px] animate-pulse rounded-[22px] bg-slate-100 dark:bg-slate-800/60"
                   />
                 }
               >

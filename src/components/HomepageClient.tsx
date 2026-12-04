@@ -474,10 +474,10 @@ export default function HomepageClient() {
           <section
             id="3d-explorer"
             aria-busy="true"
-            className="border-b border-primary/8 dark:border-white/10 bg-slate-950 py-7 sm:py-10"
+            className="border-b border-black/[0.06] dark:border-white/10 bg-slate-950 py-7 sm:py-10"
           >
             <div className="container-page">
-              <div className="h-[440px] sm:h-[520px] w-full rounded-2xl border border-white/10 bg-slate-900/70" />
+              <div className="h-[440px] sm:h-[520px] w-full rounded-[22px] border border-white/10 bg-slate-900/70" />
             </div>
           </section>
         }
@@ -578,7 +578,7 @@ export default function HomepageClient() {
                 onClick={() => triggerHapticFeedback(35)}
                 className="inline-flex min-h-[48px] items-center justify-center gap-1 px-4 text-[17px] text-[#2997ff] hover:underline tabular-nums"
               >
-                <span>Anrufen:</span>
+                <span>Anrufen:&nbsp;</span>
                 <span dir="ltr" translate="no" className="notranslate">
                   {place.phoneDisplay}
                 </span>
@@ -597,10 +597,10 @@ export default function HomepageClient() {
           <section
             id="kundenstimmen"
             aria-busy="true"
-            className="border-t border-primary/8 dark:border-white/10 bg-surface dark:bg-slate-950 py-9 sm:py-16"
+            className="border-t border-black/[0.06] dark:border-white/10 bg-surface dark:bg-slate-950 py-9 sm:py-16"
           >
             <div className="container-page">
-              <div className="h-[320px] w-full rounded-2xl border border-primary/10 dark:border-white/10 bg-white/80 dark:bg-slate-900/70" />
+              <div className="h-[320px] w-full rounded-[22px] border border-black/[0.08] dark:border-white/10 bg-white/80 dark:bg-slate-900/70" />
             </div>
           </section>
         }
@@ -613,7 +613,7 @@ export default function HomepageClient() {
       ══════════════════════════════════════════════════════════════════ */}
       <section
         id="anfrage"
-        className="cv-auto relative scroll-mt-[60px] overflow-hidden bg-white dark:bg-black py-20 sm:py-28"
+        className="cv-auto relative scroll-mt-[60px] overflow-hidden bg-[#f5f5f7] dark:bg-[#0a0a0a] py-20 sm:py-28"
       >
         <div className="container-page relative z-10">
           <FadeUp>
@@ -637,7 +637,7 @@ export default function HomepageClient() {
                 fallback={
                   <div
                     aria-busy="true"
-                    className="min-h-[380px] w-full rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900"
+                    className="min-h-[380px] w-full rounded-[22px] border border-black/[0.06] dark:border-white/10 bg-white dark:bg-slate-900"
                   />
                 }
               >
@@ -653,7 +653,7 @@ export default function HomepageClient() {
             </div>
 
             <aside className="lg:col-span-4 min-w-0 w-full lg:sticky lg:top-[80px]">
-              <div className="relative overflow-hidden rounded-[28px] bg-[#f5f5f7] dark:bg-[#1d1d1f] p-6 sm:p-7 text-[#1d1d1f] dark:text-[#f5f5f7] space-y-5">
+              <div className="relative overflow-hidden rounded-[28px] bg-white dark:bg-[#1d1d1f] p-6 sm:p-7 text-[#1d1d1f] dark:text-[#f5f5f7] space-y-5">
                   <div className="flex items-center gap-4 pb-5 border-b border-black/[0.08] dark:border-white/10">
                     <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full">
                       <Image
