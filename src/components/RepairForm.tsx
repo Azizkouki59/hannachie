@@ -519,7 +519,7 @@ export default function RepairForm({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => triggerHapticFeedback(40)}
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-4 py-3 text-sm font-semibold text-white shadow-xs transition-colors"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-emerald-700 hover:bg-emerald-800 px-4 py-3 text-sm font-semibold text-white shadow-xs transition-colors"
           >
             <MessageCircle size={17} className="shrink-0" aria-hidden="true" />
             <span>
@@ -851,7 +851,7 @@ export default function RepairForm({
                 <button
                   type="button"
                   onClick={() => void detectGpsLocation()}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-accent/35 bg-accent/[0.07] hover:bg-accent/[0.13] dark:border-sky-400/35 dark:bg-sky-500/12 dark:hover:bg-sky-500/20 px-3.5 py-2.5 text-xs sm:text-[13px] font-semibold text-accent dark:text-sky-200 transition-all cursor-pointer"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-accent/35 bg-accent/[0.07] hover:bg-accent/[0.13] dark:border-sky-400/35 dark:bg-sky-500/12 dark:hover:bg-sky-500/20 px-3.5 py-2.5 text-xs sm:text-[13px] font-semibold text-accent dark:text-sky-200 transition-all cursor-pointer"
                 >
                   <LocateFixed size={15} className="shrink-0" aria-hidden="true" />
                   <span>Standort per GPS erkennen</span>
@@ -1167,7 +1167,7 @@ export default function RepairForm({
               transition={{ type: "spring", stiffness: 520, damping: 26 }}
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-5 py-3 text-sm font-semibold text-white shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
+              className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-emerald-700 hover:bg-emerald-800 px-5 py-3 text-sm font-semibold text-white shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
             >
               {isSubmitting ? (
                 <span key="rf-submitting" className="inline-flex items-center gap-2">

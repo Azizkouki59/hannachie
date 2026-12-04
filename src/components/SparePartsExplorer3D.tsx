@@ -274,41 +274,31 @@ export default function SparePartsExplorer3D({
       ref={sectionRef}
       id="3d-explorer"
       aria-labelledby="explorer-3d-heading"
-      className="section relative scroll-mt-16 lg:scroll-mt-20 border-b border-primary/8 dark:border-white/10 bg-surface dark:bg-slate-950"
+      className="section relative scroll-mt-16 lg:scroll-mt-20 bg-[#f5f5f7] dark:bg-[#0a0a0a]"
     >
       <div className="container-page">
         {/* Clean Minimal Section Header */}
         <FadeUp>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between mb-4">
-            <div>
-              <p className="eyebrow">3D-Ersatzteil-Finder</p>
-              <h2
-                id="explorer-3d-heading"
-                className="mt-1 text-2xl font-extrabold text-primary dark:text-slate-100 sm:text-3xl text-balance"
-              >
-                <RevealText
-                  segments={[{ text: "Ersatzteil im 3D-Modell wählen" }]}
-                />
-              </h2>
-              <p className="mt-1 text-xs sm:text-sm text-ink-muted">
-                Gerät drehen, Bauteil antippen und direkt anfragen.
-              </p>
-            </div>
-
+          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
+            <h2
+              id="explorer-3d-heading"
+              className="text-[36px] sm:text-[48px] lg:text-[56px] font-semibold leading-[1.07] tracking-[-0.03em] text-[#1d1d1f] dark:text-[#f5f5f7]"
+            >
+              Das richtige Teil. In 3D.
+            </h2>
+            <p className="mt-4 text-[19px] sm:text-[21px] text-[#6e6e73] dark:text-[#a1a1a6]">
+              Gerät drehen, Bauteil antippen und direkt anfragen.
+            </p>
             <button
               type="button"
               onClick={() => {
                 hapticTap();
                 onRequestOtherDevice();
               }}
-              className="group inline-flex self-start sm:self-auto min-h-[40px] items-center gap-1.5 text-xs font-extrabold text-accent hover:text-accent-dark dark:text-accent-light transition-colors cursor-pointer touch-manipulation shrink-0"
+              className="mt-4 inline-flex min-h-[40px] items-center gap-0.5 text-[17px] text-accent dark:text-accent-light hover:underline cursor-pointer touch-manipulation"
             >
-              <span>Anderes Gerät?</span>
-              <ArrowRight
-                size={14}
-                aria-hidden="true"
-                className="transition-transform duration-200 group-hover:translate-x-0.5"
-              />
+              <span>Anderes Gerät anfragen</span>
+              <ChevronRight size={17} aria-hidden="true" />
             </button>
           </div>
         </FadeUp>
@@ -487,7 +477,7 @@ export default function SparePartsExplorer3D({
                   setIs3DInteractive((prev) => !prev);
                 }}
                 aria-pressed={is3DInteractive}
-                className={`inline-flex max-w-full min-h-[40px] sm:min-h-[34px] items-center gap-2 rounded-xl border px-2.5 sm:px-3 py-1.5 text-[11px] font-extrabold shadow-sm min-w-0 transition-all active:scale-95 cursor-pointer touch-manipulation ${
+                className={`inline-flex max-w-full min-h-[40px] sm:min-h-[34px] items-center gap-2 rounded-full border px-2.5 sm:px-3 py-1.5 text-[11px] font-extrabold shadow-sm min-w-0 transition-all active:scale-95 cursor-pointer touch-manipulation ${
                   is3DInteractive
                     ? "border-accent bg-accent text-white"
                     : "border-primary/12 dark:border-white/15 bg-white/95 dark:bg-slate-900/95 text-primary dark:text-white hover:border-accent"
@@ -788,7 +778,7 @@ export default function SparePartsExplorer3D({
                     type="button"
                     onClick={() => handleSelectPart(isSelected ? null : part.id)}
                     aria-pressed={isSelected}
-                    className={`snap-start shrink-0 inline-flex min-h-[38px] sm:min-h-[34px] items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-left text-xs font-bold transition-all active:scale-[0.98] cursor-pointer touch-manipulation whitespace-nowrap ${
+                    className={`snap-start shrink-0 inline-flex min-h-[38px] sm:min-h-[34px] items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-left text-xs font-bold transition-all active:scale-[0.98] cursor-pointer touch-manipulation whitespace-nowrap ${
                       isSelected
                         ? "border-emerald-500 bg-emerald-700 text-white shadow-xs"
                         : isSecondary
@@ -896,7 +886,7 @@ export default function SparePartsExplorer3D({
                           <button
                             type="button"
                             onClick={handleInquiryPart}
-                            className="inline-flex min-h-[40px] flex-1 lg:flex-initial items-center justify-center gap-1.5 rounded-xl bg-accent hover:bg-accent-dark px-3.5 py-2 text-xs font-extrabold text-white shadow-xs transition-all active:scale-[0.98] cursor-pointer touch-manipulation whitespace-nowrap"
+                            className="inline-flex min-h-[40px] flex-1 lg:flex-initial items-center justify-center gap-1.5 rounded-full bg-accent hover:bg-accent-dark px-3.5 py-2 text-xs font-extrabold text-white shadow-xs transition-all active:scale-[0.98] cursor-pointer touch-manipulation whitespace-nowrap"
                           >
                             <span>Teil anfragen</span>
                             <ArrowRight size={13} aria-hidden="true" className="shrink-0" />
@@ -915,7 +905,7 @@ export default function SparePartsExplorer3D({
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() => triggerHapticFeedback(45)}
-                            className="inline-flex min-h-[40px] flex-1 lg:flex-initial items-center justify-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-3.5 py-2 text-xs font-extrabold text-white shadow-xs transition-all active:scale-[0.98] touch-manipulation whitespace-nowrap"
+                            className="inline-flex min-h-[40px] flex-1 lg:flex-initial items-center justify-center gap-1.5 rounded-full bg-emerald-700 hover:bg-emerald-800 px-3.5 py-2 text-xs font-extrabold text-white shadow-xs transition-all active:scale-[0.98] touch-manipulation whitespace-nowrap"
                           >
                             <MessageCircle size={13} aria-hidden="true" className="shrink-0" />
                             <span translate="no" className="notranslate">

@@ -645,7 +645,7 @@ export function GoogleReviewsSection({
     <section
       id="kundenstimmen"
       aria-labelledby="google-reviews-heading"
-      className="cv-auto relative overflow-hidden border-t border-slate-200/80 dark:border-white/10 bg-surface dark:bg-slate-950 py-9 sm:py-16"
+      className="cv-auto relative overflow-hidden bg-[#f5f5f7] dark:bg-[#0a0a0a] py-20 sm:py-28"
     >
       <SectionAmbientMesh variant="reviews" />
       <div className="container-page relative z-10">
@@ -660,9 +660,23 @@ export function GoogleReviewsSection({
           </div>
         ) : (
           <div className="space-y-5 sm:space-y-6">
+            <FadeUp>
+              <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-10">
+                <h2
+                  id="google-reviews-heading"
+                  className="text-[36px] sm:text-[48px] lg:text-[56px] font-semibold leading-[1.07] tracking-[-0.03em] text-[#1d1d1f] dark:text-[#f5f5f7]"
+                >
+                  {ratingFormatted} Sterne. Von echten Kunden.
+                </h2>
+                <p className="mt-4 text-[19px] sm:text-[21px] text-[#6e6e73] dark:text-[#a1a1a6]">
+                  {place.userRatingCount} Bewertungen auf{" "}
+                  <span translate="no" className="notranslate">Google Maps</span>.
+                </p>
+              </div>
+            </FadeUp>
             {/* Compact Unified Summary & Direct Google Action Header */}
             <FadeUp>
-              <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+              <div className="relative overflow-hidden rounded-[22px] bg-white dark:bg-[#1d1d1f] p-4 sm:p-5">
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-slate-800">
@@ -670,12 +684,9 @@ export function GoogleReviewsSection({
                     </div>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <h2
-                          id="google-reviews-heading"
-                          className="text-base sm:text-lg font-bold text-primary dark:text-white tracking-tight"
-                        >
+                        <p className="text-base sm:text-lg font-semibold text-primary dark:text-white tracking-tight">
                           <span translate="no" className="notranslate">Google</span>-Bewertungen
-                        </h2>
+                        </p>
                         <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
                           ·
                         </span>
@@ -699,7 +710,7 @@ export function GoogleReviewsSection({
                       rel="noopener noreferrer"
                       onClick={() => triggerHapticFeedback(30)}
                       data-compact-label="true"
-                      className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-accent hover:bg-accent-dark px-2.5 sm:px-3.5 py-2 text-[11.5px] sm:text-xs font-semibold text-white transition-colors sm:whitespace-nowrap min-w-0"
+                      className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full bg-accent hover:bg-accent-hover px-3 sm:px-4 py-2 text-[11.5px] sm:text-xs font-semibold text-white transition-colors sm:whitespace-nowrap min-w-0"
                     >
                       <MessageSquarePlus size={14} className="shrink-0" aria-hidden="true" />
                       <span className="truncate">
@@ -715,7 +726,7 @@ export function GoogleReviewsSection({
                       target="_blank"
                       rel="noopener noreferrer"
                       data-compact-label="true"
-                      className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-slate-800 px-2.5 sm:px-3.5 py-2 text-[11.5px] sm:text-xs font-semibold text-primary dark:text-slate-100 hover:border-accent/50 transition-colors sm:whitespace-nowrap min-w-0"
+                      className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border border-slate-200 dark:border-white/15 bg-white dark:bg-slate-800 px-3 sm:px-4 py-2 text-[11.5px] sm:text-xs font-semibold text-primary dark:text-slate-100 hover:border-accent/50 transition-colors sm:whitespace-nowrap min-w-0"
                     >
                       <span className="truncate">
                         Alle {place.userRatingCount} auf{" "}
@@ -931,7 +942,7 @@ export function GoogleReviewsSection({
                     setSelectedTopic("all");
                     setSearchQuery("");
                   }}
-                  className="mt-3 inline-flex min-h-[38px] items-center rounded-xl bg-accent px-4 py-1.5 text-xs font-extrabold text-white hover:bg-accent-dark transition-colors cursor-pointer"
+                  className="mt-3 inline-flex min-h-[38px] items-center rounded-full bg-accent px-4 py-1.5 text-xs font-extrabold text-white hover:bg-accent-dark transition-colors cursor-pointer"
                 >
                   Filter zurücksetzen
                 </button>

@@ -36,7 +36,7 @@ export default function NotFound() {
           <button
             type="button"
             onClick={() => openQuickRequest()}
-            className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-accent/25 bg-accent/8 dark:bg-accent/15 px-5 py-3 text-sm font-bold text-accent dark:text-accent-light transition-colors hover:bg-accent hover:text-white cursor-pointer"
+            className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-accent/25 bg-accent/8 dark:bg-accent/15 px-5 py-3 text-sm font-bold text-accent dark:text-accent-light transition-colors hover:bg-accent hover:text-white cursor-pointer"
           >
             <MessageSquareText size={16} aria-hidden />
             <span>Schnellanfrage öffnen</span>

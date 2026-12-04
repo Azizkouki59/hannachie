@@ -366,7 +366,7 @@ export default function GoogleMapsPinModal({
                 <button
                   type="submit"
                   disabled={isSearching}
-                  className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl bg-primary px-4 text-sm font-bold text-white disabled:opacity-60 dark:bg-accent cursor-pointer"
+                  className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-primary px-4 text-sm font-bold text-white disabled:opacity-60 dark:bg-accent cursor-pointer"
                 >
                   {isSearching ? <Loader2 size={16} className="animate-spin" /> : "Suchen"}
                 </button>
@@ -443,7 +443,7 @@ export default function GoogleMapsPinModal({
                     <button
                       type="button"
                       onClick={allowMap}
-                      className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-primary text-sm font-bold text-white dark:bg-accent cursor-pointer"
+                      className="inline-flex h-11 w-full items-center justify-center rounded-full bg-primary text-sm font-bold text-white dark:bg-accent cursor-pointer"
                     >
                       Karte laden
                     </button>

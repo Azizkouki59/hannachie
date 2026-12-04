@@ -12,7 +12,7 @@ export default function ContactCta() {
       {/* Subtle ambient background */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <div className="absolute -top-32 -right-32 h-[420px] w-[420px] rounded-full bg-[#38BDF8]/10 blur-[120px]" />
-        <div className="absolute -bottom-24 -left-24 h-[340px] w-[340px] rounded-full bg-[#0044B8]/12 blur-[100px]" />
+        <div className="absolute -bottom-24 -left-24 h-[340px] w-[340px] rounded-full bg-[#0071e3]/12 blur-[100px]" />
       </div>
 
       <div className="container-page relative grid gap-6 sm:gap-8 lg:gap-10 py-10 sm:py-12 lg:py-14 lg:grid-cols-12 lg:items-center">
@@ -50,7 +50,7 @@ export default function ContactCta() {
               target="_blank"
               rel="noopener noreferrer"
               data-variant="hover-emerald"
-              className="btn-whatsapp-hover group inline-flex min-h-[48px] w-full items-center justify-between gap-2 rounded-xl bg-emerald-700 px-4 sm:px-5 py-3 text-xs sm:text-sm font-semibold text-white shadow-xs transition-all duration-200 hover:bg-emerald-800 hover:-translate-y-px active:scale-[0.98]"
+              className="btn-whatsapp-hover group inline-flex min-h-[48px] w-full items-center justify-between gap-2 rounded-full bg-emerald-700 px-4 sm:px-5 py-3 text-xs sm:text-sm font-semibold text-white shadow-xs transition-all duration-200 hover:bg-emerald-800 hover:-translate-y-px active:scale-[0.98]"
             >
               <span className="inline-flex items-center gap-2 min-w-0">
                 <span className="whatsapp-hover-icon shrink-0" aria-hidden="true">
@@ -74,7 +74,7 @@ export default function ContactCta() {
           </div>
           <a
             href={business.phoneHref}
-            className="col-span-1 group inline-flex min-h-[48px] w-full items-center justify-center sm:justify-between gap-1.5 sm:gap-2 rounded-xl bg-accent px-3 sm:px-5 py-3 text-xs sm:text-sm font-semibold text-white shadow-xs transition-all duration-200 hover:bg-accent-dark hover:-translate-y-px active:scale-[0.98] min-w-0"
+            className="col-span-1 group inline-flex min-h-[48px] w-full items-center justify-center sm:justify-between gap-1.5 sm:gap-2 rounded-full bg-accent px-3 sm:px-5 py-3 text-xs sm:text-sm font-semibold text-white shadow-xs transition-all duration-200 hover:bg-accent-dark hover:-translate-y-px active:scale-[0.98] min-w-0"
           >
             <span className="inline-flex items-center gap-1.5 sm:gap-2 min-w-0">
               <Phone size={15} className="shrink-0" />

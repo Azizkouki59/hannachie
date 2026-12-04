@@ -71,13 +71,13 @@ export function WhatsAppButton(props: WhatsAppButtonProps) {
 
   const variantClasses: Record<WhatsAppButtonVariant, string> = {
     "hover-emerald":
-      "btn-whatsapp-hover group inline-flex min-h-[52px] sm:min-h-[48px] items-center justify-center gap-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-5 sm:px-6 py-3.5 text-sm sm:text-[15px] font-semibold text-white shadow-xs cursor-pointer w-full sm:w-auto",
+      "btn-whatsapp-hover group inline-flex min-h-[52px] sm:min-h-[48px] items-center justify-center gap-3 rounded-full bg-emerald-700 hover:bg-emerald-800 px-5 sm:px-6 py-3.5 text-sm sm:text-[15px] font-semibold text-white shadow-xs cursor-pointer w-full sm:w-auto",
     "hover-outline-light":
-      "btn-whatsapp-hover group inline-flex min-h-[52px] sm:min-h-[46px] items-center justify-center gap-2.5 rounded-xl border border-emerald-400/35 bg-emerald-500/15 hover:bg-emerald-500/25 hover:border-emerald-400/55 px-5 sm:px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-xs cursor-pointer w-full sm:w-auto",
+      "btn-whatsapp-hover group inline-flex min-h-[52px] sm:min-h-[46px] items-center justify-center gap-2.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 hover:bg-emerald-500/25 hover:border-emerald-400/55 px-5 sm:px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-xs cursor-pointer w-full sm:w-auto",
     "hover-outline":
-      "btn-whatsapp-hover group inline-flex min-h-[48px] sm:min-h-[44px] items-center justify-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/16 hover:border-emerald-500/50 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-300 cursor-pointer",
+      "btn-whatsapp-hover group inline-flex min-h-[48px] sm:min-h-[44px] items-center justify-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/16 hover:border-emerald-500/50 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-300 cursor-pointer",
     emerald:
-      "inline-flex min-h-[52px] sm:min-h-[46px] items-center justify-center gap-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-5 py-3.5 text-sm font-semibold text-white shadow-xs transition-colors cursor-pointer w-full sm:w-auto",
+      "inline-flex min-h-[52px] sm:min-h-[46px] items-center justify-center gap-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 px-5 py-3.5 text-sm font-semibold text-white shadow-xs transition-colors cursor-pointer w-full sm:w-auto",
   };
 
   const combinedClassName = `${variantClasses[variant]} ${className}`.trim();
@@ -169,11 +169,11 @@ export function SectionHeading({
 }) {
   return (
     <div className={`max-w-2xl ${className}`}>
-      <h2 className={`text-2xl font-bold leading-[1.18] sm:text-3xl lg:text-[34px] ${light ? "text-white" : "text-primary dark:text-slate-100"}`}>
+      <h2 className={`text-[28px] font-semibold leading-[1.1] tracking-[-0.025em] sm:text-[36px] lg:text-[40px] ${light ? "text-white" : "text-primary dark:text-slate-100"}`}>
         {title}
       </h2>
       {subtitle && (
-        <p className={`mt-2.5 sm:mt-3 text-sm sm:text-base leading-relaxed ${light ? "text-white/75" : "text-ink-muted"}`}>
+        <p className={`mt-3 text-[17px] sm:text-[19px] leading-snug ${light ? "text-white/75" : "text-ink-muted"}`}>
           {subtitle}
         </p>
       )}
@@ -192,23 +192,21 @@ export function PageHeader({
 }) {
   const prefersReduced = useReducedMotion();
   return (
-    <section className="relative overflow-hidden bg-primary-dark text-white border-b border-white/10">
-      <HeroAnimatedBackdrop variant="subpage-header" seedKey={title} />
-
-      <div className="container-page relative z-10 py-7 sm:py-10 lg:py-11">
+    <section className="relative overflow-hidden bg-white dark:bg-black text-[#1d1d1f] dark:text-[#f5f5f7]">
+      <div className="container-page relative z-10 pt-14 pb-10 sm:pt-20 sm:pb-14 text-center">
         {readTime && (
           <motion.div
             initial={prefersReduced ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-            className="mb-2 inline-flex items-center gap-2 text-xs font-semibold text-accent-light"
+            className="mb-3 inline-flex items-center gap-2 text-[14px] text-[#6e6e73] dark:text-[#a1a1a6]"
           >
             <Clock3 size={13} className="shrink-0" aria-hidden="true" />
             <span>{readTime}</span>
           </motion.div>
         )}
         <div className="overflow-hidden pb-0.5">
-          <h1 className="max-w-3xl text-2xl min-[375px]:text-[28px] sm:text-3xl lg:text-[36px] font-bold leading-[1.15] tracking-tight">
+          <h1 className="mx-auto max-w-3xl text-[36px] min-[375px]:text-[40px] sm:text-[56px] lg:text-[64px] font-semibold leading-[1.06] tracking-[-0.03em]">
             <RevealText trigger="mount" delay={0.04} segments={[{ text: title }]} />
           </h1>
         </div>
@@ -217,17 +215,11 @@ export function PageHeader({
             initial={prefersReduced ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.48, delay: 0.11, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-2.5 sm:mt-3 max-w-2xl text-sm sm:text-base leading-relaxed text-white/80"
+            className="mx-auto mt-4 sm:mt-5 max-w-2xl text-[19px] sm:text-[21px] leading-snug text-[#6e6e73] dark:text-[#a1a1a6]"
           >
             {intro}
           </motion.p>
         )}
-        <motion.div
-          initial={prefersReduced ? false : { scaleX: 0, opacity: 0 }}
-          animate={{ scaleX: 1, opacity: 1 }}
-          transition={{ duration: 0.54, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-          className="origin-left mt-4 sm:mt-5 h-[2px] w-14 bg-gradient-to-r from-[#003399] via-[#0055D4] to-[#60A5FA] rounded-full opacity-90"
-        />
       </div>
     </section>
   );

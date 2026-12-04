@@ -342,7 +342,7 @@ export default function ServicePage({ params }: Props) {
                       triggerHapticFeedback(35);
                       openQuickRequest(service.title, "", "", "repair");
                     }}
-                    className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-accent-dark active:scale-[0.98] transition-all cursor-pointer"
+                    className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 rounded-full bg-accent px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-accent-dark active:scale-[0.98] transition-all cursor-pointer"
                   >
                     <span>Jetzt für {service.title} anfragen</span>
                     <ArrowRight size={15} aria-hidden="true" />
@@ -367,7 +367,7 @@ export default function ServicePage({ params }: Props) {
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-700 hover:text-white transition-colors"
+                      className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-700 hover:text-white transition-colors"
                     >
                       <MessageCircle size={14} className="shrink-0" aria-hidden="true" />
                       <span translate="no" className="notranslate">

@@ -871,7 +871,7 @@ export function InteractiveApplianceShowcase({
                     <button
                       type="button"
                       onClick={() => triggerRepair(customDeviceText.trim() || "Anderes Gerät (Sonstiges)")}
-                      className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl bg-accent px-5 py-2.5 text-center text-xs font-bold text-white shadow-sm hover:bg-accent-dark transition-all shrink-0 sm:whitespace-nowrap cursor-pointer"
+                      className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-full bg-accent px-5 py-2.5 text-center text-xs font-bold text-white shadow-sm hover:bg-accent-dark transition-all shrink-0 sm:whitespace-nowrap cursor-pointer"
                     >
                       <span>In Anfrage übernehmen</span>
                       <ArrowRight size={14} className="shrink-0" />
@@ -879,7 +879,7 @@ export function InteractiveApplianceShowcase({
                   ) : (
                     <Link
                       href={`/kontakt?geraet=${encodeURIComponent(customDeviceText.trim() || "Anderes Gerät")}#anfrage`}
-                      className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl bg-accent px-5 py-2.5 text-center text-xs font-bold text-white shadow-sm hover:bg-accent-dark transition-all shrink-0 sm:whitespace-nowrap"
+                      className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-full bg-accent px-5 py-2.5 text-center text-xs font-bold text-white shadow-sm hover:bg-accent-dark transition-all shrink-0 sm:whitespace-nowrap"
                     >
                       <span>Gerät anfragen</span>
                       <ArrowRight size={14} className="shrink-0" />

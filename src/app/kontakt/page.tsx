@@ -119,7 +119,7 @@ export default function Kontakt({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => triggerHapticFeedback(35)}
-                  className="inline-flex w-full min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-4 py-3 text-sm font-semibold text-white transition-colors"
+                  className="inline-flex w-full min-h-[48px] items-center justify-center gap-2 rounded-full bg-emerald-700 hover:bg-emerald-800 px-4 py-3 text-sm font-semibold text-white transition-colors"
                 >
                   <MessageCircle size={16} className="shrink-0" aria-hidden="true" />
                   <span>
@@ -130,7 +130,7 @@ export default function Kontakt({
                 <a
                   href={place.phoneHref}
                   onClick={() => triggerHapticFeedback(35)}
-                  className="inline-flex w-full min-h-[48px] items-center justify-center gap-2 rounded-xl bg-primary dark:bg-accent hover:opacity-95 px-4 py-3 text-sm font-semibold text-white transition-opacity tabular-nums"
+                  className="inline-flex w-full min-h-[48px] items-center justify-center gap-2 rounded-full bg-primary dark:bg-accent hover:opacity-95 px-4 py-3 text-sm font-semibold text-white transition-opacity tabular-nums"
                 >
                   <Phone size={15} className="shrink-0" aria-hidden="true" />
                   <span dir="ltr" translate="no" className="notranslate">

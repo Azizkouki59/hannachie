@@ -209,7 +209,7 @@ function ApplianceCard({
             triggerHapticFeedback(35);
             onSelectInquiry(device.name, "");
           }}
-          className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary dark:bg-accent px-3.5 py-2.5 text-center text-xs font-semibold leading-tight text-white hover:bg-accent dark:hover:bg-accent-dark active:scale-[0.98] transition-all sm:whitespace-nowrap cursor-pointer"
+          className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full bg-primary dark:bg-accent px-3.5 py-2.5 text-center text-xs font-semibold leading-tight text-white hover:bg-accent dark:hover:bg-accent-dark active:scale-[0.98] transition-all sm:whitespace-nowrap cursor-pointer"
         >
           <span>Teil / Gerät anfragen</span>
           <ArrowRight size={14} aria-hidden="true" />
@@ -222,7 +222,7 @@ function ApplianceCard({
           }}
           title={`Direkte Frage für ${device.name}`}
           aria-label={`Direkte Frage für ${device.name}`}
-          className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl border border-emerald-200 dark:border-emerald-500/25 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-700 hover:text-white active:scale-95 transition-all cursor-pointer"
+          className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full border border-emerald-200 dark:border-emerald-500/25 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-700 hover:text-white active:scale-95 transition-all cursor-pointer"
         >
           <MessageCircle size={17} aria-hidden="true" />
         </button>
@@ -400,7 +400,7 @@ export default function ServicesDirectory() {
                 <button
                   type="button"
                   onClick={() => openQuickRequest("", searchQuery.trim(), "", "repair")}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-xs font-bold text-white cursor-pointer"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-bold text-white cursor-pointer"
                 >
                   <span>Direkt anfragen</span>
                   <ArrowRight size={13} />

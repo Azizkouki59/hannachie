@@ -418,7 +418,7 @@ function MapTimeoutFallbackCard({
             type="button"
             onClick={onRetry}
             data-testid="map-retry-btn"
-            className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-primary dark:bg-accent px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:opacity-95 active:scale-95 transition-all cursor-pointer"
+            className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full bg-primary dark:bg-accent px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:opacity-95 active:scale-95 transition-all cursor-pointer"
           >
             <RotateCw size={13} aria-hidden="true" />
             <span>Erneut laden</span>

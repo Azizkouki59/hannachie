@@ -115,7 +115,7 @@ export default function UeberUns() {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => triggerHapticFeedback(35)}
-                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-emerald-700 hover:bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white transition-colors whitespace-nowrap shrink-0"
                   >
                     <MessageCircle size={16} className="shrink-0" aria-hidden="true" />
                     <span>

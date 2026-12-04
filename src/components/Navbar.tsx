@@ -172,7 +172,7 @@ export default function Navbar() {
     <>
       <div ref={sentinelRef} aria-hidden="true" className="h-0 w-full" />
       {isPinned && (
-        <div aria-hidden="true" className="h-[68px] sm:h-[76px] lg:h-[82px] w-full shrink-0" />
+        <div aria-hidden="true" className="h-[56px] lg:h-[60px] w-full shrink-0" />
       )}
       <header className={isPinned ? "fixed top-0 inset-x-0 z-50" : "sticky top-0 z-50"}>
         {/* Backdrop anchored beneath top bar & drawer */}
@@ -193,11 +193,7 @@ export default function Navbar() {
 
       {/* Minimalist Classic Top Navigation Bar */}
       <div
-        className={`relative z-30 h-[68px] sm:h-[76px] lg:h-[82px] border-b border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#06132E] transition-shadow duration-200 ${
-          isPinned
-            ? "shadow-[0_10px_28px_-14px_rgba(15,23,42,0.18)] dark:shadow-[0_14px_34px_-14px_rgba(2,6,23,0.78)]"
-            : ""
-        }`}
+        className="relative z-30 h-[56px] lg:h-[60px] border-b border-black/[0.08] dark:border-white/[0.1] bg-white/80 dark:bg-black/75 backdrop-blur-xl backdrop-saturate-150"
       >
         <div className="container-page relative flex h-full items-center justify-between gap-3 sm:gap-5 lg:gap-4 xl:grid xl:grid-cols-[1fr_auto_1fr] xl:items-center xl:gap-8">
           {/* Zone 1: Minimalist Classic Italic Serif "Hannachi" Wordmark + Fine Sublabel */}
@@ -211,21 +207,9 @@ export default function Navbar() {
                 dir="ltr"
                 translate="no"
                 style={{ fontFamily: '"Georgia", "Times New Roman", Times, serif' }}
-                className="notranslate select-none italic font-bold tracking-[-0.015em] text-[31px] min-[375px]:text-[34px] sm:text-[39px] lg:text-[42px] leading-none text-[#003399] dark:text-white transition-transform duration-150 group-hover:scale-[1.02] active:scale-[0.98]"
+                className="notranslate select-none italic font-bold tracking-[-0.01em] text-[26px] lg:text-[28px] leading-none text-[#1d1d1f] dark:text-white transition-opacity duration-150 group-hover:opacity-70"
               >
                 Hannachi
-              </span>
-              <span
-                aria-hidden="true"
-                className="mt-[2px] h-[2px] w-full rounded-full bg-gradient-to-r from-[#003399] via-[#0055D4] to-[#60A5FA] dark:from-[#38BDF8] dark:via-[#60A5FA] dark:to-white/90"
-              />
-              <span
-                dir="ltr"
-                translate="no"
-                className="notranslate mt-[2.5px] flex items-center justify-between gap-1.5 text-[8.5px] min-[375px]:text-[9px] sm:text-[9.5px] lg:text-[10px] font-extrabold uppercase tracking-[0.18em] leading-none text-[#003399]/80 dark:text-sky-200/90"
-              >
-                <span className="sm:hidden">Hausgeräte · Seit {business.founded}</span>
-                <span className="hidden sm:inline">Elektrohaushaltsgeräte · Osnabrück</span>
               </span>
               <span className="sr-only">, zur Startseite</span>
             </Link>
@@ -240,25 +224,13 @@ export default function Navbar() {
                   key={n.href}
                   href={n.href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative py-2.5 text-[13.5px] xl:text-[14.5px] tracking-[0.005em] whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                  className={`relative py-2.5 text-[13px] xl:text-[14px] whitespace-nowrap shrink-0 transition-colors duration-150 ${
                     active
-                      ? "text-[#003399] dark:text-white font-bold"
-                      : "text-slate-600 dark:text-slate-300/85 font-medium hover:text-[#003399] dark:hover:text-white"
+                      ? "text-[#1d1d1f] dark:text-white"
+                      : "text-[#1d1d1f]/70 dark:text-white/70 hover:text-[#1d1d1f] dark:hover:text-white"
                   }`}
                 >
                   <span>{n.label}</span>
-                  {active && (
-                    <motion.span
-                      layoutId="desktop-nav-underline"
-                      transition={
-                        prefersReducedMotion
-                          ? { duration: 0.1 }
-                          : { type: "spring", stiffness: 360, damping: 32 }
-                      }
-                      aria-hidden="true"
-                      className="absolute inset-x-0.5 -bottom-0.5 h-[2px] rounded-full bg-[#003399] dark:bg-sky-400"
-                    />
-                  )}
                 </Link>
               );
             })}
@@ -275,12 +247,12 @@ export default function Navbar() {
               aria-label={isDark ? "Hellmodus aktivieren" : "Dunkelmodus aktivieren"}
               aria-pressed={isDark}
               title={isDark ? "Zum Hellmodus wechseln" : "Zum Dunkelmodus wechseln"}
-              className="inline-flex h-10 w-10 min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-slate-200 dark:border-white/12 bg-slate-50 dark:bg-white/[0.045] text-slate-700 dark:text-slate-200 transition-colors duration-150 hover:border-slate-300 dark:hover:border-white/25 hover:bg-slate-100 dark:hover:bg-white/[0.1] active:scale-95 shrink-0 cursor-pointer"
+              className="inline-flex h-10 w-10 min-h-[40px] min-w-[40px] items-center justify-center rounded-full text-[#1d1d1f]/70 dark:text-white/70 transition-colors duration-150 hover:text-[#1d1d1f] dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.08] shrink-0 cursor-pointer"
             >
               {isDark ? (
-                <Sun size={16} className="text-amber-300" aria-hidden="true" />
+                <Sun size={16} aria-hidden="true" />
               ) : (
-                <Moon size={16} className="text-slate-700" aria-hidden="true" />
+                <Moon size={16} aria-hidden="true" />
               )}
             </button>
 
@@ -288,19 +260,14 @@ export default function Navbar() {
               type="button"
               onClick={() => openQuickRequest()}
               aria-expanded={isQuickRequestOpen}
-              className="group hidden lg:inline-flex h-10 min-h-[40px] items-center gap-2 rounded-xl bg-[#003399] hover:bg-[#002673] dark:bg-accent dark:hover:bg-accent-dark px-5 text-[13.5px] font-semibold text-white shadow-xs transition-all duration-150 hover:-translate-y-px whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden lg:inline-flex h-8 min-h-[32px] items-center rounded-full bg-accent hover:bg-accent-hover px-4 text-[13px] text-white transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Anfragen</span>
-              <ArrowRight size={14} className="transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
             </button>
 
             <button
               type="button"
-              className={`inline-flex items-center justify-center gap-1.5 h-10 min-h-[40px] px-3 rounded-xl text-[13.5px] font-semibold transition-colors duration-150 active:scale-95 lg:hidden whitespace-nowrap cursor-pointer ${
-                open
-                  ? "bg-[#003399] text-white"
-                  : "text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-white/[0.08]"
-              }`}
+              className="inline-flex items-center justify-center gap-1.5 h-10 min-h-[40px] px-3 rounded-full text-[14px] text-[#1d1d1f] dark:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.08] transition-colors duration-150 lg:hidden whitespace-nowrap cursor-pointer"
               aria-expanded={open}
               aria-controls="mobile-nav-drawer"
               aria-label={open ? "Menü schließen" : "Menü öffnen"}
@@ -339,7 +306,7 @@ export default function Navbar() {
                 ? { duration: 0.12 }
                 : { type: "spring", stiffness: 390, damping: 32, mass: 0.85 }
             }
-            className="absolute inset-x-0 top-full z-20 rounded-b-3xl border-b border-slate-200 dark:border-white/12 bg-white dark:bg-[#06132E] text-primary dark:text-white shadow-2xl lg:hidden max-h-[calc(100dvh-4.25rem-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain will-change-transform"
+            className="absolute inset-x-0 top-full z-20 rounded-b-3xl border-b border-slate-200 dark:border-white/12 bg-white dark:bg-[#000000] text-primary dark:text-white shadow-2xl lg:hidden max-h-[calc(100dvh-4.25rem-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain will-change-transform"
           >
             <nav
               id="mobile-nav-drawer"
@@ -347,7 +314,7 @@ export default function Navbar() {
               className="container-page pt-3.5 sm:pt-5 pb-2 max-w-2xl"
             >
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-[#003399] dark:text-accent-light">
+                <span className="font-semibold text-[#0071e3] dark:text-accent-light">
                   Elektrohaushaltsgeräte &amp; Ersatzteile-Shop Alle Fabrikate
                 </span>
                 <span className="text-[11px] font-medium text-ink-muted dark:text-white/55">
@@ -380,7 +347,7 @@ export default function Navbar() {
                         aria-current={active ? "page" : undefined}
                         className={`flex min-h-[54px] sm:min-h-[58px] items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 transition-colors ${
                           active
-                            ? "border-[#003399] bg-[#003399] dark:border-accent dark:bg-accent text-white shadow-xs"
+                            ? "border-[#0071e3] bg-[#0071e3] dark:border-accent dark:bg-accent text-white shadow-xs"
                             : "border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-white/[0.04] text-primary dark:text-white hover:bg-slate-100 dark:hover:bg-white/10"
                         }`}
                       >
@@ -389,7 +356,7 @@ export default function Navbar() {
                             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                               active
                                 ? "bg-white/20 text-white"
-                                : "bg-[#003399]/10 dark:bg-accent/15 text-[#003399] dark:text-accent-light"
+                                : "bg-[#0071e3]/10 dark:bg-accent/15 text-[#0071e3] dark:text-accent-light"
                             }`}
                           >
                             <Icon size={18} />
@@ -456,7 +423,7 @@ export default function Navbar() {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => triggerHapticFeedback(35)}
-                    className="inline-flex min-h-[44px] items-center px-1.5 -mr-1.5 font-bold text-[#003399] dark:text-sky-300 hover:underline shrink-0"
+                    className="inline-flex min-h-[44px] items-center px-1.5 -mr-1.5 font-bold text-[#0071e3] dark:text-sky-300 hover:underline shrink-0"
                   >
                     <span translate="no" className="notranslate">
                       Facebook
