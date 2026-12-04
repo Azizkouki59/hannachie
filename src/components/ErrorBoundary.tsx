@@ -100,13 +100,13 @@ export default class ErrorBoundary extends Component<Props, State> {
 
     return (
       <section className="container-page py-16 sm:py-24">
-        <div className="mx-auto max-w-xl rounded-2xl border border-primary/12 dark:border-white/10 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-card">
+        <div className="mx-auto max-w-xl rounded-[22px] border border-primary/12 dark:border-white/10 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-card">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent dark:bg-accent/20 dark:text-accent-light">
               <AlertTriangle size={22} aria-hidden />
             </div>
             <div>
-              <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-primary dark:text-slate-100">
+              <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-primary dark:text-slate-100">
                 Ansicht kurz unterbrochen
               </h1>
               <p className="text-xs text-ink-muted dark:text-slate-400">
@@ -142,7 +142,7 @@ export default class ErrorBoundary extends Component<Props, State> {
             </button>
           </div>
 
-          <div className="mt-5 pt-4 border-t border-primary/10 dark:border-white/10 flex items-center justify-between text-xs text-ink-muted dark:text-slate-400">
+          <div className="mt-5 pt-4 border-t border-black/[0.08] dark:border-white/10 flex items-center justify-between text-xs text-ink-muted dark:text-slate-400">
             <span>Direkter Kontakt:</span>
             <a
               href={business.phoneHref}

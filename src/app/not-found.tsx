@@ -7,24 +7,24 @@ export default function NotFound() {
 
   return (
     <section className="container-page py-20 sm:py-28">
-      <div className="mx-auto max-w-2xl rounded-3xl border border-primary/10 dark:border-white/10 bg-white dark:bg-slate-900 p-6 sm:p-10 shadow-card">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/10 text-accent dark:bg-accent/20 dark:text-accent-light">
+      <div className="mx-auto max-w-2xl text-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#f5f5f7] dark:bg-[#1d1d1f] text-[#1d1d1f] dark:text-white">
             <SearchX size={24} aria-hidden />
           </div>
-          <span className="text-xs font-extrabold uppercase tracking-wider text-accent dark:text-accent-light">
+          <span className="text-[17px] font-semibold text-[#bf4800] dark:text-[#ff9f0a]">
             Fehler 404
           </span>
         </div>
 
-        <h1 className="mt-5 text-3xl sm:text-4xl font-extrabold tracking-tight text-primary dark:text-slate-100">
+        <h1 className="mt-4 text-[44px] sm:text-[64px] leading-[1.05] font-semibold tracking-[-0.035em] text-primary dark:text-slate-100">
           Diese Seite gibt es nicht.
         </h1>
-        <p className="mt-3 text-base sm:text-lg leading-relaxed text-ink-muted dark:text-slate-400">
+        <p className="mt-4 text-[19px] sm:text-[21px] leading-snug text-ink-muted dark:text-slate-400">
           Die aufgerufene Adresse wurde möglicherweise verschoben oder existiert nicht mehr. Kehren Sie zur Startseite zurück oder entdecken Sie unsere Übersicht zu Geräten &amp; Original-Ersatzteilen.
         </p>
 
-        <div className="mt-8 flex flex-wrap items-center gap-3">
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
           <Link href="/" className="btn-primary w-full sm:w-auto">
             <Home size={16} aria-hidden />
             <span>Zur Startseite</span>
@@ -36,7 +36,7 @@ export default function NotFound() {
           <button
             type="button"
             onClick={() => openQuickRequest()}
-            className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-accent/25 bg-accent/8 dark:bg-accent/15 px-5 py-3 text-sm font-bold text-accent dark:text-accent-light transition-colors hover:bg-accent hover:text-white cursor-pointer"
+            className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full px-5 py-3 text-[17px] text-accent hover:underline dark:text-accent-light cursor-pointer"
           >
             <MessageSquareText size={16} aria-hidden />
             <span>Schnellanfrage öffnen</span>

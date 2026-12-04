@@ -138,7 +138,7 @@ export default function HannachiBrandLogo({
               ? {}
               : { fontSize: useInlineHeight ? wordSize : undefined }),
           }}
-          className={`italic font-bold tracking-[-0.015em] leading-none pb-[1px] ${wordColorClass} ${
+          className={`italic font-semibold tracking-[-0.015em] leading-none pb-[1px] ${wordColorClass} ${
             textClassName || (!useInlineHeight ? "text-[30px]" : "")
           }`.trim()}
         >
@@ -164,7 +164,7 @@ export default function HannachiBrandLogo({
               ? { width: size, height: size }
               : { height: height ?? 180 }
         }
-        className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-sky-400/30 bg-[#020617] shadow-[0_8px_28px_rgba(2,6,23,0.45)] ${className}`.trim()}
+        className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[22px] border border-sky-400/30 bg-[#020617] shadow-[0_8px_28px_rgba(2,6,23,0.45)] ${className}`.trim()}
       >
         <img
           src={cfg.src}

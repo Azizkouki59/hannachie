@@ -82,7 +82,7 @@ export function OfficialGoogleSignInButton({
       onClick={onClick}
       disabled={disabled}
       data-testid="google-calendar-signin-btn"
-      className="gsi-material-button inline-flex min-h-[44px] items-center justify-center gap-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm font-bold text-slate-800 dark:text-white shadow-xs hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
+      className="gsi-material-button inline-flex min-h-[44px] items-center justify-center gap-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-800 dark:text-white shadow-xs hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
     >
       <div className="gsi-material-button-state" />
       <div className="gsi-material-button-content-wrapper flex items-center gap-2.5">
@@ -443,7 +443,7 @@ export default function GoogleCalendarScheduler({
   return (
     <div
       data-testid={`google-calendar-scheduler-${mode}`}
-      className={`rounded-2xl border p-5 sm:p-6 shadow-xs transition-colors ${
+      className={`rounded-[22px] border p-5 sm:p-6 shadow-xs transition-colors ${
         mode === "customer"
           ? "border-dashed border-primary/20 dark:border-white/20 bg-surface/80 dark:bg-slate-900/75"
           : "border-primary/12 dark:border-white/12 bg-surface dark:bg-slate-900"
@@ -454,7 +454,7 @@ export default function GoogleCalendarScheduler({
         className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
           showOptionalCollapsed
             ? ""
-            : "pb-4 border-b border-primary/10 dark:border-white/10"
+            : "pb-4 border-b border-black/[0.08] dark:border-white/10"
         }`}
       >
         <div className="flex items-start gap-3">
@@ -462,7 +462,7 @@ export default function GoogleCalendarScheduler({
             <Calendar className="w-5 h-5" />
           </div>
           <div>
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-400">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase  text-sky-700 dark:text-sky-400">
               <span>
                 <span translate="no" className="notranslate">Google Calendar</span>{" "}
                 Integration
@@ -470,13 +470,13 @@ export default function GoogleCalendarScheduler({
               {mode === "customer" && (
                 <span
                   data-testid="calendar-optional-badge"
-                  className="inline-flex items-center rounded-md border border-primary/15 dark:border-white/15 bg-primary/5 dark:bg-white/10 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-ink-muted"
+                  className="inline-flex items-center rounded-md border border-primary/15 dark:border-white/15 bg-primary/5 dark:bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase  text-ink-muted"
                 >
                   Optional
                 </span>
               )}
             </div>
-            <h3 key={`h-${mode}`} className="text-base sm:text-lg font-extrabold text-ink">
+            <h3 key={`h-${mode}`} className="text-base sm:text-lg font-semibold text-ink">
               {mode === "admin" ? (
                 <>
                   <span translate="no" className="notranslate">Google Kalender</span>{" "}
@@ -515,7 +515,7 @@ export default function GoogleCalendarScheduler({
               onClick={() => setIsOptionalExpanded((prev) => !prev)}
               aria-expanded={isOptionalExpanded}
               data-testid="calendar-optional-toggle-btn"
-              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-primary/15 dark:border-white/15 bg-surface dark:bg-slate-900 px-3.5 py-2 text-xs font-bold text-primary dark:text-slate-100 hover:border-sky-500/50 hover:text-sky-600 dark:hover:text-sky-400 transition-colors cursor-pointer"
+              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-primary/15 dark:border-white/15 bg-surface dark:bg-slate-900 px-3.5 py-2 text-xs font-semibold text-primary dark:text-slate-100 hover:border-sky-500/50 hover:text-sky-600 dark:hover:text-sky-400 transition-colors cursor-pointer"
             >
               <span
                 key={isOptionalExpanded ? "gcal-exp" : "gcal-col"}
@@ -540,7 +540,7 @@ export default function GoogleCalendarScheduler({
           ) : (
             <div className="flex flex-wrap items-center gap-2">
               {user?.email && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                   <span
                     dir="ltr"
@@ -556,7 +556,7 @@ export default function GoogleCalendarScheduler({
                 onClick={() => void loadEvents()}
                 disabled={loadingEvents}
                 title="Kalendertermine aktualisieren"
-                className="min-h-[38px] px-3 py-1.5 rounded-lg border border-primary/15 dark:border-white/15 text-xs font-bold text-ink hover:bg-primary/5 inline-flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[38px] px-3 py-1.5 rounded-lg border border-primary/15 dark:border-white/15 text-xs font-semibold text-ink hover:bg-primary/5 inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${loadingEvents ? "animate-spin" : ""}`}
@@ -600,7 +600,7 @@ export default function GoogleCalendarScheduler({
           role="status"
           className="rounded-xl border border-emerald-500/40 bg-emerald-500/12 p-4 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
-          <div className="flex items-center gap-2 font-bold">
+          <div className="flex items-center gap-2 font-semibold">
             <CalendarCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span dir="auto">{successBanner.title}</span>
           </div>
@@ -609,7 +609,7 @@ export default function GoogleCalendarScheduler({
               href={successBanner.htmlLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[38px] items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shrink-0"
+              className="inline-flex min-h-[38px] items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shrink-0"
             >
               <span>
                 Im <span translate="no" className="notranslate">Google Kalender</span>{" "}
@@ -625,7 +625,7 @@ export default function GoogleCalendarScheduler({
       {showOptionalCollapsed ? null : needsAuth ? (
         <div className="rounded-xl border border-dashed border-sky-500/35 bg-sky-500/[0.04] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1 max-w-xl">
-            <h4 className="text-sm sm:text-base font-extrabold text-ink">
+            <h4 className="text-sm sm:text-base font-semibold text-ink">
               Optional: Mit <span translate="no" className="notranslate">Google</span>{" "}
               anmelden, um persönliche Termine vorzumerken
             </h4>
@@ -648,7 +648,7 @@ export default function GoogleCalendarScheduler({
             {mode === "admin" && scheduledTickets.length > 0 && (
               <div className="rounded-xl border border-sky-500/30 bg-sky-500/[0.05] p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h4 className="text-xs sm:text-sm font-extrabold text-ink flex items-center gap-1.5">
+                  <h4 className="text-xs sm:text-sm font-semibold text-ink flex items-center gap-1.5">
                     <CalendarPlus className="w-4 h-4 text-sky-700" />
                     <span>
                       Terminierte Aufträge mit 1 Klick in{" "}
@@ -666,7 +666,7 @@ export default function GoogleCalendarScheduler({
                         className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                       >
                         <div className="min-w-0">
-                          <div className="text-xs font-extrabold text-ink truncate">
+                          <div className="text-xs font-semibold text-ink truncate">
                             <span dir="ltr" translate="no" className="notranslate">
                               {t.scheduledDate} ({t.scheduledSlot})
                             </span>{" "}
@@ -685,7 +685,7 @@ export default function GoogleCalendarScheduler({
                           disabled={isSyncing}
                           onClick={() => void handleSyncAdminTicketToCalendar(t)}
                           data-testid={`sync-ticket-gcal-btn-${t.id}`}
-                          className="min-h-[38px] px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-60"
+                          className="min-h-[38px] px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-60"
                         >
                           <CalendarPlus className="w-3.5 h-3.5" />
                           <span key={isSyncing ? "sync-busy" : "sync-idle"}>
@@ -710,10 +710,10 @@ export default function GoogleCalendarScheduler({
 
             <form
               onSubmit={(e) => void handleScheduleVisitSubmit(e)}
-              className="rounded-xl border border-primary/10 dark:border-white/10 bg-background dark:bg-slate-950 p-4 sm:p-5 space-y-4"
+              className="rounded-xl border border-black/[0.08] dark:border-white/10 bg-background dark:bg-slate-950 p-4 sm:p-5 space-y-4"
             >
-              <div className="flex items-center justify-between gap-2 pb-2 border-b border-primary/10 dark:border-white/10">
-                <h4 className="text-sm font-extrabold text-ink flex items-center gap-2">
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-black/[0.08] dark:border-white/10">
+                <h4 className="text-sm font-semibold text-ink flex items-center gap-2">
                   <Wrench className="w-4 h-4 text-accent" />
                   <span>Persönlichen Beratungs- oder Übergabetermin eintragen</span>
                 </h4>
@@ -721,7 +721,7 @@ export default function GoogleCalendarScheduler({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-ink mb-1">
+                  <label className="block text-xs font-semibold text-ink mb-1">
                     Wunsch-Datum *
                   </label>
                   <input
@@ -734,7 +734,7 @@ export default function GoogleCalendarScheduler({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-ink mb-1">
+                  <label className="block text-xs font-semibold text-ink mb-1">
                     Zeitfenster *
                   </label>
                   <select
@@ -742,7 +742,7 @@ export default function GoogleCalendarScheduler({
                     onChange={(e) =>
                       setVisitSlot(e.target.value as AdminTimeSlot)
                     }
-                    className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-surface dark:bg-slate-900 border border-primary/15 dark:border-white/15 text-base sm:text-sm font-bold text-ink"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-surface dark:bg-slate-900 border border-primary/15 dark:border-white/15 text-base sm:text-sm font-semibold text-ink"
                   >
                     {ADMIN_TIME_SLOTS.map((slot) => (
                       <option key={slot} value={slot}>
@@ -755,7 +755,7 @@ export default function GoogleCalendarScheduler({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-ink mb-1">
+                  <label className="block text-xs font-semibold text-ink mb-1">
                     Gerät *
                   </label>
                   <select
@@ -771,7 +771,7 @@ export default function GoogleCalendarScheduler({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-ink mb-1">
+                  <label className="block text-xs font-semibold text-ink mb-1">
                     Marke / Hersteller
                   </label>
                   <select
@@ -790,7 +790,7 @@ export default function GoogleCalendarScheduler({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-ink mb-1">
+                  <label className="block text-xs font-semibold text-ink mb-1">
                     Kundenname *
                   </label>
                   <input
@@ -803,7 +803,7 @@ export default function GoogleCalendarScheduler({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-ink mb-1">
+                  <label className="block text-xs font-semibold text-ink mb-1">
                     Telefon / <span translate="no" className="notranslate">WhatsApp</span> *
                   </label>
                   <input
@@ -819,7 +819,7 @@ export default function GoogleCalendarScheduler({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-ink mb-1">
+                  <label className="block text-xs font-semibold text-ink mb-1">
                     PLZ &amp; Ort (Region{" "}
                     <span translate="no" className="notranslate">Osnabrück</span>)
                   </label>
@@ -836,7 +836,7 @@ export default function GoogleCalendarScheduler({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-ink mb-1">
+                  <label className="block text-xs font-semibold text-ink mb-1">
                     Straße &amp; Hausnummer
                   </label>
                   <input
@@ -850,7 +850,7 @@ export default function GoogleCalendarScheduler({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-ink mb-1">
+                <label className="block text-xs font-semibold text-ink mb-1">
                   Anliegen / Gesuchtes Ersatzteil oder Gerät *
                 </label>
                 <textarea
@@ -891,7 +891,7 @@ export default function GoogleCalendarScheduler({
                 type="submit"
                 disabled={submitting}
                 data-testid="submit-google-calendar-visit-btn"
-                className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold text-sm inline-flex items-center justify-center gap-2 cursor-pointer shadow-xs disabled:opacity-60"
+                className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-semibold text-sm inline-flex items-center justify-center gap-2 cursor-pointer shadow-xs disabled:opacity-60"
               >
                 <CalendarPlus className="w-4 h-4 shrink-0" />
                 <span key={submitting ? "gcal-sub" : "gcal-idle"}>
@@ -914,9 +914,9 @@ export default function GoogleCalendarScheduler({
           </div>
 
           {/* Right 5 Cols: Upcoming Google Calendar Events List */}
-          <div className="lg:col-span-5 rounded-xl border border-primary/10 dark:border-white/10 bg-background dark:bg-slate-950 p-4 sm:p-5 space-y-3">
-            <div className="flex items-center justify-between gap-2 pb-2 border-b border-primary/10 dark:border-white/10">
-              <h4 className="text-sm font-extrabold text-ink flex items-center gap-2">
+          <div className="lg:col-span-5 rounded-xl border border-black/[0.08] dark:border-white/10 bg-background dark:bg-slate-950 p-4 sm:p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-black/[0.08] dark:border-white/10">
+              <h4 className="text-sm font-semibold text-ink flex items-center gap-2">
                 <Clock className="w-4 h-4 text-sky-500" />
                 <span>
                   Kommende Termine im{" "}
@@ -962,13 +962,13 @@ export default function GoogleCalendarScheduler({
                           <span
                             dir="ltr"
                             translate="no"
-                            className="notranslate inline-block px-2 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 font-mono text-[11px] font-bold"
+                            className="notranslate inline-block px-2 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 font-mono text-[11px] font-semibold"
                           >
                             {formattedStart}
                           </span>
                           <h5
                             dir="auto"
-                            className="text-xs sm:text-sm font-extrabold text-ink mt-1 break-words"
+                            className="text-xs sm:text-sm font-semibold text-ink mt-1 break-words"
                           >
                             {ev.summary || "(Ohne Titel)"}
                           </h5>
@@ -987,7 +987,7 @@ export default function GoogleCalendarScheduler({
                             target="_blank"
                             rel="noopener noreferrer"
                             title="In Google Kalender öffnen"
-                            className="p-1.5 rounded-lg border border-primary/10 dark:border-white/10 text-ink-muted hover:text-ink shrink-0"
+                            className="p-1.5 rounded-lg border border-black/[0.08] dark:border-white/10 text-ink-muted hover:text-ink shrink-0"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
                           </a>
@@ -995,7 +995,7 @@ export default function GoogleCalendarScheduler({
                       </div>
 
                       {isEditingThis ? (
-                        <div className="pt-2 border-t border-primary/10 dark:border-white/10 space-y-2">
+                        <div className="pt-2 border-t border-black/[0.08] dark:border-white/10 space-y-2">
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <input
                               type="date"
@@ -1009,7 +1009,7 @@ export default function GoogleCalendarScheduler({
                               onChange={(e) =>
                                 setRescheduleSlot(e.target.value as AdminTimeSlot)
                               }
-                              className="min-h-[38px] px-2.5 py-1 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-xs font-bold text-ink"
+                              className="min-h-[38px] px-2.5 py-1 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-xs font-semibold text-ink"
                             >
                               {ADMIN_TIME_SLOTS.map((s) => (
                                 <option key={s} value={s}>
@@ -1036,7 +1036,7 @@ export default function GoogleCalendarScheduler({
                                   newSlot: rescheduleSlot,
                                 })
                               }
-                              className="min-h-[34px] px-3 py-1 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold cursor-pointer"
+                              className="min-h-[34px] px-3 py-1 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold cursor-pointer"
                             >
                               Zeitänderung prüfen…
                             </button>
@@ -1054,7 +1054,7 @@ export default function GoogleCalendarScheduler({
                                   : getTodayIsoDate(1)
                               );
                             }}
-                            className="min-h-[34px] px-2.5 py-1 rounded-lg border border-primary/15 dark:border-white/15 text-[11px] font-bold text-ink hover:border-sky-500 cursor-pointer"
+                            className="min-h-[34px] px-2.5 py-1 rounded-lg border border-primary/15 dark:border-white/15 text-[11px] font-semibold text-ink hover:border-sky-500 cursor-pointer"
                           >
                             Verschieben
                           </button>
@@ -1066,7 +1066,7 @@ export default function GoogleCalendarScheduler({
                                 event: ev,
                               })
                             }
-                            className="min-h-[34px] px-2.5 py-1 rounded-lg border border-red-500/25 text-[11px] font-bold text-red-600 dark:text-red-400 hover:bg-red-500/10 inline-flex items-center gap-1 cursor-pointer"
+                            className="min-h-[34px] px-2.5 py-1 rounded-lg border border-red-500/25 text-[11px] font-semibold text-red-600 dark:text-red-400 hover:bg-red-500/10 inline-flex items-center gap-1 cursor-pointer"
                           >
                             <Trash2 className="w-3 h-3" />
                             <span>Löschen</span>
@@ -1090,7 +1090,7 @@ export default function GoogleCalendarScheduler({
           aria-labelledby="gcal-confirm-modal-title"
           className="fixed inset-0 z-[99999] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border border-primary/15 dark:border-white/15 bg-surface dark:bg-slate-900 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-[22px] border border-primary/15 dark:border-white/15 bg-surface dark:bg-slate-900 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6 shadow-2xl space-y-4">
             <div className="flex items-start gap-3">
               <div
                 className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
@@ -1105,7 +1105,7 @@ export default function GoogleCalendarScheduler({
                 <h4
                   key={pendingMutation.type}
                   id="gcal-confirm-modal-title"
-                  className="text-base font-extrabold text-ink"
+                  className="text-base font-semibold text-ink"
                 >
                   {pendingMutation.type === "delete" ? (
                     <>
@@ -1154,12 +1154,12 @@ export default function GoogleCalendarScheduler({
               </div>
             </div>
 
-            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-2 border-t border-primary/10 dark:border-white/10">
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-2 border-t border-black/[0.08] dark:border-white/10">
               <button
                 type="button"
                 disabled={mutating}
                 onClick={() => setPendingMutation(null)}
-                className="min-h-[44px] px-4 py-2 rounded-xl border border-primary/15 dark:border-white/15 text-xs sm:text-sm font-bold text-ink hover:bg-primary/5 cursor-pointer"
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-primary/15 dark:border-white/15 text-xs sm:text-sm font-semibold text-ink hover:bg-primary/5 cursor-pointer"
               >
                 Abbrechen
               </button>
@@ -1168,7 +1168,7 @@ export default function GoogleCalendarScheduler({
                 disabled={mutating}
                 onClick={() => void executeConfirmedMutation()}
                 data-testid="confirm-gcal-mutation-btn"
-                className={`min-h-[44px] px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-extrabold cursor-pointer ${
+                className={`min-h-[44px] px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-semibold cursor-pointer ${
                   pendingMutation.type === "delete"
                     ? "bg-red-600 hover:bg-red-700"
                     : "bg-sky-600 hover:bg-sky-500"

@@ -137,11 +137,7 @@ export default function MobileBottomDock({
       <div
         className={`${
           shouldHideDock ? "pointer-events-none" : "pointer-events-auto"
-        } relative mx-auto grid w-full max-w-xl md:max-w-2xl grid-cols-5 items-stretch gap-1 sm:gap-1.5 rounded-2xl border ring-1 ring-inset ring-white/10 p-1 text-white transition-shadow duration-200 ${
-          isScrolled
-            ? "border-white/18 bg-[#06132E]/98 dark:bg-slate-900/98 shadow-[0_18px_44px_rgba(2,6,23,0.72),inset_0_1px_0_rgba(255,255,255,0.12)]"
-            : "border-white/12 bg-[#06132E]/96 dark:bg-slate-900/96 shadow-[0_14px_34px_rgba(2,6,23,0.58),inset_0_1px_0_rgba(255,255,255,0.10)]"
-        }`}
+        } relative mx-auto grid w-full max-w-xl md:max-w-2xl grid-cols-5 items-stretch gap-1 rounded-[26px] p-1 bg-white/80 dark:bg-[#1d1d1f]/80 backdrop-blur-xl backdrop-saturate-150 border border-black/[0.06] dark:border-white/10 shadow-[0_8px_30px_-12px_rgba(0,0,0,0.25)] text-[#1d1d1f] dark:text-white`}
       >
         {/* 1. Start */}
         <Link
@@ -149,18 +145,17 @@ export default function MobileBottomDock({
           onClick={handleNavTap}
           aria-current={isHomeActive ? "page" : undefined}
           data-testid="mobile-dock-home"
-          className={`relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 rounded-xl px-1 sm:px-2.5 py-1 transition-colors active:scale-[0.96] ${
-            isHomeActive ? "text-white" : "text-white/65 hover:text-white"
+          className={`relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 rounded-[20px] px-1 sm:px-2.5 py-1 transition-colors active:scale-[0.96] ${
+            isHomeActive ? "text-accent dark:text-accent-light" : "text-[#6e6e73] dark:text-[#a1a1a6]"
           }`}
         >
           {isHomeActive && (
             <motion.span
               layoutId="mobile-dock-active-pill"
               transition={tabSpring}
-              className="absolute inset-0 rounded-xl bg-sky-500/18 ring-1 ring-sky-400/35"
+              className="absolute inset-0 rounded-[20px] bg-black/[0.05] dark:bg-white/10"
               aria-hidden="true"
             >
-              <span className="absolute top-0.5 left-1/2 -translate-x-1/2 h-[2px] w-6 rounded-full bg-gradient-to-r from-[#0044B8] to-[#38BDF8] sm:hidden" />
             </motion.span>
           )}
           <motion.span
@@ -175,14 +170,14 @@ export default function MobileBottomDock({
             <Home
               size={18}
               strokeWidth={isHomeActive ? 2.25 : 1.85}
-              className={isHomeActive ? "text-sky-300" : ""}
+              
               aria-hidden="true"
             />
           </motion.span>
           <span
             data-compact-label="true"
             className={`relative z-10 text-[10.5px] sm:text-xs tracking-tight leading-none truncate ${
-              isHomeActive ? "font-bold text-white" : "font-medium"
+              isHomeActive ? "font-semibold" : "font-medium"
             }`}
           >
             Start
@@ -197,20 +192,20 @@ export default function MobileBottomDock({
           onClick={handleDirectContactTap}
           aria-label="Direkt per WhatsApp schreiben"
           data-testid="mobile-dock-whatsapp"
-          className="relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 rounded-xl px-1 sm:px-2.5 py-1 text-white bg-[#25D366]/14 ring-1 ring-[#4ADE80]/25 hover:bg-[#25D366]/24 active:scale-[0.96] transition-all"
+          className="relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 rounded-[20px] px-1 sm:px-2.5 py-1 text-[#1d1d1f] dark:text-white active:scale-[0.96] transition-all"
         >
           <span className="relative flex items-center justify-center">
             <MessageCircle
               size={18}
               strokeWidth={2.1}
-              className="text-[#4ADE80] shrink-0"
+              className="text-[#25D366] shrink-0"
               aria-hidden="true"
             />
           </span>
           <span
             data-compact-label="true"
             translate="no"
-            className="notranslate text-[10.5px] sm:text-xs font-bold tracking-tight leading-none text-emerald-50 truncate"
+            className="notranslate text-[10.5px] sm:text-xs font-semibold tracking-tight leading-none truncate"
           >
             WhatsApp
           </span>
@@ -222,19 +217,19 @@ export default function MobileBottomDock({
           onClick={handleDirectContactTap}
           aria-label={`Direkt anrufen: ${effectivePhoneDisplay}`}
           data-testid="mobile-dock-call"
-          className="relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 rounded-xl px-1 sm:px-2.5 py-1 text-white bg-emerald-500/14 ring-1 ring-emerald-400/25 hover:bg-emerald-500/24 active:scale-[0.96] transition-all"
+          className="relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 rounded-[20px] px-1 sm:px-2.5 py-1 text-[#1d1d1f] dark:text-white active:scale-[0.96] transition-all"
         >
           <span className="relative flex items-center justify-center">
             <Phone
               size={18}
               strokeWidth={2.1}
-              className="text-emerald-300 shrink-0"
+              className="text-[#30d158] shrink-0"
               aria-hidden="true"
             />
           </span>
           <span
             data-compact-label="true"
-            className="text-[10.5px] sm:text-xs font-bold tracking-tight leading-none text-emerald-100 truncate"
+            className="text-[10.5px] sm:text-xs font-semibold tracking-tight leading-none truncate"
           >
             Anrufen
           </span>
@@ -246,18 +241,17 @@ export default function MobileBottomDock({
           onClick={handleNavTap}
           aria-current={isAnfrageActive ? "page" : undefined}
           data-testid="mobile-dock-anfragen"
-          className={`relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 rounded-xl px-1 sm:px-2.5 py-1 transition-colors active:scale-[0.96] ${
-            isAnfrageActive ? "text-white" : "text-white/75 hover:text-white"
+          className={`relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 rounded-[20px] px-1 sm:px-2.5 py-1 transition-colors active:scale-[0.96] ${
+            isAnfrageActive ? "text-accent dark:text-accent-light" : "text-[#6e6e73] dark:text-[#a1a1a6]"
           }`}
         >
           {isAnfrageActive && (
             <motion.span
               layoutId="mobile-dock-active-pill"
               transition={tabSpring}
-              className="absolute inset-0 rounded-xl bg-sky-500/18 ring-1 ring-sky-400/35"
+              className="absolute inset-0 rounded-[20px] bg-black/[0.05] dark:bg-white/10"
               aria-hidden="true"
             >
-              <span className="absolute top-0.5 left-1/2 -translate-x-1/2 h-[2px] w-6 rounded-full bg-gradient-to-r from-[#0044B8] to-[#38BDF8] sm:hidden" />
             </motion.span>
           )}
           <motion.span
@@ -272,14 +266,14 @@ export default function MobileBottomDock({
             <FileText
               size={18}
               strokeWidth={isAnfrageActive ? 2.25 : 1.9}
-              className={isAnfrageActive ? "text-sky-300" : "text-sky-200/90"}
+              
               aria-hidden="true"
             />
           </motion.span>
           <span
             data-compact-label="true"
             className={`relative z-10 text-[10.5px] sm:text-xs tracking-tight leading-none truncate ${
-              isAnfrageActive ? "font-bold text-white" : "font-semibold"
+              isAnfrageActive ? "font-semibold text-white" : "font-semibold"
             }`}
           >
             Anfragen
@@ -292,18 +286,17 @@ export default function MobileBottomDock({
           onClick={handleNavTap}
           aria-current={isContactActive ? "page" : undefined}
           data-testid="mobile-dock-kontakt"
-          className={`relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 rounded-xl px-1 sm:px-2.5 py-1 transition-colors active:scale-[0.96] ${
-            isContactActive ? "text-white" : "text-white/65 hover:text-white"
+          className={`relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 rounded-[20px] px-1 sm:px-2.5 py-1 transition-colors active:scale-[0.96] ${
+            isContactActive ? "text-accent dark:text-accent-light" : "text-[#6e6e73] dark:text-[#a1a1a6]"
           }`}
         >
           {isContactActive && (
             <motion.span
               layoutId="mobile-dock-active-pill"
               transition={tabSpring}
-              className="absolute inset-0 rounded-xl bg-sky-500/18 ring-1 ring-sky-400/35"
+              className="absolute inset-0 rounded-[20px] bg-black/[0.05] dark:bg-white/10"
               aria-hidden="true"
             >
-              <span className="absolute top-0.5 left-1/2 -translate-x-1/2 h-[2px] w-6 rounded-full bg-gradient-to-r from-[#0044B8] to-[#38BDF8] sm:hidden" />
             </motion.span>
           )}
           <motion.span
@@ -318,14 +311,14 @@ export default function MobileBottomDock({
             <MapPin
               size={18}
               strokeWidth={isContactActive ? 2.25 : 1.85}
-              className={isContactActive ? "text-sky-300" : ""}
+              
               aria-hidden="true"
             />
           </motion.span>
           <span
             data-compact-label="true"
             className={`relative z-10 text-[10.5px] sm:text-xs tracking-tight leading-none truncate ${
-              isContactActive ? "font-bold text-white" : "font-medium"
+              isContactActive ? "font-semibold" : "font-medium"
             }`}
           >
             Kontakt

@@ -2,14 +2,7 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Check,
-  ChevronRight,
-  MessageCircle,
-  Phone,
-  ShieldCheck,
-} from "lucide-react";
+import { ChevronRight, MessageCircle } from "lucide-react";
 import ContactCta from "@/components/ContactCta";
 import ApplianceLogo from "@/components/ApplianceLogo";
 import { PageHeader } from "@/components/ui";
@@ -36,18 +29,18 @@ const supportedManufacturers = [
 
 const serviceSteps = [
   {
-    step: "01",
+    step: "1",
     title: "Kurz melden",
-    desc: "Per WhatsApp schreiben (gerne mit Foto vom Typenschild) oder direkt anrufen.",
+    desc: "Per WhatsApp schreiben, gerne mit Foto vom Typenschild, oder direkt anrufen.",
   },
   {
-    step: "02",
+    step: "2",
     title: "Persönlicher Abgleich",
     desc: "Kamal Hannachi sucht das passende Original-Ersatzteil nach E-Nr. heraus oder nennt verfügbare Markengeräte.",
   },
   {
-    step: "03",
-    title: "Unkomplizierter Termin",
+    step: "3",
+    title: "Termin vereinbaren",
     desc: "Persönliche Übergabe oder Beratung nach Terminvereinbarung in Osnabrück.",
   },
 ] as const;
@@ -58,123 +51,111 @@ export default function LeistungenPage() {
   return (
     <>
       <PageHeader
-        title="Geräte, Beratung & Ersatzteile"
-        intro={`Seit ${business.founded} (${yearsOfExperience}+ Jahre) in Osnabrück · Alle Marken & Fabrikate · Direkt per WhatsApp oder Telefon.`}
+        title="Geräte, Beratung & Ersatzteile."
+        intro={`Alle Marken. Seit ${business.founded}, also seit über ${yearsOfExperience} Jahren, in Osnabrück.`}
       />
 
-      {/* Simple Direct Action Strip (No Nested Tabs) */}
-      <section className="border-b border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 py-4">
-        <div className="container-page flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs sm:text-sm font-medium text-ink-muted">
-            Gerät antippen oder direkt schreiben – ohne langes Suchen:
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <a
-              href={business.whatsappHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => triggerHapticFeedback(35)}
-              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-4 py-2 text-xs font-semibold text-white transition-colors whitespace-nowrap"
-            >
-              <MessageCircle size={14} className="shrink-0" aria-hidden="true" />
-              <span>
-                Per <span translate="no" className="notranslate">WhatsApp</span> fragen
-              </span>
-            </a>
-            <a
-              href={business.phoneHref}
-              onClick={() => triggerHapticFeedback(35)}
-              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-primary dark:text-slate-100 hover:border-accent/50 transition-colors whitespace-nowrap"
-            >
-              <Phone size={14} className="text-accent shrink-0" aria-hidden="true" />
-              <span dir="ltr" translate="no" className="notranslate tabular-nums">
-                {business.phoneDisplay}
-              </span>
-            </a>
-          </div>
+      <div className="bg-white dark:bg-black pb-14 sm:pb-20">
+        <div className="container-page flex flex-col min-[480px]:flex-row items-center justify-center gap-3 sm:gap-4">
+          <a
+            href={business.whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => triggerHapticFeedback(35)}
+            className="inline-flex min-h-[48px] w-full min-[480px]:w-auto items-center justify-center gap-2 rounded-full bg-accent hover:bg-accent-hover px-7 text-[17px] text-white transition-colors"
+          >
+            <MessageCircle size={18} className="shrink-0" aria-hidden="true" />
+            <span>
+              Per <span translate="no" className="notranslate">WhatsApp</span> fragen
+            </span>
+          </a>
+          <a
+            href={business.phoneHref}
+            onClick={() => triggerHapticFeedback(35)}
+            className="inline-flex min-h-[48px] items-center justify-center gap-0.5 px-4 text-[17px] text-accent dark:text-accent-light hover:underline"
+          >
+            <span>Anrufen:&nbsp;</span>
+            <span dir="ltr" translate="no" className="notranslate tabular-nums">
+              {business.phoneDisplay}
+            </span>
+            <ChevronRight size={17} aria-hidden="true" />
+          </a>
         </div>
-      </section>
+      </div>
 
-      {/* 1. The 4 Core Appliances at a Glance (Steady Cards, No 3D Wobble) */}
-      <section className="py-9 sm:py-16 bg-surface dark:bg-slate-950 border-b border-slate-200/80 dark:border-white/10">
+      {/* The four core appliances */}
+      <section className="py-20 sm:py-28 bg-[#f5f5f7] dark:bg-[#0a0a0a]">
         <div className="container-page">
-          <div className="mb-6">
-            <p className="eyebrow">
-              Die 4 häufigsten Geräte
-            </p>
-            <h2 className="mt-1 text-xl sm:text-2xl font-bold text-primary dark:text-slate-100 tracking-tight">
-              Schnellauswahl in{" "}
+          <div className="text-center max-w-2xl mx-auto">
+            <h2 className="text-[36px] sm:text-[48px] font-semibold leading-[1.07] tracking-[-0.03em] text-[#1d1d1f] dark:text-[#f5f5f7]">
+              Wählen Sie Ihr Gerät.
+            </h2>
+            <p className="mt-4 text-[19px] sm:text-[21px] text-[#6e6e73] dark:text-[#a1a1a6]">
+              Die vier häufigsten Anfragen in{" "}
               <span translate="no" className="notranslate">
                 Osnabrück
               </span>
-            </h2>
+              .
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div className="mt-12 sm:mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             {services.map((s) => (
               <article
                 key={s.slug}
-                className="card h-full rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between transition-colors hover:border-accent/35"
+                className="flex h-full flex-col rounded-[28px] bg-white dark:bg-[#1d1d1f] p-7 text-center"
               >
-                <div>
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/[0.08] text-accent border border-accent/15">
-                      <ApplianceLogo device={s.title} size={20} />
-                    </span>
-                    <Link
-                      href={`/leistungen/${s.slug}`}
-                      className="text-base font-bold text-primary dark:text-slate-100 hover:text-accent transition-colors truncate"
-                    >
-                      {s.title}
-                    </Link>
-                  </div>
+                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#f5f5f7] dark:bg-white/10 text-[#1d1d1f] dark:text-white">
+                  <ApplianceLogo device={s.title} size={26} />
+                </span>
+                <h3 className="mt-5 text-[24px] font-semibold tracking-[-0.02em] leading-tight text-[#1d1d1f] dark:text-[#f5f5f7]">
+                  <Link href={`/leistungen/${s.slug}`} className="hover:underline">
+                    {s.title}
+                  </Link>
+                </h3>
+                <p className="mt-2 text-[15px] leading-snug text-[#6e6e73] dark:text-[#a1a1a6]">
+                  {s.short}
+                </p>
 
-                  <p className="mt-2.5 text-xs text-ink-muted leading-relaxed">{s.short}</p>
+                <ul className="mt-6 text-left border-t border-black/[0.08] dark:border-white/10">
+                  {s.symptoms.slice(0, 3).map((symptom) => (
+                    <li key={symptom} className="border-b border-black/[0.08] dark:border-white/10">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerHapticFeedback(30);
+                          openQuickRequest(s.title, symptom, "", "repair");
+                        }}
+                        className="group/sym flex min-h-[46px] w-full items-center justify-between gap-2 py-2.5 text-left text-[14px] text-[#1d1d1f] dark:text-[#f5f5f7] cursor-pointer"
+                      >
+                        <span className="line-clamp-2 leading-snug">{symptom}</span>
+                        <ChevronRight
+                          size={15}
+                          aria-hidden="true"
+                          className="shrink-0 text-[#86868b] group-hover/sym:text-accent transition-colors"
+                        />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
 
-                  <ul className="mt-3 border-t border-primary/8 dark:border-white/10 divide-y divide-primary/8 dark:divide-white/10">
-                    {s.symptoms.slice(0, 3).map((symptom) => (
-                      <li key={symptom}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            triggerHapticFeedback(30);
-                            openQuickRequest(s.title, symptom, "", "repair");
-                          }}
-                          className="group/sym flex min-h-[42px] w-full items-center justify-between gap-2 py-2 text-left text-xs font-medium text-primary dark:text-slate-200 hover:text-accent transition-colors cursor-pointer"
-                        >
-                          <span className="flex items-start gap-2 min-w-0">
-                            <Check size={13} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
-                            <span className="line-clamp-2 leading-snug">{symptom}</span>
-                          </span>
-                          <ChevronRight
-                            size={13}
-                            aria-hidden="true"
-                            className="shrink-0 text-ink-faint group-hover/sym:translate-x-0.5 group-hover/sym:text-accent transition-transform"
-                          />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="mt-4 pt-3 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between gap-2">
+                <div className="mt-auto pt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 whitespace-nowrap">
                   <button
                     type="button"
                     onClick={() => {
                       triggerHapticFeedback(35);
                       openQuickRequest(s.title, "", "", "repair");
                     }}
-                    className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-3.5 py-2 text-xs font-semibold text-white transition-colors cursor-pointer"
+                    className="inline-flex min-h-[36px] items-center rounded-full bg-accent hover:bg-accent-hover px-4 text-[14px] text-white transition-colors cursor-pointer"
                   >
-                    <span>Anfragen</span>
-                    <ArrowRight size={13} aria-hidden="true" />
+                    Anfragen
                   </button>
                   <Link
                     href={`/leistungen/${s.slug}`}
-                    className="inline-flex min-h-[42px] items-center gap-1 px-2 text-xs font-semibold text-ink-muted hover:text-accent transition-colors"
+                    className="inline-flex min-h-[36px] items-center gap-0.5 text-[14px] text-accent dark:text-accent-light hover:underline"
                   >
-                    <span>Details</span>
-                    <ArrowRight size={13} aria-hidden="true" />
+                    Mehr erfahren
+                    <ChevronRight size={15} aria-hidden="true" />
                   </Link>
                 </div>
               </article>
@@ -183,71 +164,58 @@ export default function LeistungenPage() {
         </div>
       </section>
 
-      {/* 2. Full Searchable Directory of All Appliances & Parts */}
-      <div className="bg-surface dark:bg-slate-950">
+      {/* Full searchable directory */}
+      <div className="bg-white dark:bg-black">
         <ServicesDirectory />
       </div>
 
-      {/* 3. Simple 3-Step Process & Supported Brands */}
-      <section className="py-9 sm:py-16 bg-white dark:bg-slate-900 border-t border-slate-200/80 dark:border-white/10">
-        <div className="container-page space-y-6">
-          <div className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-surface dark:bg-slate-950 p-5 sm:p-7">
-            <p className="eyebrow">
-              So einfach funktioniert’s
-            </p>
-            <div className="mt-4 grid gap-5 md:gap-0 md:grid-cols-3 md:divide-x md:divide-slate-200/80 dark:md:divide-white/10">
-              {serviceSteps.map((item, i) => (
-                <div
-                  key={item.step}
-                  className={
-                    i === 0
-                      ? "md:pr-6"
-                      : i === serviceSteps.length - 1
-                        ? "pt-4 border-t border-slate-200/70 dark:border-white/10 md:border-t-0 md:pt-0 md:pl-6"
-                        : "pt-4 border-t border-slate-200/70 dark:border-white/10 md:border-t-0 md:pt-0 md:px-6"
-                  }
-                >
-                  <span className="text-xs font-semibold text-accent tabular-nums">
-                    {item.step}. Schritt
-                  </span>
-                  <h3 className="mt-1 text-base font-bold text-primary dark:text-slate-100">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1 text-xs sm:text-sm text-ink-muted leading-relaxed">
-                    {item.desc}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
+      {/* How it works — a real sequence, so the numbers carry meaning */}
+      <section className="py-20 sm:py-28 bg-[#f5f5f7] dark:bg-[#0a0a0a]">
+        <div className="container-page">
+          <h2 className="text-center text-[36px] sm:text-[48px] font-semibold leading-[1.07] tracking-[-0.03em] text-[#1d1d1f] dark:text-[#f5f5f7]">
+            So einfach geht’s.
+          </h2>
+          <ol className="mt-12 sm:mt-16 grid gap-10 md:grid-cols-3 md:gap-8 text-center">
+            {serviceSteps.map((item) => (
+              <li key={item.step}>
+                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#1d1d1f] dark:bg-white text-[19px] font-semibold text-white dark:text-black tabular-nums">
+                  {item.step}
+                </span>
+                <h3 className="mt-5 text-[24px] font-semibold tracking-[-0.02em] text-[#1d1d1f] dark:text-[#f5f5f7]">
+                  {item.title}
+                </h3>
+                <p className="mx-auto mt-2 max-w-[30ch] text-[17px] leading-snug text-[#6e6e73] dark:text-[#a1a1a6]">
+                  {item.desc}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
 
-          <div className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-surface dark:bg-slate-950 p-5 sm:p-7 space-y-3">
-            <h2 className="text-base font-bold text-primary dark:text-slate-100">
-              Ersatzteile für diese Marken
-            </h2>
-            <p
-              translate="no"
-              className="notranslate text-sm font-semibold text-primary/90 dark:text-slate-200 leading-relaxed"
+      {/* Brands */}
+      <section className="py-20 sm:py-28 bg-white dark:bg-black text-center">
+        <div className="container-page">
+          <h2 className="text-[36px] sm:text-[48px] font-semibold leading-[1.07] tracking-[-0.03em] text-[#1d1d1f] dark:text-[#f5f5f7]">
+            Ersatzteile für alle Marken.
+          </h2>
+          <ul
+            translate="no"
+            className="notranslate mx-auto mt-10 flex max-w-3xl flex-wrap justify-center gap-x-8 gap-y-4 text-[21px] sm:text-[24px] font-semibold tracking-[-0.02em] text-[#86868b]"
+          >
+            {supportedManufacturers.map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+          </ul>
+          <p className="mx-auto mt-10 max-w-[56ch] text-[14px] leading-relaxed text-[#6e6e73] dark:text-[#a1a1a6]">
+            {business.warrantyNotice}{" "}
+            <Link
+              href="/impressum#garantie"
+              className="text-accent dark:text-accent-light hover:underline"
             >
-              {supportedManufacturers.join(" · ")}
-            </p>
-            <p className="pt-2 border-t border-primary/8 dark:border-white/10 inline-flex items-start gap-2 text-xs text-ink-muted leading-relaxed">
-              <ShieldCheck
-                size={15}
-                className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"
-                aria-hidden="true"
-              />
-              <span>
-                {business.warrantyNotice}{" "}
-                <Link
-                  href="/impressum#garantie"
-                  className="font-semibold text-accent underline underline-offset-2 hover:text-accent-dark"
-                >
-                  Garantiebedingungen
-                </Link>
-              </span>
-            </p>
-          </div>
+              Garantiebedingungen
+            </Link>
+          </p>
         </div>
       </section>
 

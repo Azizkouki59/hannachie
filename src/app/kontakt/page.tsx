@@ -95,19 +95,19 @@ export default function Kontakt({
   return (
     <>
       <PageHeader
-        title="Kontakt & Direktanfrage"
-        intro="Direkt bei Kamal Hannachi in Osnabrück – einfach per WhatsApp schreiben, anrufen oder kurz das Formular ausfüllen."
+        title="Sprechen Sie uns an."
+        intro="Direkt bei Kamal Hannachi in Osnabrück. Per WhatsApp, Telefon oder Kurzformular."
       />
-      <section className="py-9 sm:py-16 bg-surface dark:bg-slate-950">
+      <section className="py-16 sm:py-24 bg-[#f5f5f7] dark:bg-[#0a0a0a]">
         <div className="container-page grid gap-6 lg:gap-8 lg:grid-cols-12 lg:items-start">
           {/* Calm, Steady Direct Contact & Location Sidebar (No 3D Tilt) */}
-          <aside className="min-w-0 self-start space-y-4 lg:col-span-4 lg:sticky lg:top-24">
-            <div className="card rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 p-5 space-y-4">
+          <aside className="min-w-0 self-start space-y-4 lg:col-span-4 lg:sticky lg:top-[84px]">
+            <div className="rounded-[28px] bg-white dark:bg-[#1d1d1f] p-6 sm:p-7 space-y-5">
               <div>
-                <p className="eyebrow">
-                  Direktkontakt
+                <p className="text-[13px] text-[#6e6e73] dark:text-[#a1a1a6]">
+                  Inhaber
                 </p>
-                <p translate="no" className="notranslate mt-0.5 text-base font-bold text-primary dark:text-white">
+                <p translate="no" className="notranslate mt-0.5 text-[24px] font-semibold tracking-[-0.02em] text-primary dark:text-white">
                   {business.owner}
                 </p>
               </div>
@@ -119,7 +119,7 @@ export default function Kontakt({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => triggerHapticFeedback(35)}
-                  className="inline-flex w-full min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-4 py-3 text-sm font-semibold text-white transition-colors"
+                  className="inline-flex w-full min-h-[48px] items-center justify-center gap-2 rounded-full bg-accent hover:bg-accent-hover px-4 py-3 text-[17px] text-white transition-colors"
                 >
                   <MessageCircle size={16} className="shrink-0" aria-hidden="true" />
                   <span>
@@ -130,7 +130,7 @@ export default function Kontakt({
                 <a
                   href={place.phoneHref}
                   onClick={() => triggerHapticFeedback(35)}
-                  className="inline-flex w-full min-h-[48px] items-center justify-center gap-2 rounded-xl bg-primary dark:bg-accent hover:opacity-95 px-4 py-3 text-sm font-semibold text-white transition-opacity tabular-nums"
+                  className="inline-flex w-full min-h-[48px] items-center justify-center gap-2 rounded-full border border-accent dark:border-accent-light px-4 py-3 text-[17px] text-accent dark:text-accent-light hover:bg-accent hover:text-white transition-colors tabular-nums"
                 >
                   <Phone size={15} className="shrink-0" aria-hidden="true" />
                   <span dir="ltr" translate="no" className="notranslate">
@@ -154,7 +154,7 @@ export default function Kontakt({
               </div>
 
               {/* Hours & Address */}
-              <div className="space-y-3.5 pt-3 border-t border-primary/8 dark:border-white/10">
+              <div className="space-y-3.5 pt-3 border-t border-black/[0.06] dark:border-white/10">
                 <ContactItem icon={Clock} title="Erreichbarkeit">
                   <p className="text-xs font-semibold text-primary dark:text-slate-100">
                     Mo–Sa 08:00–18:00 Uhr
@@ -178,10 +178,10 @@ export default function Kontakt({
             </div>
 
             {/* Clean Location Map Card */}
-            <div className="card overflow-hidden rounded-2xl border border-primary/10 dark:border-white/10 bg-white dark:bg-slate-900">
-              <div className="flex items-center justify-between gap-2 border-b border-primary/8 dark:border-white/10 px-4 py-3">
-                <span className="flex items-center gap-1.5 text-xs font-bold text-primary dark:text-slate-100">
-                  <MapPin size={14} className="text-accent shrink-0" aria-hidden="true" />
+            <div className="overflow-hidden rounded-[28px] bg-white dark:bg-[#1d1d1f]">
+              <div className="flex items-center justify-between gap-2 border-b border-black/[0.06] dark:border-white/10 px-4 py-3">
+                <span className="flex items-center gap-1.5 text-xs font-semibold text-primary dark:text-slate-100">
+                  <MapPin size={14} className="text-[#86868b] shrink-0" aria-hidden="true" />
                   <span>
                     Anfahrt ·{" "}
                     <span translate="no" className="notranslate">
@@ -193,7 +193,7 @@ export default function Kontakt({
                   href={business.mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-bold text-accent hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
                 >
                   <span>
                     <span translate="no" className="notranslate">
@@ -214,15 +214,15 @@ export default function Kontakt({
           </aside>
 
           {/* Simple Direct Inquiry Form */}
-          <div id="anfrage" className="min-w-0 scroll-mt-24 lg:col-span-8 space-y-3.5">
+          <div id="anfrage" className="min-w-0 scroll-mt-24 lg:col-span-8 space-y-6">
             <div className="px-1">
-              <h2 className="text-lg sm:text-xl font-bold text-primary dark:text-white">
+              <h2 className="text-[28px] sm:text-[36px] font-semibold tracking-[-0.025em] leading-tight text-primary dark:text-white">
                 Kurzformular – direkt per{" "}
                 <span translate="no" className="notranslate">
                   WhatsApp
                 </span>
               </h2>
-              <p className="mt-0.5 text-xs sm:text-sm text-ink-muted">
+              <p className="mt-2 text-[17px] text-[#6e6e73] dark:text-[#a1a1a6]">
                 Name, Gerät, Problem, E-Mail und optional Standort (Auto-GPS) – fertig in 30 Sekunden.
               </p>
             </div>
@@ -249,7 +249,7 @@ function ContactItem({
 }) {
   return (
     <div className="flex gap-3 items-start">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f5f5f7] dark:bg-white/10 text-[#1d1d1f] dark:text-white">
         <Icon size={16} aria-hidden="true" />
       </span>
       <div className="min-w-0">

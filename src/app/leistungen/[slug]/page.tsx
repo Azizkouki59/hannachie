@@ -56,22 +56,22 @@ export default function ServicePage({ params }: Props) {
   return (
     <>
       <PageHeader
-        title={`${service.title}: Beratung & Original-Ersatzteile`}
+        title={`${service.title}.`}
         intro={service.intro}
       />
 
-      <section className="section bg-white dark:bg-slate-950">
+      <section className="pb-20 sm:pb-28 bg-white dark:bg-black">
         <div className="container-page">
           {/* Quiet Top Breadcrumb */}
-          <div className="mb-6 sm:mb-8 flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-primary/8 dark:border-white/10">
+          <div className="mb-10 sm:mb-14 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-center">
             <Link
               href="/leistungen"
-              className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 text-xs sm:text-sm font-bold text-ink-muted hover:text-accent transition-colors"
+              className="inline-flex min-h-[44px] items-center gap-1 text-[15px] text-accent dark:text-accent-light hover:underline"
             >
-              <ArrowLeft size={15} aria-hidden="true" />
+              <ChevronRight size={15} aria-hidden="true" className="rotate-180" />
               <span>Alle Geräte &amp; Ersatzteile</span>
             </Link>
-            <span className="text-xs font-medium text-ink-faint">
+            <span className="text-[14px] text-[#86868b]">
               <span translate="no" className="notranslate">
                 {business.city}
               </span>{" "}
@@ -82,14 +82,14 @@ export default function ServicePage({ params }: Props) {
           <div className="grid gap-8 lg:grid-cols-12 lg:gap-12 lg:items-start">
             {/* Main Column: Clickable 1-Tap Trade Topics + Spare Parts + Clear Approach */}
             <div className="min-w-0 lg:col-span-7">
-              <h2 className="text-xl font-bold text-primary dark:text-slate-100 sm:text-2xl lg:text-[26px] tracking-tight">
+              <h2 className="text-[28px] sm:text-[36px] font-semibold leading-tight tracking-[-0.025em] text-[#1d1d1f] dark:text-[#f5f5f7]">
                 Angebote, Ersatzteile &amp; Anliegen
               </h2>
-              <p className="mt-1.5 text-xs sm:text-sm text-ink-muted">
+              <p className="mt-2 text-[17px] text-[#6e6e73] dark:text-[#a1a1a6]">
                 Tippen Sie Ihr Anliegen direkt an, um Ihre vorausgefüllte Anfrage zu starten:
               </p>
 
-              <ul className="mt-4 divide-y divide-slate-200/80 dark:divide-white/10 border-y border-slate-200/80 dark:border-white/10">
+              <ul className="mt-4 divide-y divide-black/[0.08] dark:divide-white/10 border-y border-black/[0.08] dark:border-white/10">
                 {service.symptoms.map((symptom) => (
                   <li key={symptom}>
                     <button
@@ -98,14 +98,9 @@ export default function ServicePage({ params }: Props) {
                         triggerHapticFeedback(30);
                         openQuickRequest(service.title, symptom, "", "repair");
                       }}
-                      className="group flex min-h-[52px] w-full items-center justify-between gap-3 py-3.5 text-left text-sm sm:text-base font-medium text-primary dark:text-slate-200 hover:text-accent dark:hover:text-accent-light transition-colors cursor-pointer"
+                      className="group flex min-h-[52px] w-full items-center justify-between gap-3 py-3.5 text-left text-[17px] text-primary dark:text-slate-200 hover:text-accent dark:hover:text-accent-light transition-colors cursor-pointer"
                     >
                       <span className="flex items-center gap-3 min-w-0">
-                        <Check
-                          size={17}
-                          className="shrink-0 text-accent"
-                          aria-hidden="true"
-                        />
                         <span className="leading-snug">{symptom}</span>
                       </span>
                       <span className="inline-flex items-center gap-1 text-xs font-semibold text-accent shrink-0 opacity-85 group-hover:opacity-100 transition-opacity">
@@ -123,14 +118,14 @@ export default function ServicePage({ params }: Props) {
 
               {/* Matching Original Spare Parts (1-Tap Selection) */}
               {matchingPartsGroup && (
-                <div className="mt-8 sm:mt-10">
-                  <h2 className="text-lg font-bold text-primary dark:text-slate-100 sm:text-xl tracking-tight">
+                <div className="mt-14 sm:mt-16">
+                  <h2 className="text-[28px] sm:text-[36px] font-semibold leading-tight tracking-[-0.025em] text-[#1d1d1f] dark:text-[#f5f5f7]">
                     Original-Ersatzteile für {service.title}
                   </h2>
-                  <p className="mt-1 text-xs sm:text-sm text-ink-muted">
+                  <p className="mt-2 text-[17px] text-[#6e6e73] dark:text-[#a1a1a6]">
                     Passgenau nach Typenschild: Bauteil einfach antippen zum Anfragen.
                   </p>
-                  <div className="mt-3.5 grid gap-2 sm:grid-cols-2">
+                  <div className="mt-5 flex flex-wrap gap-2">
                     {matchingPartsGroup.parts.map((part) => (
                       <button
                         key={part}
@@ -144,7 +139,7 @@ export default function ServicePage({ params }: Props) {
                             "repair"
                           );
                         }}
-                        className="group flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-slate-200/80 dark:border-white/10 bg-surface dark:bg-slate-900 px-3.5 py-2.5 text-left text-xs sm:text-[13px] font-medium text-primary dark:text-slate-200 hover:border-accent/40 hover:text-accent transition-colors cursor-pointer"
+                        className="group inline-flex min-h-[40px] items-center gap-1 rounded-full bg-[#f5f5f7] dark:bg-[#1d1d1f] px-4 py-2 text-left text-[14px] text-primary dark:text-slate-200 hover:bg-[#e8e8ed] dark:hover:bg-[#2c2c2e] transition-colors cursor-pointer"
                       >
                         <span className="truncate">{part}</span>
                         <ChevronRight
@@ -158,23 +153,23 @@ export default function ServicePage({ params }: Props) {
                 </div>
               )}
 
-              <div className="mt-8 sm:mt-10">
-                <h2 className="text-xl font-bold text-primary dark:text-slate-100 sm:text-2xl lg:text-[26px] tracking-tight">
+              <div className="mt-14 sm:mt-16">
+                <h2 className="text-[28px] sm:text-[36px] font-semibold leading-tight tracking-[-0.025em] text-[#1d1d1f] dark:text-[#f5f5f7]">
                   Original-Ersatzteile &amp; Markengeräte auf Anfrage
                 </h2>
-                <p className="mt-3 max-w-xl text-sm sm:text-base leading-relaxed text-ink-muted">
+                <p className="mt-3 max-w-xl text-[17px] leading-relaxed text-[#6e6e73] dark:text-[#a1a1a6]">
                   {service.approach}
                 </p>
 
-                <div className="mt-5 grid gap-3 sm:grid-cols-2 border-t border-primary/8 dark:border-white/10 pt-5">
+                <div className="mt-6 grid gap-5 sm:grid-cols-2">
                   <div className="flex items-start gap-2.5">
                     <Check
                       size={16}
-                      className="mt-0.5 shrink-0 text-accent"
+                      className="mt-0.5 shrink-0 text-[#86868b]"
                       aria-hidden="true"
                     />
                     <div className="text-xs sm:text-[13px] leading-relaxed">
-                      <span className="font-bold text-primary dark:text-slate-100 block">
+                      <span className="font-semibold text-primary dark:text-slate-100 block">
                         Original-Ersatzteile per Typenschild
                       </span>
                       <span className="text-ink-muted">
@@ -185,11 +180,11 @@ export default function ServicePage({ params }: Props) {
                   <div className="flex items-start gap-2.5">
                     <ShieldCheck
                       size={16}
-                      className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400"
+                      className="mt-0.5 shrink-0 text-[#86868b]"
                       aria-hidden="true"
                     />
                     <div className="text-xs sm:text-[13px] leading-relaxed">
-                      <span className="font-bold text-primary dark:text-slate-100 block">
+                      <span className="font-semibold text-primary dark:text-slate-100 block">
                         Schriftliche Verkäufergarantie
                       </span>
                       <span className="text-ink-muted">
@@ -245,9 +240,9 @@ export default function ServicePage({ params }: Props) {
                   : "min-w-0 lg:col-span-5 lg:sticky lg:top-20 space-y-5"
               }
             >
-              <div className="card h-full flex flex-col justify-between overflow-hidden rounded-2xl border border-primary/10 dark:border-white/10 bg-surface/70 dark:bg-slate-900">
+              <div className="h-full flex flex-col justify-between overflow-hidden rounded-[28px] bg-[#f5f5f7] dark:bg-[#1d1d1f]">
                 {servicePhoto && (
-                  <div className="relative aspect-[3/2] w-full overflow-hidden border-b border-primary/8 dark:border-white/10 bg-slate-900">
+                  <div className="relative aspect-[3/2] w-full overflow-hidden bg-slate-900">
                     <Image
                       src={servicePhoto}
                       alt={`${service.title} – Beratung, Original-Ersatzteile & Markengeräte bei Hannachi Osnabrück`}
@@ -261,9 +256,9 @@ export default function ServicePage({ params }: Props) {
                   </div>
                 )}
                 <div className="p-5 sm:p-6 flex flex-1 flex-col justify-between">
-                <div className="flex items-center justify-between gap-3 pb-4 border-b border-primary/8 dark:border-white/10">
+                <div className="flex items-center justify-between gap-3 pb-4 border-b border-black/[0.06] dark:border-white/10">
                   <div className="min-w-0">
-                    <span className="text-xs font-bold text-accent block">
+                    <span className="text-[13px] text-[#6e6e73] dark:text-[#a1a1a6] block">
                       Spezialist in{" "}
                       <span translate="no" className="notranslate">
                         Osnabrück
@@ -273,24 +268,24 @@ export default function ServicePage({ params }: Props) {
                         {business.founded}
                       </span>
                     </span>
-                    <h3 className="mt-0.5 text-lg font-extrabold text-primary dark:text-slate-100 truncate">
+                    <h3 className="mt-0.5 text-[24px] font-semibold tracking-[-0.02em] text-primary dark:text-slate-100 truncate">
                       {service.title}
                     </h3>
                   </div>
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent border border-accent/20">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white dark:bg-white/10 text-[#1d1d1f] dark:text-white">
                     <Icon className="h-7 w-7" />
                   </span>
                 </div>
 
-                <ul className="divide-y divide-primary/8 dark:divide-white/10 text-xs sm:text-[13px]">
+                <ul className="divide-y divide-black/[0.08] dark:divide-white/10 text-[14px]">
                   <li className="py-3 flex items-start gap-2.5">
                     <MapPin
                       size={15}
-                      className="mt-0.5 shrink-0 text-accent"
+                      className="mt-0.5 shrink-0 text-[#86868b]"
                       aria-hidden="true"
                     />
                     <div>
-                      <p className="font-bold text-primary dark:text-slate-100">
+                      <p className="font-semibold text-primary dark:text-slate-100">
                         Region &amp; Termine
                       </p>
                       <p className="text-ink-muted mt-0.5">
@@ -304,11 +299,11 @@ export default function ServicePage({ params }: Props) {
                   <li className="py-3 flex items-start gap-2.5">
                     <PackageSearch
                       size={15}
-                      className="mt-0.5 shrink-0 text-accent"
+                      className="mt-0.5 shrink-0 text-[#86868b]"
                       aria-hidden="true"
                     />
                     <div>
-                      <p className="font-bold text-primary dark:text-slate-100">
+                      <p className="font-semibold text-primary dark:text-slate-100">
                         Beratung &amp; Angebot
                       </p>
                       <p className="text-ink-muted mt-0.5">
@@ -323,11 +318,11 @@ export default function ServicePage({ params }: Props) {
                   <li className="py-3 flex items-start gap-2.5">
                     <Clock
                       size={15}
-                      className="mt-0.5 shrink-0 text-accent"
+                      className="mt-0.5 shrink-0 text-[#86868b]"
                       aria-hidden="true"
                     />
                     <div>
-                      <p className="font-bold text-primary dark:text-slate-100">
+                      <p className="font-semibold text-primary dark:text-slate-100">
                         Erreichbarkeit
                       </p>
                       <p className="text-ink-muted mt-0.5">{business.hours}</p>
@@ -342,7 +337,7 @@ export default function ServicePage({ params }: Props) {
                       triggerHapticFeedback(35);
                       openQuickRequest(service.title, "", "", "repair");
                     }}
-                    className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-accent-dark active:scale-[0.98] transition-all cursor-pointer"
+                    className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 rounded-full bg-accent px-4 py-2.5 text-[15px] text-white hover:bg-accent-hover transition-colors cursor-pointer"
                   >
                     <span>Jetzt für {service.title} anfragen</span>
                     <ArrowRight size={15} aria-hidden="true" />
@@ -350,9 +345,9 @@ export default function ServicePage({ params }: Props) {
                   <div className="grid grid-cols-2 gap-2">
                     <a
                       href={business.phoneHref}
-                      className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-primary/12 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-xs font-bold text-primary dark:text-slate-100 hover:border-accent/50 transition-colors"
+                      className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-full border border-accent px-3 py-2 text-[13px] text-accent dark:text-accent-light dark:border-accent-light hover:bg-accent hover:text-white transition-colors"
                     >
-                      <Phone size={14} className="text-accent shrink-0" aria-hidden="true" />
+                      <Phone size={14} className="shrink-0" aria-hidden="true" />
                       <span dir="ltr" translate="no" className="notranslate tabular-nums truncate">
                         {business.phoneDisplay}
                       </span>
@@ -367,7 +362,7 @@ export default function ServicePage({ params }: Props) {
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-700 hover:text-white transition-colors"
+                      className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-full border border-accent px-3 py-2 text-[13px] text-accent dark:text-accent-light dark:border-accent-light hover:bg-accent hover:text-white transition-colors"
                     >
                       <MessageCircle size={14} className="shrink-0" aria-hidden="true" />
                       <span translate="no" className="notranslate">
@@ -406,48 +401,43 @@ export default function ServicePage({ params }: Props) {
       </section>
 
       {/* Other Core Service Categories (Clean Icon Cards, No Photos) */}
-      <section className="section border-t border-slate-200/80 dark:border-white/10 bg-surface dark:bg-slate-900">
+      <section className="py-20 sm:py-28 bg-[#f5f5f7] dark:bg-[#0a0a0a]">
         <div className="container-page">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <h2 className="text-xl font-bold text-primary dark:text-slate-100 sm:text-2xl tracking-tight">
-              Weitere Gerätebereiche
+          <div className="text-center">
+            <h2 className="text-[36px] sm:text-[48px] font-semibold leading-[1.07] tracking-[-0.03em] text-[#1d1d1f] dark:text-[#f5f5f7]">
+              Weitere Geräte.
             </h2>
             <Link
               href="/leistungen"
-              className="text-xs sm:text-sm font-semibold text-accent hover:underline"
+              className="mt-4 inline-flex items-center gap-0.5 text-[17px] text-accent dark:text-accent-light hover:underline"
             >
-              Alle Geräte &amp; Ersatzteile ansehen →
+              Alle Geräte &amp; Ersatzteile ansehen
+              <ChevronRight size={17} aria-hidden="true" />
             </Link>
           </div>
 
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-3">
+          <div className="mt-12 grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-3">
             {others.map((s) => (
               <Link
                 key={s.slug}
                 href={`/leistungen/${s.slug}`}
-                className="card h-full group rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 p-5 transition-colors hover:border-accent/35 flex flex-col justify-between gap-4"
+                className="h-full group rounded-[28px] bg-white dark:bg-[#1d1d1f] p-7 text-center flex flex-col justify-between gap-4 transition-transform duration-500 hover:scale-[1.01]"
               >
                 <div>
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/[0.08] text-accent border border-accent/15">
-                      <ApplianceLogo device={s.title} size={20} />
-                    </span>
-                    <span className="text-base font-bold text-primary dark:text-slate-100 group-hover:text-accent transition-colors">
-                      {s.title}
-                    </span>
-                  </div>
-                  <p className="mt-3 text-xs sm:text-[13px] text-ink-muted leading-relaxed">
+                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#f5f5f7] dark:bg-white/10 text-[#1d1d1f] dark:text-white">
+                    <ApplianceLogo device={s.title} size={26} />
+                  </span>
+                  <span className="mt-5 block text-[24px] font-semibold tracking-[-0.02em] text-primary dark:text-slate-100">
+                    {s.title}
+                  </span>
+                  <p className="mt-2 text-[15px] text-[#6e6e73] dark:text-[#a1a1a6] leading-snug">
                     {s.short}
                   </p>
                 </div>
-                <div className="pt-3 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between text-xs font-semibold text-accent">
-                  <span>Bereich öffnen</span>
-                  <ArrowRight
-                    size={14}
-                    aria-hidden="true"
-                    className="transition-transform group-hover:translate-x-1"
-                  />
-                </div>
+                <span className="inline-flex items-center justify-center gap-0.5 text-[15px] text-accent dark:text-accent-light group-hover:underline">
+                  Mehr erfahren
+                  <ChevronRight size={15} aria-hidden="true" />
+                </span>
               </Link>
             ))}
           </div>
