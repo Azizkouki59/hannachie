@@ -20,6 +20,8 @@ import {
   ShieldCheck,
   Clock,
   Check,
+  ShoppingCart,
+  ExternalLink,
 } from "lucide-react";
 import {
   FadeUp,
@@ -326,6 +328,17 @@ export default function HomepageClient() {
               Anfrage senden
             </button>
             <a
+              href={business.partsShopUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => triggerHapticFeedback(35)}
+              data-testid="hero-parts-shop-btn"
+              className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center gap-2 rounded-full bg-[#1d1d1f] dark:bg-[#f5f5f7] px-7 text-[17px] text-white dark:text-black hover:opacity-90 transition-opacity"
+            >
+              <ShoppingCart size={18} className="shrink-0" aria-hidden="true" />
+              Ersatzteil-Shop
+            </a>
+            <a
               href={heroDirectWhatsappHref}
               target="_blank"
               rel="noopener noreferrer"
@@ -483,41 +496,79 @@ export default function HomepageClient() {
         </div>
       </section>
 
-      {/* Simple call-to-action band */}
-      <section className="cv-auto bg-black py-20 sm:py-28 text-center">
+      {/* ══════════════════════════════════════════════════════════════════
+          SECTION 3.5: ERSATZTEILE-ONLINESHOP
+      ══════════════════════════════════════════════════════════════════ */}
+      <section
+        id="ersatzteil-shop"
+        aria-labelledby="parts-shop-heading"
+        className="cv-auto scroll-mt-[60px] bg-black py-20 sm:py-28 text-[#f5f5f7]"
+      >
         <div className="container-page">
           <FadeUp>
-            <h2 className="mx-auto max-w-[18ch] text-[36px] sm:text-[48px] lg:text-[56px] font-semibold leading-[1.07] tracking-[-0.03em] text-[#f5f5f7]">
-              Typenschild fotografieren. Fertig.
-            </h2>
-            <p className="mx-auto mt-4 max-w-[40ch] text-[19px] sm:text-[21px] text-[#a1a1a6]">
-              Schicken Sie ein Foto per WhatsApp. Sie bekommen eine unverbindliche Auskunft zu Teil
-              und Preis.
-            </p>
-            <div className="mt-8 flex flex-col min-[420px]:flex-row items-center justify-center gap-3 sm:gap-4">
-              <a
-                href={business.whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => triggerHapticFeedback(35)}
-                className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center gap-2 rounded-full bg-accent hover:bg-accent-hover px-7 text-[17px] text-white transition-colors"
+            <div className="mx-auto max-w-2xl text-center">
+              <p className="text-[17px] font-semibold text-[#ff9f0a]">Ersatzteile – Onlineshop</p>
+              <h2
+                id="parts-shop-heading"
+                className="mt-2 text-[36px] sm:text-[48px] lg:text-[56px] font-semibold leading-[1.07] tracking-[-0.03em]"
               >
-                <MessageCircle size={18} className="shrink-0" aria-hidden="true" />
-                Foto per <span translate="no" className="notranslate">WhatsApp</span> senden
-              </a>
-              <a
-                href={place.phoneHref}
-                onClick={() => triggerHapticFeedback(35)}
-                className="inline-flex min-h-[48px] items-center justify-center gap-1 px-4 text-[17px] text-[#2997ff] hover:underline tabular-nums"
-              >
-                <span>Anrufen:&nbsp;</span>
-                <span dir="ltr" translate="no" className="notranslate">
-                  {place.phoneDisplay}
-                </span>
-                <ChevronRight size={17} aria-hidden="true" />
-              </a>
+                Das passende Teil. Online bestellt.
+              </h2>
+              <p className="mx-auto mt-4 max-w-[44ch] text-[19px] sm:text-[21px] text-[#a1a1a6]">
+                Rund 2&nbsp;Millionen Ersatz- und Zubehörteile aller Hersteller. Suche direkt nach
+                Gerätemodell, E-Nr. oder Originalnummer.
+              </p>
             </div>
           </FadeUp>
+
+          <ol className="mx-auto mt-12 grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-3">
+            {[
+              { title: "Typenschild finden", text: "Modell bzw. E-Nr. steht meist in der Tür oder auf der Rückseite." },
+              { title: "Im Shop suchen", text: "Modell eingeben und das Teil nach Gruppe oder Stichwort filtern." },
+              { title: "Bestellen", text: "Online bestellen – oder Foto per WhatsApp schicken, wir helfen." },
+            ].map((step, i) => (
+              <li key={step.title} className="rounded-[24px] bg-[#1d1d1f] p-6 text-left">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f5f5f7] text-[15px] font-semibold text-black tabular-nums">
+                  {i + 1}
+                </span>
+                <h3 className="mt-4 text-[19px] font-semibold">{step.title}</h3>
+                <p className="mt-1.5 text-[15px] leading-relaxed text-[#a1a1a6]">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+
+          <div className="mt-10 flex flex-col min-[420px]:flex-row items-center justify-center gap-3 sm:gap-4">
+            <a
+              href={business.partsShopUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => triggerHapticFeedback(35)}
+              data-testid="parts-shop-cta"
+              className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center gap-2 rounded-full bg-accent hover:bg-accent-hover px-7 text-[17px] text-white transition-colors"
+            >
+              <ShoppingCart size={18} className="shrink-0" aria-hidden="true" />
+              Zum Ersatzteil-Shop
+              <ExternalLink size={15} className="shrink-0 opacity-80" aria-hidden="true" />
+            </a>
+            <a
+              href={business.whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => triggerHapticFeedback(35)}
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 px-4 text-[17px] text-[#2997ff] hover:underline"
+            >
+              <MessageCircle size={18} className="shrink-0" aria-hidden="true" />
+              Typenschild-Foto per <span translate="no" className="notranslate">WhatsApp</span>
+            </a>
+          </div>
+          <p className="mx-auto mt-6 max-w-[60ch] text-center text-[13px] text-[#86868b]">
+            Der Shop öffnet in einem neuen Tab und wird von unserem Partner{" "}
+            <span translate="no" className="notranslate">euras</span> betrieben. Preise inkl. MwSt., zzgl.
+            Versand. Telefonische Bestellung:{" "}
+            <a href={place.phoneHref} dir="ltr" translate="no" className="notranslate tabular-nums text-[#f5f5f7] hover:underline">
+              {place.phoneDisplay}
+            </a>
+          </p>
         </div>
       </section>
 
