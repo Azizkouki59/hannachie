@@ -42,7 +42,7 @@ import { useLiveStatus } from "@/lib/useSiteStatus";
 import { usePreloadHeroImages } from "@/lib/usePreloadHeroImages";
 import { useGoogleLivePlace } from "@/lib/googlePlaceLive";
 import { hapticTap, triggerHapticFeedback } from "@/lib/haptics";
-import { HeroAnimatedBackdrop, SectionAmbientMesh } from "@/components/HeroAnimatedBackdrop";
+import AmbientBackground from "@/components/AmbientBackground";
 
 const GoogleReviewsSection = lazy(() =>
   import("@/components/GoogleReviewsSection").then((m) => ({
@@ -273,6 +273,7 @@ export default function HomepageClient() {
         ref={heroSectionRef}
         className="relative overflow-x-clip bg-white dark:bg-black pt-14 sm:pt-20 lg:pt-24"
       >
+        <AmbientBackground />
         <div className="container-page relative z-10 text-center">
           <motion.p
             initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
@@ -502,9 +503,10 @@ export default function HomepageClient() {
       <section
         id="ersatzteil-shop"
         aria-labelledby="parts-shop-heading"
-        className="cv-auto scroll-mt-[60px] bg-black py-20 sm:py-28 text-[#f5f5f7]"
+        className="cv-auto relative overflow-hidden scroll-mt-[60px] bg-black py-20 sm:py-28 text-[#f5f5f7]"
       >
-        <div className="container-page">
+        <AmbientBackground dark />
+        <div className="container-page relative z-10">
           <FadeUp>
             <div className="mx-auto max-w-2xl text-center">
               <p className="text-[17px] font-semibold text-[#ff9f0a]">Ersatzteile – Onlineshop</p>

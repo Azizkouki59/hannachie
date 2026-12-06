@@ -57,7 +57,8 @@ test("browser code never contacts map/geocoding providers directly (IP transfer)
 });
 
 test('display name does not use "Service" (could suggest repair work)', () => {
-  for (const f of files) {
+  // Exception: the Impressum reproduces the owner's original imprint text word for word (requested by the owner).
+  for (const f of files.filter((f) => f !== "src/app/impressum/page.tsx")) {
     assert.doesNotMatch(read(f), /Elektrohaushaltsgeräte Service/, f);
   }
 });

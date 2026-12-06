@@ -4,7 +4,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   Building2,
-  Clock3,
   FileText,
   Mail,
   MapPin,
@@ -13,19 +12,12 @@ import {
   Scale,
   ShieldCheck,
 } from "lucide-react";
-import { PageHeader } from "@/components/ui";
+import AmbientBackground from "@/components/AmbientBackground";
 import { business } from "@/data/site";
 import { buildRouteMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildRouteMetadata("/impressum");
 
-const ANCHORS = [
-  { href: "#anbieter", label: "Anbieter", code: "§ 5 DDG" },
-  { href: "#gewerbe", label: "Gewerbe &", code: "HwO" },
-  { href: "#garantie", label: "Garantie &", code: "BGB" },
-  { href: "#elektrog", label: "", code: "ElektroG" },
-  { href: "#streitbeilegung", label: "Streitbeilegung", code: "" },
-];
 
 function NoTx({ children, ltr = false }: { children: React.ReactNode; ltr?: boolean }) {
   return (
@@ -35,80 +27,126 @@ function NoTx({ children, ltr = false }: { children: React.ReactNode; ltr?: bool
   );
 }
 
+const CARD =
+  "scroll-mt-24 rounded-[28px] border border-black/[0.06] dark:border-white/10 bg-white/80 dark:bg-white/[0.03] backdrop-blur-sm p-6 sm:p-8 shadow-[0_1px_0_rgba(0,0,0,0.02),0_20px_40px_-24px_rgba(11,28,61,0.18)]";
+
 export default function Impressum() {
   const { legal } = business;
 
   return (
     <>
-      <PageHeader
-        title="Impressum & Rechtliche Hinweise"
-        intro="Pflichtangaben gemäß § 5 DDG, gewerberechtliche Abgrenzung (§ 14 GewO / Anlage A HwO), Garantiebedingungen (§ 479 BGB) sowie Hinweise nach ElektroG und VSBG."
-        readTime="Stand: 2026 · Osnabrück"
-      />
+      {/* Premium header */}
+      <section className="relative overflow-hidden bg-[#f5f5f7] dark:bg-black">
+        <AmbientBackground />
+        <div className="container-page relative z-10 pt-16 pb-12 sm:pt-24 sm:pb-16 text-center">
+          <p className="text-[15px] font-semibold tracking-[0.18em] uppercase text-[#bf4800] dark:text-[#ff9f0a]">
+            Rechtliches
+          </p>
+          <h1 className="mt-3 text-[44px] sm:text-[64px] lg:text-[72px] font-semibold leading-[1.04] tracking-[-0.035em] text-[#1d1d1f] dark:text-[#f5f5f7]">
+            Impressum
+          </h1>
+          <p className="mx-auto mt-4 max-w-[46ch] text-[17px] sm:text-[19px] text-[#6e6e73] dark:text-[#a1a1a6]">
+            Angaben gemäß <NoTx>§ 5 DDG</NoTx> und <NoTx>§ 18 Abs. 2 MStV</NoTx>.
+          </p>
+        </div>
+      </section>
 
-      <section className="section bg-white dark:bg-slate-950 text-primary dark:text-slate-100">
+      <section className="relative bg-[#f5f5f7] dark:bg-black pb-20 sm:pb-28 text-primary dark:text-slate-100">
         <div className="container-page">
-          <div className="mx-auto max-w-3xl space-y-8 leading-relaxed">
-            {/* Meta & Jump Anchor Bar */}
-            <div className="space-y-3 border-b border-black/[0.06] dark:border-white/10 pb-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-ink-muted dark:text-slate-400">
-                <div className="inline-flex items-center gap-2 font-semibold text-primary dark:text-slate-200">
-                  <Clock3 size={16} className="text-accent shrink-0" aria-hidden="true" />
-                  <NoTx>§ 5 DDG · § 14 GewO · § 479 BGB · § 17 ElektroG</NoTx>
-                </div>
-                <Link
-                  href="/datenschutz"
-                  className="inline-flex items-center gap-1.5 font-semibold text-accent dark:text-accent-light hover:underline"
-                >
-                  <FileText size={14} className="shrink-0" aria-hidden="true" />
-                  <span>Zur Datenschutzerklärung</span>
-                </Link>
-              </div>
+          <div className="mx-auto max-w-3xl space-y-6 leading-relaxed">
+            {/* Original Impressum (wie auf hannachi.de) */}
+            <article
+              id="impressum"
+              className="relative overflow-hidden rounded-[32px] bg-[#0b1c3d] text-white p-7 sm:p-10 shadow-[0_30px_60px_-30px_rgba(11,28,61,0.6)]"
+            >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(96,165,250,0.35),transparent_70%)] blur-2xl"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-20 -bottom-28 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(255,159,10,0.22),transparent_70%)] blur-2xl"
+              />
+              <div className="relative">
+                <p className="text-[14px] font-semibold text-[#ff9f0a]">
+                  Elektrohaushaltsgeräte Service &amp; Ersatzteile-Shop Alle Fabricate
+                </p>
+                <h2 className="mt-4 whitespace-nowrap text-[18px] min-[400px]:text-[20px] sm:text-[26px] font-semibold tracking-[0.22em] sm:tracking-[0.4em] text-white">
+                  E R S A T Z T E I L E
+                </h2>
+                <p className="mt-3 max-w-[60ch] text-[16px] sm:text-[17px] text-white/75">
+                  Bei Verschleiß und im Reparaturfall halten wir Ersatzteile von den bekanntesten
+                  deutschen Herstellerfirmen bereit. Einzelteile, die zur Reparatur anderer weniger
+                  bekannter Markengeräte benötigt werden, fordern wir bei Bedarf umgehend für Sie an.
+                </p>
 
-              <nav
-                aria-label="Abschnitte im Impressum"
-                className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-semibold text-ink-muted dark:text-slate-400"
-              >
-                {ANCHORS.map((item, index) => (
-                  <span key={item.href} className="inline-flex items-center gap-x-4">
+                <div className="mt-8 h-px w-full bg-gradient-to-r from-white/25 via-white/10 to-transparent" />
+
+                <div className="mt-8 grid gap-8 sm:grid-cols-[1fr_auto] sm:items-end">
+                  <address className="not-italic text-[17px] sm:text-[19px] leading-[1.6] text-white/90">
+                    <strong className="block text-[24px] sm:text-[28px] font-semibold tracking-[-0.02em] text-white">
+                      <NoTx>Kamal Hannachi</NoTx>
+                    </strong>
+                    Elektrohaushaltsgeräte Service &amp; Ersatzteile-Shop.
+                    <br />
+                    <NoTx>Iburger Straße 5</NoTx>
+                    <br />
+                    Im Hof
+                    <br />
+                    <NoTx ltr>49082 Osnabrück</NoTx>
+                    <br />
+                    Tel.:{" "}
                     <a
-                      href={item.href}
-                      className="py-1 hover:text-accent transition-colors underline-offset-4 hover:underline"
+                      href={business.phoneHref}
+                      dir="ltr"
+                      translate="no"
+                      className="notranslate tabular-nums underline decoration-white/30 underline-offset-4 hover:decoration-white"
                     >
-                      {item.label}
-                      {item.code && item.label === "Anbieter" ? (
-                        <>
-                          {" ("}
-                          <NoTx>{item.code}</NoTx>
-                          {")"}
-                        </>
-                      ) : item.code && item.label ? (
-                        <>
-                          {" "}
-                          <NoTx>{item.code}</NoTx>
-                        </>
-                      ) : item.code ? (
-                        <NoTx>{item.code}</NoTx>
-                      ) : null}
+                      0170/ 349 349 4
                     </a>
-                    {index < ANCHORS.length - 1 && (
-                      <span aria-hidden="true" className="text-primary/20 dark:text-white/20">
-                        ·
-                      </span>
-                    )}
-                  </span>
-                ))}
-              </nav>
+                  </address>
+                  <div className="flex flex-col gap-2.5 sm:items-end">
+                    <a
+                      href={business.phoneHref}
+                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-white px-5 text-[15px] font-semibold text-[#0b1c3d] hover:bg-white/90 transition-colors"
+                    >
+                      <Phone size={15} aria-hidden="true" /> Anrufen
+                    </a>
+                    <a
+                      href={`mailto:${business.email}`}
+                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-white/25 px-5 text-[15px] text-white hover:bg-white/10 transition-colors"
+                    >
+                      <Mail size={15} aria-hidden="true" />
+                      <NoTx ltr>{business.email}</NoTx>
+                    </a>
+                  </div>
+                </div>
+
+                <p className="mt-10 text-[13px] text-white/50">Copyright 2026 - Hannachi.de</p>
+              </div>
+            </article>
+
+            <div className="flex items-center justify-between gap-3 px-1 pt-6">
+              <h2 className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.02em] text-[#1d1d1f] dark:text-[#f5f5f7]">
+                Weitere Pflichtangaben
+              </h2>
+              <Link
+                href="/datenschutz"
+                className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-accent dark:text-accent-light hover:underline"
+              >
+                <FileText size={14} className="shrink-0" aria-hidden="true" />
+                Datenschutz
+              </Link>
             </div>
 
             {/* 1. Unternehmensangaben & Kontakt (§ 5 DDG) */}
             <section
               id="anbieter"
-              className="scroll-mt-24 rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-8 space-y-5"
+              className={`${CARD} space-y-5`}
             >
               <div className="flex items-center gap-2 text-accent dark:text-accent-light">
                 <Building2 size={20} aria-hidden="true" />
-                <h2 className="text-[24px] sm:text-[28px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
+                <h2 className="text-[19px] sm:text-[22px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
                   1. Angaben gemäß <NoTx>§ 5 DDG</NoTx> (Diensteanbieter &amp; Kontakt)
                 </h2>
               </div>
@@ -245,11 +283,11 @@ export default function Impressum() {
             {/* 2. Gewerbeart & Abgrenzung zur Handwerksordnung (HwO) */}
             <section
               id="gewerbe"
-              className="scroll-mt-24 space-y-3 rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-8"
+              className={`${CARD} space-y-3`}
             >
               <div className="flex items-center gap-2 text-accent dark:text-accent-light">
                 <ShieldCheck size={20} aria-hidden="true" />
-                <h2 className="text-[24px] sm:text-[28px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
+                <h2 className="text-[19px] sm:text-[22px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
                   2. Gewerbeart (<NoTx>§ 14 GewO</NoTx>) &amp; Abgrenzung zur Handwerksordnung (<NoTx>HwO</NoTx>)
                 </h2>
               </div>
@@ -276,11 +314,11 @@ export default function Impressum() {
             {/* 3. Gesetzliche Gewährleistung (§ 476 BGB) & Schriftliche Verkäufergarantie (§ 479 BGB) */}
             <section
               id="garantie"
-              className="scroll-mt-24 space-y-4 rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-7"
+              className={`${CARD} space-y-4`}
             >
               <div className="flex items-center gap-2 text-accent dark:text-accent-light">
                 <Scale size={20} aria-hidden="true" />
-                <h2 className="text-[24px] sm:text-[28px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
+                <h2 className="text-[19px] sm:text-[22px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
                   3. Gesetzliche Mängelrechte (<NoTx>§ 476 BGB</NoTx>) &amp; Verkäufergarantie (<NoTx>§ 479 BGB</NoTx>)
                 </h2>
               </div>
@@ -333,11 +371,11 @@ export default function Impressum() {
             {/* 4. Hinweise nach ElektroG (§ 17 ElektroG) */}
             <section
               id="elektrog"
-              className="scroll-mt-24 space-y-3 rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-7"
+              className={`${CARD} space-y-3`}
             >
               <div className="flex items-center gap-2 text-accent dark:text-accent-light">
                 <Recycle size={20} aria-hidden="true" />
-                <h2 className="text-[24px] sm:text-[28px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
+                <h2 className="text-[19px] sm:text-[22px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
                   4. Hinweise zur Altgeräteentsorgung (<NoTx>§ 17 ElektroG</NoTx>)
                 </h2>
               </div>
@@ -356,8 +394,8 @@ export default function Impressum() {
             </section>
 
             {/* 5. Inhaltlich Verantwortlicher (§ 18 Abs. 2 MStV) */}
-            <div className="space-y-2">
-              <h2 className="text-[24px] sm:text-[28px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
+            <div className={`${CARD} space-y-2`}>
+              <h2 className="text-[19px] sm:text-[22px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
                 5. Verantwortlich für den Inhalt nach <NoTx>§ 18 Abs. 2 MStV</NoTx>
               </h2>
               <p className="text-sm sm:text-base text-ink-muted dark:text-slate-300">
@@ -372,8 +410,8 @@ export default function Impressum() {
             </div>
 
             {/* 6. Unabhängiger Handel & Markenhinweis */}
-            <div className="space-y-2">
-              <h2 className="text-[24px] sm:text-[28px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
+            <div className={`${CARD} space-y-2`}>
+              <h2 className="text-[19px] sm:text-[22px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
                 6. Unabhängiger Fachhandel &amp; Markenhinweis
               </h2>
               <p className="text-sm sm:text-base text-ink-muted dark:text-slate-300">
@@ -391,8 +429,8 @@ export default function Impressum() {
             </div>
 
             {/* 7. Verbraucherstreitbeilegung (§ 36 VSBG) — bewusst ohne abgeschaltete EU-OS-Plattform */}
-            <section id="streitbeilegung" className="scroll-mt-24 space-y-2">
-              <h2 className="text-[24px] sm:text-[28px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
+            <section id="streitbeilegung" className={`${CARD} space-y-2`}>
+              <h2 className="text-[19px] sm:text-[22px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
                 7. Verbraucherstreitbeilegung (<NoTx>§ 36 VSBG</NoTx>)
               </h2>
               <p className="text-sm sm:text-base text-ink-muted dark:text-slate-300">
@@ -405,7 +443,7 @@ export default function Impressum() {
             </section>
 
             {/* 8. Haftung für Inhalte, Links, Fremdbewertungen & Urheberrecht */}
-            <div className="space-y-4 border-t border-black/[0.06] dark:border-white/10 pt-6 text-xs sm:text-sm text-ink-muted dark:text-slate-400">
+            <div className={`${CARD} space-y-4 text-xs sm:text-sm text-ink-muted dark:text-slate-400`}>
               <div>
                 <h3 className="font-semibold text-primary dark:text-slate-200">
                   Haftung für Inhalte &amp; externe Links
