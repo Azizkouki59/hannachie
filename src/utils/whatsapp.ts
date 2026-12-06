@@ -281,9 +281,8 @@ export function validateWhatsAppFields(
   const phone = sanitizeLine(input.phone);
   const symptom = sanitizeLine(input.symptom);
 
-  if (device.length < 1) {
-    errors.device = "Bitte Gerät wählen.";
-  } else if ((device.includes("Anderes") || device === "Sonstiges") && customDevice.length < 2) {
+  // Device is optional: the short form only asks for name, phone, e-mail and problem.
+  if ((device.includes("Anderes") || device === "Sonstiges") && customDevice.length < 2) {
     errors.customDevice = "Bitte Gerät kurz nennen (z. B. Trockner).";
   }
 

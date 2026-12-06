@@ -41,12 +41,7 @@ import { usePreloadHeroImages } from "@/lib/usePreloadHeroImages";
 import { useGoogleLivePlace } from "@/lib/googlePlaceLive";
 import { hapticTap, triggerHapticFeedback } from "@/lib/haptics";
 import { HeroAnimatedBackdrop, SectionAmbientMesh } from "@/components/HeroAnimatedBackdrop";
-import {
-  resolveExplorerAppliance,
-  type ExplorerApplianceId,
-} from "@/components/explorer3d/types";
 
-const SparePartsExplorer3D = lazy(() => import("@/components/SparePartsExplorer3D"));
 const GoogleReviewsSection = lazy(() =>
   import("@/components/GoogleReviewsSection").then((m) => ({
     default: m.GoogleReviewsSection,
@@ -152,8 +147,6 @@ export default function HomepageClient() {
   const heroSectionRef = useRef<HTMLElement>(null);
 
   const [selectedDevice, setSelectedDevice] = useState<string>("");
-  const [explorerAppliance, setExplorerAppliance] =
-    useState<ExplorerApplianceId>("waschmaschine");
   const [customOtherDevice, setCustomOtherDevice] = useState<string>("");
   const [selectedSymptom, setSelectedSymptom] = useState<string>("");
   const [formPrefillDevice, setFormPrefillDevice] = useState<string>("");
@@ -205,10 +198,6 @@ export default function HomepageClient() {
       return next;
     });
     setSelectedSymptom("");
-    const resolved = resolveExplorerAppliance(device);
-    if (resolved) {
-      setExplorerAppliance(resolved);
-    }
   };
 
   const handleToggleSymptom = (symptom: string) => {
@@ -222,7 +211,7 @@ export default function HomepageClient() {
       el.scrollIntoView({ behavior: "smooth" });
       window.setTimeout(() => {
         const target =
-          el.querySelector<HTMLElement>('[data-field="firstName"]') ||
+          el.querySelector<HTMLElement>('[data-field="name"]') ||
           el.querySelector<HTMLElement>('[data-field="problem"]');
         target?.focus({ preventScroll: true });
       }, 420);
@@ -271,39 +260,6 @@ export default function HomepageClient() {
     setFormPrefillBrand(brandName);
     setSelectionSeq((n) => n + 1);
     scrollAndFocusForm();
-  };
-
-  const handleRequestPartFromExplorer = (
-    deviceValue: string,
-    symptomText: string
-  ) => {
-    setFormPrefillDevice(deviceValue);
-    setFormPrefillSymptom(symptomText);
-    setFormPrefillBrand("");
-    setSelectedRequestType("check_parts");
-    setSelectionSeq((n) => n + 1);
-    scrollAndFocusForm();
-  };
-
-  const handleRequestOtherDeviceFromExplorer = () => {
-    setFormPrefillDevice("");
-    setFormPrefillSymptom("");
-    setFormPrefillBrand("");
-    setSelectedRequestType("check_parts");
-    setSelectionSeq((n) => n + 1);
-    scrollAndFocusForm();
-  };
-
-  const handleScrollToExplorer = () => {
-    hapticTap();
-    if (resolvedHeroDevice) {
-      const resolved = resolveExplorerAppliance(resolvedHeroDevice);
-      if (resolved) {
-        setExplorerAppliance(resolved);
-      }
-    }
-    const el = document.getElementById("3d-explorer");
-    el?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
@@ -465,30 +421,6 @@ export default function HomepageClient() {
           />
         </div>
       </section>
-
-      {/* ══════════════════════════════════════════════════════════════════
-          SECTION 2: INTERACTIVE 3D SPARE-PARTS EXPLORER (PRESERVED)
-      ══════════════════════════════════════════════════════════════════ */}
-      <Suspense
-        fallback={
-          <section
-            id="3d-explorer"
-            aria-busy="true"
-            className="border-b border-black/[0.06] dark:border-white/10 bg-slate-950 py-7 sm:py-10"
-          >
-            <div className="container-page">
-              <div className="h-[440px] sm:h-[520px] w-full rounded-[22px] border border-white/10 bg-slate-900/70" />
-            </div>
-          </section>
-        }
-      >
-        <SparePartsExplorer3D
-          activeAppliance={explorerAppliance}
-          onChangeAppliance={setExplorerAppliance}
-          onRequestPart={handleRequestPartFromExplorer}
-          onRequestOtherDevice={handleRequestOtherDeviceFromExplorer}
-        />
-      </Suspense>
 
       {/* ══════════════════════════════════════════════════════════════════
           SECTION 3: CLEAN VISUAL FACHHANDEL PROMO SHOWCASE (§ 14 GEWO)

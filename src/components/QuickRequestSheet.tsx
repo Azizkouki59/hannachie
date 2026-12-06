@@ -103,7 +103,7 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
     }
 
     const firstField = container.querySelector<HTMLElement>(
-      '[data-field="firstName"]:not([disabled]), [data-field="device"]:not([disabled]), [data-field="problem"]:not([disabled]), input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled])'
+      '[data-field="name"]:not([disabled]), [data-field="problem"]:not([disabled]), input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled])'
     );
 
     if (firstField) {
@@ -208,7 +208,7 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
       const container = formBodyRef.current;
       if (!container) return;
       const firstInput = container.querySelector<HTMLElement>(
-        '[data-field="firstName"]:not([disabled]), [data-field="device"]:not([disabled]), [data-field="problem"]:not([disabled]), input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), button[type="button"]:not([disabled])'
+        '[data-field="name"]:not([disabled]), [data-field="problem"]:not([disabled]), input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), button[type="button"]:not([disabled])'
       );
       if (firstInput) {
         firstInput.focus({ preventScroll: true });

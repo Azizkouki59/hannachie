@@ -223,7 +223,7 @@ export default function Kontakt({
                 </span>
               </h2>
               <p className="mt-2 text-[17px] text-[#6e6e73] dark:text-[#a1a1a6]">
-                Name, Gerät, Problem, E-Mail und optional Standort (Auto-GPS) – fertig in 30 Sekunden.
+                Name, Telefon, Problem – E-Mail optional. Fertig in 30 Sekunden.
               </p>
             </div>
             <RepairForm

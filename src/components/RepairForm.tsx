@@ -1,63 +1,30 @@
 "use client";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   AlertCircle,
   ArrowRight,
   Check,
   CheckCircle2,
   Copy,
-  ExternalLink,
   Loader2,
-  LocateFixed,
-  Map as MapIcon,
-  MapPin,
   MessageCircle,
   Phone,
   X,
 } from "lucide-react";
 import { business } from "@/data/site";
-import GoogleMapsPinModal from "@/components/GoogleMapsPinModal";
-import OsmTileMap from "@/components/OsmTileMap";
 import {
   clearRepairDraft,
   emptyValues,
-  osnabrueckServiceAreas,
   prepareImmediateWhatsAppHandoff,
-  resolveVerifiedFallbackLocation,
-  reverseGeocodePosition,
   submitRepairRequest,
   type InquiryMode,
   type RepairValues,
-  type VerifiedLocationInfo,
 } from "@/lib/repairRequest";
 import { hapticSuccess, triggerHapticFeedback } from "@/lib/haptics";
 
 export type RequestTypeId = "check_parts" | "replacement_offer" | "warranty";
-
-const DEVICE_SUGGESTIONS = [
-  "Waschmaschine",
-  "Geschirrspüler",
-  "Kühlschrank / Gefriergerät",
-  "Backofen / Herd",
-  "Wäschetrockner",
-  "Kaffeevollautomat",
-  "Ceranfeld / Induktion",
-  "Dunstabzugshaube",
-  "Mikrowelle",
-];
-
-const QUICK_DEVICE_CHIPS = [
-  { label: "Waschmaschine", value: "Waschmaschine" },
-  { label: "Geschirrspüler", value: "Geschirrspüler" },
-  { label: "Kühlschrank", value: "Kühlschrank / Gefriergerät" },
-  { label: "Backofen / Herd", value: "Backofen / Herd" },
-  { label: "Trockner", value: "Wäschetrockner" },
-  { label: "Kaffeevollautomat", value: "Kaffeevollautomat" },
-  { label: "Ceranfeld / Induktion", value: "Ceranfeld / Induktion" },
-  { label: "Dunstabzug", value: "Dunstabzugshaube" },
-] as const;
 
 export function resolveInitialDevice(input: string): { device: string; custom: string } {
   if (!input) return { device: "", custom: "" };
@@ -87,16 +54,22 @@ export function resolveInitialDevice(input: string): { device: string; custom: s
   return { device: input.trim(), custom: "" };
 }
 
-type SimpleFormErrors = {
-  firstName?: string;
-  lastName?: string;
-  device?: string;
-  problem?: string;
+function resolveTopic(defaultDevice: string, defaultBrand: string): string {
+  const resolved = resolveInitialDevice(defaultDevice).device;
+  if (defaultBrand && resolved) return `${defaultBrand} ${resolved}`;
+  return resolved || defaultBrand || "";
+}
+
+type FormErrors = {
+  name?: string;
+  phone?: string;
   email?: string;
+  problem?: string;
   privacy?: string;
 };
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const PHONE_REGEX = /^[+()\d\s/-]{6,30}$/;
 
 function launchWhatsAppDirectly(url: string) {
   if (typeof document === "undefined" || !url) return;
@@ -110,10 +83,30 @@ function launchWhatsAppDirectly(url: string) {
     link.click();
     document.body.removeChild(link);
   } catch {
-    // Fallback button on the confirmation card handles manual opening
+    // The fallback button on the confirmation card handles manual opening
   }
 }
 
+const inputBase =
+  "w-full min-h-[48px] rounded-xl border bg-white dark:bg-black px-4 py-3 text-base sm:text-[15px] text-[#1d1d1f] dark:text-[#f5f5f7] placeholder:text-[#86868b] outline-none transition-colors focus:ring-4";
+const inputOk =
+  "border-black/[0.12] dark:border-white/15 focus:border-accent focus:ring-accent/15";
+const inputErr = "border-red-500 focus:border-red-500 focus:ring-red-500/15";
+
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
+  return (
+    <p role="alert" className="mt-1.5 flex items-center gap-1 text-[13px] text-red-600 dark:text-red-400">
+      <AlertCircle size={13} aria-hidden="true" />
+      <span>{message}</span>
+    </p>
+  );
+}
+
+/**
+ * Short request form: Name, Telefon, E-Mail (optional), Problem.
+ * Sends a ready-made message to WhatsApp — no address, no map pin.
+ */
 export default function RepairForm({
   defaultDevice = "",
   defaultSymptom = "",
@@ -134,39 +127,17 @@ export default function RepairForm({
   const prefersReducedMotion = useReducedMotion();
   const formRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
-  const deviceSliderRef = useRef<HTMLDivElement>(null);
-  const locationSliderRef = useRef<HTMLDivElement>(null);
-  const locationInputRef = useRef<HTMLInputElement>(null);
-  const dragStateRef = useRef<{
-    isDown: boolean;
-    startX: number;
-    scrollLeft: number;
-    moved: boolean;
-  }>({ isDown: false, startX: 0, scrollLeft: 0, moved: false });
 
-  const initialDevice = resolveInitialDevice(defaultDevice).device;
-
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [device, setDevice] = useState(() =>
-    defaultBrand && initialDevice
-      ? `${defaultBrand} ${initialDevice}`
-      : initialDevice || defaultBrand || ""
-  );
-  const [problem, setProblem] = useState(defaultSymptom || "");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [isLocationExpanded, setIsLocationExpanded] = useState(false);
-  const [isPinModalOpen, setIsPinModalOpen] = useState(false);
-  const [locationText, setLocationText] = useState("");
-  const [verifiedLocation, setVerifiedLocation] = useState<VerifiedLocationInfo | null>(null);
-  const [gpsStatus, setGpsStatus] = useState<
-    "idle" | "locating" | "shared" | "map-pin" | "region" | "error"
-  >("idle");
-  const [gpsNotice, setGpsNotice] = useState<string | null>(null);
+  const [problem, setProblem] = useState(defaultSymptom || "");
+  // Appliance chosen elsewhere on the site (e.g. a service tile) — shown as a removable tag
+  const [topic, setTopic] = useState(() => resolveTopic(defaultDevice, defaultBrand));
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [honeypot, setHoneypot] = useState("");
 
-  const [errors, setErrors] = useState<SimpleFormErrors>({});
+  const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [submitErrorMsg, setSubmitErrorMsg] = useState<string | null>(null);
   const [whatsappUrl, setWhatsappUrl] = useState("");
@@ -175,15 +146,10 @@ export default function RepairForm({
 
   const id = (field: string) => `${uid}-${field}`;
 
-  // Sync incoming pre-selections cleanly whenever a new trigger fires (without leaking stale values)
+  // Apply new pre-selections whenever another part of the page opens the form
   useEffect(() => {
     if (selectionSeq === 0) return;
-    const resolved = resolveInitialDevice(defaultDevice).device;
-    const nextDevice =
-      defaultBrand && resolved
-        ? `${defaultBrand} ${resolved}`
-        : resolved || defaultBrand || "";
-    setDevice(nextDevice);
+    setTopic(resolveTopic(defaultDevice, defaultBrand));
     setProblem(defaultSymptom || "");
     setErrors({});
   }, [defaultDevice, defaultSymptom, defaultBrand, selectionSeq]);
@@ -194,7 +160,7 @@ export default function RepairForm({
     }
   }, [status]);
 
-  function clearFieldError(field: keyof SimpleFormErrors) {
+  function clearFieldError(field: keyof FormErrors) {
     setErrors((prev) => {
       if (!prev[field]) return prev;
       const next = { ...prev };
@@ -203,151 +169,22 @@ export default function RepairForm({
     });
   }
 
-  // Smooth mouse-drag & wheel horizontal scrolling for single-row chip strips
-  function handleSliderMouseDown(
-    e: React.MouseEvent<HTMLDivElement>,
-    sliderEl: HTMLDivElement | null
-  ) {
-    if (!sliderEl) return;
-    dragStateRef.current = {
-      isDown: true,
-      startX: e.pageX - sliderEl.offsetLeft,
-      scrollLeft: sliderEl.scrollLeft,
-      moved: false,
-    };
-  }
-
-  function handleSliderMouseMove(
-    e: React.MouseEvent<HTMLDivElement>,
-    sliderEl: HTMLDivElement | null
-  ) {
-    if (!dragStateRef.current.isDown || !sliderEl) return;
-    const x = e.pageX - sliderEl.offsetLeft;
-    const walk = x - dragStateRef.current.startX;
-    if (Math.abs(walk) > 4) {
-      dragStateRef.current.moved = true;
-      sliderEl.scrollLeft = dragStateRef.current.scrollLeft - walk;
+  function validateForm(): FormErrors {
+    const next: FormErrors = {};
+    if (name.trim().length < 2) {
+      next.name = "Bitte Ihren Namen eingeben.";
     }
-  }
-
-  function handleSliderMouseUp() {
-    dragStateRef.current.isDown = false;
-  }
-
-  function handleSliderWheel(
-    e: React.WheelEvent<HTMLDivElement>,
-    sliderEl: HTMLDivElement | null
-  ) {
-    if (!sliderEl) return;
-    if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && sliderEl.scrollWidth > sliderEl.clientWidth) {
-      sliderEl.scrollLeft += e.deltaY;
-    }
-  }
-
-  async function detectGpsLocation() {
-    if (gpsStatus === "locating") return;
-    triggerHapticFeedback(25);
-    setIsLocationExpanded(true);
-
-    if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
-      setGpsStatus("error");
-      setGpsNotice(
-        "GPS wird vom Browser nicht unterstützt – Sie können Ihren Pin direkt auf der Karte setzen oder den Ort antippen."
-      );
-      return;
-    }
-
-    setGpsStatus("locating");
-    setGpsNotice(null);
-
-    try {
-      const pos = await new Promise<GeolocationPosition>((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(resolve, reject, {
-          enableHighAccuracy: true,
-          timeout: 8000,
-          maximumAge: 60000,
-        });
-      });
-
-      const info = await reverseGeocodePosition(
-        pos.coords.latitude,
-        pos.coords.longitude,
-        pos.coords.accuracy
-      );
-
-      const resolvedText =
-        info.formattedAddress ||
-        [info.streetAddress, info.zipAndCity].filter(Boolean).join(", ") ||
-        info.zipAndCity;
-
-      setVerifiedLocation(info);
-      setLocationText(resolvedText);
-      setGpsStatus("shared");
-      setGpsNotice(null);
-      hapticSuccess();
-    } catch {
-      setGpsStatus("error");
-      setGpsNotice(
-        "GPS-Zugriff im Browser blockiert – setzen Sie Ihren Pin direkt auf der Karte oder wählen Sie Ihren Ort."
-      );
-    }
-  }
-
-  function handleOpenPinModal() {
-    triggerHapticFeedback(30);
-    setIsLocationExpanded(true);
-    setIsPinModalOpen(true);
-  }
-
-  function handleConfirmMapPin(pinnedLocation: VerifiedLocationInfo) {
-    const formatted =
-      pinnedLocation.formattedAddress ||
-      [pinnedLocation.streetAddress, pinnedLocation.zipAndCity].filter(Boolean).join(", ") ||
-      pinnedLocation.zipAndCity;
-    setVerifiedLocation(pinnedLocation);
-    setLocationText(formatted);
-    setGpsStatus("map-pin");
-    setGpsNotice(null);
-    setIsLocationExpanded(true);
-    setIsPinModalOpen(false);
-    hapticSuccess();
-  }
-
-  function handleSelectAreaChip(areaValue: string) {
-    if (dragStateRef.current.moved) {
-      dragStateRef.current.moved = false;
-      return;
-    }
-    triggerHapticFeedback(20);
-    const fallbackLoc = resolveVerifiedFallbackLocation(areaValue);
-    setVerifiedLocation(fallbackLoc);
-    setLocationText(areaValue);
-    setGpsStatus("region");
-    setGpsNotice(null);
-  }
-
-  function handleRemoveAndCloseLocation() {
-    triggerHapticFeedback(20);
-    setLocationText("");
-    setVerifiedLocation(null);
-    setGpsStatus("idle");
-    setGpsNotice(null);
-    setIsLocationExpanded(false);
-  }
-
-  function validateForm(): SimpleFormErrors {
-    const next: SimpleFormErrors = {};
-    if (firstName.trim().length < 2) {
-      next.firstName = "Bitte Vorname eingeben.";
-    }
-    if (device.trim().length < 2) {
-      next.device = "Bitte Gerät angeben (z. B. Waschmaschine).";
-    }
-    if (problem.trim().length < 3) {
-      next.problem = "Bitte das Problem kurz beschreiben.";
+    const cleanPhone = phone.trim();
+    if (!cleanPhone) {
+      next.phone = "Bitte Ihre Telefonnummer eingeben.";
+    } else if (!PHONE_REGEX.test(cleanPhone) || cleanPhone.replace(/\D/g, "").length < 6) {
+      next.phone = "Bitte eine gültige Telefonnummer eingeben.";
     }
     if (email.trim() && !EMAIL_REGEX.test(email.trim())) {
       next.email = "Bitte eine gültige E-Mail-Adresse eingeben.";
+    }
+    if (problem.trim().length < 3) {
+      next.problem = "Bitte das Problem kurz beschreiben.";
     }
     if (!privacyAccepted) {
       next.privacy = "Bitte kurz den Datenschutz bestätigen.";
@@ -364,9 +201,7 @@ export default function RepairForm({
       setErrors(validationErrors);
       const firstKey = Object.keys(validationErrors)[0];
       if (firstKey) {
-        const el = formRef.current?.querySelector<HTMLElement>(
-          `[data-field="${firstKey}"]`
-        );
+        const el = formRef.current?.querySelector<HTMLElement>(`[data-field="${firstKey}"]`);
         el?.scrollIntoView({ behavior: "smooth", block: "center" });
         el?.focus({ preventScroll: true });
       }
@@ -376,47 +211,24 @@ export default function RepairForm({
     setErrors({});
     setSubmitErrorMsg(null);
 
-    const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
-    const cleanLocation = locationText.trim();
-    const hasLocation =
-      isLocationExpanded && (cleanLocation.length >= 2 || verifiedLocation !== null);
-
-    const resolvedLoc =
-      hasLocation && !verifiedLocation && cleanLocation.length >= 3
-        ? resolveVerifiedFallbackLocation(cleanLocation)
-        : verifiedLocation;
-
     const submissionPayload: RepairValues = {
       ...emptyValues,
       inquiryMode: defaultMode,
-      visitType: hasLocation ? "home_visit" : "workshop",
-      device: device.trim(),
+      visitType: "workshop",
+      device: topic.trim(),
       customDevice: "",
       brand: "",
       model: "",
       problem: problem.trim(),
       urgency: "normal",
       callbackTime: "Jederzeit erreichbar",
-      zip: hasLocation
-        ? resolvedLoc?.zipAndCity || cleanLocation || "49082 Osnabrück"
-        : "",
-      streetAddress: hasLocation
-        ? cleanLocation && cleanLocation !== (resolvedLoc?.zipAndCity || "")
-          ? cleanLocation
-          : resolvedLoc?.streetAddress || ""
-        : "",
-      mapsLocationUrl: hasLocation ? resolvedLoc?.mapsUrl || "" : "",
-      locationVerified: hasLocation ? Boolean(verifiedLocation) : false,
-      coordinates:
-        hasLocation && resolvedLoc
-          ? {
-              lat: resolvedLoc.lat,
-              lng: resolvedLoc.lng,
-              accuracy: resolvedLoc.accuracy,
-            }
-          : null,
-      name: fullName,
-      phone: "",
+      zip: "",
+      streetAddress: "",
+      mapsLocationUrl: "",
+      locationVerified: false,
+      coordinates: null,
+      name: name.trim(),
+      phone: phone.trim(),
       email: email.trim(),
       preferredChannel: "whatsapp",
     };
@@ -428,7 +240,7 @@ export default function RepairForm({
       return;
     }
 
-    // Launch WhatsApp synchronously inside the submit gesture so mobile/desktop browsers allow it
+    // Open WhatsApp inside the submit gesture so browsers allow it
     hapticSuccess();
     launchWhatsAppDirectly(immediateHandoff.whatsappUrl);
 
@@ -437,45 +249,31 @@ export default function RepairForm({
     clearRepairDraft();
     setStatus("success");
 
-    // Persist inquiry in the background without blocking WhatsApp launch
-    void submitRepairRequest(
-      submissionPayload,
-      honeypot,
-      immediateHandoff.referenceId
-    ).catch(() => {
-      // WhatsApp was already opened with the full plain-text message
+    // Store the inquiry in the background without blocking WhatsApp
+    void submitRepairRequest(submissionPayload, honeypot, immediateHandoff.referenceId).catch(() => {
+      // WhatsApp was already opened with the full message
     });
   }
 
   async function handleCopyMessage() {
     if (!messageText) return;
-    let didCopy = false;
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(messageText);
-        didCopy = true;
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 2200);
       }
     } catch {
-      didCopy = false;
-    }
-    if (didCopy) {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2200);
+      // Clipboard not available — the message stays visible to copy by hand
     }
   }
 
   function handleReset() {
-    setFirstName("");
-    setLastName("");
-    setDevice("");
-    setProblem("");
+    setName("");
+    setPhone("");
     setEmail("");
-    setIsLocationExpanded(false);
-    setIsPinModalOpen(false);
-    setLocationText("");
-    setVerifiedLocation(null);
-    setGpsStatus("idle");
-    setGpsNotice(null);
+    setProblem("");
+    setTopic("");
     setPrivacyAccepted(false);
     setErrors({});
     setSubmitErrorMsg(null);
@@ -496,19 +294,19 @@ export default function RepairForm({
             <CheckCircle2 size={22} aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h3 className="text-lg sm:text-xl font-semibold text-primary dark:text-white">
+            <h3 className="text-lg sm:text-xl font-semibold text-[#1d1d1f] dark:text-white">
               <span translate="no" className="notranslate">WhatsApp</span> wird geöffnet
             </h3>
-            <p className="mt-1 text-xs sm:text-sm text-ink-muted leading-relaxed">
-              Vielen Dank, {firstName.trim()}! Falls sich{" "}
+            <p className="mt-1 text-[14px] text-[#6e6e73] dark:text-[#a1a1a6] leading-relaxed">
+              Vielen Dank, {name.trim().split(" ")[0]}! Falls sich{" "}
               <span translate="no" className="notranslate">WhatsApp</span> nicht automatisch
-              geöffnet hat, tippen Sie einfach auf den Button unten.
+              geöffnet hat, tippen Sie auf den Button unten.
             </p>
           </div>
         </div>
 
         {messageText && (
-          <pre className="whitespace-pre-wrap break-words rounded-xl border border-black/[0.06] dark:border-white/10 bg-slate-50/80 dark:bg-slate-950 p-3.5 font-sans text-xs sm:text-sm leading-relaxed text-primary dark:text-slate-200">
+          <pre className="whitespace-pre-wrap break-words rounded-xl bg-[#f5f5f7] dark:bg-black p-4 font-sans text-[14px] leading-relaxed text-[#1d1d1f] dark:text-[#f5f5f7]">
             {messageText}
           </pre>
         )}
@@ -534,7 +332,7 @@ export default function RepairForm({
           >
             {copied ? (
               <span key="rf-copied" className="inline-flex items-center gap-1.5">
-                <Check size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                <Check size={16} className="shrink-0" aria-hidden="true" />
                 <span>Kopiert</span>
               </span>
             ) : (
@@ -546,11 +344,11 @@ export default function RepairForm({
           </button>
         </div>
 
-        <div className="pt-2 border-t border-black/[0.08] dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="pt-3 border-t border-black/[0.08] dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-[14px]">
           <a
             href={business.phoneHref}
             onClick={() => triggerHapticFeedback(35)}
-            className="inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-primary dark:text-slate-200 hover:text-accent transition-colors"
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-[#1d1d1f] dark:text-[#f5f5f7] hover:text-accent transition-colors"
           >
             <Phone size={14} className="text-accent shrink-0" aria-hidden="true" />
             <span>
@@ -564,9 +362,9 @@ export default function RepairForm({
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-accent hover:underline cursor-pointer"
+            className="inline-flex min-h-[44px] items-center gap-1 text-accent dark:text-accent-light hover:underline cursor-pointer"
           >
-            <span>Neue Anfrage schreiben</span>
+            <span>Neue Anfrage</span>
             <ArrowRight size={14} aria-hidden="true" />
           </button>
         </div>
@@ -575,640 +373,205 @@ export default function RepairForm({
   }
 
   const isSubmitting = status === "submitting";
-  const previewLat = verifiedLocation?.lat ?? 52.2668;
-  const previewLng = verifiedLocation?.lng ?? 8.0498;
-  const previewZoom = verifiedLocation ? 15 : 6;
-  const mapPreviewCommand = useMemo(
-    () => ({ center: { lat: previewLat, lng: previewLng }, zoom: previewZoom, tick: 0 }),
-    [previewLat, previewLng, previewZoom]
-  );
+  const labelClass = "block text-[14px] font-medium text-[#1d1d1f] dark:text-[#f5f5f7] mb-1.5";
 
   return (
-    <>
-      <form
-        ref={formRef}
-        onSubmit={handleSubmit}
-        noValidate
-        className={`relative overflow-hidden w-full max-w-full rounded-[28px] bg-white dark:bg-[#1d1d1f] text-primary dark:text-slate-100 ${
-          compact ? "p-4 sm:p-5" : "p-5 sm:p-7"
-        }`}
-      >
-        {/* Honeypot field */}
-        <input
-          type="text"
-          tabIndex={-1}
-          autoComplete="off"
-          aria-hidden="true"
-          value={honeypot}
-          onChange={(e) => setHoneypot(e.target.value)}
-          className="hidden"
-        />
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit}
+      noValidate
+      className={`relative w-full max-w-full rounded-[28px] bg-white dark:bg-[#1d1d1f] text-[#1d1d1f] dark:text-[#f5f5f7] ${
+        compact ? "p-5 sm:p-6" : "p-6 sm:p-8"
+      }`}
+    >
+      {/* Honeypot field */}
+      <input
+        type="text"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        value={honeypot}
+        onChange={(e) => setHoneypot(e.target.value)}
+        className="hidden"
+      />
 
-        <fieldset disabled={isSubmitting} className="space-y-4">
-          {/* 1. Vorname & Nachname */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
-              <label
-                htmlFor={id("firstName")}
-                className="block text-xs sm:text-sm font-semibold text-primary dark:text-slate-100 mb-1.5"
-              >
-                Vorname <span className="text-accent">*</span>
-              </label>
-              <input
-                id={id("firstName")}
-                data-field="firstName"
-                type="text"
-                autoComplete="given-name"
-                enterKeyHint="next"
-                aria-invalid={Boolean(errors.firstName)}
-                value={firstName}
-                onChange={(e) => {
-                  setFirstName(e.target.value);
-                  clearFieldError("firstName");
-                }}
-                placeholder="Ihr Vorname"
-                className={`w-full min-h-[46px] rounded-xl border bg-white dark:bg-black px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all ${
-                  errors.firstName
-                    ? "border-red-500 focus:border-red-500 focus:ring-red-500/15"
-                    : "border-slate-200 dark:border-white/12 focus:border-accent focus:ring-accent/15"
-                }`}
-              />
-              {errors.firstName && (
-                <p role="alert" className="mt-1 flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400">
-                  <AlertCircle size={13} aria-hidden="true" />
-                  <span>{errors.firstName}</span>
-                </p>
-              )}
-            </div>
+      <fieldset disabled={isSubmitting} className="space-y-4">
+        {/* Name */}
+        <div>
+          <label htmlFor={id("name")} className={labelClass}>
+            Name
+          </label>
+          <input
+            id={id("name")}
+            data-field="name"
+            type="text"
+            autoComplete="name"
+            placeholder="Vor- und Nachname"
+            aria-invalid={Boolean(errors.name)}
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              clearFieldError("name");
+            }}
+            className={`${inputBase} ${errors.name ? inputErr : inputOk}`}
+          />
+          <FieldError message={errors.name} />
+        </div>
 
-            <div>
-              <label
-                htmlFor={id("lastName")}
-                className="block text-xs sm:text-sm font-semibold text-primary dark:text-slate-100 mb-1.5"
-              >
-                Nachname <span className="ml-1 text-xs font-normal text-ink-faint">(optional)</span>
-              </label>
-              <input
-                id={id("lastName")}
-                data-field="lastName"
-                type="text"
-                autoComplete="family-name"
-                enterKeyHint="next"
-                aria-invalid={Boolean(errors.lastName)}
-                value={lastName}
-                onChange={(e) => {
-                  setLastName(e.target.value);
-                  clearFieldError("lastName");
-                }}
-                placeholder="Ihr Nachname"
-                className={`w-full min-h-[46px] rounded-xl border bg-white dark:bg-black px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all ${
-                  errors.lastName
-                    ? "border-red-500 focus:border-red-500 focus:ring-red-500/15"
-                    : "border-slate-200 dark:border-white/12 focus:border-accent focus:ring-accent/15"
-                }`}
-              />
-              {errors.lastName && (
-                <p role="alert" className="mt-1 flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400">
-                  <AlertCircle size={13} aria-hidden="true" />
-                  <span>{errors.lastName}</span>
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* 2. Gerät (Single-row horizontal sliding strip for quick device chips) */}
-          <div className="min-w-0">
-            <label
-              htmlFor={id("device")}
-              className="block text-xs sm:text-sm font-semibold text-primary dark:text-slate-100 mb-1.5"
-            >
-              Gerät <span className="text-accent">*</span>
+        {/* Telefon & E-Mail */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor={id("phone")} className={labelClass}>
+              Telefon
             </label>
-            <div
-              ref={deviceSliderRef}
-              role="group"
-              aria-label="Gerät schnell wählen"
-              onMouseDown={(e) => handleSliderMouseDown(e, deviceSliderRef.current)}
-              onMouseMove={(e) => handleSliderMouseMove(e, deviceSliderRef.current)}
-              onMouseUp={handleSliderMouseUp}
-              onMouseLeave={handleSliderMouseUp}
-              onWheel={(e) => handleSliderWheel(e, deviceSliderRef.current)}
-              className="mb-2 flex flex-nowrap items-center gap-1.5 overflow-x-auto edge-fade-x pr-6 no-scrollbar snap-x snap-mandatory py-0.5 touch-pan-x select-none cursor-grab active:cursor-grabbing"
-            >
-              {QUICK_DEVICE_CHIPS.map((chip) => {
-                const isSelected = device.trim().toLowerCase() === chip.value.toLowerCase();
-                return (
-                  <button
-                    key={chip.value}
-                    type="button"
-                    onClick={() => {
-                      if (dragStateRef.current.moved) {
-                        dragStateRef.current.moved = false;
-                        return;
-                      }
-                      triggerHapticFeedback(20);
-                      setDevice(chip.value);
-                      clearFieldError("device");
-                    }}
-                    aria-pressed={isSelected}
-                    className={`inline-flex min-h-[34px] shrink-0 whitespace-nowrap snap-start items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
-                      isSelected
-                        ? "border-accent bg-accent/10 text-accent dark:border-sky-400/60 dark:bg-sky-500/15 dark:text-sky-200"
-                        : "border-slate-200 dark:border-white/12 bg-slate-50/80 dark:bg-slate-950/70 text-ink-muted hover:border-accent/40 hover:bg-white dark:hover:bg-slate-800 hover:text-primary dark:hover:text-white"
-                    }`}
-                  >
-                    {isSelected && <Check size={12} className="shrink-0" aria-hidden="true" />}
-                    <span>{chip.label}</span>
-                  </button>
-                );
-              })}
-            </div>
             <input
-              id={id("device")}
-              data-field="device"
-              type="text"
-              list={id("device-list")}
-              enterKeyHint="next"
-              aria-invalid={Boolean(errors.device)}
-              value={device}
+              id={id("phone")}
+              data-field="phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="z. B. 0170 1234567"
+              aria-invalid={Boolean(errors.phone)}
+              value={phone}
               onChange={(e) => {
-                setDevice(e.target.value);
-                clearFieldError("device");
+                setPhone(e.target.value);
+                clearFieldError("phone");
               }}
-              placeholder="z. B. Bosch Waschmaschine"
-              className={`w-full min-h-[46px] rounded-xl border bg-white dark:bg-black px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all ${
-                errors.device
-                  ? "border-red-500 focus:border-red-500 focus:ring-red-500/15"
-                  : "border-slate-200 dark:border-white/12 focus:border-accent focus:ring-accent/15"
-              }`}
+              className={`${inputBase} ${errors.phone ? inputErr : inputOk}`}
             />
-            <datalist id={id("device-list")}>
-              {DEVICE_SUGGESTIONS.map((item) => (
-                <option key={item} value={item} />
-              ))}
-            </datalist>
-            {errors.device && (
-              <p role="alert" className="mt-1 flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400">
-                <AlertCircle size={13} aria-hidden="true" />
-                <span>{errors.device}</span>
-              </p>
-            )}
+            <FieldError message={errors.phone} />
           </div>
 
-          {/* 3. Problem */}
           <div>
-            <label
-              htmlFor={id("problem")}
-              className="block text-xs sm:text-sm font-semibold text-primary dark:text-slate-100 mb-1.5"
-            >
-              Problem <span className="text-accent">*</span>
-            </label>
-            <textarea
-              id={id("problem")}
-              data-field="problem"
-              rows={3}
-              aria-invalid={Boolean(errors.problem)}
-              value={problem}
-              onChange={(e) => {
-                setProblem(e.target.value);
-                clearFieldError("problem");
-              }}
-              placeholder="Kurz beschreiben: Problem, gesuchtes Ersatzteil (gerne mit E-Nr.) oder Gerätewunsch…"
-              className={`w-full min-h-[88px] rounded-xl border bg-white dark:bg-black px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all resize-y ${
-                errors.problem
-                  ? "border-red-500 focus:border-red-500 focus:ring-red-500/15"
-                  : "border-slate-200 dark:border-white/12 focus:border-accent focus:ring-accent/15"
-              }`}
-            />
-            {errors.problem && (
-              <p role="alert" className="mt-1 flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400">
-                <AlertCircle size={13} aria-hidden="true" />
-                <span>{errors.problem}</span>
-              </p>
-            )}
-          </div>
-
-          {/* 4. E-Mail */}
-          <div>
-            <label
-              htmlFor={id("email")}
-              className="block text-xs sm:text-sm font-semibold text-primary dark:text-slate-100 mb-1.5"
-            >
-              E-Mail <span className="ml-1 text-xs font-normal text-ink-faint">(optional)</span>
+            <label htmlFor={id("email")} className={labelClass}>
+              E-Mail <span className="font-normal text-[#86868b]">(optional)</span>
             </label>
             <input
               id={id("email")}
               data-field="email"
               type="email"
-              autoComplete="email"
               inputMode="email"
-              enterKeyHint="done"
+              autoComplete="email"
+              placeholder="name@beispiel.de"
               aria-invalid={Boolean(errors.email)}
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
                 clearFieldError("email");
               }}
-              placeholder="name@beispiel.de"
-              className={`w-full min-h-[46px] rounded-xl border bg-white dark:bg-black px-3.5 py-2.5 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 transition-all ${
-                errors.email
-                  ? "border-red-500 focus:border-red-500 focus:ring-red-500/15"
-                  : "border-slate-200 dark:border-white/12 focus:border-accent focus:ring-accent/15"
-              }`}
+              className={`${inputBase} ${errors.email ? inputErr : inputOk}`}
             />
-            {errors.email && (
-              <p role="alert" className="mt-1 flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400">
-                <AlertCircle size={13} aria-hidden="true" />
-                <span>{errors.email}</span>
-              </p>
-            )}
+            <FieldError message={errors.email} />
           </div>
+        </div>
 
-          {/* 5. Standort / GPS (optional) — appears ONLY when the user presses GPS or Map Pin */}
-          <div className="min-w-0">
-            <div className="mb-1.5 flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-primary dark:text-slate-100">
-                <MapPin size={14} className="text-accent shrink-0" aria-hidden="true" />
-                <span>Standort / Adresse</span>
-                <span className="text-xs font-normal text-ink-faint">(optional)</span>
-              </span>
-
-              {isLocationExpanded && (
-                <button
-                  type="button"
-                  onClick={handleRemoveAndCloseLocation}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-muted hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer"
-                >
-                  <X size={12} aria-hidden="true" />
-                  <span>Ausblenden</span>
-                </button>
-              )}
-            </div>
-
-            {!isLocationExpanded ? (
-              /* Collapsed State: Only shown as 2 clean action buttons until the user clicks GPS or Map Pin */
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => void detectGpsLocation()}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-accent/35 bg-accent/[0.07] hover:bg-accent/[0.13] dark:border-sky-400/35 dark:bg-sky-500/12 dark:hover:bg-sky-500/20 px-3.5 py-2.5 text-xs sm:text-[13px] font-semibold text-accent dark:text-sky-200 transition-all cursor-pointer"
-                >
-                  <LocateFixed size={15} className="shrink-0" aria-hidden="true" />
-                  <span>Standort per GPS erkennen</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleOpenPinModal}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50/80 hover:bg-white dark:bg-slate-950/70 dark:hover:bg-slate-800 px-3.5 py-2.5 text-xs sm:text-[13px] font-semibold text-primary dark:text-slate-200 hover:border-accent/45 transition-all cursor-pointer"
-                >
-                  <MapIcon size={15} className="text-red-600 dark:text-red-400 shrink-0" aria-hidden="true" />
-                  <span>Standort auf Karte wählen</span>
-                </button>
-              </div>
-            ) : (
-              /* Expanded State: Appears after clicking GPS or Map Pin */
-              <AnimatePresence initial={false}>
-                <motion.div
-                  key="location-panel-expanded"
-                  initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                  className="rounded-xl border border-slate-200/90 dark:border-white/12 bg-slate-50/60 dark:bg-slate-950/50 p-3 space-y-2.5"
-                >
-                  {/* Single-row horizontal sliding strip: Auto-GPS + Map Pin + Osnabrück & Umgebung presets */}
-                  <div
-                    ref={locationSliderRef}
-                    role="group"
-                    aria-label="Standort per GPS, Karten-Pin oder Schnellwahl"
-                    onMouseDown={(e) => handleSliderMouseDown(e, locationSliderRef.current)}
-                    onMouseMove={(e) => handleSliderMouseMove(e, locationSliderRef.current)}
-                    onMouseUp={handleSliderMouseUp}
-                    onMouseLeave={handleSliderMouseUp}
-                    onWheel={(e) => handleSliderWheel(e, locationSliderRef.current)}
-                    className="flex flex-nowrap items-center gap-1.5 overflow-x-auto edge-fade-x pr-6 no-scrollbar snap-x snap-mandatory py-0.5 touch-pan-x select-none cursor-grab active:cursor-grabbing"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (dragStateRef.current.moved) {
-                          dragStateRef.current.moved = false;
-                          return;
-                        }
-                        void detectGpsLocation();
-                      }}
-                      disabled={gpsStatus === "locating"}
-                      className={`inline-flex min-h-[34px] shrink-0 whitespace-nowrap snap-start items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
-                        gpsStatus === "shared"
-                          ? "border-emerald-500/50 bg-emerald-500/12 text-emerald-700 dark:border-emerald-400/50 dark:bg-emerald-500/18 dark:text-emerald-300"
-                          : "border-accent/45 bg-accent/10 text-accent hover:bg-accent/15 dark:border-sky-400/45 dark:bg-sky-500/15 dark:text-sky-200"
-                      }`}
-                    >
-                      {gpsStatus === "locating" ? (
-                        <Loader2 size={12} className="animate-spin shrink-0" aria-hidden="true" />
-                      ) : (
-                        <LocateFixed size={12} className="shrink-0" aria-hidden="true" />
-                      )}
-                      <span>
-                        {gpsStatus === "locating"
-                          ? "GPS erkennt…"
-                          : gpsStatus === "shared"
-                            ? "GPS erkannt"
-                            : "GPS automatisch"}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (dragStateRef.current.moved) {
-                          dragStateRef.current.moved = false;
-                          return;
-                        }
-                        handleOpenPinModal();
-                      }}
-                      className={`inline-flex min-h-[34px] shrink-0 whitespace-nowrap snap-start items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
-                        gpsStatus === "map-pin"
-                          ? "border-red-500/50 bg-red-500/12 text-red-700 dark:border-red-400/50 dark:bg-red-500/18 dark:text-red-300"
-                          : "border-slate-200 dark:border-white/15 bg-white dark:bg-slate-900 text-primary dark:text-slate-200 hover:border-red-500/50"
-                      }`}
-                    >
-                      <MapPin size={12} className="text-red-600 dark:text-red-400 shrink-0" aria-hidden="true" />
-                      <span>Pin auf Karte setzen</span>
-                    </button>
-
-                    {osnabrueckServiceAreas.map((area) => {
-                      const isAreaSelected =
-                        locationText.trim().toLowerCase() === area.value.toLowerCase() ||
-                        (verifiedLocation?.zipAndCity.toLowerCase() === area.value.toLowerCase() &&
-                          gpsStatus === "region");
-                      return (
-                        <button
-                          key={area.value}
-                          type="button"
-                          onClick={() => handleSelectAreaChip(area.value)}
-                          aria-pressed={isAreaSelected}
-                          className={`inline-flex min-h-[34px] shrink-0 whitespace-nowrap snap-start items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
-                            isAreaSelected
-                              ? "border-accent bg-accent/10 text-accent dark:border-sky-400/60 dark:bg-sky-500/15 dark:text-sky-200"
-                              : "border-slate-200 dark:border-white/12 bg-white/80 dark:bg-slate-900/70 text-ink-muted hover:border-accent/40 hover:text-primary dark:hover:text-white"
-                          }`}
-                        >
-                          {isAreaSelected && <Check size={12} className="shrink-0" aria-hidden="true" />}
-                          <span>{area.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Address Text Input */}
-                  <div className="relative">
-                    <input
-                      ref={locationInputRef}
-                      id={id("location")}
-                      data-field="location"
-                      type="text"
-                      autoComplete="street-address"
-                      enterKeyHint="done"
-                      value={locationText}
-                      onChange={(e) => {
-                        setLocationText(e.target.value);
-                        if (!e.target.value.trim()) {
-                          setVerifiedLocation(null);
-                          setGpsStatus("idle");
-                        }
-                      }}
-                      placeholder={
-                        gpsStatus === "locating"
-                          ? "GPS-Standort wird automatisch ermittelt…"
-                          : "Straße, Hausnr., PLZ oder Ort (optional)"
-                      }
-                      className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-white/12 bg-white dark:bg-slate-900 pl-3.5 pr-24 py-2 text-base sm:text-sm text-primary dark:text-slate-100 placeholder:text-ink-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 transition-all"
-                    />
-
-                    <div className="absolute inset-y-0 right-1.5 flex items-center gap-1">
-                      {locationText.trim() && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setLocationText("");
-                            setVerifiedLocation(null);
-                            setGpsStatus("idle");
-                          }}
-                          title="Eingabe leeren"
-                          aria-label="Eingabe leeren"
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink-faint hover:bg-slate-200/70 dark:hover:bg-white/10 hover:text-primary dark:hover:text-white transition-colors cursor-pointer"
-                        >
-                          <X size={13} aria-hidden="true" />
-                        </button>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={handleOpenPinModal}
-                        title="Standort auf Karte wählen"
-                        aria-label="Standort auf Karte wählen"
-                        className="inline-flex h-7 items-center gap-1 rounded-lg bg-red-600/12 hover:bg-red-600/20 text-red-700 dark:bg-red-500/20 dark:text-red-300 px-2 text-[11px] font-semibold transition-colors cursor-pointer"
-                      >
-                        <MapPin size={11} className="shrink-0" aria-hidden="true" />
-                        <span>Karte</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Interactive Germany / Google Maps Visual Map Preview Card */}
-                  <div className="relative overflow-hidden rounded-xl border border-slate-200/90 dark:border-white/12 bg-slate-100 dark:bg-slate-900">
-                    <div className="relative h-[136px] sm:h-[154px] w-full">
-                      {/* Preview from our own tile proxy: no request to Google/OSM from the browser */}
-                      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-                        <OsmTileMap
-                          interactive={false}
-                          command={mapPreviewCommand}
-                          onMoveStart={() => {}}
-                          onMoveEnd={() => {}}
-                        />
-                      </div>
-
-                      {/* Center Pin Overlay */}
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full"
-                      >
-                        <div className="flex flex-col items-center">
-                          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-600 text-white shadow-md ring-2 ring-white dark:ring-slate-900">
-                            <MapPin size={17} className="fill-red-600 text-white" />
-                          </div>
-                          <div className="h-2 w-2 -mt-1 rotate-45 bg-red-600" />
-                        </div>
-                      </div>
-
-                      {/* Full-card click target to open interactive Pin Picker Modal */}
-                      <button
-                        type="button"
-                        onClick={handleOpenPinModal}
-                        className="absolute inset-0 flex items-end justify-between gap-2 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent p-2.5 text-left transition-opacity hover:opacity-95 cursor-pointer"
-                      >
-                        <div className="min-w-0">
-                          <p className="text-[11px] font-semibold text-white truncate">
-                            {verifiedLocation
-                              ? locationText || verifiedLocation.zipAndCity
-                              : "Deutschland / Osnabrück – Karte antippen für genauen Pin"}
-                          </p>
-                          <p className="text-[10px] text-white/80 truncate">
-                            {verifiedLocation
-                              ? `Pin: ${verifiedLocation.formattedCoords}`
-                              : "Roten Pin auf Google Maps frei platzieren"}
-                          </p>
-                        </div>
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-red-600 px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-sm">
-                          <MapPin size={12} aria-hidden="true" />
-                          <span>{verifiedLocation ? "Pin ändern" : "Pin setzen"}</span>
-                        </span>
-                      </button>
-                    </div>
-
-                    {verifiedLocation?.mapsUrl && (
-                      <div className="flex items-center justify-between gap-2 border-t border-black/[0.06] dark:border-white/10 bg-white dark:bg-slate-900 px-3 py-1.5 text-[11px]">
-                        <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-300 truncate">
-                          <CheckCircle2 size={12} className="shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                          <span className="truncate">
-                            {gpsStatus === "shared"
-                              ? "GPS automatisch erkannt"
-                              : gpsStatus === "map-pin"
-                                ? "Karten-Pin übernommen"
-                                : "Ort übernommen"}
-                          </span>
-                        </span>
-                        <a
-                          href={verifiedLocation.mapsUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-semibold text-accent dark:text-sky-300 hover:underline shrink-0"
-                        >
-                          <span>In Google Maps öffnen</span>
-                          <ExternalLink size={11} aria-hidden="true" />
-                        </a>
-                      </div>
-                    )}
-                  </div>
-
-                  {gpsNotice && (
-                    <p className="text-[11px] text-amber-700 dark:text-amber-300 font-medium">
-                      {gpsNotice}
-                    </p>
-                  )}
-                </motion.div>
-              </AnimatePresence>
-            )}
-          </div>
-
-          {/* Minimal Datenschutz Checkbox */}
-          <div>
-            <label
-              htmlFor={id("privacy")}
-              className={`flex min-h-[46px] items-start gap-3 rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed cursor-pointer transition-colors ${
-                errors.privacy
-                  ? "border-red-500/60 bg-red-500/[0.05] text-primary dark:text-slate-200"
-                  : "border-black/[0.06] dark:border-white/10 bg-slate-50/60 dark:bg-slate-950/60 text-ink-muted"
-              }`}
-            >
-              <input
-                id={id("privacy")}
-                data-field="privacy"
-                type="checkbox"
-                checked={privacyAccepted}
-                onChange={(e) => {
-                  setPrivacyAccepted(e.target.checked);
-                  if (e.target.checked) clearFieldError("privacy");
-                }}
-                aria-invalid={Boolean(errors.privacy)}
-                className="mt-0.5 h-5 w-5 sm:h-4 sm:w-4 shrink-0 rounded accent-accent cursor-pointer"
-              />
-              <span>
-                Ich stimme der Verarbeitung meiner Angaben gemäß der{" "}
-                <Link
-                  href="/datenschutz"
-                  className="font-semibold text-accent underline underline-offset-2"
-                >
-                  Datenschutzerklärung
-                </Link>{" "}
-                und der freiwilligen Weiterleitung zu{" "}
-                <Link
-                  href="/datenschutz#whatsapp"
-                  className="font-semibold text-accent underline underline-offset-2"
-                >
-                  <span translate="no" className="notranslate">WhatsApp</span>
-                </Link>{" "}
-                zu.
-              </span>
+        {/* Problem */}
+        <div>
+          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+            <label htmlFor={id("problem")} className="text-[14px] font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">
+              Problem
             </label>
-            {errors.privacy && (
-              <p role="alert" className="mt-1 flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400">
-                <AlertCircle size={13} aria-hidden="true" />
-                <span>{errors.privacy}</span>
-              </p>
+            {topic && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#f5f5f7] dark:bg-white/10 pl-3 pr-1 py-0.5 text-[13px] text-[#1d1d1f] dark:text-[#f5f5f7]">
+                {topic}
+                <button
+                  type="button"
+                  onClick={() => setTopic("")}
+                  aria-label={`${topic} entfernen`}
+                  className="flex h-6 w-6 items-center justify-center rounded-full text-[#86868b] hover:text-[#1d1d1f] dark:hover:text-white cursor-pointer"
+                >
+                  <X size={13} aria-hidden="true" />
+                </button>
+              </span>
             )}
           </div>
+          <textarea
+            id={id("problem")}
+            data-field="problem"
+            rows={compact ? 3 : 4}
+            placeholder="Was ist passiert? z. B. Waschmaschine pumpt nicht ab."
+            aria-invalid={Boolean(errors.problem)}
+            value={problem}
+            onChange={(e) => {
+              setProblem(e.target.value);
+              clearFieldError("problem");
+            }}
+            className={`${inputBase} resize-y min-h-[110px] ${errors.problem ? inputErr : inputOk}`}
+          />
+          <FieldError message={errors.problem} />
+        </div>
 
-          {submitErrorMsg && (
-            <div
-              role="alert"
-              className="flex items-start gap-2 rounded-xl border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-xs font-medium text-red-600 dark:text-red-400"
-            >
-              <AlertCircle size={15} className="shrink-0 mt-0.5" aria-hidden="true" />
-              <span>{submitErrorMsg}</span>
-            </div>
-          )}
+        {/* Datenschutz */}
+        <div>
+          <label
+            htmlFor={id("privacy")}
+            className="flex items-start gap-3 py-1 text-[13px] leading-relaxed text-[#6e6e73] dark:text-[#a1a1a6] cursor-pointer"
+          >
+            <input
+              id={id("privacy")}
+              data-field="privacy"
+              type="checkbox"
+              checked={privacyAccepted}
+              onChange={(e) => {
+                setPrivacyAccepted(e.target.checked);
+                if (e.target.checked) clearFieldError("privacy");
+              }}
+              aria-invalid={Boolean(errors.privacy)}
+              className="mt-0.5 h-5 w-5 sm:h-4 sm:w-4 shrink-0 rounded accent-accent cursor-pointer"
+            />
+            <span>
+              Ich stimme der Verarbeitung meiner Angaben gemäß der{" "}
+              <Link href="/datenschutz" className="text-accent dark:text-accent-light hover:underline">
+                Datenschutzerklärung
+              </Link>{" "}
+              und der Weiterleitung zu{" "}
+              <Link href="/datenschutz#whatsapp" className="text-accent dark:text-accent-light hover:underline">
+                <span translate="no" className="notranslate">WhatsApp</span>
+              </Link>{" "}
+              zu.
+            </span>
+          </label>
+          <FieldError message={errors.privacy} />
+        </div>
 
-          {/* Primary Direct WhatsApp Submit CTA */}
-          <div className="space-y-2">
-            <motion.button
-              whileTap={prefersReducedMotion || isSubmitting ? undefined : { scale: 0.98 }}
-              transition={{ type: "spring", stiffness: 520, damping: 26 }}
-              type="submit"
-              disabled={isSubmitting}
-              className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-accent hover:bg-accent-hover px-5 py-3 text-[17px] text-white transition-colors disabled:opacity-60 cursor-pointer"
-            >
-              {isSubmitting ? (
-                <span key="rf-submitting" className="inline-flex items-center gap-2">
-                  <Loader2 size={17} className="animate-spin" aria-hidden="true" />
-                  <span>Wird geöffnet…</span>
-                </span>
-              ) : (
-                <span key="rf-idle" className="inline-flex items-center gap-2">
-                  <MessageCircle size={18} className="shrink-0" aria-hidden="true" />
-                  <span>
-                    Per <span translate="no" className="notranslate">WhatsApp</span> senden
-                  </span>
-                  <ArrowRight size={15} className="shrink-0" aria-hidden="true" />
-                </span>
-              )}
-            </motion.button>
-            <p className="text-center text-[11px] text-ink-faint">
-              Öffnet{" "}
-              <span translate="no" className="notranslate font-semibold">
-                WhatsApp
-              </span>{" "}
-              direkt mit Ihrer fertigen Nachricht an{" "}
-              <span translate="no" className="notranslate">
-                {business.owner}
-              </span>
-              .
-            </p>
+        {submitErrorMsg && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-xl bg-red-500/10 px-4 py-3 text-[13px] text-red-600 dark:text-red-400"
+          >
+            <AlertCircle size={15} className="shrink-0 mt-0.5" aria-hidden="true" />
+            <span>{submitErrorMsg}</span>
           </div>
-        </fieldset>
-      </form>
+        )}
 
-      {/* Interactive Germany & Google Maps Pin Picker Modal */}
-      <GoogleMapsPinModal
-        isOpen={isPinModalOpen}
-        initialLat={verifiedLocation?.lat}
-        initialLng={verifiedLocation?.lng}
-        initialZip={verifiedLocation?.zipAndCity || locationText}
-        initialStreet={verifiedLocation?.streetAddress}
-        onClose={() => setIsPinModalOpen(false)}
-        onConfirm={handleConfirmMapPin}
-      />
-    </>
+        <div className="pt-1 space-y-2.5">
+          <motion.button
+            whileTap={prefersReducedMotion || isSubmitting ? undefined : { scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 520, damping: 26 }}
+            type="submit"
+            disabled={isSubmitting}
+            className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-accent hover:bg-accent-hover px-5 py-3 text-[17px] text-white transition-colors disabled:opacity-60 cursor-pointer"
+          >
+            {isSubmitting ? (
+              <span key="rf-submitting" className="inline-flex items-center gap-2">
+                <Loader2 size={17} className="animate-spin" aria-hidden="true" />
+                <span>Wird geöffnet…</span>
+              </span>
+            ) : (
+              <span key="rf-idle" className="inline-flex items-center gap-2">
+                <MessageCircle size={18} className="shrink-0" aria-hidden="true" />
+                <span>
+                  Per <span translate="no" className="notranslate">WhatsApp</span> senden
+                </span>
+              </span>
+            )}
+          </motion.button>
+          <p className="text-center text-[12px] text-[#86868b]">
+            Öffnet <span translate="no" className="notranslate">WhatsApp</span> mit Ihrer fertigen
+            Nachricht an <span translate="no" className="notranslate">{business.owner}</span>.
+          </p>
+        </div>
+      </fieldset>
+    </form>
   );
 }

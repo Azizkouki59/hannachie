@@ -20,7 +20,7 @@ export default function AnfragePage({
     <>
       <PageHeader
         title="Einfach anfragen"
-        intro="Kurz ausfüllen — Name, Gerät, Problem und E-Mail eingeben und direkt per WhatsApp senden."
+        intro="Name, Telefon und Problem eingeben – direkt per WhatsApp senden."
       />
 
       <section className="py-8 sm:py-14 bg-[#f5f5f7] dark:bg-[#0a0a0a]">
@@ -70,10 +70,10 @@ export default function AnfragePage({
 
           <div className="text-center pt-1">
             <Link
-              href="/#3d-explorer"
+              href="/leistungen"
               className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold text-accent dark:text-accent-light hover:underline"
             >
-              <span>Ersatzteil im 3D-Modell finden</span>
+              <span>Alle Leistungen ansehen</span>
               <ArrowRight size={14} className="shrink-0" />
             </Link>
           </div>

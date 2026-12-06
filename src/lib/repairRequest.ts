@@ -487,7 +487,7 @@ const photoSchema = z
   });
 
 const step1ObjectSchema = z.object({
-  device: z.string().trim().min(1, "Bitte wählen Sie ein Gerät aus."),
+  device: z.string().trim().optional().default(""),
   customDevice: z.string().optional(),
   brand: z.string().trim().optional().default(""),
   model: z.string().optional(),
@@ -576,7 +576,7 @@ export const quickQuestionSchema = z
             val.replace(/\D/g, "").length >= 6),
         "Bitte gültige Nummer eingeben (mind. 6 Ziffern)."
       ),
-    device: z.string().trim().min(1, "Bitte Gerät wählen."),
+    device: z.string().trim().optional().default(""),
     brand: z.string().trim().optional().default(""),
     streetAddress: z.string().optional(),
     mapsLocationUrl: z.string().optional(),
@@ -786,8 +786,7 @@ export const repairFormSchema = step1ObjectSchema
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["zip"],
-        message:
-          "Bitte wählen Sie Ihren Ort (Osnabrück & Umgebung) oder markieren Sie Ihren Standort auf Google Maps.",
+        message: "Bitte PLZ / Ort angeben.",
       });
     }
   });
@@ -1473,7 +1472,7 @@ export async function submitRepairRequest(
     HANNACHI_WHATSAPP_PHONE
   );
   if (!payload.valid) {
-    throw new Error("Bitte füllen Sie alle Pflichtfelder (Gerät, Marke, Name, Telefon, Anliegen) aus.");
+    throw new Error("Bitte füllen Sie alle Pflichtfelder (Name, Telefon, Anliegen) aus.");
   }
   const whatsappUrl = payload.whatsappUrl;
   const messageText = payload.message;
