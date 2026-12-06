@@ -6,14 +6,11 @@ import {
   CheckCircle2,
   Clock,
   RotateCcw,
-  Copy,
   ExternalLink,
   Loader2,
   Megaphone,
-  MessageCircle,
   Moon,
   Plane,
-  Star,
   Zap,
 } from "lucide-react";
 import {
@@ -35,8 +32,6 @@ import {
   type WeeklyHours,
 } from "@/lib/siteStatus";
 import { publishSiteStatus } from "@/lib/useSiteStatus";
-import { business } from "@/data/site";
-import { buildWhatsAppDirectUrl } from "@/utils/whatsapp";
 
 interface Props {
   token: string | null;
@@ -137,9 +132,6 @@ export default function AdminWebsiteControl({ token, onToast }: Props) {
   const [annEnabled, setAnnEnabled] = useState(false);
   const [annUntil, setAnnUntil] = useState("");
   const [hours, setHours] = useState<WeeklyHours>(DEFAULT_HOURS);
-
-  const [reviewName, setReviewName] = useState("");
-  const [reviewPhone, setReviewPhone] = useState("");
 
   const applyLoaded = (status: SiteStatus) => {
     const s = normalizeSiteStatus(status);
@@ -265,15 +257,6 @@ export default function AdminWebsiteControl({ token, onToast }: Props) {
         : `Urlaub bis ${formatGermanDate(vacUntil)} ist jetzt auf der Website`
     );
   };
-
-  const reviewMessage = `Hallo${reviewName.trim() ? ` ${reviewName.trim()}` : ""}, vielen Dank für Ihren Besuch bei Hannachi in Osnabrück! Wenn Sie zufrieden waren, freue ich mich sehr über eine kurze Google-Bewertung: ${business.mapsWriteReviewUrl} Viele Grüße, Kamal Hannachi`;
-  const reviewWaHref = (() => {
-    const digits = reviewPhone.replace(/\D/g, "").replace(/^00/, "").replace(/^0/, "49");
-    // With a number: open that chat directly. Without: WhatsApp lets you pick the contact.
-    return digits.length >= 8
-      ? buildWhatsAppDirectUrl(reviewMessage, digits)
-      : `https://wa.me/?text=${encodeURIComponent(reviewMessage)}`;
-  })();
 
   const noteBlocked = findBlockedWording(note);
   const annBlocked = findBlockedWording(annText);
@@ -628,58 +611,6 @@ export default function AdminWebsiteControl({ token, onToast }: Props) {
             </button>
           </div>
         )}
-      </Card>
-
-      {/* Review request */}
-      <Card title="Google-Bewertung anfragen" subtitle="Nach einem guten Kauf: fertige WhatsApp-Nachricht mit Bewertungs-Link senden." icon={Star}>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block">
-            <span className="mb-1.5 block text-xs font-semibold text-primary dark:text-slate-200">Vorname (optional)</span>
-            <input
-              type="text"
-              value={reviewName}
-              maxLength={40}
-              onChange={(e) => setReviewName(e.target.value)}
-              className="w-full min-h-[46px] rounded-xl border border-primary/[0.12] dark:border-white/12 bg-surface dark:bg-slate-950 px-3.5 text-base text-ink focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
-            />
-          </label>
-          <label className="block">
-            <span className="mb-1.5 block text-xs font-semibold text-primary dark:text-slate-200">Handynummer (optional)</span>
-            <input
-              type="tel"
-              inputMode="tel"
-              value={reviewPhone}
-              maxLength={24}
-              placeholder="0170 …"
-              onChange={(e) => setReviewPhone(e.target.value)}
-              className="w-full min-h-[46px] rounded-xl border border-primary/[0.12] dark:border-white/12 bg-surface dark:bg-slate-950 px-3.5 text-base text-ink focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
-            />
-          </label>
-        </div>
-        <p className="mt-3.5 rounded-2xl border border-primary/[0.06] dark:border-white/10 bg-surface dark:bg-slate-950/60 px-4 py-3 text-xs leading-relaxed text-ink-muted">{reviewMessage}</p>
-        <div className="mt-3.5 flex flex-col sm:flex-row gap-2.5">
-          <a
-            href={reviewWaHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-emerald-700 px-6 text-sm font-bold text-white hover:bg-emerald-800 transition-colors"
-          >
-            <MessageCircle size={16} aria-hidden="true" /> Per WhatsApp senden
-          </a>
-          <button
-            type="button"
-            onClick={() => {
-              void navigator.clipboard
-                ?.writeText(reviewMessage)
-                .then(() => onToast("Nachricht kopiert", "success"))
-                .catch(() => onToast("Kopieren nicht möglich", "error"));
-            }}
-            className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-primary/[0.12] dark:border-white/12 bg-white dark:bg-slate-900 px-5 text-sm font-bold text-primary dark:text-white hover:border-accent/40 transition-colors cursor-pointer"
-          >
-            <Copy size={16} aria-hidden="true" /> Text kopieren
-          </button>
-        </div>
-        <p className="mt-2.5 text-[11px] text-ink-muted">Nur an echte Kundinnen und Kunden senden, keine Gegenleistung für Bewertungen anbieten.</p>
       </Card>
 
       <div className="flex flex-wrap gap-2.5">

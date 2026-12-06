@@ -8,7 +8,6 @@ import {
   CalendarDays,
   Check,
   CheckCircle2,
-  CheckSquare,
   ChevronDown,
   ChevronUp,
   Clock,
@@ -30,15 +29,12 @@ import {
   Phone,
   Plus,
   Printer,
-  QrCode,
   Package,
   RefreshCw,
   Save,
   Search,
   Share2,
   ShoppingBag,
-  SlidersHorizontal,
-  Square,
   Sun,
   Trash2,
   ClipboardList,
@@ -85,11 +81,9 @@ import {
   shareTicketNative,
   type TicketExportType,
 } from "@/lib/adminClient";
-import AdminBrandCardStudio from "@/components/AdminBrandCardStudio";
 import AdminWebsiteControl from "@/components/AdminWebsiteControl";
 import AdminSpareParts from "@/components/AdminSpareParts";
-import AdminInsights, { formatWaiting } from "@/components/AdminInsights";
-import GoogleCalendarScheduler from "@/components/GoogleCalendarScheduler";
+import { formatWaiting } from "@/lib/formatWaiting";
 import { useTheme } from "@/components/ThemeProvider";
 import { isSafeGoogleMapsUrl } from "@/utils/sanitize";
 
@@ -195,7 +189,7 @@ export default function AdminPage() {
 
   // Workspace Tabs (Orders | Today/Schedule | Website | Visitenkarte & Logo)
   const [activeTab, setActiveTab] = useState<
-    "orders" | "schedule" | "parts" | "website" | "branding"
+    "orders" | "schedule" | "parts" | "website"
   >("orders");
 
   // Simple Filters & Sorting
@@ -204,17 +198,12 @@ export default function AdminPage() {
   const [scopeFilter, setScopeFilter] = useState<
     "all" | "repair" | "marketplace" | "home_visit" | "workshop"
   >("all");
-  const [sortBy, setSortBy] = useState<"newest" | "urgency" | "scheduled">("newest");
-  const [showExtraFilters, setShowExtraFilters] = useState(false);
+  const sortBy = "newest" as "newest" | "urgency" | "scheduled";
 
 
   // WhatsApp template dropdown state & Customer History drawer
   const [openWaMenuId, setOpenWaMenuId] = useState<string | null>(null);
   const [customerHistoryKey, setCustomerHistoryKey] = useState<string | null>(null);
-
-  // Selection state for bulk actions
-  const [selectedTicketIds, setSelectedTicketIds] = useState<string[]>([]);
-  const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
 
   // Inline draft state for Price (€) and Note per ticket ID
   const [draftsById, setDraftsById] = useState<Record<string, TicketDraftFields>>({});
@@ -357,15 +346,6 @@ export default function AdminPage() {
     };
   }, [fetchTickets]);
 
-  // Keep selectedTicketIds in sync if tickets are removed
-  useEffect(() => {
-    const validIds = new Set(tickets.map((t) => t.id));
-    setSelectedTicketIds((prev) => {
-      const next = prev.filter((id) => validIds.has(id));
-      return next.length === prev.length ? prev : next;
-    });
-  }, [tickets]);
-
   const showToast = (msg: string) => {
     setSaveToast(msg);
     window.setTimeout(() => {
@@ -429,7 +409,6 @@ export default function AdminPage() {
     clearAdminToken();
     setToken(null);
     setIsAuthenticated(false);
-    setSelectedTicketIds([]);
     void fetch("/api/admin/logout", {
       method: "POST",
       credentials: "include",
@@ -556,7 +535,6 @@ export default function AdminPage() {
     }
 
     setTickets((prev) => prev.filter((t) => t.id !== ticketId));
-    setSelectedTicketIds((prev) => prev.filter((id) => id !== ticketId));
     showToast("Auftrag gelöscht");
   };
 
@@ -1093,148 +1071,6 @@ export default function AdminPage() {
     [tickets]
   );
 
-  // Selection helpers & bulk actions
-  const selectedSet = useMemo(() => new Set(selectedTicketIds), [selectedTicketIds]);
-
-  const allFilteredSelected = useMemo(
-    () =>
-      filteredTickets.length > 0 &&
-      filteredTickets.every((t) => selectedSet.has(t.id)),
-    [filteredTickets, selectedSet]
-  );
-
-  const toggleSelectTicket = (ticketId: string) => {
-    setConfirmBulkDelete(false);
-    setSelectedTicketIds((prev) =>
-      prev.includes(ticketId)
-        ? prev.filter((id) => id !== ticketId)
-        : [...prev, ticketId]
-    );
-  };
-
-  const toggleSelectAllFiltered = () => {
-    setConfirmBulkDelete(false);
-    if (allFilteredSelected) {
-      const filteredIdSet = new Set(filteredTickets.map((t) => t.id));
-      setSelectedTicketIds((prev) => prev.filter((id) => !filteredIdSet.has(id)));
-    } else {
-      const combined = new Set([
-        ...selectedTicketIds,
-        ...filteredTickets.map((t) => t.id),
-      ]);
-      setSelectedTicketIds(Array.from(combined));
-    }
-  };
-
-  const handleBulkStatusUpdate = async (newStatus: SimpleAdminStatus) => {
-    if (selectedTicketIds.length === 0) return;
-    const targetIds = [...selectedTicketIds];
-    const targetSet = new Set(targetIds);
-    const nowIso = new Date().toISOString();
-
-    setTickets((prev) =>
-      prev.map((t) =>
-        targetSet.has(t.id) ? { ...t, status: newStatus, updatedAt: nowIso } : t
-      )
-    );
-
-    if (isAuthenticated) {
-      try {
-        const res = await fetch("/api/admin/tickets/bulk", {
-          method: "POST",
-          credentials: "include",
-          headers: buildAdminHeaders(token, true),
-          body: JSON.stringify({
-            ids: targetIds,
-            action: "status",
-            status: newStatus,
-          }),
-        });
-        if (!res.ok) {
-          await fetchTickets(token);
-          showToast("Sammel-Status konnte nicht gespeichert werden");
-          return;
-        }
-      } catch {
-        await fetchTickets(token);
-        showToast("Serverfehler beim Sammel-Status");
-        return;
-      }
-    }
-
-    const statusLabel =
-      SIMPLE_STATUS_OPTIONS.find((s) => s.value === newStatus)?.label || newStatus;
-    showToast(
-      `${targetIds.length} ${
-        targetIds.length === 1 ? "Auftrag" : "Aufträge"
-      } auf „${statusLabel}“ gesetzt`
-    );
-  };
-
-  const handleBulkDelete = async () => {
-    if (selectedTicketIds.length === 0) return;
-    const targetIds = [...selectedTicketIds];
-    const targetSet = new Set(targetIds);
-
-    for (const id of targetIds) {
-      removePendingSyncId(id);
-    }
-
-    setConfirmBulkDelete(false);
-
-    if (isAuthenticated) {
-      try {
-        const res = await fetch("/api/admin/tickets/bulk", {
-          method: "POST",
-          credentials: "include",
-          headers: buildAdminHeaders(token, true),
-          body: JSON.stringify({
-            ids: targetIds,
-            action: "delete",
-          }),
-        });
-        if (!res.ok) {
-          showToast("Aufträge konnten nicht gelöscht werden");
-          return;
-        }
-      } catch {
-        showToast("Serverfehler beim Löschen");
-        return;
-      }
-    }
-
-    setTickets((prev) => prev.filter((t) => !targetSet.has(t.id)));
-    setSelectedTicketIds([]);
-
-    showToast(
-      `${targetIds.length} ${
-        targetIds.length === 1 ? "Auftrag" : "Aufträge"
-      } gelöscht`
-    );
-  };
-
-  const handleBulkPdfExport = () => {
-    if (selectedTicketIds.length === 0) return;
-    const targetSet = new Set(selectedTicketIds);
-    const selectedList = tickets
-      .filter((t) => targetSet.has(t.id))
-      .map((t) => resolveTicketWithDraft(t));
-
-    if (selectedList.length === 0) return;
-    setPrintTickets(selectedList);
-    setIsPrintPreviewOpen(true);
-  };
-
-  const handleBulkCsvExport = () => {
-    if (selectedTicketIds.length === 0) return;
-    const targetSet = new Set(selectedTicketIds);
-    const selectedList = tickets
-      .filter((t) => targetSet.has(t.id))
-      .map((t) => resolveTicketWithDraft(t));
-    exportTicketsToCsv(selectedList);
-    showToast(`CSV für ${selectedList.length} Aufträge exportiert`);
-  };
-
   if (!authReady) {
     return (
       <div className="min-h-screen bg-surface dark:bg-slate-950 flex items-center justify-center p-6">
@@ -1483,7 +1319,7 @@ export default function AdminPage() {
           {/* Clean 4-Tab Workspace Navigation */}
           <nav
             aria-label="Admin Bereiche"
-            className="fixed bottom-0 inset-x-0 z-40 border-t border-primary/[0.08] dark:border-white/10 bg-white/92 dark:bg-slate-950/90 backdrop-blur-xl px-1.5 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] grid grid-cols-5 gap-1 shadow-[0_-4px_20px_rgba(11,28,61,0.06)] md:static md:rounded-full md:border md:border-primary/[0.08] md:dark:border-white/10 md:bg-white md:dark:bg-slate-900 md:p-1.5 md:shadow-[0_2px_10px_rgba(11,28,61,0.03)]"
+            className="fixed bottom-0 inset-x-0 z-40 border-t border-primary/[0.08] dark:border-white/10 bg-white/92 dark:bg-slate-950/90 backdrop-blur-xl px-1.5 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] grid grid-cols-4 gap-1 shadow-[0_-4px_20px_rgba(11,28,61,0.06)] md:static md:rounded-full md:border md:border-primary/[0.08] md:dark:border-white/10 md:bg-white md:dark:bg-slate-900 md:p-1.5 md:shadow-[0_2px_10px_rgba(11,28,61,0.03)]"
           >
             <button
               type="button"
@@ -1538,55 +1374,19 @@ export default function AdminPage() {
               <Globe className="w-4 h-4 shrink-0" />
               <span className="truncate max-w-full">Website</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("branding")}
-              data-testid="admin-tab-branding-btn"
-              className={`min-h-[46px] md:min-h-[42px] rounded-xl md:rounded-full px-1.5 md:px-4 py-1.5 md:py-2 text-[11px] md:text-sm font-semibold transition-colors flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-2 cursor-pointer ${
-                activeTab === "branding"
-                  ? "bg-accent text-white shadow-xs"
-                  : "text-ink-muted hover:text-primary dark:hover:text-white hover:bg-surface dark:hover:bg-slate-800/60"
-              }`}
-            >
-              <QrCode className="w-4 h-4 shrink-0" />
-              <span className="md:hidden truncate max-w-full">Karte</span>
-              <span className="hidden md:inline truncate">Visitenkarte &amp; Logo</span>
-            </button>
           </nav>
 
-          {activeTab === "branding" ? (
-            <AdminBrandCardStudio onToast={showToast} />
-          ) : activeTab === "parts" ? (
+          {activeTab === "parts" ? (
             <AdminSpareParts token={token} onToast={showToast} />
           ) : activeTab === "website" ? (
             <AdminWebsiteControl token={token} onToast={showToast} />
           ) : activeTab === "schedule" ? (
             <section aria-label="Tagesplan und Termine" className="space-y-5">
-              {/* Google Calendar Live Integration & 1-Click Sync */}
-              <GoogleCalendarScheduler
-                mode="admin"
-                scheduledTickets={scheduledTickets}
-                onToast={showToast}
-              />
-
-              <div className="bg-white dark:bg-slate-900 border border-primary/[0.08] dark:border-white/10 rounded-[22px] px-5 py-4 flex items-center justify-between gap-3 shadow-[0_2px_10px_rgba(11,28,61,0.03)]">
-                <h2 className="text-base sm:text-lg font-bold tracking-tight text-primary dark:text-white tabular-nums">
-                  Termine ({scheduledTickets.length})
-                </h2>
-                <button
-                  type="button"
-                  onClick={openNewOrderModal}
-                  className="min-h-[40px] px-4.5 py-2 rounded-full bg-accent hover:bg-accent-hover text-white font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 transition-colors"
-                >
-                  <Plus className="w-4 h-4 stroke-[2.25]" />
-                  Neuer Auftrag
-                </button>
-              </div>
 
               {scheduledTickets.length === 0 ? (
                 <div className="bg-white dark:bg-slate-900 border border-primary/[0.08] dark:border-white/10 rounded-[24px] p-8 text-center shadow-[0_2px_10px_rgba(11,28,61,0.03)]">
                   <p className="text-sm font-medium text-ink-muted">
-                    Keine Termine
+                    Keine Termine. Bei einem Auftrag auf „Termin / Preis“ tippen, um einen Termin einzutragen.
                   </p>
                 </div>
               ) : (
@@ -1852,15 +1652,6 @@ export default function AdminPage() {
           ) : (
             <>
 
-          <AdminInsights
-            tickets={tickets}
-            onShowNew={() => {
-              setStatusFilter("new");
-              setSortBy("newest");
-            }}
-            onShowSchedule={() => setActiveTab("schedule")}
-          />
-
           {/* Compact 3-Column Status Strip */}
           <section aria-label="Auftragsübersicht" className="grid grid-cols-3 items-stretch gap-3 sm:gap-4">
             <button
@@ -1957,111 +1748,9 @@ export default function AdminPage() {
                   </button>
                 )}
 
-                <select
-                  value={sortBy}
-                  onChange={(e) =>
-                    setSortBy(e.target.value as "newest" | "urgency" | "scheduled")
-                  }
-                  aria-label="Aufträge sortieren"
-                  className="min-h-[44px] flex-1 sm:flex-none px-4 py-2 rounded-full bg-surface dark:bg-slate-950 border border-primary/[0.1] dark:border-white/12 text-sm font-medium text-ink focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:border-accent shrink-0 transition-colors"
-                >
-                  <option value="newest">Neueste zuerst</option>
-                  <option value="urgency">Dringende zuerst</option>
-                  <option value="scheduled">Nach Termin</option>
-                </select>
-
-                {tickets.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setShowExtraFilters((prev) => !prev)}
-                    aria-expanded={showExtraFilters}
-                    className={`min-h-[44px] px-4 py-2 rounded-full border text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                      showExtraFilters || scopeFilter !== "all" || selectedTicketIds.length > 0
-                        ? "border-accent/50 bg-accent/10 text-accent dark:text-accent-light"
-                        : "border-primary/[0.1] dark:border-white/12 bg-surface dark:bg-slate-950 text-ink-muted hover:text-primary dark:hover:text-white hover:bg-white dark:hover:bg-slate-900"
-                    }`}
-                  >
-                    <SlidersHorizontal className="w-4 h-4 shrink-0" />
-                    <span>{scopeFilter !== "all" ? "Filter (1)" : "Filter"}</span>
-                  </button>
-                )}
-              </div>
+                </div>
             </div>
 
-            {/* Collapsible Scope Filter + Bulk Selection + CSV Export */}
-            {showExtraFilters && tickets.length > 0 && (
-              <div className="pt-3 border-t border-primary/[0.06] dark:border-white/8 space-y-2.5">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-xs font-medium text-ink-muted mr-1">
-                    Bereich:
-                  </span>
-                  {(
-                    [
-                      { id: "all" as const, label: "Alle", count: counts.all },
-                      { id: "repair" as const, label: "Ersatzteile & Garantie", count: counts.repair },
-                      { id: "marketplace" as const, label: "Verkauf", count: counts.marketplace },
-                      { id: "home_visit" as const, label: "Lieferung vor Ort", count: counts.home_visit },
-                      { id: "workshop" as const, label: "Übergabe nach Termin", count: counts.workshop },
-                    ]
-                  ).map((sc) => {
-                    const active = scopeFilter === sc.id;
-                    return (
-                      <button
-                        key={sc.id}
-                        type="button"
-                        onClick={() => setScopeFilter(sc.id)}
-                        className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer tabular-nums ${
-                          active
-                            ? "bg-accent text-white shadow-xs"
-                            : "bg-surface dark:bg-slate-950 border border-primary/[0.08] dark:border-white/10 text-ink-muted hover:text-primary dark:hover:text-white hover:border-accent/40"
-                        }`}
-                      >
-                        {sc.label} ({sc.count})
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  {filteredTickets.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={toggleSelectAllFiltered}
-                      className={`min-h-[38px] px-3.5 py-1.5 rounded-full border text-xs font-semibold transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer tabular-nums ${
-                        allFilteredSelected
-                          ? "bg-accent/10 border-accent/50 text-accent dark:text-accent-light"
-                          : "bg-surface dark:bg-slate-950 border-primary/[0.1] dark:border-white/12 text-ink-muted hover:text-primary dark:hover:text-white hover:border-accent/40"
-                      }`}
-                    >
-                      {allFilteredSelected ? (
-                        <CheckSquare className="w-4 h-4 text-accent dark:text-accent-light shrink-0" />
-                      ) : (
-                        <Square className="w-4 h-4 shrink-0" />
-                      )}
-                      <span>
-                        {allFilteredSelected
-                          ? "Auswahl aufheben"
-                          : `Alle auswählen (${filteredTickets.length})`}
-                      </span>
-                    </button>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      exportTicketsToCsv(
-                        filteredTickets.map((t) => resolveTicketWithDraft(t))
-                      );
-                      showToast("Excel / CSV Datei heruntergeladen");
-                    }}
-                    className="min-h-[38px] px-3.5 py-1.5 rounded-full border border-primary/[0.1] dark:border-white/12 bg-surface dark:bg-slate-950 hover:bg-white dark:hover:bg-slate-900 hover:border-accent/40 text-xs font-semibold text-primary dark:text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-                  >
-                    <Download className="w-3.5 h-3.5 text-accent dark:text-accent-light" />
-                    <span translate="no" className="notranslate">Excel / CSV exportieren</span>
-                  </button>
-                </div>
-              </div>
-            )}
           </section>
 
           {/* Main Single-Page Customer List */}
@@ -2099,8 +1788,6 @@ export default function AdminPage() {
           ) : (
             <section className="space-y-4 sm:space-y-5" aria-label="Kundenaufträge">
               {filteredTickets.map((ticket) => {
-                const isSelected = selectedSet.has(ticket.id);
-                const showBulkCheckbox = showExtraFilters || selectedTicketIds.length > 0;
                 const simpleStatus = normalizeSimpleStatus(ticket.status);
                 const isCompleted = simpleStatus === "completed";
                 const comp = ticket.completionDetails;
@@ -2133,9 +1820,7 @@ export default function AdminPage() {
                   <article
                     key={ticket.id}
                     className={`bg-white dark:bg-slate-900 border rounded-[24px] p-5 sm:p-6 shadow-[0_2px_10px_rgba(11,28,61,0.03)] transition-colors ${
-                      isSelected
-                        ? "border-accent ring-1 ring-accent/30"
-                        : isCompleted
+                      isCompleted
                         ? "border-emerald-200 dark:border-emerald-500/30"
                         : "border-primary/[0.08] dark:border-white/10"
                     }`}
@@ -2176,23 +1861,6 @@ export default function AdminPage() {
                     {/* 1. Card Header: Customer Name, Contact (E-Mail / Phone) + 1-Tap 3-Status Switcher */}
                     <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3.5 pb-4 border-b border-primary/[0.06] dark:border-white/8">
                       <div className="flex items-start gap-3 min-w-0">
-                        {showBulkCheckbox && (
-                          <label
-                            htmlFor={`select-${ticket.id}`}
-                            className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] rounded-xl border border-primary/[0.12] dark:border-white/15 bg-surface dark:bg-slate-950 hover:border-accent cursor-pointer shrink-0 transition-colors"
-                            title="Auftrag für Sammelaktion auswählen"
-                          >
-                            <input
-                              id={`select-${ticket.id}`}
-                              type="checkbox"
-                              checked={isSelected}
-                              onChange={() => toggleSelectTicket(ticket.id)}
-                              className="w-4 h-4 accent-accent rounded cursor-pointer"
-                              aria-label={`Auftrag ${ticket.id} von ${ticket.name} auswählen`}
-                            />
-                          </label>
-                        )}
-
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink-muted font-mono tabular-nums">
                             <span dir="ltr" translate="no" className="notranslate font-semibold text-ink-muted">
@@ -2921,127 +2589,6 @@ export default function AdminPage() {
             </>
           )}
         </main>
-
-        {/* ── FLOATING BULK ACTION BAR (Hovers cleanly above mobile bottom tab bar) ── */}
-        {selectedTicketIds.length > 0 && (
-          <div
-            role="region"
-            aria-label="Sammelaktionen für ausgewählte Aufträge"
-            className="fixed bottom-[76px] md:bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1rem)] sm:w-[calc(100%-1.5rem)] max-w-4xl bg-hero-gradient text-white rounded-[22px] px-4 py-3 shadow-2xl border border-white/15 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3"
-          >
-            {/* Left: Selected Count & Clear Selection */}
-            <div className="flex items-center justify-between sm:justify-start gap-2.5">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex items-center justify-center min-w-[26px] h-6 sm:min-w-[28px] sm:h-7 px-2 rounded-full bg-accent text-white font-mono font-bold text-xs tabular-nums">
-                  {selectedTicketIds.length}
-                </span>
-                <span
-                  key={selectedTicketIds.length === 1 ? "sel-1" : "sel-n"}
-                  className="text-xs sm:text-sm font-semibold whitespace-nowrap"
-                >
-                  {selectedTicketIds.length === 1
-                    ? "Auftrag ausgewählt"
-                    : "Aufträge ausgewählt"}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedTicketIds([]);
-                  setConfirmBulkDelete(false);
-                }}
-                className="min-h-[32px] px-2 text-xs text-white/80 hover:text-white underline whitespace-nowrap cursor-pointer"
-              >
-                Aufheben
-              </button>
-            </div>
-
-            {/* Right: Mass Status Update + Bulk PDF Export + Bulk CSV + Bulk Delete */}
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              <div className="flex items-center gap-1 bg-white/10 p-1 rounded-full">
-                <span className="text-[11px] font-medium text-white/80 px-2.5 hidden sm:inline whitespace-nowrap">
-                  Status:
-                </span>
-                <button
-                  type="button"
-                  onClick={() => void handleBulkStatusUpdate("new")}
-                  className="min-h-[32px] px-3 py-1 rounded-full bg-accent hover:bg-accent-hover text-white text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  Neu
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handleBulkStatusUpdate("in_progress")}
-                  className="min-h-[32px] px-3 py-1 rounded-full bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  Arbeit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handleBulkStatusUpdate("completed")}
-                  className="min-h-[32px] px-3 py-1 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  Erledigt
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleBulkPdfExport}
-                className="min-h-[38px] px-3.5 py-1.5 rounded-full bg-accent hover:bg-accent-hover text-white text-xs font-bold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <FileText className="w-3.5 h-3.5" />
-                <span className="sm:hidden">
-                  <span translate="no" className="notranslate">PDF</span> ({selectedTicketIds.length})
-                </span>
-                <span className="hidden sm:inline">
-                  Sammel-<span translate="no" className="notranslate">PDF</span> / Drucken ({selectedTicketIds.length})
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleBulkCsvExport}
-                className="min-h-[38px] px-3 py-1.5 rounded-full border border-white/20 hover:bg-white/10 text-white text-xs font-semibold transition-colors inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span translate="no" className="notranslate">CSV</span>
-              </button>
-
-              {confirmBulkDelete ? (
-                <div className="inline-flex items-center gap-1.5 bg-red-500/20 border border-red-400/40 rounded-full px-3 py-1">
-                  <span className="text-xs font-bold text-red-200">
-                    {selectedTicketIds.length} löschen?
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => void handleBulkDelete()}
-                    className="min-h-[28px] px-2.5 py-0.5 rounded-full bg-red-600 text-white text-xs font-bold hover:bg-red-500 cursor-pointer"
-                  >
-                    Ja
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmBulkDelete(false)}
-                    className="min-h-[28px] px-1.5 py-0.5 text-xs text-white/80 hover:text-white cursor-pointer"
-                  >
-                    Nein
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setConfirmBulkDelete(true)}
-                  title="Ausgewählte Aufträge löschen"
-                  aria-label="Ausgewählte Aufträge löschen"
-                  className="min-h-[38px] min-w-[38px] px-2.5 py-1.5 rounded-full border border-white/20 hover:bg-red-600/80 text-white/80 hover:text-white text-xs font-semibold transition-colors inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-          </div>
-        )}
 
         {/* Modal: "+ Neuer Auftrag" / "Auftrag bearbeiten" (Mobile-Safe Sticky Footer Sheet) */}
         {isOrderModalOpen && (

@@ -174,10 +174,18 @@ export function isMarketplaceTicket(ticket: AdminRepairTicket): boolean {
   );
 }
 
+/** Placeholder numbers from forms/examples ("0170 1234567") – never a real customer. */
+const PLACEHOLDER_PHONE_KEYS = new Set(["01701234567", "01231234567", "0123456789"]);
+
+export function isMockTicket(t: Pick<AdminRepairTicket, "id" | "phone">): boolean {
+  if (LEGACY_MOCK_TICKET_IDS.has(t.id)) return true;
+  return PLACEHOLDER_PHONE_KEYS.has(normalizePhoneKey(t.phone || ""));
+}
+
 export function stripMockTickets(tickets: AdminRepairTicket[]): AdminRepairTicket[] {
   if (!Array.isArray(tickets)) return [];
   return tickets
-    .filter((t) => t && typeof t.id === "string" && !LEGACY_MOCK_TICKET_IDS.has(t.id))
+    .filter((t) => t && typeof t.id === "string" && !isMockTicket(t))
     .map((t) => ({
       ...t,
       status: normalizeSimpleStatus(t.status),

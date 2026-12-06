@@ -43,12 +43,14 @@ Personal advice · original spare parts by E-Nr. · tested brand appliances
 
 ### Admin console (`/admin`)
 
-- **Daily overview.** Shows inquiries waiting for a reply and how long the oldest one has waited, today’s appointments, revenue this month compared with last month, and inquiries in the last 7 days.
-- **Inquiries.** Filter, search, set the status, keep notes and an invoice, and complete an inquiry. A “Wartet seit …” badge appears on unanswered inquiries.
-- **WhatsApp templates.** Templates exist for appointment confirmation, part ordered, part arrived and Google review request. Sending a part template also updates the inquiry status.
-- **Appointments.** A calendar view with time slots.
-- **Website control.** Sets the live status, vacation mode and announcement bar. Advertising wording that is not allowed is blocked automatically.
-- **Branding studio.** Business cards with a QR code, logos and print-ready assets.
+Four tabs, kept deliberately simple:
+
+- **Aufträge.** Neu / In Arbeit / Erledigt (tap to filter), search, call or WhatsApp in one tap, set an appointment and price, receipt. A “Wartet seit …” badge shows on new inquiries. WhatsApp templates include appointment confirmation, part ordered/arrived and a Google review request.
+- **Termine.** Today, tomorrow and later, plus inquiries without an appointment (“Auf Heute” / “Auf Morgen”).
+- **Ersatzteile.** Parts shown in the website shop.
+- **Website.** Live status (Unterwegs with return time, closed today, vacation planned in advance), the announcement bar with an optional end date, and the opening hours. Visitors see changes within about a minute without reloading. Advertising wording that is not allowed is blocked automatically.
+
+Test entries (e.g. the example number 0170 1234567) never show up in the admin.
 
 ---
 
