@@ -43,6 +43,7 @@ import { usePreloadHeroImages } from "@/lib/usePreloadHeroImages";
 import { useGoogleLivePlace } from "@/lib/googlePlaceLive";
 import { hapticTap, triggerHapticFeedback } from "@/lib/haptics";
 import AmbientBackground from "@/components/AmbientBackground";
+import HeroBlueAnimation from "@/components/HeroBlueAnimation";
 
 const GoogleReviewsSection = lazy(() =>
   import("@/components/GoogleReviewsSection").then((m) => ({
@@ -271,27 +272,24 @@ export default function HomepageClient() {
       ══════════════════════════════════════════════════════════════════ */}
       <section
         ref={heroSectionRef}
-        className="relative overflow-x-clip bg-white dark:bg-black pt-14 sm:pt-20 lg:pt-24"
+        className="relative overflow-x-clip bg-[#060e20] pt-14 sm:pt-20 lg:pt-24"
       >
-        <AmbientBackground />
+        <HeroBlueAnimation />
         <div className="container-page relative z-10 text-center">
           <motion.p
             initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="text-[17px] sm:text-[21px] font-semibold text-[#bf4800] dark:text-[#ff9f0a]"
+            className="mx-auto max-w-[30ch] text-[16px] sm:text-[20px] font-semibold text-[#93c5fd]"
           >
-            Seit {business.founded} in{" "}
-            <span translate="no" className="notranslate">
-              {business.city}
-            </span>
+            Ihr zuverlässiger Partner für Elektrohaushaltsgeräte – seit {business.founded}
           </motion.p>
 
           <motion.h1
             initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-2 text-[44px] min-[400px]:text-[52px] sm:text-[72px] lg:text-[88px] font-semibold leading-[1.04] tracking-[-0.035em] text-[#1d1d1f] dark:text-[#f5f5f7]"
+            className="mt-2 text-[44px] min-[400px]:text-[52px] sm:text-[72px] lg:text-[88px] font-semibold leading-[1.04] tracking-[-0.035em] text-white [text-shadow:0_2px_40px_rgba(37,99,235,0.45)]"
           >
             Hausgeräte.
             <br />
@@ -304,11 +302,11 @@ export default function HomepageClient() {
             initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto mt-5 sm:mt-6 max-w-[34ch] text-[19px] sm:text-[24px] leading-snug text-[#6e6e73] dark:text-[#a1a1a6]"
+            className="mx-auto mt-5 sm:mt-6 max-w-[38ch] text-[18px] sm:text-[22px] leading-snug text-white/70"
           >
-            Original-Ersatzteile nach Typenschild, ausgewählte Markengeräte und ehrliche Beratung
-            von{" "}
-            <span translate="no" className="notranslate text-[#1d1d1f] dark:text-[#f5f5f7]">
+            Elektrohaushaltsgeräte und Ersatzteile aller Fabrikate: Original-Ersatzteile nach
+            Typenschild, ausgewählte Markengeräte und ehrliche Beratung von{" "}
+            <span translate="no" className="notranslate text-white">
               {business.owner}
             </span>
             .
@@ -334,7 +332,7 @@ export default function HomepageClient() {
               rel="noopener noreferrer"
               onClick={() => triggerHapticFeedback(35)}
               data-testid="hero-parts-shop-btn"
-              className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center gap-2 rounded-full bg-[#1d1d1f] dark:bg-[#f5f5f7] px-7 text-[17px] text-white dark:text-black hover:opacity-90 transition-opacity"
+              className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center gap-2 rounded-full bg-white px-7 text-[17px] text-[#0b1c3d] hover:bg-white/90 transition-opacity"
             >
               <ShoppingCart size={18} className="shrink-0" aria-hidden="true" />
               Ersatzteil-Shop
@@ -345,7 +343,7 @@ export default function HomepageClient() {
               rel="noopener noreferrer"
               onClick={() => triggerHapticFeedback(50)}
               data-testid="hero-direct-whatsapp-btn"
-              className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center gap-2 rounded-full border border-accent dark:border-accent-light px-7 text-[17px] text-accent dark:text-accent-light hover:bg-accent hover:text-white dark:hover:bg-accent-light dark:hover:text-black transition-colors"
+              className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center gap-2 rounded-full border border-white/40 px-7 text-[17px] text-white hover:bg-white/10 transition-colors"
             >
               <MessageCircle size={18} className="shrink-0" aria-hidden="true" />
               <span translate="no" className="notranslate">WhatsApp</span>
@@ -357,9 +355,9 @@ export default function HomepageClient() {
             initial={prefersReducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.4 }}
-            className="mt-6 inline-flex min-h-[40px] items-center gap-2 text-[15px] text-[#6e6e73] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white transition-colors"
+            className="mt-6 inline-flex min-h-[40px] items-center gap-2 text-[15px] text-white/70 hover:text-white transition-colors"
           >
-            <span className="star-cascade flex items-center gap-0.5 text-[#1d1d1f] dark:text-[#f5f5f7]" aria-hidden="true">
+            <span className="star-cascade flex items-center gap-0.5 text-[#fbbf24]" aria-hidden="true">
               {Array.from({ length: 5 }, (_, i) => (
                 <Star key={i} size={13} className="fill-current" />
               ))}
@@ -378,7 +376,7 @@ export default function HomepageClient() {
             transition={{ duration: 1.1, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="relative mx-auto mt-12 sm:mt-16 w-full max-w-[880px]"
           >
-            <div className="relative aspect-[4/5] sm:aspect-[16/11] w-full overflow-hidden rounded-[28px] sm:rounded-[36px] bg-[#f5f5f7] dark:bg-[#1d1d1f]">
+            <div className="relative aspect-[4/5] sm:aspect-[16/11] w-full overflow-hidden rounded-[28px] sm:rounded-[36px] bg-[#0b1c3d] ring-1 ring-white/15 shadow-[0_40px_120px_-40px_rgba(37,99,235,0.8)]">
               <Image
                 src={herrHannachiImage}
                 alt="Kamal Hannachi: Fachhandel für Hausgeräte & Ersatzteile in Osnabrück"
@@ -393,7 +391,7 @@ export default function HomepageClient() {
                 className="object-cover object-[50%_18%]"
               />
             </div>
-            <p className="mt-4 text-[14px] text-[#86868b]">
+            <p className="mt-4 text-[14px] text-white/55">
               <span translate="no" className="notranslate">{business.owner}</span>, Inhaber.
               Termine nach Vereinbarung.
             </p>
@@ -406,10 +404,10 @@ export default function HomepageClient() {
             {stats.map(({ prefix, value, decimals, suffix, label }) => (
               <div key={label} className="min-w-0">
                 <dt className="sr-only">{label}</dt>
-                <dd className="text-[34px] sm:text-[44px] font-semibold tracking-[-0.03em] leading-none text-[#1d1d1f] dark:text-[#f5f5f7] tabular-nums">
+                <dd className="text-[34px] sm:text-[44px] font-semibold tracking-[-0.03em] leading-none text-white tabular-nums">
                   <CountUp prefix={prefix} target={value} decimals={decimals} suffix={suffix} />
                 </dd>
-                <dd className="mt-2 text-[14px] sm:text-[15px] text-[#6e6e73] dark:text-[#a1a1a6]">
+                <dd className="mt-2 text-[14px] sm:text-[15px] text-white/60">
                   {label}
                 </dd>
               </div>
@@ -433,6 +431,100 @@ export default function HomepageClient() {
             items={FEATURED_APPLIANCE_BRANDS}
             onSelectBrand={handleSelectBrandFromMarquee}
           />
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════════════
+          SECTION 2: WARUM KUNDEN UNS VERTRAUEN (Texte von hannachi.de)
+      ══════════════════════════════════════════════════════════════════ */}
+      <section
+        id="ueber-uns-kurz"
+        aria-labelledby="trust-heading"
+        className="cv-auto relative overflow-hidden bg-white dark:bg-black py-20 sm:py-28"
+      >
+        <div className="container-page relative z-10">
+          <FadeUp>
+            <div className="mx-auto max-w-3xl text-center">
+              <p className="text-[15px] font-semibold tracking-[0.16em] uppercase text-accent dark:text-accent-light">
+                Seit {business.founded} in{" "}
+                <span translate="no" className="notranslate">{business.city}</span>
+              </p>
+              <h2
+                id="trust-heading"
+                className="mt-3 text-[34px] sm:text-[48px] lg:text-[56px] font-semibold leading-[1.07] tracking-[-0.03em] text-[#1d1d1f] dark:text-[#f5f5f7]"
+              >
+                Läuft die Waschmaschine aus?
+              </h2>
+              <p className="mx-auto mt-5 max-w-[52ch] text-[18px] sm:text-[21px] leading-relaxed text-[#6e6e73] dark:text-[#a1a1a6]">
+                Streikt der Backofen oder kühlt der Kühlschrank nicht mehr richtig? Keine Sorge! Wir
+                sind seit {yearsOfExperience} Jahren Ihr kompetenter Ansprechpartner in der Region.
+              </p>
+              <p className="mx-auto mt-3 max-w-[52ch] text-[18px] sm:text-[21px] leading-relaxed text-[#6e6e73] dark:text-[#a1a1a6]">
+                Egal welches Fabrikat oder Modell – mit dem passenden Original-Ersatzteil und
+                ehrlicher Fachberatung läuft Ihr Gerät schnell und nachhaltig wieder.
+              </p>
+            </div>
+          </FadeUp>
+
+          <h3 className="mt-16 sm:mt-20 text-center text-[24px] sm:text-[30px] font-semibold tracking-[-0.02em] text-[#1d1d1f] dark:text-[#f5f5f7]">
+            Warum Kunden uns vertrauen
+          </h3>
+          <StaggerContainer className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                icon: Award,
+                title: `Über ${yearsOfExperience} Jahre Erfahrung`,
+                text: `Seit ${business.founded} finden wir für fast jedes technische Problem im Haushalt die passende Lösung. Know-how, das man spüren kann.`,
+              },
+              {
+                icon: ShieldCheck,
+                title: "Ehrlichkeit & Transparenz",
+                text: "Bei uns gibt es keine versteckten Kosten. Sie wissen vorher, woran Sie sind.",
+              },
+              {
+                icon: Star,
+                title: "Top-Kundenbewertungen",
+                text: `Die Zufriedenheit unserer Kunden steht an erster Stelle: ${ratingFormatted} von 5 Sternen bei ${place.userRatingCount} Google-Bewertungen.`,
+              },
+              {
+                icon: PackageSearch,
+                title: "Alle Fabrikate & Marken",
+                text: "Ob Miele, Bosch, Siemens, AEG, Bauknecht oder andere Marken – wir kennen sie alle.",
+              },
+            ].map(({ icon: Icon, title, text }) => (
+              <StaggerItem key={title}>
+                <div className="group relative h-full overflow-hidden rounded-[26px] border border-black/[0.06] dark:border-white/10 bg-[#f5f5f7] dark:bg-[#111] p-6 sm:p-7 transition-transform duration-500 hover:-translate-y-1">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.18),transparent_70%)] transition-transform duration-700 group-hover:scale-150"
+                  />
+                  <span className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2563eb] to-[#0b1c3d] text-white shadow-[0_10px_24px_-10px_rgba(37,99,235,0.8)]">
+                    <Icon size={22} aria-hidden="true" />
+                  </span>
+                  <h4 className="relative mt-5 text-[19px] font-semibold tracking-[-0.01em] text-[#1d1d1f] dark:text-[#f5f5f7]">
+                    {title}
+                  </h4>
+                  <p className="relative mt-2 text-[15px] leading-relaxed text-[#6e6e73] dark:text-[#a1a1a6]">
+                    {text}
+                  </p>
+                </div>
+              </StaggerItem>
+            ))}
+          </StaggerContainer>
+
+          <FadeUp>
+            <figure className="relative mt-10 overflow-hidden rounded-[30px] bg-[#0b1c3d] px-6 py-10 sm:px-12 sm:py-14 text-center">
+              <AmbientBackground dark />
+              <blockquote className="relative z-10 mx-auto max-w-[46ch] text-[20px] sm:text-[26px] font-semibold leading-snug tracking-[-0.015em] text-white">
+                „Wir verkaufen Ihnen nur das, was Sie auch wirklich brauchen. Nutzen Sie unsere
+                Fachkompetenz, um genau das richtige Ersatzteil für Ihr Gerät zu finden.“
+              </blockquote>
+              <figcaption className="relative z-10 mt-5 text-[15px] text-[#93c5fd]">
+                Unser Versprechen ·{" "}
+                <span translate="no" className="notranslate">{business.owner}</span>
+              </figcaption>
+            </figure>
+          </FadeUp>
         </div>
       </section>
 

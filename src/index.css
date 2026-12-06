@@ -1027,7 +1027,7 @@ img {
 }
 .ambient-bg__orb--2 {
   width: 460px; height: 460px; right: -140px; top: 60px;
-  background: radial-gradient(circle, rgb(255 159 10 / 0.28), transparent 70%);
+  background: radial-gradient(circle, rgb(14 165 233 / 0.30), transparent 70%);
   animation: ambient-drift-2 34s ease-in-out infinite alternate;
 }
 .ambient-bg__orb--3 {
@@ -1063,4 +1063,77 @@ img {
 }
 @media (prefers-reduced-motion: reduce) {
   .ambient-bg__orb, .ambient-bg__ring { animation: none; }
+}
+
+/* ── Hero: premium blue animation (always running) ─────────────────────── */
+.hba { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; isolation: isolate; }
+.hba__base {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(120% 80% at 50% -10%, #1e4fd8 0%, rgba(30,79,216,0) 55%),
+    linear-gradient(180deg, #071330 0%, #0b1c3d 45%, #060e20 100%);
+}
+.hba__beam {
+  position: absolute; left: 50%; top: -40%;
+  width: 160vmax; height: 160vmax; margin-left: -80vmax;
+  background: conic-gradient(from 0deg, transparent 0deg, rgba(96,165,250,0.16) 40deg, transparent 90deg,
+    transparent 180deg, rgba(59,130,246,0.12) 230deg, transparent 280deg);
+  animation: hba-spin 36s linear infinite;
+  mix-blend-mode: screen;
+}
+.hba__aurora { position: absolute; border-radius: 9999px; filter: blur(70px); mix-blend-mode: screen; will-change: transform; }
+.hba__aurora--1 { width: 55vw; height: 55vw; max-width: 760px; max-height: 760px; left: -12%; top: -18%;
+  background: radial-gradient(circle, rgba(37,99,235,0.75), transparent 65%); animation: hba-a1 16s ease-in-out infinite alternate; }
+.hba__aurora--2 { width: 48vw; height: 48vw; max-width: 680px; max-height: 680px; right: -14%; top: 8%;
+  background: radial-gradient(circle, rgba(14,165,233,0.55), transparent 65%); animation: hba-a2 20s ease-in-out infinite alternate; }
+.hba__aurora--3 { width: 60vw; height: 60vw; max-width: 820px; max-height: 820px; left: 25%; top: 45%;
+  background: radial-gradient(circle, rgba(99,102,241,0.45), transparent 65%); animation: hba-a3 24s ease-in-out infinite alternate; }
+.hba__floor {
+  position: absolute; left: -50%; right: -50%; bottom: -10%; height: 70%;
+  background-image:
+    linear-gradient(to right, rgba(147,197,253,0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(147,197,253,0.16) 1px, transparent 1px);
+  background-size: 64px 64px;
+  transform: perspective(600px) rotateX(62deg);
+  transform-origin: 50% 100%;
+  mask-image: linear-gradient(to top, #000 10%, transparent 85%);
+  -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 85%);
+  animation: hba-floor 6s linear infinite;
+}
+.hba__waves { position: absolute; left: 0; top: 18%; width: 100%; height: 60%; }
+.hba__wave { animation: hba-wave linear infinite; }
+.hba__pulse { stroke-dasharray: 140 1400; animation: hba-pulse 7s linear infinite; filter: drop-shadow(0 0 6px #60a5fa); }
+.hba__particles span {
+  position: absolute; bottom: -10px; border-radius: 9999px;
+  background: #bfdbfe; box-shadow: 0 0 8px 2px rgba(96,165,250,0.7);
+  animation-name: hba-rise; animation-timing-function: linear; animation-iteration-count: infinite;
+  opacity: 0;
+}
+.hba__vignette { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(3,8,20,0.65) 100%); }
+
+@keyframes hba-spin { to { transform: rotate(360deg); } }
+@keyframes hba-a1 { 0% { transform: translate3d(0,0,0) scale(1); } 100% { transform: translate3d(22vw, 12vh, 0) scale(1.25); } }
+@keyframes hba-a2 { 0% { transform: translate3d(0,0,0) scale(1.1); } 100% { transform: translate3d(-20vw, 18vh, 0) scale(0.85); } }
+@keyframes hba-a3 { 0% { transform: translate3d(0,0,0) scale(0.9); } 100% { transform: translate3d(-18vw, -16vh, 0) scale(1.2); } }
+@keyframes hba-floor { to { background-position: 0 64px; } }
+@keyframes hba-wave { from { transform: translateX(0); } to { transform: translateX(-1440px); } }
+@keyframes hba-pulse { from { stroke-dashoffset: 1540; } to { stroke-dashoffset: 0; } }
+@keyframes hba-rise {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  10% { opacity: 0.9; }
+  85% { opacity: 0.6; }
+  100% { transform: translate3d(var(--hba-drift, 0px), -110vh, 0); opacity: 0; }
+}
+@media (max-width: 640px) {
+  .hba__aurora { filter: blur(50px); }
+  .hba__aurora--1, .hba__aurora--2, .hba__aurora--3 { width: 90vw; height: 90vw; }
+  .hba__particles span:nth-child(n + 15) { display: none; }
+}
+/* Users who asked their OS for less motion get the same look, moving much slower. */
+@media (prefers-reduced-motion: reduce) {
+  .hba__beam { animation-duration: 180s !important; }
+  .hba__aurora--1, .hba__aurora--2, .hba__aurora--3 { animation-duration: 90s !important; }
+  .hba__floor { animation-duration: 40s !important; }
+  .hba__wave { animation-duration: 120s !important; }
+  .hba__pulse, .hba__particles { display: none; }
 }
