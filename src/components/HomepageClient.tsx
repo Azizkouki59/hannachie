@@ -27,7 +27,6 @@ import {
   FadeUp,
   StaggerContainer,
   StaggerItem,
-  CountUp,
   RevealText,
   BrandLogoTicker,
 } from "@/components/animations";
@@ -38,12 +37,10 @@ import ApplianceLogo from "@/components/ApplianceLogo";
 import { buildWhatsAppDirectUrl, formatQuickWhatsAppMessage } from "@/utils/whatsapp";
 import { herrHannachiImage } from "@/data/images";
 import { generatedPhotos, type GeneratedPhotoAsset } from "@/data/generatedPhotos";
-import { useLiveStatus } from "@/lib/useSiteStatus";
 import { usePreloadHeroImages } from "@/lib/usePreloadHeroImages";
 import { useGoogleLivePlace } from "@/lib/googlePlaceLive";
 import { hapticTap, triggerHapticFeedback } from "@/lib/haptics";
 import AmbientBackground from "@/components/AmbientBackground";
-import HeroBlueAnimation from "@/components/HeroBlueAnimation";
 
 const GoogleReviewsSection = lazy(() =>
   import("@/components/GoogleReviewsSection").then((m) => ({
@@ -144,7 +141,6 @@ const helpPillars: Array<{
 
 export default function HomepageClient() {
   const { place, ratingFormatted } = useGoogleLivePlace();
-  const liveStatus = useLiveStatus();
   const { isMobileViewport } = usePreloadHeroImages();
   const prefersReducedMotion = useReducedMotion();
   const heroSectionRef = useRef<HTMLElement>(null);
@@ -170,26 +166,6 @@ export default function HomepageClient() {
     selectedDevice === "Sonstiges"
       ? customOtherDevice.trim()
       : selectedDevice;
-
-  const stats: Array<{
-    prefix?: string;
-    value: number;
-    decimals?: number;
-    suffix: string;
-    label: string;
-    icon: typeof Award;
-  }> = [
-    { value: yearsOfExperience, suffix: "+", label: "Jahre Erfahrung", icon: Award },
-    {
-      value: place.rating,
-      decimals: 1,
-      suffix: "",
-      label: `Google-Bewertung (${place.userRatingCount})`,
-      icon: Star,
-    },
-    { value: 1, suffix: " : 1", label: "Persönliche Beratung", icon: Shield },
-    { prefix: "Mo–Sa ", value: 18, suffix: " Uhr", label: liveStatus?.short ?? "Ab 08:00 erreichbar", icon: Clock },
-  ];
 
   const handleSelectDevice = (device: string) => {
     hapticTap();
@@ -268,151 +244,171 @@ export default function HomepageClient() {
   return (
     <>
       {/* ══════════════════════════════════════════════════════════════════
-          SECTION 1: HERO — one calm statement, two actions, one portrait
+          SECTION 1: HERO — ruhig, hell, klar: wer, was, wo, wie erreichbar
       ══════════════════════════════════════════════════════════════════ */}
       <section
         ref={heroSectionRef}
-        className="relative overflow-x-clip bg-[#060e20] pt-14 sm:pt-20 lg:pt-24"
+        className="relative overflow-x-clip bg-gradient-to-b from-[#f4f7fc] to-white dark:from-[#0b1220] dark:to-black pt-10 sm:pt-16 lg:pt-20 pb-14 sm:pb-20"
       >
-        <HeroBlueAnimation />
-        <div className="container-page relative z-10 text-center">
-          <motion.p
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto max-w-[30ch] text-[16px] sm:text-[20px] font-semibold text-[#93c5fd]"
-          >
-            Ihr zuverlässiger Partner für Elektrohaushaltsgeräte – seit {business.founded}
-          </motion.p>
-
-          <motion.h1
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-2 text-[44px] min-[400px]:text-[52px] sm:text-[72px] lg:text-[88px] font-semibold leading-[1.04] tracking-[-0.035em] text-white [text-shadow:0_2px_40px_rgba(37,99,235,0.45)]"
-          >
-            Hausgeräte.
-            <br />
-            Ersatzteile.
-            <br />
-            Persönlich.
-          </motion.h1>
-
-          <motion.p
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(60%_60%_at_80%_10%,rgba(0,68,184,0.08),transparent_70%)] dark:bg-[radial-gradient(60%_60%_at_80%_10%,rgba(96,165,250,0.10),transparent_70%)]"
+        />
+        <div className="container-page relative z-10 grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+          <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto mt-5 sm:mt-6 max-w-[38ch] text-[18px] sm:text-[22px] leading-snug text-white/70"
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-7 text-center lg:text-left"
           >
-            Elektrohaushaltsgeräte und Ersatzteile aller Fabrikate: Original-Ersatzteile nach
-            Typenschild, ausgewählte Markengeräte und ehrliche Beratung von{" "}
-            <span translate="no" className="notranslate text-white">
-              {business.owner}
-            </span>
-            .
-          </motion.p>
+            <p className="inline-flex items-center gap-2 rounded-full border border-accent/15 bg-white/80 dark:bg-white/5 dark:border-white/10 px-3.5 py-1.5 text-[13px] sm:text-[14px] font-medium text-accent dark:text-accent-light">
+              <Award size={15} aria-hidden="true" />
+              Seit {business.founded} in{" "}
+              <span translate="no" className="notranslate">{business.city}</span>
+            </p>
 
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-8 flex flex-col min-[420px]:flex-row items-center justify-center gap-3 sm:gap-4"
-          >
-            <button
-              type="button"
-              onClick={handleScrollToRequest}
-              data-testid="hero-direct-form-btn"
-              className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center rounded-full bg-accent hover:bg-accent-hover px-7 text-[17px] text-white transition-colors cursor-pointer"
-            >
-              Anfrage senden
-            </button>
-            <a
-              href={business.partsShopUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => triggerHapticFeedback(35)}
-              data-testid="hero-parts-shop-btn"
-              className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center gap-2 rounded-full bg-white px-7 text-[17px] text-[#0b1c3d] hover:bg-white/90 transition-opacity"
-            >
-              <ShoppingCart size={18} className="shrink-0" aria-hidden="true" />
-              Ersatzteil-Shop
-            </a>
-            <a
-              href={heroDirectWhatsappHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => triggerHapticFeedback(50)}
-              data-testid="hero-direct-whatsapp-btn"
-              className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center gap-2 rounded-full border border-white/40 px-7 text-[17px] text-white hover:bg-white/10 transition-colors"
-            >
-              <MessageCircle size={18} className="shrink-0" aria-hidden="true" />
-              <span translate="no" className="notranslate">WhatsApp</span>
-            </a>
+            <h1 className="mt-5 text-[29px] min-[380px]:text-[32px] sm:text-[48px] lg:text-[52px] font-semibold leading-[1.1] tracking-[-0.03em] text-[#0b1c3d] dark:text-white">
+              Elektrohaushaltsgeräte &amp; Ersatzteile{" "}
+              <span className="text-accent dark:text-accent-light">aller Fabrikate</span>
+            </h1>
+
+            <p className="mx-auto lg:mx-0 mt-5 max-w-[46ch] text-[17px] sm:text-[19px] leading-relaxed text-[#4b5563] dark:text-[#a1a1a6]">
+              Ihr zuverlässiger Partner für Elektrohaushaltsgeräte in{" "}
+              <span translate="no" className="notranslate">{business.city}</span>: Original-Ersatzteile
+              nach Typenschild, ausgewählte Markengeräte und ehrliche, persönliche Beratung durch{" "}
+              <span translate="no" className="notranslate font-medium text-[#0b1c3d] dark:text-white">
+                {business.owner}
+              </span>
+              .
+            </p>
+
+            <div className="mt-8 flex flex-col min-[420px]:flex-row items-center justify-center lg:justify-start gap-3">
+              <a
+                href={place.phoneHref}
+                onClick={() => triggerHapticFeedback(35)}
+                data-testid="hero-call-btn"
+                className="inline-flex min-h-[50px] w-full min-[420px]:w-auto items-center justify-center gap-2 rounded-full bg-accent hover:bg-accent-hover px-7 text-[17px] font-medium text-white shadow-[0_10px_30px_-12px_rgba(0,68,184,0.6)] transition-colors"
+              >
+                <Phone size={18} className="shrink-0" aria-hidden="true" />
+                <span dir="ltr" translate="no" className="notranslate tabular-nums">
+                  {place.phoneDisplay}
+                </span>
+              </a>
+              <a
+                href={heroDirectWhatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => triggerHapticFeedback(50)}
+                data-testid="hero-direct-whatsapp-btn"
+                className="inline-flex min-h-[50px] w-full min-[420px]:w-auto items-center justify-center gap-2 rounded-full border border-[#0b1c3d]/15 dark:border-white/20 bg-white dark:bg-white/5 px-7 text-[17px] font-medium text-[#0b1c3d] dark:text-white hover:border-accent hover:text-accent dark:hover:text-accent-light transition-colors"
+              >
+                <MessageCircle size={18} className="shrink-0 text-[#16a34a]" aria-hidden="true" />
+                <span translate="no" className="notranslate">WhatsApp</span>
+              </a>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-[15px]">
+              <button
+                type="button"
+                onClick={handleScrollToRequest}
+                data-testid="hero-direct-form-btn"
+                className="inline-flex min-h-[40px] items-center gap-1 text-accent dark:text-accent-light hover:underline cursor-pointer"
+              >
+                Anfrage schreiben
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
+              <a
+                href={business.partsShopUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => triggerHapticFeedback(35)}
+                data-testid="hero-parts-shop-btn"
+                className="inline-flex min-h-[40px] items-center gap-1.5 text-accent dark:text-accent-light hover:underline"
+              >
+                <ShoppingCart size={16} aria-hidden="true" />
+                Ersatzteil-Shop
+                <ExternalLink size={13} className="opacity-70" aria-hidden="true" />
+              </a>
+            </div>
+
+            <ul className="mt-8 grid grid-cols-3 gap-2 sm:gap-3 max-w-[560px] mx-auto lg:mx-0">
+              {[
+                {
+                  icon: Star,
+                  title: `${ratingFormatted} / 5 Sterne`,
+                  text: `${place.userRatingCount} Google-Bewertungen`,
+                  href: "#kundenstimmen",
+                },
+                {
+                  icon: ShieldCheck,
+                  title: `${yearsOfExperience}+ Jahre`,
+                  text: "Erfahrung, alle Marken",
+                },
+                {
+                  icon: Clock,
+                  title: "Nach Termin",
+                  text: "Persönlich, ohne Warten",
+                },
+              ].map(({ icon: Icon, title, text, href }) => {
+                const inner = (
+                  <>
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent/[0.08] dark:bg-white/10 text-accent dark:text-accent-light">
+                      <Icon size={19} className={Icon === Star ? "fill-current" : ""} aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-[14px] sm:text-[15px] font-semibold leading-tight text-[#0b1c3d] dark:text-white">{title}</span>
+                      <span className="mt-0.5 block text-[12px] sm:text-[13px] leading-snug text-[#6b7280] dark:text-[#a1a1a6]">{text}</span>
+                    </span>
+                  </>
+                );
+                const cls =
+                  "flex h-full flex-col items-center gap-2 rounded-2xl border border-black/[0.06] dark:border-white/10 bg-white/90 dark:bg-white/[0.03] px-2 py-3.5 text-center";
+                return (
+                  <li key={title}>
+                    {href ? (
+                      <a href={href} className={`${cls} hover:border-accent/40 transition-colors`}>
+                        {inner}
+                      </a>
+                    ) : (
+                      <div className={cls}>{inner}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
           </motion.div>
 
-          <motion.a
-            href="#kundenstimmen"
-            initial={prefersReducedMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            className="mt-6 inline-flex min-h-[40px] items-center gap-2 text-[15px] text-white/70 hover:text-white transition-colors"
-          >
-            <span className="star-cascade flex items-center gap-0.5 text-[#fbbf24]" aria-hidden="true">
-              {Array.from({ length: 5 }, (_, i) => (
-                <Star key={i} size={13} className="fill-current" />
-              ))}
-            </span>
-            <span>
-              {ratingFormatted} bei {place.userRatingCount} Google-Bewertungen
-              <span className="sr-only"> (von 5 Sternen) ansehen</span>
-            </span>
-            <ChevronRight size={15} aria-hidden="true" />
-          </motion.a>
-
-          {/* Portrait — the single visual moment of the page */}
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 40 }}
+          {/* Portrait */}
+          <motion.figure
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.1, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="relative mx-auto mt-12 sm:mt-16 w-full max-w-[880px]"
+            transition={{ duration: 0.9, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-5 mx-auto w-full max-w-[340px] sm:max-w-[420px] lg:max-w-none"
           >
-            <div className="relative aspect-[4/5] sm:aspect-[16/11] w-full overflow-hidden rounded-[28px] sm:rounded-[36px] bg-[#0b1c3d] ring-1 ring-white/15 shadow-[0_40px_120px_-40px_rgba(37,99,235,0.8)]">
+            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[28px] bg-[#e8eef8] dark:bg-[#0b1c3d] ring-1 ring-black/[0.06] dark:ring-white/10 shadow-[0_30px_80px_-40px_rgba(11,28,61,0.45)]">
               <Image
                 src={herrHannachiImage}
-                alt="Kamal Hannachi: Fachhandel für Hausgeräte & Ersatzteile in Osnabrück"
+                alt="Kamal Hannachi, Inhaber – Elektrohaushaltsgeräte & Ersatzteile in Osnabrück"
                 fill
                 priority
                 preload
                 mobilePriority
-                quality={95}
+                quality={92}
                 placeholder="blur"
                 blurDataURL={herrHannachiImage.blurDataURL}
-                sizes="(max-width: 960px) 94vw, 880px"
+                sizes="(max-width: 1024px) 440px, 480px"
                 className="object-cover object-[50%_18%]"
               />
+              <figcaption className="absolute inset-x-3 bottom-3 rounded-2xl bg-white/92 dark:bg-[#0b1220]/90 backdrop-blur px-4 py-3 text-left shadow-sm">
+                <span translate="no" className="notranslate block text-[16px] font-semibold text-[#0b1c3d] dark:text-white">
+                  {business.owner}
+                </span>
+                <span className="block text-[13px] text-[#6b7280] dark:text-[#a1a1a6]">
+                  Inhaber · Ihr persönlicher Ansprechpartner
+                </span>
+              </figcaption>
             </div>
-            <p className="mt-4 text-[14px] text-white/55">
-              <span translate="no" className="notranslate">{business.owner}</span>, Inhaber.
-              Termine nach Vereinbarung.
-            </p>
-          </motion.div>
-        </div>
-
-        {/* Facts — quiet numbers, no boxes */}
-        <div className="container-page relative z-10 mt-16 sm:mt-20 pb-16 sm:pb-24">
-          <dl className="grid grid-cols-2 lg:grid-cols-4 gap-y-10 gap-x-6 text-center">
-            {stats.map(({ prefix, value, decimals, suffix, label }) => (
-              <div key={label} className="min-w-0">
-                <dt className="sr-only">{label}</dt>
-                <dd className="text-[34px] sm:text-[44px] font-semibold tracking-[-0.03em] leading-none text-white tabular-nums">
-                  <CountUp prefix={prefix} target={value} decimals={decimals} suffix={suffix} />
-                </dd>
-                <dd className="mt-2 text-[14px] sm:text-[15px] text-white/60">
-                  {label}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          </motion.figure>
         </div>
       </section>
 
@@ -440,12 +436,12 @@ export default function HomepageClient() {
       <section
         id="ueber-uns-kurz"
         aria-labelledby="trust-heading"
-        className="cv-auto relative overflow-hidden bg-white dark:bg-black py-20 sm:py-28"
+        className="cv-auto relative overflow-hidden bg-[#f7f9fc] dark:bg-black py-20 sm:py-28"
       >
         <div className="container-page relative z-10">
           <FadeUp>
             <div className="mx-auto max-w-3xl text-center">
-              <p className="text-[15px] font-semibold tracking-[0.16em] uppercase text-accent dark:text-accent-light">
+              <p className="text-[13px] font-semibold tracking-[0.16em] uppercase text-accent dark:text-accent-light">
                 Seit {business.founded} in{" "}
                 <span translate="no" className="notranslate">{business.city}</span>
               </p>
@@ -493,12 +489,8 @@ export default function HomepageClient() {
               },
             ].map(({ icon: Icon, title, text }) => (
               <StaggerItem key={title}>
-                <div className="group relative h-full overflow-hidden rounded-[26px] border border-black/[0.06] dark:border-white/10 bg-[#f5f5f7] dark:bg-[#111] p-6 sm:p-7 transition-transform duration-500 hover:-translate-y-1">
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.18),transparent_70%)] transition-transform duration-700 group-hover:scale-150"
-                  />
-                  <span className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2563eb] to-[#0b1c3d] text-white shadow-[0_10px_24px_-10px_rgba(37,99,235,0.8)]">
+                <div className="relative h-full rounded-[22px] border border-black/[0.07] dark:border-white/10 bg-white dark:bg-[#111] p-6 sm:p-7 shadow-[0_1px_2px_rgba(11,28,61,0.04)]">
+                  <span className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-accent/[0.08] dark:bg-white/10 text-accent dark:text-accent-light">
                     <Icon size={22} aria-hidden="true" />
                   </span>
                   <h4 className="relative mt-5 text-[19px] font-semibold tracking-[-0.01em] text-[#1d1d1f] dark:text-[#f5f5f7]">
@@ -595,20 +587,19 @@ export default function HomepageClient() {
       <section
         id="ersatzteil-shop"
         aria-labelledby="parts-shop-heading"
-        className="cv-auto relative overflow-hidden scroll-mt-[60px] bg-black py-20 sm:py-28 text-[#f5f5f7]"
+        className="cv-auto relative overflow-hidden scroll-mt-[60px] bg-[#0b1c3d] py-20 sm:py-28 text-[#f5f5f7]"
       >
-        <AmbientBackground dark />
         <div className="container-page relative z-10">
           <FadeUp>
             <div className="mx-auto max-w-2xl text-center">
-              <p className="text-[17px] font-semibold text-[#ff9f0a]">Ersatzteile – Onlineshop</p>
+              <p className="text-[13px] font-semibold tracking-[0.16em] uppercase text-[#93c5fd]">Ersatzteile – Onlineshop</p>
               <h2
                 id="parts-shop-heading"
                 className="mt-2 text-[36px] sm:text-[48px] lg:text-[56px] font-semibold leading-[1.07] tracking-[-0.03em]"
               >
                 Das passende Teil. Online bestellt.
               </h2>
-              <p className="mx-auto mt-4 max-w-[44ch] text-[19px] sm:text-[21px] text-[#a1a1a6]">
+              <p className="mx-auto mt-4 max-w-[44ch] text-[19px] sm:text-[21px] text-[#c7d2e5]">
                 Rund 2&nbsp;Millionen Ersatz- und Zubehörteile aller Hersteller. Suche direkt nach
                 Gerätemodell, E-Nr. oder Originalnummer.
               </p>
@@ -621,12 +612,12 @@ export default function HomepageClient() {
               { title: "Im Shop suchen", text: "Modell eingeben und das Teil nach Gruppe oder Stichwort filtern." },
               { title: "Bestellen", text: "Online bestellen – oder Foto per WhatsApp schicken, wir helfen." },
             ].map((step, i) => (
-              <li key={step.title} className="rounded-[24px] bg-[#1d1d1f] p-6 text-left">
+              <li key={step.title} className="rounded-[22px] border border-white/10 bg-white/[0.05] p-6 text-left">
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f5f5f7] text-[15px] font-semibold text-black tabular-nums">
                   {i + 1}
                 </span>
                 <h3 className="mt-4 text-[19px] font-semibold">{step.title}</h3>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-[#a1a1a6]">{step.text}</p>
+                <p className="mt-1.5 text-[15px] leading-relaxed text-[#c7d2e5]">{step.text}</p>
               </li>
             ))}
           </ol>
@@ -638,7 +629,7 @@ export default function HomepageClient() {
               rel="noopener noreferrer"
               onClick={() => triggerHapticFeedback(35)}
               data-testid="parts-shop-cta"
-              className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center gap-2 rounded-full bg-accent hover:bg-accent-hover px-7 text-[17px] text-white transition-colors"
+              className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center gap-2 rounded-full bg-white hover:bg-white/90 px-7 text-[17px] font-medium text-[#0b1c3d] transition-colors"
             >
               <ShoppingCart size={18} className="shrink-0" aria-hidden="true" />
               Zum Ersatzteil-Shop
@@ -649,13 +640,13 @@ export default function HomepageClient() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => triggerHapticFeedback(35)}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 px-4 text-[17px] text-[#2997ff] hover:underline"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 px-4 text-[17px] text-[#93c5fd] hover:underline"
             >
               <MessageCircle size={18} className="shrink-0" aria-hidden="true" />
               Typenschild-Foto per <span translate="no" className="notranslate">WhatsApp</span>
             </a>
           </div>
-          <p className="mx-auto mt-6 max-w-[60ch] text-center text-[13px] text-[#86868b]">
+          <p className="mx-auto mt-6 max-w-[60ch] text-center text-[13px] text-[#9fb0cc]">
             Der Shop öffnet in einem neuen Tab und wird von unserem Partner{" "}
             <span translate="no" className="notranslate">euras</span> betrieben. Preise inkl. MwSt., zzgl.
             Versand. Telefonische Bestellung:{" "}
@@ -792,7 +783,7 @@ export default function HomepageClient() {
                   <div className="pt-5 border-t border-black/[0.08] dark:border-white/10 space-y-2.5 text-[14px] text-[#6e6e73] dark:text-[#a1a1a6]">
                     <p className="flex items-center gap-2">
                       <Clock size={15} className="shrink-0" aria-hidden="true" />
-                      <span className="tabular-nums">Mo.–Sa., 08:00–18:00 Uhr</span>
+                      <span>Termine nur nach Vereinbarung</span>
                     </p>
                     <p className="flex items-start gap-2">
                       <MapPin
@@ -805,7 +796,6 @@ export default function HomepageClient() {
                       </span>
                     </p>
                     <p className="pt-1">
-                      Termine nach Vereinbarung ·{" "}
                       <Link
                         href="/kontakt"
                         className="text-accent dark:text-accent-light hover:underline"
