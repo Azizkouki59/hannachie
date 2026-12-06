@@ -9,6 +9,8 @@ import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { fetchGooglePlace } from "./src/server/googlePlace.ts";
 import { DEFAULT_SITE_STATUS, sanitizeSiteStatus, type SiteStatus } from "./src/lib/siteStatus.ts";
+import { parseStoredParts, type SparePart } from "./src/lib/spareParts.ts";
+import { handleSparePartsRequest, type SparePartsStore } from "./src/server/sparePartsApi.ts";
 import {
   isSafeGoogleMapsUrl,
   sanitizeSingleLine,
@@ -699,6 +701,72 @@ async function createApp() {
     }
     siteStatusCache = result.status;
     res.status(200).json({ ok: true, status: result.status });
+  });
+
+  // ── Ersatzteile (admin "Teile" tab → public site) ─────────────────────────
+  const PARTS_FILE = path.join(DATA_DIR, "spare-parts.json");
+  const PART_IMAGES_DIR = path.join(DATA_DIR, "spare-part-images");
+  const partImagePath = (id: string) => path.join(PART_IMAGES_DIR, `${id.replace(/[^a-z0-9-]/g, "")}.txt`);
+  let partsCache: SparePart[] | null = null;
+  const partsStore: SparePartsStore = {
+    writable: true,
+    async getParts() {
+      if (partsCache) return partsCache;
+      try {
+        partsCache = fs.existsSync(PARTS_FILE)
+          ? parseStoredParts(JSON.parse(fs.readFileSync(PARTS_FILE, "utf8")))
+          : [];
+      } catch {
+        partsCache = [];
+      }
+      return partsCache;
+    },
+    async putParts(parts) {
+      writeJsonAtomicSync(PARTS_FILE, parts);
+      partsCache = parts;
+    },
+    async getImage(id) {
+      try {
+        return fs.readFileSync(partImagePath(id), "utf8");
+      } catch {
+        return null;
+      }
+    },
+    async putImage(id, dataUrl) {
+      fs.mkdirSync(PART_IMAGES_DIR, { recursive: true });
+      fs.writeFileSync(partImagePath(id), dataUrl, "utf8");
+    },
+    async deleteImage(id) {
+      fs.rmSync(partImagePath(id), { force: true });
+    },
+  };
+
+  app.all(["/api/spare-parts", "/api/spare-parts/*", "/api/admin/spare-parts", "/api/admin/spare-parts/*"], async (req: Request, res: Response) => {
+    try {
+      const result = await handleSparePartsRequest({
+        method: req.method.toUpperCase(),
+        pathname: req.path,
+        store: partsStore,
+        isAdmin: () => isAuthorizedAdminRequest(req),
+        readBody: async () =>
+          req.body && typeof req.body === "object" && !Array.isArray(req.body)
+            ? (req.body as Record<string, unknown>)
+            : null,
+      });
+      if (!result) {
+        res.status(404).json({ ok: false, error: "Nicht gefunden." });
+        return;
+      }
+      res.setHeader("Cache-Control", result.cache ?? "no-store");
+      if (result.kind === "binary") {
+        res.setHeader("Content-Type", result.mime);
+        res.status(result.status).end(Buffer.from(result.bytes));
+        return;
+      }
+      res.status(result.status).json(result.body);
+    } catch {
+      res.status(500).json({ ok: false, error: "Ersatzteile konnten nicht gespeichert werden." });
+    }
   });
 
   // ── Health check endpoint ──────────────────────────────────────────────────
@@ -1483,7 +1551,8 @@ async function createApp() {
             : hasLocationInput
               ? "home_visit"
               : "workshop",
-      device: sanitizeSingleLine(rawBody.device, 120),
+      // The simplified public form has no device field.
+      device: sanitizeSingleLine(rawBody.device, 120) || "Allgemeine Anfrage",
       customDevice: sanitizeSingleLine(rawBody.customDevice, 120),
       brand: sanitizeSingleLine(rawBody.brand, 120),
       model: sanitizeSingleLine(rawBody.model, 120),

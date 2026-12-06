@@ -31,6 +31,7 @@ import {
   Plus,
   Printer,
   QrCode,
+  Package,
   RefreshCw,
   Save,
   Search,
@@ -86,6 +87,7 @@ import {
 } from "@/lib/adminClient";
 import AdminBrandCardStudio from "@/components/AdminBrandCardStudio";
 import AdminWebsiteControl from "@/components/AdminWebsiteControl";
+import AdminSpareParts from "@/components/AdminSpareParts";
 import AdminInsights, { formatWaiting } from "@/components/AdminInsights";
 import GoogleCalendarScheduler from "@/components/GoogleCalendarScheduler";
 import { useTheme } from "@/components/ThemeProvider";
@@ -193,7 +195,7 @@ export default function AdminPage() {
 
   // Workspace Tabs (Orders | Today/Schedule | Website | Visitenkarte & Logo)
   const [activeTab, setActiveTab] = useState<
-    "orders" | "schedule" | "website" | "branding"
+    "orders" | "schedule" | "parts" | "website" | "branding"
   >("orders");
 
   // Simple Filters & Sorting
@@ -1481,7 +1483,7 @@ export default function AdminPage() {
           {/* Clean 4-Tab Workspace Navigation */}
           <nav
             aria-label="Admin Bereiche"
-            className="fixed bottom-0 inset-x-0 z-40 border-t border-primary/[0.08] dark:border-white/10 bg-white/92 dark:bg-slate-950/90 backdrop-blur-xl px-1.5 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] grid grid-cols-4 gap-1 shadow-[0_-4px_20px_rgba(11,28,61,0.06)] md:static md:rounded-full md:border md:border-primary/[0.08] md:dark:border-white/10 md:bg-white md:dark:bg-slate-900 md:p-1.5 md:shadow-[0_2px_10px_rgba(11,28,61,0.03)]"
+            className="fixed bottom-0 inset-x-0 z-40 border-t border-primary/[0.08] dark:border-white/10 bg-white/92 dark:bg-slate-950/90 backdrop-blur-xl px-1.5 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] grid grid-cols-5 gap-1 shadow-[0_-4px_20px_rgba(11,28,61,0.06)] md:static md:rounded-full md:border md:border-primary/[0.08] md:dark:border-white/10 md:bg-white md:dark:bg-slate-900 md:p-1.5 md:shadow-[0_2px_10px_rgba(11,28,61,0.03)]"
           >
             <button
               type="button"
@@ -1508,6 +1510,20 @@ export default function AdminPage() {
             >
               <CalendarDays className="w-4 h-4 shrink-0" />
               <span className="truncate max-w-full">Termine ({scheduledTickets.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("parts")}
+              data-testid="admin-tab-parts-btn"
+              className={`min-h-[46px] md:min-h-[42px] rounded-xl md:rounded-full px-1.5 md:px-4 py-1.5 md:py-2 text-[11px] md:text-sm font-semibold transition-colors flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-2 cursor-pointer ${
+                activeTab === "parts"
+                  ? "bg-accent text-white shadow-xs"
+                  : "text-ink-muted hover:text-primary dark:hover:text-white hover:bg-surface dark:hover:bg-slate-800/60"
+              }`}
+            >
+              <Package className="w-4 h-4 shrink-0" />
+              <span className="md:hidden truncate max-w-full">Teile</span>
+              <span className="hidden md:inline truncate">Ersatzteile</span>
             </button>
             <button
               type="button"
@@ -1540,6 +1556,8 @@ export default function AdminPage() {
 
           {activeTab === "branding" ? (
             <AdminBrandCardStudio onToast={showToast} />
+          ) : activeTab === "parts" ? (
+            <AdminSpareParts token={token} onToast={showToast} />
           ) : activeTab === "website" ? (
             <AdminWebsiteControl token={token} onToast={showToast} />
           ) : activeTab === "schedule" ? (

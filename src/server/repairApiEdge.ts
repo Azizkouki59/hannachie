@@ -25,6 +25,8 @@ import {
   type TicketCompletionDetails,
 } from "../lib/adminTypes.ts";
 import { DEFAULT_SITE_STATUS, sanitizeSiteStatus, type SiteStatus } from "../lib/siteStatus.ts";
+import { parseStoredParts } from "../lib/spareParts.ts";
+import { handleSparePartsRequest, isSparePartsPath, type SparePartsStore } from "./sparePartsApi.ts";
 
 // ── Optional Cloudflare KV Binding Interface ─────────────────────────────────
 export interface EdgeKvNamespace {
@@ -689,6 +691,38 @@ async function handleGooglePlace(request: Request, env: EdgeApiEnv): Promise<Res
 }
 
 // ── Main Edge API Router ─────────────────────────────────────────────────────
+// ── Ersatzteile (admin "Teile" tab → public site) ────────────────────────────
+const PARTS_KEY = "hannachi:spare_parts";
+const PART_IMAGE_PREFIX = "hannachi:spare_part_img:";
+
+function createEdgePartsStore(kv: EdgeKvNamespace | undefined): SparePartsStore {
+  return {
+    writable: Boolean(kv),
+    async getParts() {
+      if (!kv) return [];
+      try {
+        return parseStoredParts(await kv.get(PARTS_KEY, "json"));
+      } catch {
+        return [];
+      }
+    },
+    async putParts(parts) {
+      await kv?.put(PARTS_KEY, JSON.stringify(parts));
+    },
+    async getImage(id) {
+      if (!kv) return null;
+      const v = await kv.get(PART_IMAGE_PREFIX + id, "text");
+      return typeof v === "string" ? v : null;
+    },
+    async putImage(id, dataUrl) {
+      await kv?.put(PART_IMAGE_PREFIX + id, dataUrl);
+    },
+    async deleteImage(id) {
+      await kv?.delete(PART_IMAGE_PREFIX + id);
+    },
+  };
+}
+
 export async function handleApiRequest(
   request: Request,
   env: EdgeApiEnv = {}
@@ -761,6 +795,38 @@ export async function handleApiRequest(
     }
     await env.HANNACHI_KV.put("hannachi:site_status", JSON.stringify(result.status));
     return jsonResponse({ ok: true, status: result.status }, 200);
+  }
+
+  if (isSparePartsPath(pathname)) {
+    let parseError: Response | null = null;
+    const result = await handleSparePartsRequest({
+      method,
+      pathname,
+      store: createEdgePartsStore(env.HANNACHI_KV),
+      isAdmin: () => isAuthorizedAdminRequest(request, env),
+      readBody: async () => {
+        const body = await parseJsonObjectBody(request, 1_000_000);
+        if (!body.ok) {
+          parseError = body.response;
+          return null;
+        }
+        return body.data;
+      },
+    });
+    if (parseError) return parseError;
+    if (result?.kind === "binary") {
+      return new Response(result.bytes, {
+        status: result.status,
+        headers: {
+          "Content-Type": result.mime,
+          "Cache-Control": result.cache,
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
+    }
+    if (result) {
+      return jsonResponse(result.body, result.status, result.cache ? { "Cache-Control": result.cache } : undefined);
+    }
   }
 
   if (pathname === "/api/google-place" && method === "GET") {
@@ -867,7 +933,8 @@ export async function handleApiRequest(
             : hasLocationInput
               ? "home_visit"
               : "workshop",
-      device: sanitizeSingleLine(rawBody.device, 120),
+      // The simplified public form has no device field.
+      device: sanitizeSingleLine(rawBody.device, 120) || "Allgemeine Anfrage",
       customDevice: sanitizeSingleLine(rawBody.customDevice, 120),
       brand: sanitizeSingleLine(rawBody.brand, 120),
       model: sanitizeSingleLine(rawBody.model, 120),

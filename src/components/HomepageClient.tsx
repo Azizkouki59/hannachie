@@ -41,6 +41,7 @@ import { usePreloadHeroImages } from "@/lib/usePreloadHeroImages";
 import { useGoogleLivePlace } from "@/lib/googlePlaceLive";
 import { hapticTap, triggerHapticFeedback } from "@/lib/haptics";
 import AmbientBackground from "@/components/AmbientBackground";
+import SparePartsShowcase from "@/components/SparePartsShowcase";
 
 const GoogleReviewsSection = lazy(() =>
   import("@/components/GoogleReviewsSection").then((m) => ({
@@ -519,6 +520,9 @@ export default function HomepageClient() {
           </FadeUp>
         </div>
       </section>
+
+      {/* Ersatzteile auf Lager (aus dem Admin) – nur sichtbar, wenn etwas vorrätig ist */}
+      <SparePartsShowcase />
 
       {/* ══════════════════════════════════════════════════════════════════
           SECTION 3: CLEAN VISUAL FACHHANDEL PROMO SHOWCASE (§ 14 GEWO)
