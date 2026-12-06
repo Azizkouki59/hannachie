@@ -1,4 +1,9 @@
-import { handleApiRequest, SECURITY_HEADERS, type EdgeApiEnv } from "./src/server/repairApiEdge.ts";
+import {
+  handleApiRequest,
+  SECURITY_HEADERS,
+  type EdgeApiEnv,
+  type EdgeExecutionContext,
+} from "./src/server/repairApiEdge.ts";
 
 interface AssetsFetcher {
   fetch(input: Request | string): Promise<Response>;
@@ -9,11 +14,15 @@ interface CloudflareEnv extends EdgeApiEnv {
 }
 
 export default {
-  async fetch(request: Request, env: CloudflareEnv): Promise<Response> {
+  async fetch(
+    request: Request,
+    env: CloudflareEnv,
+    ctx: EdgeExecutionContext
+  ): Promise<Response> {
     const url = new URL(request.url);
 
     if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
-      return handleApiRequest(request, env);
+      return handleApiRequest(request, env, ctx);
     }
 
     const assetResponse = await env.ASSETS.fetch(request);

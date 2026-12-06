@@ -109,6 +109,9 @@ The site runs at **http://localhost:3000** and the admin console at **/admin**.
 | `ADMIN_SESSION_SECRET` | Cloudflare secret | Signs admin sessions. If unset, one is generated and stored in KV. |
 | `GOOGLE_MAPS_API_KEY` | Node / Cloudflare secret | Optional. Live Google rating and geocoding. |
 | `VITE_GOOGLE_MAPS_API_KEY` | Build time | Optional. Map picker in the browser. |
+| `RESEND_API_KEY` | Node / Cloudflare secret | Optional. Sends an e-mail for every new inquiry and a confirmation to the customer. |
+| `MAIL_FROM` | Node / Cloudflare var | Sender, default `Hannachi <anfrage@hannachi.de>`. |
+| `NOTIFY_EMAIL` | Node / Cloudflare var | Who gets the new-inquiry e-mail, default `contact@hannachi.de`. |
 | `PORT` | Node | Server port. Default `3000`. |
 
 > Secrets never go into the repository. Locally they live in `.env`, which git ignores. On Cloudflare, set them with `npx wrangler secret put <NAME>`.

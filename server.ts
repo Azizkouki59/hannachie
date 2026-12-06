@@ -11,6 +11,7 @@ import { fetchGooglePlace } from "./src/server/googlePlace.ts";
 import { DEFAULT_SITE_STATUS, normalizeSiteStatus, sanitizeSiteStatus, type SiteStatus } from "./src/lib/siteStatus.ts";
 import { parseStoredParts, type SparePart } from "./src/lib/spareParts.ts";
 import { handleSparePartsRequest, type SparePartsStore } from "./src/server/sparePartsApi.ts";
+import { sendInquiryMails } from "./src/server/inquiryMail.ts";
 import {
   isSafeGoogleMapsUrl,
   sanitizeSingleLine,
@@ -1648,6 +1649,21 @@ async function createApp() {
     };
 
     persistStoredTickets([newTicket, ...currentTickets]);
+
+    void sendInquiryMails(process.env, {
+      referenceId,
+      name: newTicket.name,
+      phone: newTicket.phone,
+      email: newTicket.email,
+      problem: newTicket.problem,
+      device: newTicket.customDevice || newTicket.device,
+      brand: parsed.data.brand || "",
+      visitType: newTicket.visitType,
+      zip: newTicket.visitType === "home_visit" ? parsed.data.zip || "" : "",
+      streetAddress: newTicket.visitType === "home_visit" ? parsed.data.streetAddress || "" : "",
+      callbackTime: newTicket.callbackTime,
+      marketplaceItemTitle: newTicket.marketplaceItemTitle || undefined,
+    });
 
     res.status(201).json({
       ok: true,

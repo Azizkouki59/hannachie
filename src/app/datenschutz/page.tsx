@@ -186,6 +186,25 @@ export default function Datenschutz() {
 
                 <p>
                   <strong className="font-semibold text-primary dark:text-slate-100">
+                    E-Mail-Benachrichtigung &amp; Eingangsbestätigung:
+                  </strong>{" "}
+                  Nach dem Absenden erhalten wir eine E-Mail mit Ihrer Anfrage. Haben Sie eine
+                  E-Mail-Adresse angegeben, senden wir Ihnen eine automatische Eingangsbestätigung.
+                  Für den Versand nutzen wir den Dienst{" "}
+                  <strong>
+                    <NoTx>Resend</NoTx>
+                  </strong>{" "}
+                  (<NoTx>Resend, Inc., USA</NoTx>; Versand über Server in der EU) als
+                  Auftragsverarbeiter auf Grundlage eines Vertrags zur Auftragsverarbeitung und der
+                  EU-Standardvertragsklauseln (
+                  <strong>
+                    <NoTx>Art. 6 Abs. 1 lit. b DSGVO</NoTx>
+                  </strong>
+                  ).
+                </p>
+
+                <p>
+                  <strong className="font-semibold text-primary dark:text-slate-100">
                     Freiwilliger <NoTx>WhatsApp</NoTx>-Kontakt:
                   </strong>{" "}
                   Eine Verbindung zu{" "}

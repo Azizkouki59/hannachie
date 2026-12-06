@@ -27,6 +27,7 @@ import {
 import { DEFAULT_SITE_STATUS, normalizeSiteStatus, sanitizeSiteStatus, type SiteStatus } from "../lib/siteStatus.ts";
 import { parseStoredParts } from "../lib/spareParts.ts";
 import { handleSparePartsRequest, isSparePartsPath, type SparePartsStore } from "./sparePartsApi.ts";
+import { sendInquiryMails, type InquiryMailEnv } from "./inquiryMail.ts";
 
 // ── Optional Cloudflare KV Binding Interface ─────────────────────────────────
 export interface EdgeKvNamespace {
@@ -35,7 +36,7 @@ export interface EdgeKvNamespace {
   delete(key: string): Promise<void>;
 }
 
-export interface EdgeApiEnv {
+export interface EdgeApiEnv extends InquiryMailEnv {
   GOOGLE_MAPS_API_KEY?: string;
   ADMIN_PASSWORD?: string;
   ADMIN_PIN?: string;
@@ -723,9 +724,14 @@ function createEdgePartsStore(kv: EdgeKvNamespace | undefined): SparePartsStore 
   };
 }
 
+export interface EdgeExecutionContext {
+  waitUntil(promise: Promise<unknown>): void;
+}
+
 export async function handleApiRequest(
   request: Request,
-  env: EdgeApiEnv = {}
+  env: EdgeApiEnv = {},
+  ctx?: EdgeExecutionContext
 ): Promise<Response> {
   const url = new URL(request.url);
   const pathname = url.pathname;
@@ -1029,6 +1035,23 @@ export async function handleApiRequest(
     };
 
     await persistTicketsEdge([newTicket, ...currentTickets], env);
+
+    const mailJob = sendInquiryMails(env, {
+      referenceId,
+      name: newTicket.name,
+      phone: newTicket.phone,
+      email: newTicket.email,
+      problem: newTicket.problem,
+      device: newTicket.customDevice || newTicket.device,
+      brand: parsed.data.brand || "",
+      visitType: newTicket.visitType,
+      zip: isHomeVisit ? parsed.data.zip || "" : "",
+      streetAddress: isHomeVisit ? parsed.data.streetAddress || "" : "",
+      callbackTime: newTicket.callbackTime,
+      marketplaceItemTitle: marketplaceItemTitle || undefined,
+    });
+    if (ctx) ctx.waitUntil(mailJob);
+    else await mailJob;
 
     return jsonResponse(
       {
