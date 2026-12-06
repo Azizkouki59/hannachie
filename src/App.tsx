@@ -16,6 +16,8 @@ import {
   useGoogleLivePlace,
 } from "@/lib/googlePlaceLive";
 import { UserPlaceProvider } from "@/lib/userPlace";
+import { useHoursSummary, useSiteStatus } from "@/lib/useSiteStatus";
+import { DEFAULT_HOURS } from "@/lib/siteStatus";
 import {
   getRouteBreadcrumbs,
   getRouteSeo,
@@ -59,8 +61,28 @@ const Impressum = lazyWithRetry(() => import("@/app/impressum/page"));
 const Datenschutz = lazyWithRetry(() => import("@/app/datenschutz/page"));
 const AdminPage = lazyWithRetry(() => import("@/app/admin/page"));
 
+const SCHEMA_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
 function LiveBusinessJsonLd({ cleanPath }: { cleanPath: string }) {
   const { place } = useGoogleLivePlace();
+  const siteStatus = useSiteStatus();
+  // Opening hours for search engines, grouped by identical times (follows the admin setting).
+  const openingHoursSpecification = (() => {
+    const groups = new Map<string, { opens: string; closes: string; days: string[] }>();
+    (siteStatus?.hours ?? DEFAULT_HOURS).forEach((d, i) => {
+      if (!d) return;
+      const key = `${d.open}-${d.close}`;
+      const g = groups.get(key) ?? { opens: d.open, closes: d.close, days: [] };
+      g.days.push(SCHEMA_DAYS[i]);
+      groups.set(key, g);
+    });
+    return [...groups.values()].map((g) => ({
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: g.days,
+      opens: g.opens,
+      closes: g.closes,
+    }));
+  })();
   const routeSeo = getRouteSeo(cleanPath);
   const breadcrumbs = getRouteBreadcrumbs(cleanPath);
   const baseUrl = business.url;
@@ -97,21 +119,7 @@ function LiveBusinessJsonLd({ cleanPath }: { cleanPath: string }) {
         { "@type": "City", name: "Bissendorf" },
         { "@type": "City", name: "Melle" },
       ],
-      openingHoursSpecification: [
-        {
-          "@type": "OpeningHoursSpecification",
-          dayOfWeek: [
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday",
-            "Saturday",
-          ],
-          opens: "08:00",
-          closes: "18:00",
-        },
-      ],
+      openingHoursSpecification,
       knowsAbout: [
         "Elektrohaushaltsgeräte",
         "Original-Ersatzteile nach Typenschild",
@@ -262,6 +270,7 @@ function AppLiveWidgets({
   cleanPath: string;
 }) {
   const { place } = useGoogleLivePlace();
+  const hoursSummary = useHoursSummary();
   return (
     <>
       {!isAdminRoute && (
@@ -276,7 +285,7 @@ function AppLiveWidgets({
             whatsappHref={business.whatsappHref}
             mapsUrl={place.googleMapsUri}
             address={`${business.street}, ${business.zip} ${business.city}`}
-            hours={business.hours}
+            hours={`${hoursSummary} · Termine nach Vereinbarung`}
             serviceNotice={business.serviceNotice}
           />
         </>

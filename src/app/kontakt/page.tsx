@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import RepairForm from "@/components/RepairForm";
 import AvailabilityBadge from "@/components/AvailabilityBadge";
+import { useHoursSummary } from "@/lib/useSiteStatus";
 import GoogleMapsEmbed, { type ContactMapViewMode } from "@/components/GoogleMapsEmbed";
 import { PageHeader } from "@/components/ui";
 import { business } from "@/data/site";
@@ -63,6 +64,7 @@ export default function Kontakt({
   searchParams: { geraet?: string; symptom?: string; mode?: string };
 }) {
   const { place } = useGoogleLivePlace();
+  const hoursSummary = useHoursSummary();
   const urlMapMode = parseMapModeParam(searchParams?.mode);
 
   const [mapViewMode, setMapViewMode] = useState<ContactMapViewMode>(
@@ -157,7 +159,7 @@ export default function Kontakt({
               <div className="space-y-3.5 pt-3 border-t border-black/[0.06] dark:border-white/10">
                 <ContactItem icon={Clock} title="Erreichbarkeit">
                   <p className="text-xs font-semibold text-primary dark:text-slate-100">
-                    Mo–Sa 08:00–18:00 Uhr
+                    {hoursSummary}
                   </p>
                   <p className="text-[11px] text-ink-muted">Termine nach Vereinbarung</p>
                   <AvailabilityBadge tone="light" className="mt-1 text-[11px]" />

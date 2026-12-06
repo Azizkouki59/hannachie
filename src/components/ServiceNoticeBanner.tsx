@@ -1,9 +1,9 @@
 "use client";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarClock, Info, PackageSearch, X } from "lucide-react";
+import { Car, CalendarClock, Info, Moon, PackageSearch, Plane, X } from "lucide-react";
 import { business, type ServiceNotice } from "@/data/site";
-import { useLiveStatus, useSiteStatus } from "@/lib/useSiteStatus";
+import { useLiveStatus, useSiteNotices } from "@/lib/useSiteStatus";
 
 export type ServiceNoticeBannerProps = {
   notice?: ServiceNotice | string | null;
@@ -12,30 +12,35 @@ export type ServiceNoticeBannerProps = {
 export default function ServiceNoticeBanner({
   notice = business.serviceNotice,
 }: ServiceNoticeBannerProps) {
-  const [dismissed, setDismissed] = useState(false);
-  const siteStatus = useSiteStatus();
+  // Remember which message was closed, so a new one from the admin shows again.
+  const [dismissed, setDismissed] = useState<string | null>(null);
+  const notices = useSiteNotices();
   const live = useLiveStatus();
 
   const normalized = (() => {
-    // 1. Announcement written in the admin "Website" tab
-    if (siteStatus?.announcement.enabled && siteStatus.announcement.text) {
+    // 1. Live status set in the admin (vacation, unterwegs, heute geschlossen).
+    //    If a Hinweis is active too, it is shown right next to it.
+    if (live?.manual && live.tone !== "open") {
+      const label = live.tone === "vacation" ? "Urlaub" : live.tone === "away" ? "Unterwegs" : "Heute";
+      const tail = live.tone === "vacation" ? " · WhatsApp-Nachrichten sind jederzeit möglich." : live.whatsAppHint ? " · WhatsApp jederzeit möglich." : "";
       return {
         active: true,
         type: "vacation" as const,
-        label: "Aktuell",
-        message: siteStatus.announcement.text,
+        icon: live.tone === "vacation" ? ("plane" as const) : live.tone === "away" ? ("car" as const) : ("moon" as const),
+        label,
+        message: `${live.label}${live.note ? ` · ${live.note}` : ""}${tail}`,
+        extra: notices.announcement,
       };
     }
-    // 2. Vacation set in the admin
-    if (live?.tone === "vacation") {
-      return {
-        active: true,
-        type: "vacation" as const,
-        label: "Urlaub",
-        message: `${live.label}${live.note ? ` · ${live.note}` : ""}. WhatsApp-Nachrichten sind jederzeit möglich.`,
-      };
+    // 2. Announcement written in the admin "Website" tab
+    if (notices.announcement) {
+      return { active: true, type: "vacation" as const, icon: "info" as const, label: "Aktuell", message: notices.announcement, extra: notices.upcomingVacation };
     }
-    // 3. Static notice from site.ts
+    // 3. Planned vacation that starts soon
+    if (notices.upcomingVacation) {
+      return { active: true, type: "vacation" as const, icon: "plane" as const, label: "Vorankündigung", message: `${notices.upcomingVacation}. Anfragen gerne vorher per WhatsApp oder Telefon.` };
+    }
+    // 4. Static notice from site.ts
     if (!notice) return null;
     if (typeof notice === "string") {
       const trimmed = notice.trim();
@@ -43,6 +48,7 @@ export default function ServiceNoticeBanner({
       return {
         active: true,
         type: "vacation" as const,
+        icon: "info" as const,
         label: "Info",
         message: trimmed,
       };
@@ -51,19 +57,33 @@ export default function ServiceNoticeBanner({
     if (!notice.active || !trimmed) return null;
     return {
       ...notice,
+      icon: "info" as const,
       label: notice.label?.trim() || (notice.type === "maintenance" ? "Wartung" : "Urlaub / Hinweis"),
       message: trimmed,
     };
   })();
 
   const isMaintenance = normalized?.type === "maintenance";
+  const extra = normalized && "extra" in normalized ? normalized.extra : null;
+  const dismissKey = normalized ? `${normalized.message}|${extra ?? ""}` : "";
+  const visible = normalized && dismissed !== dismissKey;
+  const BadgeIcon = isMaintenance
+    ? PackageSearch
+    : normalized?.icon === "plane"
+      ? Plane
+      : normalized?.icon === "car"
+        ? Car
+        : normalized?.icon === "moon"
+          ? Moon
+          : CalendarClock;
 
   return (
     <AnimatePresence initial={false}>
-      {normalized && !dismissed && (
+      {visible && normalized && (
         <motion.div
           key="service-notice-banner"
           role="region"
+          aria-live="polite"
           aria-label="Service-Hinweis"
           data-testid="service-notice-banner"
           initial={{ opacity: 0, height: 0 }}
@@ -78,11 +98,7 @@ export default function ServiceNoticeBanner({
                 key={isMaintenance ? "sn-maint" : "sn-cal"}
                 className="inline-flex shrink-0 items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-300"
               >
-                {isMaintenance ? (
-                  <PackageSearch size={11} aria-hidden="true" />
-                ) : (
-                  <CalendarClock size={11} aria-hidden="true" />
-                )}
+                <BadgeIcon size={11} aria-hidden="true" />
                 <span>{normalized.label}</span>
               </span>
 
@@ -96,12 +112,17 @@ export default function ServiceNoticeBanner({
                   aria-hidden="true"
                 />
                 <span>{normalized.message}</span>
+                {extra && (
+                  <span className="mt-0.5 block font-medium text-primary/80 dark:text-amber-100/85 sm:ml-2 sm:mt-0 sm:inline sm:border-l sm:border-amber-500/40 sm:pl-2">
+                    {extra}
+                  </span>
+                )}
               </p>
             </div>
 
             <button
               type="button"
-              onClick={() => setDismissed(true)}
+              onClick={() => setDismissed(dismissKey)}
               aria-label="Service-Hinweis schließen"
               className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] sm:h-9 sm:w-9 sm:min-h-0 sm:min-w-0 shrink-0 items-center justify-center rounded-xl text-amber-800/75 dark:text-amber-200/75 hover:bg-amber-500/15 hover:text-amber-950 dark:hover:text-white active:scale-95 transition-colors cursor-pointer"
             >

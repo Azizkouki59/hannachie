@@ -3,12 +3,14 @@ import Link from "next/link";
 import { ChevronRight, MessageCircle } from "lucide-react";
 import { business } from "@/data/site";
 import { useQuickRequest } from "@/components/QuickRequestSheet";
+import { useHoursSummary } from "@/lib/useSiteStatus";
 
 /**
  * Closing call-to-action shared by every subpage.
  * One dark band, one sentence, one primary action — the rest are quiet links.
  */
 export default function ContactCta() {
+  const hoursSummary = useHoursSummary();
   const { openQuickRequest } = useQuickRequest();
 
   return (
@@ -22,7 +24,7 @@ export default function ContactCta() {
           <span translate="no" className="notranslate text-white font-medium">
             {business.owner}
           </span>
-          , ganz ohne Warteschleife. Erreichbar {business.hours}.
+          , ganz ohne Warteschleife. Erreichbar {hoursSummary}.
         </p>
 
         <div className="mt-9 flex flex-col min-[480px]:flex-row items-center justify-center gap-3 sm:gap-4">

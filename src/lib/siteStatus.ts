@@ -4,24 +4,52 @@
 
 export type LiveMode = "auto" | "available" | "away" | "closed" | "vacation";
 
+/** Opening time for one weekday ("HH:MM"), or null when closed that day. */
+export interface DayHours {
+  open: string;
+  close: string;
+}
+/** Index 0 = Sunday … 6 = Saturday (same as Date#getDay). */
+export type WeeklyHours = Array<DayHours | null>;
+
 export interface SiteStatus {
   mode: LiveMode;
-  /** Berlin calendar day (YYYY-MM-DD) the mode was set on. "away"/"closed" only count for that day. */
+  /** Berlin calendar day (YYYY-MM-DD) the mode was set on. "available"/"away"/"closed" only count for that day. */
   setOn: string;
+  /** Optional end time today ("HH:MM") for "available" and "away". Empty = rest of the day. */
+  untilTime: string;
+  /** First day of a planned vacation (YYYY-MM-DD). Empty = starts now. */
+  vacationFrom: string;
   /** Last day of the vacation (YYYY-MM-DD, inclusive). Only used with mode "vacation". */
   vacationUntil: string;
   /** Optional short note shown next to the status, e.g. "Rückruf ab 15 Uhr". */
   note: string;
-  announcement: { enabled: boolean; text: string };
+  /** `until` = last day the bar is shown (YYYY-MM-DD, inclusive). Empty = until switched off. */
+  announcement: { enabled: boolean; text: string; until: string };
+  /** Regular opening hours, editable in the admin. */
+  hours: WeeklyHours;
   updatedAt: string;
 }
+
+export const DEFAULT_HOURS: WeeklyHours = [
+  null,
+  { open: "08:00", close: "18:00" },
+  { open: "08:00", close: "18:00" },
+  { open: "08:00", close: "18:00" },
+  { open: "08:00", close: "18:00" },
+  { open: "08:00", close: "18:00" },
+  { open: "08:00", close: "18:00" },
+];
 
 export const DEFAULT_SITE_STATUS: SiteStatus = {
   mode: "auto",
   setOn: "",
+  untilTime: "",
+  vacationFrom: "",
   vacationUntil: "",
   note: "",
-  announcement: { enabled: false, text: "" },
+  announcement: { enabled: false, text: "", until: "" },
+  hours: DEFAULT_HOURS,
   updatedAt: "",
 };
 
@@ -49,9 +77,10 @@ export function findBlockedWording(text: string): string | null {
   return null;
 }
 
-const OPEN_MIN = 8 * 60;
-const CLOSE_MIN = 18 * 60;
 const DAY_NAMES = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+export const DAY_SHORT = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+/** Display order in the admin and in summaries: Monday first. */
+export const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
 export function berlinParts(now: Date = new Date()): { day: number; minutes: number; date: string } {
   const parts = new Intl.DateTimeFormat("en-GB", {
@@ -87,23 +116,133 @@ function cleanDate(value: unknown): string {
   return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : "";
 }
 
-/** Normalises untrusted input. Returns an error message for forbidden wording. */
+function cleanTime(value: unknown): string {
+  if (typeof value !== "string") return "";
+  const m = value.trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return "";
+  const h = Number(m[1]);
+  const min = Number(m[2]);
+  if (h > 23 || min > 59) return "";
+  return `${String(h).padStart(2, "0")}:${m[2]}`;
+}
+
+export function timeToMinutes(hhmm: string): number {
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+}
+
+/** Cleans a week of opening hours. Falls back to the default week if the input is unusable. */
+export function sanitizeHours(value: unknown): WeeklyHours {
+  if (!Array.isArray(value) || value.length !== 7) return DEFAULT_HOURS.map((d) => (d ? { ...d } : null));
+  return value.map((d) => {
+    if (!d || typeof d !== "object") return null;
+    const open = cleanTime((d as Record<string, unknown>).open);
+    const close = cleanTime((d as Record<string, unknown>).close);
+    if (!open || !close || timeToMinutes(close) <= timeToMinutes(open)) return null;
+    return { open, close };
+  });
+}
+
+/** "Mo–Sa 08:00–18:00 Uhr", or "Mo–Fr 08:00–18:00 · Sa 09:00–13:00 Uhr". */
+export function formatHoursSummary(hours: WeeklyHours | null | undefined): string {
+  const h = hours ?? DEFAULT_HOURS;
+  const groups: Array<{ from: number; to: number; text: string }> = [];
+  for (const day of WEEK_ORDER) {
+    const d = h[day];
+    if (!d) continue;
+    const text = `${d.open}–${d.close}`;
+    const last = groups[groups.length - 1];
+    const prevDay = last ? WEEK_ORDER[WEEK_ORDER.indexOf(day) - 1] : -1;
+    if (last && last.text === text && last.to === prevDay) {
+      last.to = day;
+    } else {
+      groups.push({ from: day, to: day, text });
+    }
+  }
+  if (groups.length === 0) return "Termine nach Vereinbarung";
+  const parts = groups.map((g) => {
+    const span = WEEK_ORDER.indexOf(g.to) - WEEK_ORDER.indexOf(g.from);
+    const days =
+      g.from === g.to
+        ? DAY_SHORT[g.from]
+        : span === 1
+          ? `${DAY_SHORT[g.from]}, ${DAY_SHORT[g.to]}`
+          : `${DAY_SHORT[g.from]}–${DAY_SHORT[g.to]}`;
+    return `${days} ${g.text}`;
+  });
+  return `${parts.join(" · ")} Uhr`;
+}
+
+function addDays(isoDay: string, days: number): string {
+  const d = new Date(`${isoDay}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Normalises a stored status (no wording / date validation) and drops what has
+ * already expired, so an old "Unterwegs" or a finished vacation can never come back.
+ */
+export function normalizeSiteStatus(raw: unknown, now: Date = new Date()): SiteStatus {
+  const obj = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const modes: LiveMode[] = ["auto", "available", "away", "closed", "vacation"];
+  let mode = modes.includes(obj.mode as LiveMode) ? (obj.mode as LiveMode) : "auto";
+  const ann = obj.announcement && typeof obj.announcement === "object"
+    ? (obj.announcement as Record<string, unknown>)
+    : {};
+  const annText = cleanLine(ann.text, ANNOUNCEMENT_MAX);
+  const annUntil = cleanDate(ann.until);
+  const { date: today, minutes } = berlinParts(now);
+  const setOn = cleanDate(obj.setOn);
+  let untilTime = cleanTime(obj.untilTime);
+  let vacationFrom = cleanDate(obj.vacationFrom);
+  let vacationUntil = cleanDate(obj.vacationUntil);
+
+  if ((mode === "available" || mode === "away" || mode === "closed") && setOn !== today) mode = "auto";
+  if ((mode === "available" || mode === "away") && untilTime && timeToMinutes(untilTime) <= minutes) mode = "auto";
+  if (mode === "vacation" && (!vacationUntil || vacationUntil < today)) mode = "auto";
+  if (mode !== "available" && mode !== "away") untilTime = "";
+  if (mode !== "vacation") {
+    vacationFrom = "";
+    vacationUntil = "";
+  }
+  if (vacationFrom && vacationFrom <= today) vacationFrom = "";
+
+  const annExpired = Boolean(annUntil && annUntil < today);
+  return {
+    mode,
+    setOn,
+    untilTime,
+    vacationFrom,
+    vacationUntil,
+    note: cleanLine(obj.note, NOTE_MAX),
+    announcement: {
+      enabled: Boolean(ann.enabled) && annText.length > 0 && !annExpired,
+      text: annText,
+      until: annExpired ? "" : annUntil,
+    },
+    hours: sanitizeHours(obj.hours),
+    updatedAt: typeof obj.updatedAt === "string" ? obj.updatedAt.slice(0, 40) : "",
+  };
+}
+
+/** Validates an admin update. Returns an error message for forbidden wording or impossible dates. */
 export function sanitizeSiteStatus(
   raw: unknown,
   now: Date = new Date()
 ): { ok: true; status: SiteStatus } | { ok: false; error: string } {
   const obj = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
-  const modes: LiveMode[] = ["auto", "available", "away", "closed", "vacation"];
-  const mode = modes.includes(obj.mode as LiveMode) ? (obj.mode as LiveMode) : "auto";
-  const note = cleanLine(obj.note, NOTE_MAX);
+  const { date: today, minutes } = berlinParts(now);
+  const s = normalizeSiteStatus({ ...obj, setOn: today }, now);
+  const requestedMode = obj.mode;
+  const requestedUntilTime = cleanTime(obj.untilTime);
+  const requestedVacationUntil = cleanDate(obj.vacationUntil);
+  const requestedVacationFrom = cleanDate(obj.vacationFrom);
   const ann = obj.announcement && typeof obj.announcement === "object"
     ? (obj.announcement as Record<string, unknown>)
     : {};
-  const annText = cleanLine(ann.text, ANNOUNCEMENT_MAX);
-  const vacationUntil = cleanDate(obj.vacationUntil);
-  const today = berlinParts(now).date;
 
-  for (const text of [note, annText]) {
+  for (const text of [s.note, s.announcement.text]) {
     const hit = findBlockedWording(text);
     if (hit) {
       return {
@@ -112,21 +251,33 @@ export function sanitizeSiteStatus(
       };
     }
   }
-  if (mode === "vacation" && (!vacationUntil || vacationUntil < today)) {
-    return { ok: false, error: "Bitte ein Datum für das Urlaubsende wählen (heute oder später)." };
+  if (requestedMode === "vacation") {
+    if (!requestedVacationUntil || requestedVacationUntil < today) {
+      return { ok: false, error: "Bitte ein Datum für das Urlaubsende wählen (heute oder später)." };
+    }
+    if (requestedVacationFrom && requestedVacationFrom > requestedVacationUntil) {
+      return { ok: false, error: "Der Urlaubsbeginn liegt nach dem Urlaubsende." };
+    }
+  }
+  if ((requestedMode === "away" || requestedMode === "available") && requestedUntilTime && timeToMinutes(requestedUntilTime) <= minutes) {
+    return { ok: false, error: "Die gewählte Uhrzeit ist heute schon vorbei." };
+  }
+  const annUntil = cleanDate(ann.until);
+  if (annUntil && annUntil < today) {
+    return { ok: false, error: "Das Enddatum für den Hinweis liegt in der Vergangenheit." };
+  }
+  if (Array.isArray(obj.hours)) {
+    for (const d of obj.hours as unknown[]) {
+      if (!d || typeof d !== "object") continue;
+      const open = cleanTime((d as Record<string, unknown>).open);
+      const close = cleanTime((d as Record<string, unknown>).close);
+      if (open && close && timeToMinutes(close) <= timeToMinutes(open)) {
+        return { ok: false, error: "Bei den Öffnungszeiten muss „bis“ nach „von“ liegen." };
+      }
+    }
   }
 
-  return {
-    ok: true,
-    status: {
-      mode,
-      setOn: today,
-      vacationUntil: mode === "vacation" ? vacationUntil : "",
-      note,
-      announcement: { enabled: Boolean(ann.enabled) && annText.length > 0, text: annText },
-      updatedAt: now.toISOString(),
-    },
-  };
+  return { ok: true, status: { ...s, setOn: today, updatedAt: now.toISOString() } };
 }
 
 export type LiveTone = "open" | "closed" | "away" | "vacation";
@@ -143,58 +294,96 @@ export interface ResolvedLiveStatus {
   manual: boolean;
 }
 
-function formatGermanDate(isoDay: string): string {
+export function formatGermanDate(isoDay: string): string {
   const [y, m, d] = isoDay.split("-").map(Number);
   if (!y || !m || !d) return isoDay;
   return `${String(d).padStart(2, "0")}.${String(m).padStart(2, "0")}.`;
 }
 
-/** "Morgen" or the weekday name of the next opening day (Mon–Sat). */
-function nextOpenDayLabel(day: number): string {
-  let next = (day + 1) % 7;
-  if (next === 0) next = 1;
-  return next === (day + 1) % 7 ? "Morgen" : DAY_NAMES[next];
+/** Next opening after today: "Morgen ab 08:00" / "Montag ab 09:00", or null if no day is open. */
+function nextOpening(hours: WeeklyHours, day: number): { when: string; open: string } | null {
+  for (let i = 1; i <= 7; i++) {
+    const d = hours[(day + i) % 7];
+    if (d) return { when: i === 1 ? "Morgen" : DAY_NAMES[(day + i) % 7], open: d.open };
+  }
+  return null;
 }
 
-function scheduleStatus(now: Date): ResolvedLiveStatus {
+function firstOpenDayAfter(isoDay: string, hours: WeeklyHours): string | null {
+  for (let i = 1; i <= 7; i++) {
+    const next = addDays(isoDay, i);
+    if (hours[new Date(`${next}T12:00:00Z`).getUTCDay()]) return next;
+  }
+  return null;
+}
+
+function scheduleStatus(now: Date, hours: WeeklyHours): ResolvedLiveStatus {
   const { day, minutes } = berlinParts(now);
-  const isWorkday = day >= 1 && day <= 6;
-  if (isWorkday && minutes >= OPEN_MIN && minutes < CLOSE_MIN) {
-    return { tone: "open", label: "Jetzt erreichbar · bis 18:00 Uhr", short: "Jetzt erreichbar", whatsAppHint: false, note: "", manual: false };
+  const today = hours[day];
+  const base = { note: "", manual: false };
+  if (today && minutes >= timeToMinutes(today.open) && minutes < timeToMinutes(today.close)) {
+    return { ...base, tone: "open", label: `Jetzt erreichbar · bis ${today.close} Uhr`, short: "Jetzt erreichbar", whatsAppHint: false };
   }
-  if (isWorkday && minutes < OPEN_MIN) {
-    return { tone: "closed", label: "Heute ab 08:00 Uhr erreichbar", short: "Heute ab 08:00", whatsAppHint: true, note: "", manual: false };
+  if (today && minutes < timeToMinutes(today.open)) {
+    return { ...base, tone: "closed", label: `Heute ab ${today.open} Uhr erreichbar`, short: `Heute ab ${today.open}`, whatsAppHint: true };
   }
-  const when = nextOpenDayLabel(day);
-  return { tone: "closed", label: `${when} ab 08:00 Uhr erreichbar`, short: `${when} ab 08:00`, whatsAppHint: true, note: "", manual: false };
+  const next = nextOpening(hours, day);
+  if (!next) {
+    return { ...base, tone: "closed", label: "Termine nach Vereinbarung", short: "Nach Vereinbarung", whatsAppHint: true };
+  }
+  return { ...base, tone: "closed", label: `${next.when} ab ${next.open} Uhr erreichbar`, short: `${next.when} ab ${next.open}`, whatsAppHint: true };
 }
 
 /** What the website shows right now, combining the admin setting with opening hours. */
 export function resolveLiveStatus(status: SiteStatus | null | undefined, now: Date = new Date()): ResolvedLiveStatus {
-  const s = status ?? DEFAULT_SITE_STATUS;
+  const s = normalizeSiteStatus(status ?? DEFAULT_SITE_STATUS, now);
   const { date: today, day } = berlinParts(now);
   const note = s.note || "";
 
-  if (s.mode === "vacation" && s.vacationUntil && s.vacationUntil >= today) {
+  if (s.mode === "vacation" && s.vacationUntil >= today && (!s.vacationFrom || s.vacationFrom <= today)) {
+    const backOn = firstOpenDayAfter(s.vacationUntil, s.hours);
+    const back = backOn ? ` · ab ${DAY_NAMES[new Date(`${backOn}T12:00:00Z`).getUTCDay()]}, ${formatGermanDate(backOn)} wieder erreichbar` : "";
     return {
       tone: "vacation",
-      label: `Im Urlaub bis ${formatGermanDate(s.vacationUntil)} · Nachrichten werden danach beantwortet`,
+      label: `Im Urlaub bis ${formatGermanDate(s.vacationUntil)}${back}`,
       short: `Urlaub bis ${formatGermanDate(s.vacationUntil)}`,
       whatsAppHint: true,
       note,
       manual: true,
     };
   }
-  if (s.setOn === today) {
-    if (s.mode === "available") {
-      return { tone: "open", label: "Jetzt erreichbar", short: "Jetzt erreichbar", whatsAppHint: false, note, manual: true };
-    }
-    if (s.mode === "away") {
-      return { tone: "away", label: "Gerade unterwegs · Rückmeldung so schnell wie möglich", short: "Gerade unterwegs", whatsAppHint: true, note, manual: true };
-    }
-    if (s.mode === "closed") {
-      return { tone: "closed", label: `Heute nicht erreichbar · ${nextOpenDayLabel(day)} ab 08:00 Uhr wieder da`, short: "Heute geschlossen", whatsAppHint: true, note, manual: true };
-    }
+  if (s.mode === "available") {
+    const until = s.untilTime ? ` · bis ${s.untilTime} Uhr` : "";
+    return { tone: "open", label: `Jetzt erreichbar${until}`, short: "Jetzt erreichbar", whatsAppHint: false, note, manual: true };
   }
-  return { ...scheduleStatus(now), note: s.mode === "auto" ? note : "" };
+  if (s.mode === "away") {
+    const back = s.untilTime ? `zurück gegen ${s.untilTime} Uhr` : "Rückmeldung so schnell wie möglich";
+    return { tone: "away", label: `Gerade unterwegs · ${back}`, short: "Gerade unterwegs", whatsAppHint: true, note, manual: true };
+  }
+  if (s.mode === "closed") {
+    const next = nextOpening(s.hours, day);
+    const again = next ? ` · ${next.when} ab ${next.open} Uhr wieder da` : "";
+    return { tone: "closed", label: `Heute nicht erreichbar${again}`, short: "Heute geschlossen", whatsAppHint: true, note, manual: true };
+  }
+  return { ...scheduleStatus(now, s.hours), note: s.mode === "auto" ? note : "" };
+}
+
+/** A planned vacation that has not started yet (to pre-announce it on the site). */
+export function upcomingVacation(
+  status: SiteStatus | null | undefined,
+  now: Date = new Date()
+): { from: string; until: string; label: string } | null {
+  const s = normalizeSiteStatus(status ?? DEFAULT_SITE_STATUS, now);
+  if (s.mode !== "vacation" || !s.vacationFrom) return null;
+  return {
+    from: s.vacationFrom,
+    until: s.vacationUntil,
+    label: `Vom ${formatGermanDate(s.vacationFrom)} bis ${formatGermanDate(s.vacationUntil)} im Urlaub`,
+  };
+}
+
+/** Announcement text that should be visible right now, or null. */
+export function activeAnnouncement(status: SiteStatus | null | undefined, now: Date = new Date()): string | null {
+  const s = normalizeSiteStatus(status ?? DEFAULT_SITE_STATUS, now);
+  return s.announcement.enabled ? s.announcement.text : null;
 }

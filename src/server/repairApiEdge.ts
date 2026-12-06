@@ -24,7 +24,7 @@ import {
   type AdminTimeSlot,
   type TicketCompletionDetails,
 } from "../lib/adminTypes.ts";
-import { DEFAULT_SITE_STATUS, sanitizeSiteStatus, type SiteStatus } from "../lib/siteStatus.ts";
+import { DEFAULT_SITE_STATUS, normalizeSiteStatus, sanitizeSiteStatus, type SiteStatus } from "../lib/siteStatus.ts";
 import { parseStoredParts } from "../lib/spareParts.ts";
 import { handleSparePartsRequest, isSparePartsPath, type SparePartsStore } from "./sparePartsApi.ts";
 
@@ -764,22 +764,14 @@ export async function handleApiRequest(
     let status: SiteStatus = { ...DEFAULT_SITE_STATUS };
     if (env.HANNACHI_KV) {
       try {
-        const raw = (await env.HANNACHI_KV.get("hannachi:site_status", "json")) as Partial<SiteStatus> | null;
-        if (raw) {
-          const parsed = sanitizeSiteStatus(raw);
-          if (parsed.ok) {
-            status = {
-              ...parsed.status,
-              setOn: typeof raw.setOn === "string" ? raw.setOn : parsed.status.setOn,
-              updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : "",
-            };
-          }
-        }
+        const raw = await env.HANNACHI_KV.get("hannachi:site_status", "json");
+        if (raw) status = normalizeSiteStatus(raw);
       } catch {
         // defaults
       }
     }
-    return jsonResponse({ ok: true, status }, 200, { "Cache-Control": "public, max-age=30" });
+    // Always revalidate: changes from the admin must show up right away.
+    return jsonResponse({ ok: true, status }, 200, { "Cache-Control": "no-cache, max-age=0, must-revalidate" });
   }
 
   if (pathname === "/api/admin/site-status" && method === "PUT") {

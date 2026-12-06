@@ -11,8 +11,11 @@ import {
 } from "lucide-react";
 import { business, services, nav } from "@/data/site";
 import { useConsent } from "@/lib/consent";
+import { useHoursSummary } from "@/lib/useSiteStatus";
+import AvailabilityBadge from "@/components/AvailabilityBadge";
 
 export default function Footer() {
+  const hoursSummary = useHoursSummary();
   const { openConsentManager } = useConsent();
 
   return (
@@ -201,13 +204,14 @@ export default function Footer() {
               <div className="flex items-start gap-2 text-ink-muted dark:text-slate-400 text-xs">
                 <Clock size={14} className="shrink-0 text-accent dark:text-accent-light mt-0.5" />
                 <div>
-                  <span>Mo. bis Sa., 08:00 bis 18:00 Uhr</span>
+                  <span>{hoursSummary}</span>
                   <span className="block text-[11px] font-semibold text-ink-muted dark:text-slate-400">
                     Termine nach Vereinbarung · Telefon &amp;{" "}
                     <span translate="no" className="notranslate">
                       WhatsApp
                     </span>
                   </span>
+                  <AvailabilityBadge tone="light" className="mt-1 text-[11px]" />
                 </div>
               </div>
               <p className="flex items-center gap-2 pt-0.5">

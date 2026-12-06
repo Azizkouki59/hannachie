@@ -8,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { fetchGooglePlace } from "./src/server/googlePlace.ts";
-import { DEFAULT_SITE_STATUS, sanitizeSiteStatus, type SiteStatus } from "./src/lib/siteStatus.ts";
+import { DEFAULT_SITE_STATUS, normalizeSiteStatus, sanitizeSiteStatus, type SiteStatus } from "./src/lib/siteStatus.ts";
 import { parseStoredParts, type SparePart } from "./src/lib/spareParts.ts";
 import { handleSparePartsRequest, type SparePartsStore } from "./src/server/sparePartsApi.ts";
 import {
@@ -655,30 +655,22 @@ async function createApp() {
   const SITE_STATUS_FILE = path.join(DATA_DIR, "site-status.json");
   let siteStatusCache: SiteStatus | null = null;
   const loadSiteStatus = (): SiteStatus => {
-    if (siteStatusCache) return siteStatusCache;
-    try {
-      if (fs.existsSync(SITE_STATUS_FILE)) {
-        const raw = JSON.parse(fs.readFileSync(SITE_STATUS_FILE, "utf8")) as Partial<SiteStatus>;
-        const parsed = sanitizeSiteStatus(raw);
-        if (parsed.ok) {
-          // keep the day/time the status was originally set
-          siteStatusCache = {
-            ...parsed.status,
-            setOn: typeof raw.setOn === "string" ? raw.setOn : parsed.status.setOn,
-            updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : "",
-          };
-          return siteStatusCache;
-        }
+    if (!siteStatusCache) {
+      try {
+        siteStatusCache = fs.existsSync(SITE_STATUS_FILE)
+          ? normalizeSiteStatus(JSON.parse(fs.readFileSync(SITE_STATUS_FILE, "utf8")))
+          : { ...DEFAULT_SITE_STATUS };
+      } catch {
+        siteStatusCache = { ...DEFAULT_SITE_STATUS };
       }
-    } catch {
-      // fall back to defaults
     }
-    siteStatusCache = { ...DEFAULT_SITE_STATUS };
-    return siteStatusCache;
+    // Re-normalise on every read so expired "Unterwegs"/vacation/announcements drop out.
+    return normalizeSiteStatus(siteStatusCache);
   };
 
   app.get("/api/site-status", (_req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "public, max-age=30");
+    // Always revalidate: changes from the admin must show up right away.
+    res.setHeader("Cache-Control", "no-cache, max-age=0, must-revalidate");
     res.status(200).json({ ok: true, status: loadSiteStatus() });
   });
 

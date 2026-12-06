@@ -24,6 +24,7 @@ import { serviceImagesBySlug } from "@/data/images";
 import { business, services, sparePartsCategories } from "@/data/site";
 import { triggerHapticFeedback } from "@/lib/haptics";
 import { buildRouteMetadata } from "@/lib/seo";
+import { useHoursSummary } from "@/lib/useSiteStatus";
 import {
   buildWhatsAppDirectUrl,
   formatQuickWhatsAppMessage,
@@ -42,6 +43,7 @@ export function generateMetadata({ params }: Props): Metadata {
 }
 
 export default function ServicePage({ params }: Props) {
+  const hoursSummary = useHoursSummary();
   const service = services.find((s) => s.slug === params.slug);
   if (!service) notFound();
   const Icon = serviceIcons[service.slug];
@@ -324,7 +326,7 @@ export default function ServicePage({ params }: Props) {
                       <p className="font-semibold text-primary dark:text-slate-100">
                         Erreichbarkeit
                       </p>
-                      <p className="text-ink-muted mt-0.5">{business.hours}</p>
+                      <p className="text-ink-muted mt-0.5">{hoursSummary} · Termine nach Vereinbarung</p>
                     </div>
                   </li>
                 </ul>
