@@ -74,7 +74,7 @@ function LiveBusinessJsonLd({ cleanPath }: { cleanPath: string }) {
       "@id": businessId,
       name: `${business.name} ${business.tagline}`,
       alternateName: "Hannachi Osnabrück",
-      description: `Unabhängiger Fachhandel für Elektrohaushaltsgeräte in ${business.city} seit ${business.founded}: persönliche Fachberatung, Original-Ersatzteile nach Typenschild und ausgewählte Markengeräte auf Anfrage nach Terminvereinbarung.`,
+      description: `Ihr Fachhandel für Elektrohaushaltsgeräte in ${business.city} seit ${business.founded}: persönliche Beratung bei Kamal Hannachi, Original-Ersatzteile nach Typenschild und ausgewählte Markengeräte auf Anfrage.`,
       url: baseUrl,
       logo: `${baseUrl}/assets/aistudio/hannachi-emblem-2048_263261a0.png`,
       image: `${baseUrl}/images/herr-hannachi.jpg`,
@@ -136,9 +136,9 @@ function LiveBusinessJsonLd({ cleanPath }: { cleanPath: string }) {
             "@type": "Offer",
             itemOffered: {
               "@type": "Service",
-              name: "Persönliche Hausgeräte-Fachberatung",
+              name: "Persönliche Beratung zu Hausgeräten",
               description:
-                "Unabhängige Beratung vom Inhaber Kamal Hannachi zu Waschmaschinen, Geschirrspülern, Kühlgeräten und Herden in Osnabrück.",
+                "Ehrliche Beratung direkt bei Inhaber Kamal Hannachi zu Waschmaschinen, Geschirrspülern, Kühlgeräten und Herden in Osnabrück.",
             },
           },
           {
@@ -147,7 +147,7 @@ function LiveBusinessJsonLd({ cleanPath }: { cleanPath: string }) {
               "@type": "Product",
               name: "Original- und Qualitäts-Ersatzteile nach Typenschild",
               description:
-                "Passgenaue Ersatzteile wie Laugenpumpen, Türdichtungen, Heizelemente, Stoßdämpfer und Filter für alle bekannten Marken.",
+                "Passende Ersatzteile wie Laugenpumpen, Türdichtungen, Heizelemente, Stoßdämpfer und Filter für alle gängigen Marken.",
             },
           },
           {
@@ -156,7 +156,7 @@ function LiveBusinessJsonLd({ cleanPath }: { cleanPath: string }) {
               "@type": "Product",
               name: "Ausgewählte Markengeräte auf Anfrage",
               description:
-                "Individuell verfügbare Markengeräte inklusive persönlicher Empfehlung und schriftlicher Verkäufergarantie.",
+                "Ausgewählte Markengeräte nach aktuellem Bestand, mit persönlicher Empfehlung und schriftlicher Verkäufergarantie.",
             },
           },
         ],

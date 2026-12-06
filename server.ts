@@ -10,9 +10,7 @@ import { z } from "zod";
 import { fetchGooglePlace } from "./src/server/googlePlace.ts";
 import { DEFAULT_SITE_STATUS, sanitizeSiteStatus, type SiteStatus } from "./src/lib/siteStatus.ts";
 import {
-  hasValidImageMagicBytes,
   isSafeGoogleMapsUrl,
-  isValidBase64ImageDataUrl,
   sanitizeSingleLine,
   sanitizeText,
 } from "./src/utils/sanitize.ts";
@@ -92,7 +90,7 @@ function sanitizeCompletionDetails(raw: unknown): TicketCompletionDetails | null
 
 const ADMIN_PASSWORD_SALT = "f756fbc6fb24a742d9e47f2f28490fa9";
 const ADMIN_PASSWORD_SCRYPT_HEX =
-  "caafee56ca09926ed2f66e6539495fa8ac8a8d14e1b96cc63b5dfab8a176897303ff164dd14d1a5e533e7ab4fafc27eb77bfb239ed64df365cac95d57db7b674";
+  "bc386fbea1f0e9f848c10211ab9124f8d7dc93ed67eb0c7eda80ac63f7ac97fa0c15456b2c30d62b30f8e2f0cb16d814385d5a1ca85ee5117d53524cc2bf1159";
 const ADMIN_TOKEN_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
 const activeAdminTokens = new Map<string, number>();
 
@@ -494,7 +492,7 @@ const coordinatesSchema = z
 const repairIntakeSchema = z
   .object({
     inquiryMode: z.enum(["repair", "question"]).default("repair"),
-    visitType: z.enum(["home_visit", "workshop"]).default("home_visit"),
+    visitType: z.enum(["home_visit", "workshop"]).default("workshop"),
     device: z.string().trim().min(1).max(120),
     customDevice: z.string().trim().max(120).optional().default(""),
     brand: z.string().trim().max(120).optional().default(""),
@@ -535,20 +533,13 @@ const repairIntakeSchema = z
   })
   .superRefine((val, ctx) => {
     if (
-      (val.device.includes("Anderes") || val.device === "Sonstiges") &&
+      val.device === "Anderes Gerät (Sonstiges)" &&
       val.customDevice.trim().length < 2
     ) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["customDevice"],
         message: "Bitte nennen Sie kurz Ihr Gerät.",
-      });
-    }
-    if (val.visitType === "home_visit" && val.zip.trim().length < 3) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["zip"],
-        message: "Bitte wählen Sie Ihren Einsatzort in Osnabrück & Umgebung.",
       });
     }
   });
@@ -1473,9 +1464,25 @@ async function createApp() {
       return;
     }
 
+    const rawZip = sanitizeSingleLine(rawBody.zip, 80);
+    const rawStreet = sanitizeSingleLine(rawBody.streetAddress, 200);
+    const rawCoordinates =
+      rawBody.coordinates && typeof rawBody.coordinates === "object"
+        ? rawBody.coordinates
+        : null;
+    const hasLocationInput =
+      rawZip.length > 0 || rawStreet.length > 0 || rawCoordinates !== null;
+
     const sanitizedInput = {
       inquiryMode: rawBody.inquiryMode === "question" ? "question" : "repair",
-      visitType: rawBody.visitType === "workshop" ? "workshop" : "home_visit",
+      visitType:
+        rawBody.visitType === "home_visit"
+          ? "home_visit"
+          : rawBody.visitType === "workshop"
+            ? "workshop"
+            : hasLocationInput
+              ? "home_visit"
+              : "workshop",
       device: sanitizeSingleLine(rawBody.device, 120),
       customDevice: sanitizeSingleLine(rawBody.customDevice, 120),
       brand: sanitizeSingleLine(rawBody.brand, 120),
@@ -1486,14 +1493,11 @@ async function createApp() {
           ? rawBody.urgency
           : "normal",
       callbackTime: sanitizeSingleLine(rawBody.callbackTime, 120) || "Jederzeit erreichbar",
-      zip: sanitizeSingleLine(rawBody.zip, 80),
-      streetAddress: sanitizeSingleLine(rawBody.streetAddress, 200),
+      zip: rawZip,
+      streetAddress: rawStreet,
       mapsLocationUrl: sanitizeSingleLine(rawBody.mapsLocationUrl, 500),
       locationVerified: Boolean(rawBody.locationVerified),
-      coordinates:
-        rawBody.coordinates && typeof rawBody.coordinates === "object"
-          ? rawBody.coordinates
-          : null,
+      coordinates: rawCoordinates,
       name: sanitizeSingleLine(rawBody.name, 120),
       phone: sanitizeSingleLine(rawBody.phone, 30),
       email: sanitizeSingleLine(rawBody.email, 160),
@@ -1563,7 +1567,7 @@ async function createApp() {
       problem: parsed.data.problem,
       urgency: parsed.data.urgency,
       callbackTime: parsed.data.callbackTime || "Jederzeit erreichbar",
-      zip: isHomeVisit ? parsed.data.zip : "49082 Osnabrück",
+      zip: isHomeVisit && parsed.data.zip ? parsed.data.zip : "49082 Osnabrück",
       streetAddress: isHomeVisit ? parsed.data.streetAddress || "" : "",
       mapsLocationUrl: safeMapsLocationUrl,
       locationVerified: Boolean(parsed.data.locationVerified),

@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  ArrowLeft,
   ArrowRight,
   Check,
   ChevronRight,
@@ -56,11 +55,11 @@ export default function ServicePage({ params }: Props) {
   return (
     <>
       <PageHeader
-        title={`${service.title}.`}
+        title={service.title}
         intro={service.intro}
       />
 
-      <section className="pb-20 sm:pb-28 bg-white dark:bg-black">
+      <section className="pb-20 sm:pb-28 bg-white dark:bg-slate-950">
         <div className="container-page">
           {/* Quiet Top Breadcrumb */}
           <div className="mb-10 sm:mb-14 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-center">
@@ -71,7 +70,7 @@ export default function ServicePage({ params }: Props) {
               <ChevronRight size={15} aria-hidden="true" className="rotate-180" />
               <span>Alle Geräte &amp; Ersatzteile</span>
             </Link>
-            <span className="text-[14px] text-[#86868b]">
+            <span className="text-[14px] text-ink-faint">
               <span translate="no" className="notranslate">
                 {business.city}
               </span>{" "}
@@ -82,14 +81,14 @@ export default function ServicePage({ params }: Props) {
           <div className="grid gap-8 lg:grid-cols-12 lg:gap-12 lg:items-start">
             {/* Main Column: Clickable 1-Tap Trade Topics + Spare Parts + Clear Approach */}
             <div className="min-w-0 lg:col-span-7">
-              <h2 className="text-[28px] sm:text-[36px] font-semibold leading-tight tracking-[-0.025em] text-[#1d1d1f] dark:text-[#f5f5f7]">
-                Angebote, Ersatzteile &amp; Anliegen
+              <h2 className="text-[28px] sm:text-[36px] font-semibold leading-tight tracking-[-0.025em] text-primary dark:text-slate-100">
+                Wobei ich Ihnen helfen kann
               </h2>
-              <p className="mt-2 text-[17px] text-[#6e6e73] dark:text-[#a1a1a6]">
-                Tippen Sie Ihr Anliegen direkt an, um Ihre vorausgefüllte Anfrage zu starten:
+              <p className="mt-2 text-[17px] text-ink-muted dark:text-slate-300">
+                Tippen Sie einfach das passende Thema an, ich übernehme es direkt in Ihre kurze Anfrage:
               </p>
 
-              <ul className="mt-4 divide-y divide-black/[0.08] dark:divide-white/10 border-y border-black/[0.08] dark:border-white/10">
+              <ul className="mt-4 divide-y divide-primary/[0.08] dark:divide-white/10 border-y border-primary/[0.08] dark:border-white/10">
                 {service.symptoms.map((symptom) => (
                   <li key={symptom}>
                     <button
@@ -119,11 +118,11 @@ export default function ServicePage({ params }: Props) {
               {/* Matching Original Spare Parts (1-Tap Selection) */}
               {matchingPartsGroup && (
                 <div className="mt-14 sm:mt-16">
-                  <h2 className="text-[28px] sm:text-[36px] font-semibold leading-tight tracking-[-0.025em] text-[#1d1d1f] dark:text-[#f5f5f7]">
-                    Original-Ersatzteile für {service.title}
+                  <h2 className="text-[28px] sm:text-[36px] font-semibold leading-tight tracking-[-0.025em] text-primary dark:text-slate-100">
+                    Passende Original-Ersatzteile für {service.title}
                   </h2>
-                  <p className="mt-2 text-[17px] text-[#6e6e73] dark:text-[#a1a1a6]">
-                    Passgenau nach Typenschild: Bauteil einfach antippen zum Anfragen.
+                  <p className="mt-2 text-[17px] text-ink-muted dark:text-slate-300">
+                    Nach dem Typenschild genau herausgesucht. Tippen Sie ein Teil einfach an, um danach zu fragen.
                   </p>
                   <div className="mt-5 flex flex-wrap gap-2">
                     {matchingPartsGroup.parts.map((part) => (
@@ -139,7 +138,7 @@ export default function ServicePage({ params }: Props) {
                             "repair"
                           );
                         }}
-                        className="group inline-flex min-h-[40px] items-center gap-1 rounded-full bg-[#f5f5f7] dark:bg-[#1d1d1f] px-4 py-2 text-left text-[14px] text-primary dark:text-slate-200 hover:bg-[#e8e8ed] dark:hover:bg-[#2c2c2e] transition-colors cursor-pointer"
+                        className="group inline-flex min-h-[40px] items-center gap-1 rounded-full border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 px-4 py-2 text-left text-[14px] text-primary dark:text-slate-200 hover:border-accent/35 hover:bg-surface-muted dark:hover:bg-slate-800 transition-colors cursor-pointer"
                       >
                         <span className="truncate">{part}</span>
                         <ChevronRight
@@ -154,10 +153,10 @@ export default function ServicePage({ params }: Props) {
               )}
 
               <div className="mt-14 sm:mt-16">
-                <h2 className="text-[28px] sm:text-[36px] font-semibold leading-tight tracking-[-0.025em] text-[#1d1d1f] dark:text-[#f5f5f7]">
-                  Original-Ersatzteile &amp; Markengeräte auf Anfrage
+                <h2 className="text-[28px] sm:text-[36px] font-semibold leading-tight tracking-[-0.025em] text-primary dark:text-slate-100">
+                  Persönliche Beratung statt langem Suchen
                 </h2>
-                <p className="mt-3 max-w-xl text-[17px] leading-relaxed text-[#6e6e73] dark:text-[#a1a1a6]">
+                <p className="mt-3 max-w-xl text-[17px] leading-relaxed text-ink-muted dark:text-slate-300">
                   {service.approach}
                 </p>
 
@@ -165,22 +164,22 @@ export default function ServicePage({ params }: Props) {
                   <div className="flex items-start gap-2.5">
                     <Check
                       size={16}
-                      className="mt-0.5 shrink-0 text-[#86868b]"
+                      className="mt-0.5 shrink-0 text-accent dark:text-accent-light"
                       aria-hidden="true"
                     />
                     <div className="text-xs sm:text-[13px] leading-relaxed">
                       <span className="font-semibold text-primary dark:text-slate-100 block">
-                        Original-Ersatzteile per Typenschild
+                        Originalteile nach Typenschild
                       </span>
                       <span className="text-ink-muted">
-                        Passgenau nach Typenschild für alle bekannten Marken im Verkauf.
+                        Über die E-Nummer finde ich das richtige Ersatzteil für fast alle bekannten Marken.
                       </span>
                     </div>
                   </div>
                   <div className="flex items-start gap-2.5">
                     <ShieldCheck
                       size={16}
-                      className="mt-0.5 shrink-0 text-[#86868b]"
+                      className="mt-0.5 shrink-0 text-accent dark:text-accent-light"
                       aria-hidden="true"
                     />
                     <div className="text-xs sm:text-[13px] leading-relaxed">
@@ -240,12 +239,12 @@ export default function ServicePage({ params }: Props) {
                   : "min-w-0 lg:col-span-5 lg:sticky lg:top-20 space-y-5"
               }
             >
-              <div className="h-full flex flex-col justify-between overflow-hidden rounded-[28px] bg-[#f5f5f7] dark:bg-[#1d1d1f]">
+              <div className="h-full flex flex-col justify-between overflow-hidden rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900">
                 {servicePhoto && (
                   <div className="relative aspect-[3/2] w-full overflow-hidden bg-slate-900">
                     <Image
                       src={servicePhoto}
-                      alt={`${service.title} – Beratung, Original-Ersatzteile & Markengeräte bei Hannachi Osnabrück`}
+                      alt={`${service.title}: Beratung, Original-Ersatzteile & Markengeräte bei Hannachi Osnabrück`}
                       fill
                       quality={92}
                       placeholder="blur"
@@ -256,9 +255,9 @@ export default function ServicePage({ params }: Props) {
                   </div>
                 )}
                 <div className="p-5 sm:p-6 flex flex-1 flex-col justify-between">
-                <div className="flex items-center justify-between gap-3 pb-4 border-b border-black/[0.06] dark:border-white/10">
+                <div className="flex items-center justify-between gap-3 pb-4 border-b border-primary/[0.08] dark:border-white/10">
                   <div className="min-w-0">
-                    <span className="text-[13px] text-[#6e6e73] dark:text-[#a1a1a6] block">
+                    <span className="text-[13px] text-ink-muted dark:text-slate-400 block">
                       Spezialist in{" "}
                       <span translate="no" className="notranslate">
                         Osnabrück
@@ -272,16 +271,16 @@ export default function ServicePage({ params }: Props) {
                       {service.title}
                     </h3>
                   </div>
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white dark:bg-white/10 text-[#1d1d1f] dark:text-white">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent/10 dark:bg-accent/20 text-accent dark:text-accent-light">
                     <Icon className="h-7 w-7" />
                   </span>
                 </div>
 
-                <ul className="divide-y divide-black/[0.08] dark:divide-white/10 text-[14px]">
+                <ul className="divide-y divide-primary/[0.08] dark:divide-white/10 text-[14px]">
                   <li className="py-3 flex items-start gap-2.5">
                     <MapPin
                       size={15}
-                      className="mt-0.5 shrink-0 text-[#86868b]"
+                      className="mt-0.5 shrink-0 text-accent dark:text-accent-light"
                       aria-hidden="true"
                     />
                     <div>
@@ -299,7 +298,7 @@ export default function ServicePage({ params }: Props) {
                   <li className="py-3 flex items-start gap-2.5">
                     <PackageSearch
                       size={15}
-                      className="mt-0.5 shrink-0 text-[#86868b]"
+                      className="mt-0.5 shrink-0 text-accent dark:text-accent-light"
                       aria-hidden="true"
                     />
                     <div>
@@ -307,18 +306,18 @@ export default function ServicePage({ params }: Props) {
                         Beratung &amp; Angebot
                       </p>
                       <p className="text-ink-muted mt-0.5">
-                        Persönliche Fachberatung · Original-Ersatzteile nach{" "}
+                        Persönliche Beratung · Originalteile nach{" "}
                         <span translate="no" className="notranslate">
                           E-Nr.
                         </span>{" "}
-                        · Ausgewählte Markengeräte auf Anfrage
+                        · Markengeräte auf Anfrage
                       </p>
                     </div>
                   </li>
                   <li className="py-3 flex items-start gap-2.5">
                     <Clock
                       size={15}
-                      className="mt-0.5 shrink-0 text-[#86868b]"
+                      className="mt-0.5 shrink-0 text-accent dark:text-accent-light"
                       aria-hidden="true"
                     />
                     <div>
@@ -401,11 +400,11 @@ export default function ServicePage({ params }: Props) {
       </section>
 
       {/* Other Core Service Categories (Clean Icon Cards, No Photos) */}
-      <section className="py-20 sm:py-28 bg-[#f5f5f7] dark:bg-[#0a0a0a]">
+      <section className="py-20 sm:py-28 bg-surface dark:bg-slate-900/50">
         <div className="container-page">
           <div className="text-center">
-            <h2 className="text-[36px] sm:text-[48px] font-semibold leading-[1.07] tracking-[-0.03em] text-[#1d1d1f] dark:text-[#f5f5f7]">
-              Weitere Geräte.
+            <h2 className="text-[36px] sm:text-[48px] font-semibold leading-[1.07] tracking-[-0.03em] text-primary dark:text-slate-100">
+              Weitere Hausgeräte
             </h2>
             <Link
               href="/leistungen"
@@ -421,16 +420,16 @@ export default function ServicePage({ params }: Props) {
               <Link
                 key={s.slug}
                 href={`/leistungen/${s.slug}`}
-                className="h-full group rounded-[28px] bg-white dark:bg-[#1d1d1f] p-7 text-center flex flex-col justify-between gap-4 transition-transform duration-500 hover:scale-[1.01]"
+                className="h-full group rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-white dark:bg-slate-900 p-7 text-center flex flex-col justify-between gap-4 transition-all duration-500 hover:border-accent/30 hover:scale-[1.01]"
               >
                 <div>
-                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#f5f5f7] dark:bg-white/10 text-[#1d1d1f] dark:text-white">
+                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-accent/10 dark:bg-accent/20 text-accent dark:text-accent-light">
                     <ApplianceLogo device={s.title} size={26} />
                   </span>
                   <span className="mt-5 block text-[24px] font-semibold tracking-[-0.02em] text-primary dark:text-slate-100">
                     {s.title}
                   </span>
-                  <p className="mt-2 text-[15px] text-[#6e6e73] dark:text-[#a1a1a6] leading-snug">
+                  <p className="mt-2 text-[15px] text-ink-muted dark:text-slate-300 leading-snug">
                     {s.short}
                   </p>
                 </div>

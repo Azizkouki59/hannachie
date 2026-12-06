@@ -34,9 +34,9 @@ export const business = {
   legalLicense:
     "Handelsgewerbe gemäß § 14 GewO für Elektrohaushaltsgeräte, persönliche Fachberatung, Original-Ersatzteile & ausgewählte Markengeräte auf Anfrage",
   nonMeisterNotice:
-    "Handelsgewerbe gemäß § 14 GewO (Fachberatung, Original-Ersatzteile & ausgewählte Markengeräte auf Anfrage) – kein eingetragener Handwerks- oder Meisterbetrieb i. S. d. Anlage A HwO.",
+    "Handelsgewerbe gemäß § 14 GewO (Fachberatung, Original-Ersatzteile & ausgewählte Markengeräte auf Anfrage), kein eingetragener Handwerks- oder Meisterbetrieb i. S. d. Anlage A HwO.",
   hwoDisclaimer:
-    "Rechtlicher Hinweis gemäß § 14 GewO & Handwerksordnung (HwO): Selbstständiges Handelsgewerbe für persönliche Fachberatung, Original-Ersatzteile nach Typenschild sowie ausgewählte Markengeräte auf Anfrage – kein eingetragener Handwerks- oder Meisterbetrieb nach Anlage A HwO. Über diese Website werden weder handwerkliche Reparatur-, Wartungs- noch Elektroanschlussleistungen (z. B. Starkstromanschluss) beworben, vermittelt oder angeboten. Gesetzliche Gewährleistungsrechte sowie eine schriftliche Verkäufergarantie bestehen ausschließlich für direkt bei Hannachi erworbene Geräte.",
+    "Rechtlicher Hinweis gemäß § 14 GewO & Handwerksordnung (HwO): Selbstständiges Handelsgewerbe für persönliche Fachberatung, Original-Ersatzteile nach Typenschild sowie ausgewählte Markengeräte auf Anfrage, kein eingetragener Handwerks- oder Meisterbetrieb nach Anlage A HwO. Über diese Website werden weder handwerkliche Reparatur-, Wartungs- noch Elektroanschlussleistungen (z. B. Starkstromanschluss) beworben, vermittelt oder angeboten. Gesetzliche Gewährleistungsrechte sowie eine schriftliche Verkäufergarantie bestehen ausschließlich für direkt bei Hannachi erworbene Geräte.",
   mobileServiceNotice:
     "Osnabrück & Umgebung · Termine nach Vereinbarung.",
   warrantyNotice:
@@ -51,7 +51,7 @@ export const business = {
   whatsappHref: buildWhatsAppDirectUrl(DEFAULT_WHATSAPP_GREETING),
   hours: "Mo–Sa 08:00–18:00 Uhr · Termine nach Vereinbarung",
   email: BUSINESS_EMAIL,
-  taxNote: "Persönliche, transparente Absprache direkt mit Inhaber Kamal Hannachi.",
+  taxNote: "Alles klären wir offen und direkt miteinander, ohne Umwege.",
   url: "https://hannachi.de",
   facebookUrl: "https://www.facebook.com/hannachi.elektroservice",
   facebookHandle: "hannachi.elektroservice",
@@ -72,12 +72,12 @@ export const business = {
     active: false,
     type: "vacation",
     label: "Info",
-    message: "Termine nach Vereinbarung. Für eine schnelle Rückmeldung schreiben Sie gerne per WhatsApp.",
+    message: "Termine nach Absprache. Am schnellsten erreichen Sie mich kurz per WhatsApp.",
   } as ServiceNotice,
   legal: {
     legalForm: "Einzelunternehmen",
     tradeAuthority:
-      "Stadt Osnabrück – Fachbereich Bürger und Ordnung (Gewerbeabteilung), Natruper-Tor-Wall 2, 49076 Osnabrück",
+      "Stadt Osnabrück, Fachbereich Bürger und Ordnung (Gewerbeabteilung), Natruper-Tor-Wall 2, 49076 Osnabrück",
     chamber:
       "Industrie- und Handelskammer (IHK) Osnabrück – Emsland – Grafschaft Bentheim, Neuer Graben 38, 49074 Osnabrück",
     // Optional: falls eine offizielle DE-USt-IdNr. (§ 27a UStG) vorliegt, hier zentral eintragen.
@@ -104,7 +104,7 @@ export const business = {
       disposalNotice:
         "Elektro- und Elektronikgeräte dürfen gemäß Elektro- und Elektronikgerätegesetz (ElektroG) nicht im unsortierten Hausmüll entsorgt werden. Darauf weist das Symbol der durchgestrichenen Mülltonne auf dem Gerät oder der Verpackung hin.",
       returnOptions:
-        "Alte Haushaltsgeräte können kostenfrei an den kommunalen Sammelstellen und Recyclinghöfen (z. B. beim Osnabrücker ServiceBetrieb – OSB) abgegeben werden. Soweit beim Kauf eines entsprechenden Neugeräts oder im Rahmen der gesetzlichen Vorgaben des § 17 ElektroG eine Rücknahmepflicht besteht, informieren wir Sie vor Übergabe transparent über die unentgeltliche Rückgabemöglichkeit.",
+        "Alte Haushaltsgeräte können kostenfrei an den kommunalen Sammelstellen und Recyclinghöfen (z. B. beim Osnabrücker ServiceBetrieb, OSB) abgegeben werden. Soweit beim Kauf eines entsprechenden Neugeräts oder im Rahmen der gesetzlichen Vorgaben des § 17 ElektroG eine Rücknahmepflicht besteht, informieren wir Sie vor Übergabe transparent über die unentgeltliche Rückgabemöglichkeit.",
       dataDeletionNotice:
         "Bitte beachten Sie bei smarten oder vernetzten Haushaltsgeräten, vor der Abgabe oder Entsorgung eigenverantwortlich alle gespeicherten personenbezogenen Daten (z. B. WLAN-Zugangsdaten oder App-Verknüpfungen) auf dem Altgerät zu löschen.",
     },
@@ -138,17 +138,17 @@ export const services: Service[] = [
   {
     slug: "waschmaschinen",
     title: "Waschmaschinen",
-    short: "Beratung, Originalteile nach E-Nr. & Geräte auf Anfrage.",
+    short: "Pumpe, Türdichtung, Heizstab oder eine gute Waschmaschine auf Anfrage.",
     intro:
-      "Persönliche Beratung, Original-Ersatzteile nach Typenschild (E-Nr.) und ausgewählte Waschmaschinen auf Anfrage.",
+      "Ob die Pumpe streikt, die Türmanschette undicht ist oder Sie eine zuverlässige Waschmaschine suchen: Mit dem Typenschild finde ich schnell das passende Originalteil.",
     symptoms: [
       "Persönliche Beratung",
-      "Pumpe, Dichtung, Heizstab, Schloss (E-Nr.)",
+      "Pumpe, Dichtung, Heizstab oder Türschloss",
       "Motorkohlen, Stoßdämpfer & Sensor",
-      "Markengerät auf Anfrage",
+      "Passende Waschmaschine auf Anfrage",
     ],
     approach:
-      "Kurz per WhatsApp (gerne mit Typenschild-Foto) oder Telefon melden für eine schnelle Rückmeldung direkt vom Inhaber.",
+      "Ein kurzes Foto vom Typenschild per WhatsApp oder ein schneller Anruf genügt. Ich melde mich persönlich bei Ihnen zurück.",
     customerNote: {
       quote: "Schnelle und kompetente Beratung bei unserer Waschmaschine. Preis war vollkommen in Ordnung. Absolute Empfehlung!",
       author: "A. U. (Google Maps)",
@@ -157,17 +157,17 @@ export const services: Service[] = [
   {
     slug: "geschirrspueler",
     title: "Geschirrspüler",
-    short: "Beratung, Pumpen, Aquastop, Körbe & Geräte auf Anfrage.",
+    short: "Heizpumpe, Aquastop, Korbrollen oder ein passendes Gerät für Ihre Küche.",
     intro:
-      "Fachberatung, Original-Ersatzteile nach Typenschild und ausgewählte Geschirrspüler (45 / 60 cm) auf Anfrage.",
+      "Vom klemmenden Geschirrkorb bis zur defekten Heizpumpe: Anhand der E-Nummer suche ich das richtige Originalteil heraus oder nenne Ihnen passende Geräte in 45 und 60 cm.",
     symptoms: [
       "Persönliche Beratung",
-      "Heiz- & Ablaufpumpe (E-Nr.)",
+      "Heiz- & Ablaufpumpe nach E-Nr.",
       "Aquastop, Korbrollen & Dichtungen",
-      "Markengerät auf Anfrage",
+      "Passender Geschirrspüler auf Anfrage",
     ],
     approach:
-      "Typenschild per WhatsApp senden, ich prüfe das passende Teil persönlich.",
+      "Schicken Sie mir einfach ein Foto vom Typenschild oben in der Türfalz per WhatsApp, dann schaue ich direkt nach dem passenden Teil.",
     customerNote: {
       quote: 'Herr Hannachi konnte schon am Telefon schnell und kostenfrei einen hilfreichen Tipp zu unserem Geschirrspüler geben. So geht "Kundenbindung".',
       author: "Roman Osinsky (Google Maps)",
@@ -176,17 +176,17 @@ export const services: Service[] = [
   {
     slug: "kuehlschraenke",
     title: "Kühlschränke",
-    short: "Beratung, Dichtungen, Thermostate & Geräte auf Anfrage.",
+    short: "Türdichtung, Thermostat, Scharniere oder ein zuverlässiges Kühlgerät.",
     intro:
-      "Schnelle Fachberatung, Original-Ersatzteile nach E-Nr. und ausgewählte Kühlgeräte auf Anfrage.",
+      "Wenn die Tür nicht mehr richtig schließt oder der Kühlschrank zu warm bleibt, zählt jede Stunde. Ich besorge das passende Originalteil oder berate Sie zu verfügbaren Geräten.",
     symptoms: [
       "Persönliche Beratung",
       "Thermostat, Fühler & Türdichtung",
-      "Scharniere, Glasplatten & Fächer",
-      "Markengerät auf Anfrage",
+      "Scharniere, Glasplatten & Schubladen",
+      "Passendes Kühlgerät auf Anfrage",
     ],
     approach:
-      "Bei Kühlgeräten kurz anrufen oder per WhatsApp schreiben für eine schnelle persönliche Rückmeldung.",
+      "Bei Kühlgeräten rufen Sie am besten kurz durch oder schreiben mir per WhatsApp, dann klären wir das schnell und unkompliziert.",
     customerNote: {
       quote: "Ich habe angerufen und konnte direkt einen Termin für den nächsten Tag bekommen. Sehr fair im Preis, Herr Hannachi war ausgesprochen freundlich und die Kommunikation via WhatsApp war sehr unkompliziert.",
       author: "Pia B (Google Maps)",
@@ -195,17 +195,17 @@ export const services: Service[] = [
   {
     slug: "backoefen",
     title: "Backöfen & Herde",
-    short: "Beratung, Heizelemente, Schalter & Geräte auf Anfrage.",
+    short: "Ringheizkörper, Schalter, Türdichtung oder ein neuer Herd auf Anfrage.",
     intro:
-      "Persönliche Beratung, Originalteile (Heizelemente, Schalter, Dichtungen) und ausgewählte Geräte auf Anfrage.",
+      "Umluft bleibt kalt, die Ofentür hängt oder ein Drehregler reagiert nicht mehr? Mit der E-Nummer finde ich das passende Originalteil oder zeige Ihnen aktuelle Geräte.",
     symptoms: [
       "Persönliche Beratung",
       "Ringheizkörper & Heizelemente",
-      "Schalter, Thermostat & Dichtung",
-      "Markengerät auf Anfrage",
+      "Schalter, Thermostat & Türdichtung",
+      "Passender Backofen oder Herd auf Anfrage",
     ],
     approach:
-      "Typenschild per WhatsApp senden oder anrufen — Kamal Hannachi klärt Teil oder Gerätewunsch direkt persönlich.",
+      "Foto vom Typenschild per WhatsApp schicken oder kurz anrufen. Ich schaue persönlich, welches Teil passt oder was aktuell vorrätig ist.",
     customerNote: {
       quote: "Spontaner Termin, gute Beratung und volle Fachkenntnis. Dieser Mann ist das Geld wert!",
       author: "Debeka Servicebüro (Google Maps)",
@@ -245,19 +245,19 @@ export const nav = [
 export const sparePartsHighlights = [
   {
     title: "Seit 1990 in Osnabrück",
-    desc: `${yearsOfExperience}+ Jahre Erfahrung · Termine nach Vereinbarung.`,
+    desc: `Über ${yearsOfExperience} Jahre Erfahrung, Termine nach kurzer Absprache.`,
   },
   {
     title: "Originalteile nach E-Nr.",
-    desc: "Miele, Bosch, Siemens, AEG, Bauknecht, Liebherr u. v. m.",
+    desc: "Passend für Miele, Bosch, Siemens, AEG, Bauknecht, Liebherr und viele mehr.",
   },
   {
     title: "Markengeräte auf Anfrage",
-    desc: "Ausgewählte Geräte nach Verfügbarkeit.",
+    desc: "Ausgewählte Geräte je nach aktuellem Bestand.",
   },
   {
-    title: "Verkäufergarantie",
-    desc: "Schriftliche Garantie bei direkt erworbenen Geräten.",
+    title: "Schriftliche Garantie",
+    desc: "Auf direkt bei Hannachi gekaufte Geräte gibt es die Garantie schriftlich.",
   },
 ];
 
@@ -349,137 +349,137 @@ export type SupportedApplianceCategory = {
 export const allSupportedAppliances: SupportedApplianceCategory[] = [
   {
     title: "Wäsche waschen und trocknen",
-    badge: "Geräte & Teile",
-    description: "Persönliche Fachberatung, Original-Ersatzteile nach E-Nr. & ausgewählte Waschmaschinen und Trockner auf Anfrage.",
+    badge: "Waschküche",
+    description: "Vom einzelnen Verschleißteil bis zur passenden Maschine, persönlich herausgesucht nach Typenschild.",
     items: [
       {
         name: "Waschmaschinen & Toplader",
-        description: "Fachberatung, Original-Ersatzteile aller Marken & ausgewählte Frontlader auf Anfrage.",
-        symptoms: ["Laugenpumpe / Ablaufpumpe", "Türmanschette / Dichtung", "Heizstab & NTC-Sensor", "Motorkohlen & Stoßdämpfer", "Ausgewähltes Markengerät anfragen"],
+        description: "Pumpen, Dichtungen, Stoßdämpfer und weitere Originalteile für Front- und Toplader aller Marken.",
+        symptoms: ["Laugenpumpe / Ablaufpumpe", "Türmanschette / Dichtung", "Heizstab & NTC-Sensor", "Motorkohlen & Stoßdämpfer", "Passende Waschmaschine anfragen"],
       },
       {
         name: "Wäschetrockner",
-        description: "Original-Ersatzteile für Wärmepumpen- & Kondenstrockner sowie Geräte auf Anfrage.",
-        symptoms: ["Kondensatpumpe & Sensor", "Anlaufkondensator", "Türschloss & Flusensieb", "Ausgewählten Trockner anfragen"],
+        description: "Für Wärmepumpen- und Kondenstrockner: Siebe, Sensoren, Riemen und Geräte auf Anfrage.",
+        symptoms: ["Kondensatpumpe & Sensor", "Anlaufkondensator", "Türschloss & Flusensieb", "Passenden Trockner anfragen"],
       },
       {
         name: "Waschtrockner (2-in-1)",
-        description: "Persönliche Beratung, Original-Ersatzteile & Zubehör nach Typenschild.",
-        symptoms: ["Pumpen- & Ventileinheit", "Dichtungen & Riemen", "Verfügbarkeit anfragen"],
+        description: "Wenn Platz knapp ist: passende Ersatzteile nach E-Nummer und Beratung zu Kombigeräten.",
+        symptoms: ["Pumpen- & Ventileinheit", "Dichtungen & Riemen", "Gerätebestand anfragen"],
       },
     ],
   },
   {
     title: "Geschirr spülen",
     badge: "Küche",
-    description: "Persönliche Beratung, Original-Ersatzteile nach E-Nr. & ausgewählte Geschirrspüler auf Anfrage.",
+    description: "Damit Gläser und Teller wieder sauber werden: Originalteile nach E-Nummer und Spüler in 45 oder 60 cm.",
     items: [
       {
         name: "Geschirrspüler (45 cm & 60 cm)",
-        description: "Originalteile für Einbau-, Unterbau- und Standgeräte sowie ausgewählte Markengeräte auf Anfrage.",
-        symptoms: ["Umwälzpumpe / Heizpumpe", "Aquastop-Zulaufschlauch", "Korbrollen & Sprüharme", "Ausgewählten Geschirrspüler anfragen"],
+        description: "Für Einbau-, Unterbau- und Standgeräte: Pumpen, Aquastop, Körbe und ausgewählte Markengeräte.",
+        symptoms: ["Umwälzpumpe / Heizpumpe", "Aquastop-Zulaufschlauch", "Korbrollen & Sprüharme", "Passenden Geschirrspüler anfragen"],
       },
       {
         name: "Büro- & Kleingewerbespüler",
-        description: "Original-Ersatzteile und persönliche Beratung für Teeküchen und Büros.",
-        symptoms: ["Dosierkammer & Dichtungen", "Ablaufpumpe", "Geräteverfügbarkeit anfragen"],
+        description: "Für Teeküchen, Büros und kleine Praxen in Osnabrück: kurze Wege, klare Beratung.",
+        symptoms: ["Dosierkammer & Dichtungen", "Ablaufpumpe", "Gerätebestand anfragen"],
       },
     ],
   },
   {
     title: "Kühlen und Gefrieren",
     badge: "Kühltechnik",
-    description: "Fachberatung, Original-Ersatzteile nach E-Nr. & ausgewählte Kühl- und Gefriergeräte auf Anfrage.",
+    description: "Türdichtungen, Thermostate, Innenfächer und zuverlässige Kühlgeräte, schnell geklärt nach Typenschild.",
     items: [
       {
         name: "Kühlschränke",
-        description: "Dichtungen, Thermostate & Zubehör sowie ausgewählte Stand- und Unterbaugeräte auf Anfrage.",
-        symptoms: ["Thermostat & NTC-Fühler", "Magnet-Türdichtung", "Schleppscharnier-Satz", "Ausgewählten Kühlschrank anfragen"],
+        description: "Von der neuen Magnetdichtung bis zur gebrochenen Gemüseschale, plus ausgewählte Stand- und Einbaugeräte.",
+        symptoms: ["Thermostat & NTC-Fühler", "Magnet-Türdichtung", "Schleppscharnier-Satz", "Passenden Kühlschrank anfragen"],
       },
       {
         name: "Gefrierschränke & Gefriertruhen",
-        description: "Original-Ersatzteile, Schubladen & ausgewählte NoFrost-Geräte auf Anfrage.",
-        symptoms: ["Lüftermotor & Startrelais", "Gefrierfachklappen & Schubladen", "Verfügbarkeit anfragen"],
+        description: "Schubladen, Klappen, Lüfter und Ersatzteile für NoFrost- und klassische Gefriergeräte.",
+        symptoms: ["Lüftermotor & Startrelais", "Gefrierfachklappen & Schubladen", "Gerätebestand anfragen"],
       },
       {
         name: "Side-by-Side & Kühl-Gefrierkombis",
-        description: "Original-Wasserfilter, Dichtungen & ausgewählte Großraumgeräte auf Anfrage.",
-        symptoms: ["Wasserfilter & Magnetventil", "Türdichtungen", "Verfügbarkeit anfragen"],
+        description: "Passende Wasserfilter, Türdichtungen und Zubehör für große Familien-Kombis.",
+        symptoms: ["Wasserfilter & Magnetventil", "Türdichtungen", "Gerätebestand anfragen"],
       },
     ],
   },
   {
     title: "Kochen, Backen und Lüften",
     badge: "Küche & Hitze",
-    description: "Original-Ersatzteile nach Typenschild & ausgewählte Backöfen, Herde und Kochfelder auf Anfrage.",
+    description: "Heizelemente, Schalter, Filter und ausgewählte Herde oder Backöfen auf persönliche Anfrage.",
     items: [
       {
         name: "Backöfen",
-        description: "Heizelemente, Schalter & Dichtungen nach E-Nr. sowie ausgewählte Backöfen auf Anfrage.",
-        symptoms: ["Heißluft-Ringheizkörper", "Ober-/Unterhitze-Element", "Backofenschalter & Thermostat", "Ausgewählten Backofen anfragen"],
+        description: "Wenn Umluft oder Grill kalt bleiben: passende Original-Heizkörper, Dichtungen und Backbleche.",
+        symptoms: ["Heißluft-Ringheizkörper", "Ober-/Unterhitze-Element", "Backofenschalter & Thermostat", "Passenden Backofen anfragen"],
       },
       {
         name: "Elektro- & Standherde",
-        description: "Original-Schalter, Dichtungen & ausgewählte Standherde auf Anfrage.",
-        symptoms: ["Energieregler & Kochplatten", "Backofentürdichtung", "Ausgewähltes Herd-Set anfragen"],
+        description: "Energieregler, Drehknöpfe, Dichtungen und auf Anfrage auch komplette Herd-Sets.",
+        symptoms: ["Energieregler & Kochplatten", "Backofentürdichtung", "Herd-Set anfragen"],
       },
       {
         name: "Ceran- & Induktionskochfelder",
-        description: "Original-Ersatzteile nach Typenschild & ausgewählte Kochfelder auf Anfrage.",
-        symptoms: ["Teile-Identifikation nach E-Nr.", "Ausgewähltes Kochfeld anfragen"],
+        description: "Über die E-Nummer ermittle ich schnell das passende Originalteil oder ein geeignetes Kochfeld.",
+        symptoms: ["Teil per E-Nr. bestimmen lassen", "Passendes Kochfeld anfragen"],
       },
       {
         name: "Dunstabzugshauben",
-        description: "Original-Filter, Gebläseteile & Zubehör für Wand- und Flachschirmhauben.",
+        description: "Fett- und Aktivkohlefilter, Gebläse und Tastenfelder für Wand- und Flachschirmhauben.",
         symptoms: ["Metallfettfilter & Aktivkohlefilter", "Gebläsemotor & Schalter"],
       },
       {
         name: "Mikrowellen & Dampfgarer",
-        description: "Drehteller, Original-Zubehör & ausgewählte Standgeräte auf Anfrage.",
-        symptoms: ["Drehteller, Rollenring & Glimmerplatte", "Verfügbarkeit anfragen"],
+        description: "Neuer Glasteller, Rollenring, Glimmerplatte oder ein praktisches Standgerät.",
+        symptoms: ["Drehteller, Rollenring & Glimmerplatte", "Gerätebestand anfragen"],
       },
     ],
   },
   {
     title: "Kaffee und Kleingeräte",
     badge: "Kaffee & Zubehör",
-    description: "Original-Ersatzteile, Dichtungen & Pflegezubehör nach Modellnummer.",
+    description: "Dichtungen, Brühgruppen und Pflegezubehör genau passend zu Ihrer Modellnummer.",
     items: [
       {
         name: "Kaffeevollautomaten",
-        description: "Brühgruppen, Dichtungen, Pumpen & Zubehör für Jura, DeLonghi, Siemens, Miele u. v. m.",
+        description: "Brühgruppen, O-Ringe, Pumpen und Milchsystem-Teile für Jura, DeLonghi, Siemens, Miele und mehr.",
         symptoms: ["Brühgruppen-Einheit & O-Ringe", "Wasserpumpe & Drainageventil", "Mahlwerk- & Milchsystemteile"],
       },
       {
         name: "Siebträgermaschinen",
-        description: "Siebträgerdichtungen, Pumpen und Original-Zubehör.",
+        description: "Passende Gruppendichtungen, Duschsiebe, Pumpen und Original-Zubehör.",
         symptoms: ["Gruppendichtung & Duschsieb", "Pumpe & Druckventil"],
       },
       {
-        name: "Ausgewählte Kleingeräte",
-        description: "Ersatzteile und Zubehör auf persönliche Anfrage.",
-        symptoms: ["Teile-Identifikation per Typenschild"],
+        name: "Weitere Kleingeräte",
+        description: "Schicken Sie gern ein Foto vom Typenschild, ich schaue nach, ob das Teil lieferbar ist.",
+        symptoms: ["Ersatzteil per Typenschild anfragen"],
       },
     ],
   },
   {
     title: "Ersatzmodule & Verkäufergarantie",
     badge: "Module & Garantie",
-    description: "Original-Ersatzmodule nach Typenschild sowie Garantieabwicklung für direkt bei Hannachi erworbene Geräte.",
+    description: "Original-Elektronikmodule nach Typenschild sowie direkte Hilfe bei Garantiefragen zu bei uns gekauften Geräten.",
     items: [
       {
         name: "Steuerungs- & Leistungsmodule",
-        description: "Original-Ersatzmodule nach persönlichem Typenschild-Abgleich.",
-        symptoms: ["Passendes Ersatzmodul nach Typenschild anfragen", "Garantieanfrage für bei Hannachi erworbene Geräte"],
+        description: "Passende Original-Steuermodule nach Abgleich mit dem Typenschild Ihres Geräts.",
+        symptoms: ["Ersatzmodul nach Typenschild anfragen", "Garantieanfrage für bei Hannachi gekaufte Geräte"],
       },
       {
         name: "Inverter- & Motorsteuerungen",
-        description: "Original-Steuermodule für Waschmaschinen, Trockner und Kühlgeräte.",
+        description: "Original-Steuereinheiten für moderne Waschmaschinen, Trockner und Kühlgeräte.",
         symptoms: ["Modultyp per Foto vom Typenschild klären"],
       },
       {
         name: "Display- & Bedienblenden",
-        description: "Drehwähler, Tastenmodule und Anzeigeeinheiten nach Modellnummer.",
+        description: "Programmwähler, Tastenfelder und Anzeigemodule genau passend zur Modellnummer.",
         symptoms: ["Original-Bedieneinheit anfragen"],
       },
     ],

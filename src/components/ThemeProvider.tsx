@@ -26,9 +26,6 @@ function resolveInitialTheme(): ThemeMode {
     if (stored === "dark" || stored === "light") {
       return stored;
     }
-    if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
-      return "dark";
-    }
   } catch {
     // Ignore storage read errors in restricted frames
   }

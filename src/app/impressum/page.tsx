@@ -46,7 +46,7 @@ export default function Impressum() {
         readTime="Stand: 2026 · Osnabrück"
       />
 
-      <section className="section bg-white dark:bg-black text-primary dark:text-slate-100">
+      <section className="section bg-white dark:bg-slate-950 text-primary dark:text-slate-100">
         <div className="container-page">
           <div className="mx-auto max-w-3xl space-y-8 leading-relaxed">
             {/* Meta & Jump Anchor Bar */}
@@ -104,9 +104,9 @@ export default function Impressum() {
             {/* 1. Unternehmensangaben & Kontakt (§ 5 DDG) */}
             <section
               id="anbieter"
-              className="scroll-mt-24 rounded-[28px] bg-[#f5f5f7] dark:bg-[#1d1d1f] p-6 sm:p-8 space-y-5"
+              className="scroll-mt-24 rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-8 space-y-5"
             >
-              <div className="flex items-center gap-2 text-[#86868b]">
+              <div className="flex items-center gap-2 text-accent dark:text-accent-light">
                 <Building2 size={20} aria-hidden="true" />
                 <h2 className="text-[24px] sm:text-[28px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
                   1. Angaben gemäß <NoTx>§ 5 DDG</NoTx> (Diensteanbieter &amp; Kontakt)
@@ -245,9 +245,9 @@ export default function Impressum() {
             {/* 2. Gewerbeart & Abgrenzung zur Handwerksordnung (HwO) */}
             <section
               id="gewerbe"
-              className="scroll-mt-24 space-y-3 rounded-[28px] bg-[#f5f5f7] dark:bg-[#1d1d1f] p-6 sm:p-8"
+              className="scroll-mt-24 space-y-3 rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-8"
             >
-              <div className="flex items-center gap-2 text-[#86868b]">
+              <div className="flex items-center gap-2 text-accent dark:text-accent-light">
                 <ShieldCheck size={20} aria-hidden="true" />
                 <h2 className="text-[24px] sm:text-[28px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
                   2. Gewerbeart (<NoTx>§ 14 GewO</NoTx>) &amp; Abgrenzung zur Handwerksordnung (<NoTx>HwO</NoTx>)
@@ -276,9 +276,9 @@ export default function Impressum() {
             {/* 3. Gesetzliche Gewährleistung (§ 476 BGB) & Schriftliche Verkäufergarantie (§ 479 BGB) */}
             <section
               id="garantie"
-              className="scroll-mt-24 space-y-4 rounded-[28px] bg-[#f5f5f7] dark:bg-[#1d1d1f] p-6 sm:p-7"
+              className="scroll-mt-24 space-y-4 rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-7"
             >
-              <div className="flex items-center gap-2 text-[#86868b]">
+              <div className="flex items-center gap-2 text-accent dark:text-accent-light">
                 <Scale size={20} aria-hidden="true" />
                 <h2 className="text-[24px] sm:text-[28px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
                   3. Gesetzliche Mängelrechte (<NoTx>§ 476 BGB</NoTx>) &amp; Verkäufergarantie (<NoTx>§ 479 BGB</NoTx>)
@@ -333,9 +333,9 @@ export default function Impressum() {
             {/* 4. Hinweise nach ElektroG (§ 17 ElektroG) */}
             <section
               id="elektrog"
-              className="scroll-mt-24 space-y-3 rounded-[28px] bg-[#f5f5f7] dark:bg-[#1d1d1f] p-6 sm:p-7"
+              className="scroll-mt-24 space-y-3 rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-7"
             >
-              <div className="flex items-center gap-2 text-[#86868b]">
+              <div className="flex items-center gap-2 text-accent dark:text-accent-light">
                 <Recycle size={20} aria-hidden="true" />
                 <h2 className="text-[24px] sm:text-[28px] tracking-[-0.02em] font-semibold text-primary dark:text-slate-100">
                   4. Hinweise zur Altgeräteentsorgung (<NoTx>§ 17 ElektroG</NoTx>)

@@ -246,7 +246,7 @@ export default function SideContactWidget({
                       opacity: { duration: 0.16, ease: [0.16, 1, 0.3, 1] },
                     }
               }
-              className="pointer-events-auto origin-bottom-right relative mb-3 w-[min(calc(100vw-2rem),22.5rem)] max-h-[calc(100dvh-6.75rem)] overflow-y-auto overflow-x-hidden overscroll-contain rounded-[26px] bg-[#1d1d1f]/95 backdrop-blur-xl p-4 sm:p-5 text-white shadow-[0_24px_60px_-20px_rgba(0,0,0,0.6)]"
+              className="pointer-events-auto origin-bottom-right relative mb-3 w-[min(calc(100vw-2rem),22.5rem)] max-h-[calc(100dvh-6.75rem)] overflow-y-auto overflow-x-hidden overscroll-contain rounded-[26px] border border-white/10 bg-primary/95 dark:bg-slate-900/95 backdrop-blur-xl p-4 sm:p-5 text-white shadow-[0_24px_60px_-20px_rgba(6,14,32,0.65)]"
             >
               {/* Soft Sky-Blue Sheen inside Expanded Panel */}
               <div
@@ -419,7 +419,7 @@ export default function SideContactWidget({
                         label: "Ersatzteil",
                         msg: formatQuickWhatsAppMessage({
                           title: "Ersatzteil-Anfrage",
-                          detail: "Ich suche ein Original-Ersatzteil für mein Hausgerät.",
+                          detail: "Hallo Herr Hannachi, ich suche ein passendes Original-Ersatzteil für mein Hausgerät.",
                           photoHint: true,
                         }),
                       },
@@ -427,14 +427,14 @@ export default function SideContactWidget({
                         label: "Gerät",
                         msg: formatQuickWhatsAppMessage({
                           title: "Geräte-Anfrage",
-                          detail: "Welche ausgewählten Markengeräte haben Sie aktuell auf Anfrage?",
+                          detail: "Hallo Herr Hannachi, ich interessiere mich für ein Hausgerät. Welche Markengeräte haben Sie aktuell auf Anfrage da?",
                         }),
                       },
                       {
                         label: "Termin",
                         msg: formatQuickWhatsAppMessage({
                           title: "Termin-Anfrage",
-                          detail: "Ich möchte gerne einen kurzen Termin nach Vereinbarung abstimmen.",
+                          detail: "Hallo Herr Hannachi, wann könnten wir einen kurzen Termin abstimmen?",
                         }),
                       },
                     ].map((quick) => (
@@ -606,8 +606,8 @@ export default function SideContactWidget({
               transition={{ type: "spring", stiffness: 460, damping: 24 }}
               aria-expanded={open}
               aria-controls="side-contact-panel"
-              aria-label={open ? "Kontaktmenü schließen" : "Kontakt – Hannachi erreichen"}
-              title={open ? "Kontaktmenü schließen" : "Kontakt – Hannachi erreichen"}
+              aria-label={open ? "Kontaktmenü schließen" : "Kontakt: Hannachi erreichen"}
+              title={open ? "Kontaktmenü schließen" : "Kontakt: Hannachi erreichen"}
               className={`relative flex h-14 w-14 flex-col items-center justify-center rounded-full border transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-400/50 ${
                 open
                   ? "border-white/20 bg-slate-900 text-white hover:bg-slate-800 shadow-[0_12px_28px_rgba(2,6,23,0.45)]"

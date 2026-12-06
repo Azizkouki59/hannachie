@@ -260,7 +260,7 @@ function resolveDeviceDisplay(device: string, customDevice?: string): string {
   const isOther = isPlaceholderDevice(cleanDevice);
 
   if (isOther) {
-    return cleanCustom;
+    return cleanCustom || cleanDevice;
   }
   return cleanDevice;
 }

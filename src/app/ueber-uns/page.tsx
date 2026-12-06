@@ -16,26 +16,26 @@ export const metadata: Metadata = buildRouteMetadata("/ueber-uns");
 const CORE_PRINCIPLES = [
   {
     num: "01",
-    title: "Direkt mit dem Inhaber",
-    text: "Kein Callcenter, kein Weiterleiten. Sie sprechen immer direkt mit Kamal Hannachi.",
+    title: "Direkt beim Inhaber",
+    text: "Kein Callcenter und kein Weiterverbinden. Sie sprechen bei jeder Anfrage direkt mit Kamal Hannachi.",
   },
   {
     num: "02",
-    title: "Ersatzteile aller Marken",
-    text: `Original- & Qualitätsteile nach E-Nr. für ${sparePartsBrands
+    title: "Ersatzteile für alle Marken",
+    text: `Original- und Qualitätsteile nach der E-Nummer für ${sparePartsBrands
       .slice(0, 5)
       .map((b) => b.name)
-      .join(", ")} u. v. m.`,
+      .join(", ")} und viele weitere Hersteller.`,
   },
   {
     num: "03",
     title: "Ausgewählte Markengeräte",
-    text: "An- & Verkauf ausgewählter Geräte auf Anfrage inkl. schriftlicher Verkäufergarantie.",
+    text: "Auf Anfrage habe ich auch ausgewählte Markengeräte da, natürlich mit schriftlicher Verkäufergarantie.",
   },
   {
     num: "04",
-    title: "Ehrlich & fair",
-    text: "Klare Einschätzung vorab, ob sich ein Ersatzteil lohnt – fair und ohne Kleingedrucktes.",
+    title: "Ehrlich und auf Augenhöhe",
+    text: "Ich sage Ihnen vorab offen, ob sich ein Ersatzteil lohnt, fair, verständlich und ohne Kleingedrucktes.",
   },
 ] as const;
 
@@ -72,23 +72,23 @@ export default function UeberUns() {
   return (
     <>
       {/* 1. Founder hero */}
-      <section className="bg-white dark:bg-black pt-14 sm:pt-20 lg:pt-24 text-center">
+      <section className="bg-white dark:bg-slate-950 pt-14 sm:pt-20 lg:pt-24 text-center">
         <div className="container-page">
-          <p className="text-[17px] sm:text-[21px] font-semibold text-[#bf4800] dark:text-[#ff9f0a]">
+          <p className="text-[16px] sm:text-[18px] font-semibold tracking-wide text-accent dark:text-accent-light">
             Über uns
           </p>
-          <h1 className="mx-auto mt-2 max-w-[14ch] text-[44px] min-[400px]:text-[52px] sm:text-[72px] lg:text-[80px] font-semibold leading-[1.04] tracking-[-0.035em] text-[#1d1d1f] dark:text-[#f5f5f7]">
-            Seit {yearsOfExperience} Jahren persönlich da.
+          <h1 className="mx-auto mt-2 max-w-[14ch] text-[44px] min-[400px]:text-[52px] sm:text-[72px] lg:text-[80px] font-semibold leading-[1.04] tracking-[-0.035em] text-primary dark:text-slate-100">
+            Seit {yearsOfExperience} Jahren persönlich für Sie da
           </h1>
-          <p className="mx-auto mt-5 sm:mt-6 max-w-[36ch] text-[19px] sm:text-[24px] leading-snug text-[#6e6e73] dark:text-[#a1a1a6]">
-            <span translate="no" className="notranslate text-[#1d1d1f] dark:text-[#f5f5f7]">
+          <p className="mx-auto mt-5 sm:mt-6 max-w-[38ch] text-[19px] sm:text-[24px] leading-snug text-ink-muted dark:text-slate-300">
+            <span translate="no" className="notranslate font-medium text-primary dark:text-white">
               {business.owner}
             </span>{" "}
-            berät Sie zu Hausgeräten und Ersatzteilen aller Marken in{" "}
+            berät Sie in{" "}
             <span translate="no" className="notranslate">
               Osnabrück
-            </span>
-            . Ehrlich und ohne Umwege.
+            </span>{" "}
+            zu Hausgeräten und Original-Ersatzteilen aller Marken, ehrlich, direkt und ohne Umwege.
           </p>
           <div className="mt-8 flex flex-col min-[420px]:flex-row items-center justify-center gap-3 sm:gap-4">
             <a
@@ -96,7 +96,7 @@ export default function UeberUns() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => triggerHapticFeedback(35)}
-              className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center gap-2 rounded-full bg-accent hover:bg-accent-hover px-7 text-[17px] text-white transition-colors"
+              className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center gap-2 rounded-full bg-accent hover:bg-accent-hover px-7 text-[17px] font-medium text-white transition-colors"
             >
               <MessageCircle size={18} className="shrink-0" aria-hidden="true" />
               <span translate="no" className="notranslate">WhatsApp</span>
@@ -104,7 +104,7 @@ export default function UeberUns() {
             <a
               href={place.phoneHref}
               onClick={() => triggerHapticFeedback(35)}
-              className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center rounded-full border border-accent dark:border-accent-light px-7 text-[17px] text-accent dark:text-accent-light hover:bg-accent hover:text-white dark:hover:bg-accent-light dark:hover:text-black transition-colors"
+              className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center rounded-full border border-accent dark:border-accent-light px-7 text-[17px] font-medium text-accent dark:text-accent-light hover:bg-accent hover:text-white dark:hover:bg-accent-light dark:hover:text-slate-950 transition-colors"
             >
               <span dir="ltr" translate="no" className="notranslate tabular-nums">
                 {place.phoneDisplay}
@@ -113,10 +113,10 @@ export default function UeberUns() {
           </div>
 
           <figure className="relative mx-auto mt-12 sm:mt-16 w-full max-w-[880px]">
-            <div className="relative aspect-[4/5] sm:aspect-[16/11] w-full overflow-hidden rounded-[28px] sm:rounded-[36px] bg-[#f5f5f7] dark:bg-[#1d1d1f]">
+            <div className="relative aspect-[4/5] sm:aspect-[16/11] w-full overflow-hidden rounded-[28px] sm:rounded-[36px] bg-surface dark:bg-slate-900 border border-primary/[0.08] dark:border-white/10">
               <Image
                 src={herrHannachiImage}
-                alt="Kamal Hannachi – Inhaber für Elektrohaushaltsgeräte & Ersatzteile in Osnabrück"
+                alt="Kamal Hannachi, Inhaber für Elektrohaushaltsgeräte & Ersatzteile in Osnabrück"
                 fill
                 priority
                 quality={95}
@@ -126,7 +126,7 @@ export default function UeberUns() {
                 className="object-cover object-[50%_18%]"
               />
             </div>
-            <figcaption className="mt-4 text-[14px] text-[#86868b]">
+            <figcaption className="mt-4 text-[14px] text-ink-faint dark:text-slate-400">
               <span translate="no" className="notranslate">{business.owner}</span>, Alleininhaber.
             </figcaption>
           </figure>
@@ -138,11 +138,11 @@ export default function UeberUns() {
                 <dd
                   dir="ltr"
                   translate="no"
-                  className="notranslate text-[30px] sm:text-[44px] font-semibold tracking-[-0.03em] leading-none text-[#1d1d1f] dark:text-[#f5f5f7] tabular-nums"
+                  className="notranslate text-[30px] sm:text-[44px] font-semibold tracking-[-0.03em] leading-none text-primary dark:text-slate-100 tabular-nums"
                 >
                   {f.value}
                 </dd>
-                <dd className="mt-2 text-[13px] sm:text-[15px] text-[#6e6e73] dark:text-[#a1a1a6]">
+                <dd className="mt-2 text-[13px] sm:text-[15px] text-ink-muted dark:text-slate-400">
                   {f.label}
                 </dd>
               </div>
@@ -152,20 +152,20 @@ export default function UeberUns() {
       </section>
 
       {/* 2. Story + quote */}
-      <section className="py-20 sm:py-28 bg-[#f5f5f7] dark:bg-[#0a0a0a]">
+      <section className="py-20 sm:py-28 bg-surface dark:bg-slate-900/50">
         <div className="container-page">
           <div className="mx-auto max-w-3xl text-center">
             <blockquote>
-              <p className="text-[32px] sm:text-[44px] lg:text-[52px] font-semibold leading-[1.1] tracking-[-0.03em] text-[#1d1d1f] dark:text-[#f5f5f7]">
-                „Gute Beratung heißt, ehrlich zu sagen, was sich wirklich lohnt.“
+              <p className="text-[32px] sm:text-[44px] lg:text-[52px] font-semibold leading-[1.1] tracking-[-0.03em] text-primary dark:text-slate-100">
+                „Gute Beratung heißt für mich, ehrlich zu sagen, was sich wirklich lohnt.“
               </p>
-              <footer className="mt-5 text-[17px] text-[#6e6e73] dark:text-[#a1a1a6]">
+              <footer className="mt-5 text-[17px] text-ink-muted dark:text-slate-400">
                 <span translate="no" className="notranslate">{business.owner}</span>
               </footer>
             </blockquote>
-            <p className="mx-auto mt-12 max-w-[60ch] text-[19px] leading-relaxed text-[#6e6e73] dark:text-[#a1a1a6] text-left sm:text-center">
+            <p className="mx-auto mt-12 max-w-[60ch] text-[19px] leading-relaxed text-ink-muted dark:text-slate-300 text-left sm:text-center">
               Seit {business.founded} hilft{" "}
-              <span translate="no" className="notranslate text-[#1d1d1f] dark:text-[#f5f5f7]">
+              <span translate="no" className="notranslate font-medium text-primary dark:text-white">
                 {business.owner}
               </span>{" "}
               Haushalten in{" "}
@@ -186,7 +186,7 @@ export default function UeberUns() {
           </div>
 
           <figure className="mx-auto mt-16 max-w-[880px]">
-            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[28px] bg-slate-900">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[28px] bg-slate-900 border border-primary/[0.08] dark:border-white/10">
               <Image
                 src={ladenArchivImage}
                 alt="Archivbild: früheres Hannachi-Ladengeschäft in Osnabrück mit Hausgeräten im Schaufenster und Firmenwagen"
@@ -198,7 +198,7 @@ export default function UeberUns() {
                 className="object-cover object-center"
               />
             </div>
-            <figcaption className="mt-4 text-center text-[14px] text-[#86868b]">
+            <figcaption className="mt-4 text-center text-[14px] text-ink-faint dark:text-slate-400">
               Archivbild: das frühere Ladengeschäft. Heute finden Sie uns in der{" "}
               <span translate="no" className="notranslate">
                 {business.street}, {business.zip} {business.city}
@@ -213,21 +213,21 @@ export default function UeberUns() {
       </section>
 
       {/* 3. Principles */}
-      <section className="py-20 sm:py-28 bg-white dark:bg-black">
+      <section className="py-20 sm:py-28 bg-white dark:bg-slate-950">
         <div className="container-page">
-          <h2 className="text-center text-[36px] sm:text-[48px] font-semibold leading-[1.07] tracking-[-0.03em] text-[#1d1d1f] dark:text-[#f5f5f7]">
-            Worauf Sie sich verlassen können.
+          <h2 className="text-center text-[36px] sm:text-[48px] font-semibold leading-[1.07] tracking-[-0.03em] text-primary dark:text-slate-100">
+            Worauf Sie sich verlassen können
           </h2>
           <div className="mt-12 sm:mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {CORE_PRINCIPLES.map((item) => (
               <article
                 key={item.num}
-                className="rounded-[28px] bg-[#f5f5f7] dark:bg-[#1d1d1f] p-7"
+                className="rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-7"
               >
-                <h3 className="text-[21px] font-semibold tracking-[-0.02em] leading-snug text-[#1d1d1f] dark:text-[#f5f5f7]">
+                <h3 className="text-[21px] font-semibold tracking-[-0.02em] leading-snug text-primary dark:text-slate-100">
                   {item.title}
                 </h3>
-                <p className="mt-3 text-[15px] leading-relaxed text-[#6e6e73] dark:text-[#a1a1a6]">
+                <p className="mt-3 text-[15px] leading-relaxed text-ink-muted dark:text-slate-300">
                   {item.text}
                 </p>
               </article>
@@ -237,11 +237,11 @@ export default function UeberUns() {
       </section>
 
       {/* 4. Customer voices */}
-      <section className="py-20 sm:py-28 bg-[#f5f5f7] dark:bg-[#0a0a0a]">
+      <section className="py-20 sm:py-28 bg-surface dark:bg-slate-900/50">
         <div className="container-page">
           <div className="text-center">
-            <h2 className="text-[36px] sm:text-[48px] font-semibold leading-[1.07] tracking-[-0.03em] text-[#1d1d1f] dark:text-[#f5f5f7]">
-              Was Kunden sagen.
+            <h2 className="text-[36px] sm:text-[48px] font-semibold leading-[1.07] tracking-[-0.03em] text-primary dark:text-slate-100">
+              Was Kunden über uns schreiben
             </h2>
             <Link
               href="/kundenbewertungen"
@@ -256,13 +256,13 @@ export default function UeberUns() {
             {FEATURED_VOICES.map((item) => (
               <figure
                 key={item.author}
-                className="rounded-[28px] bg-white dark:bg-[#1d1d1f] p-7 flex flex-col justify-between gap-6"
+                className="rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-white dark:bg-slate-900 p-7 flex flex-col justify-between gap-6"
               >
-                <blockquote className="text-[19px] leading-snug tracking-[-0.01em] text-[#1d1d1f] dark:text-[#f5f5f7]">
+                <blockquote className="text-[19px] leading-snug tracking-[-0.01em] text-primary dark:text-slate-100">
                   „{item.quote}“
                 </blockquote>
-                <figcaption className="text-[14px] text-[#6e6e73] dark:text-[#a1a1a6]">
-                  <span translate="no" className="notranslate text-[#1d1d1f] dark:text-[#f5f5f7]">
+                <figcaption className="text-[14px] text-ink-muted dark:text-slate-400">
+                  <span translate="no" className="notranslate font-medium text-primary dark:text-slate-100">
                     {item.author}
                   </span>
                   , {item.context}

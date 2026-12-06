@@ -20,78 +20,77 @@
 }
 
 @theme {
-  --color-primary: #1d1d1f;
-  --color-primary-dark: #000000;
-  --color-primary-light: #424245;
-  --color-accent: #0071e3;
-  --color-accent-dark: #0062c4;
-  --color-accent-hover: #0077ed;
-  --color-accent-light: #2997ff;
-  --color-crimson: #0071e3;
-  --color-crimson-dark: #0062c4;
-  --color-crimson-light: #2997ff;
+  --color-primary: #0b1c3d;
+  --color-primary-dark: #060e20;
+  --color-primary-light: #2b426d;
+  --color-accent: #0044b8;
+  --color-accent-dark: #003399;
+  --color-accent-hover: #003399;
+  --color-accent-light: #60a5fa;
+  --color-crimson: #0044b8;
+  --color-crimson-dark: #003399;
+  --color-crimson-light: #60a5fa;
   --color-background: #ffffff;
-  --color-surface: #f5f5f7;
+  --color-surface: #f4f7fb;
   --color-surface-card: #ffffff;
-  --color-surface-muted: #e8e8ed;
-  --color-ink: #1d1d1f;
-  --color-ink-muted: #6e6e73;
-  --color-ink-faint: #86868b;
+  --color-surface-muted: #e6eef8;
+  --color-ink: #0b1c3d;
+  --color-ink-muted: #4b5d7a;
+  --color-ink-faint: #6e7f9b;
 
-  --color-navy: #1d1d1f;
-  --color-navy-dark: #000000;
-  --color-amber: #0071e3;
-  --color-amber-deep: #0062c4;
-  --color-paper: #f5f5f7;
-  --color-slate-muted: #6e6e73;
+  --color-navy: #081633;
+  --color-navy-dark: #050c1d;
+  --color-amber: #0044b8;
+  --color-amber-deep: #003399;
+  --color-paper: #f4f7fb;
+  --color-slate-muted: #4b5d7a;
 
+  /* Cohesive cool slate-navy neutral scale harmonized with Hannachi Royal Blue */
+  --color-slate-50: #f8fafd;
+  --color-slate-100: #f1f5fb;
+  --color-slate-200: #e2e9f4;
+  --color-slate-300: #cbd5e6;
+  --color-slate-400: #94a5c2;
+  --color-slate-500: #647694;
+  --color-slate-600: #4b5d7a;
+  --color-slate-700: #2f4161;
+  --color-slate-800: #152544;
+  --color-slate-900: #0d1a34;
+  --color-slate-950: #060e20;
 
-  /* Apple-style neutral greys instead of blue-tinted slate */
-  --color-slate-50: #fbfbfd;
-  --color-slate-100: #f5f5f7;
-  --color-slate-200: #e8e8ed;
-  --color-slate-300: #d2d2d7;
-  --color-slate-400: #a1a1a6;
-  --color-slate-500: #86868b;
-  --color-slate-600: #6e6e73;
-  --color-slate-700: #424245;
-  --color-slate-800: #2c2c2e;
-  --color-slate-900: #1d1d1f;
-  --color-slate-950: #000000;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
 
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI", Roboto, "Plus Jakarta Sans", Arial, sans-serif;
+  --shadow-card: 0 2px 12px -4px rgba(8, 22, 51, 0.06);
+  --shadow-card-hover: 0 14px 32px -14px rgba(0, 51, 153, 0.16);
+  --shadow-glow: 0 0 0 3px rgba(0, 68, 184, 0.24);
+  --shadow-glow-lg: 0 0 40px 10px rgba(0, 68, 184, 0.12);
+  --shadow-inner-top: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 
-  --shadow-card: none;
-  --shadow-card-hover: 0 12px 32px -16px rgba(0, 0, 0, 0.18);
-  --shadow-glow: 0 0 0 3px rgba(0, 113, 227, 0.25);
-  --shadow-glow-lg: 0 0 40px 10px rgba(0, 68, 184, 0.1);
-  --shadow-inner-top: inset 0 1px 0 rgba(255, 255, 255, 0.1);
-
-  --background-image-hero-gradient: linear-gradient(180deg, #000 0%, #000 100%);
-  --background-image-accent-gradient: linear-gradient(180deg, #0071e3 0%, #0071e3 100%);
-  --background-image-dark-gradient: linear-gradient(180deg, #000 0%, #000 100%);
-  --background-image-surface-gradient: linear-gradient(180deg, #f5f5f7 0%, #f5f5f7 100%);
+  --background-image-hero-gradient: linear-gradient(160deg, #0a1a3a 0%, #071226 55%, #050c1a 100%);
+  --background-image-accent-gradient: linear-gradient(135deg, #003399 0%, #0055d4 100%);
+  --background-image-dark-gradient: linear-gradient(160deg, #0a1a3a 0%, #060e20 100%);
+  --background-image-surface-gradient: linear-gradient(180deg, #f4f7fb 0%, #eef3fa 100%);
 
   --animate-brand-ticker: brand-ticker 34s linear infinite;
 }
 
 @layer base {
   :root {
-    --font-jakarta: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+    --font-jakarta: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     --mobile-dock-height: 3.5rem;
   }
 
   .dark {
-    --color-surface: #000000;
-    --color-surface-card: #1d1d1f;
-    --color-surface-muted: #2c2c2e;
-    --color-paper: #000000;
-    --color-ink: #f5f5f7;
-    --color-ink-muted: #a1a1a6;
-    --color-ink-faint: #86868b;
-    --color-slate-muted: #a1a1a6;
+    --color-surface: #0a152b;
+    --color-surface-card: #0d1a34;
+    --color-surface-muted: #152544;
+    --color-paper: #060e20;
+    --color-ink: #f1f5fb;
+    --color-ink-muted: #9eb2d1;
+    --color-ink-faint: #7890b5;
+    --color-slate-muted: #9eb2d1;
     --shadow-card: none;
-    --shadow-card-hover: none;
+    --shadow-card-hover: 0 14px 32px -14px rgba(0, 0, 0, 0.45);
   }
 
   html {
@@ -116,7 +115,7 @@
     }
   }
   body {
-    @apply bg-white text-primary dark:bg-black dark:text-[#f5f5f7] antialiased transition-colors duration-200;
+    @apply bg-white text-primary dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200;
     font-size: 17px;
     letter-spacing: -0.011em;
     overflow-x: clip;
@@ -141,11 +140,11 @@
 
 @layer components {
   .max-w-page { max-width: 76rem; }
-  .bg-hero-gradient { background-image: none; background-color: #000; }
-  .bg-accent-gradient { background-image: none; background-color: #0071e3; }
-  .bg-dark-gradient { background-image: none; background-color: #000; }
-  .bg-surface-gradient { background-image: none; background-color: #f5f5f7; }
-  .dark .bg-surface-gradient { background-color: #000; }
+  .bg-hero-gradient { background-image: linear-gradient(160deg, #0a1a3a 0%, #071226 55%, #050c1a 100%); background-color: #081633; }
+  .bg-accent-gradient { background-image: linear-gradient(135deg, #003399 0%, #0055d4 100%); background-color: #0044b8; }
+  .bg-dark-gradient { background-image: linear-gradient(160deg, #0a1a3a 0%, #060e20 100%); background-color: #081633; }
+  .bg-surface-gradient { background-image: none; background-color: #f4f7fb; }
+  .dark .bg-surface-gradient { background-color: #0a152b; }
 
   .container-page { @apply mx-auto w-full px-4 sm:px-6 lg:px-8; max-width: 66rem; }
   .btn {
@@ -186,7 +185,7 @@
 
   /* Calm, studio-grade crisp card: GPU-composited -1.5px lift & soft hairline rim */
   .card {
-    @apply rounded-[22px] border border-black/[0.06] dark:border-white/10 bg-white dark:bg-[#1d1d1f] shadow-none;
+    @apply rounded-[22px] border border-primary/[0.08] dark:border-white/10 bg-white dark:bg-slate-900 shadow-none;
     position: relative;
     --lift-y: 0px;
     --card-scale: 1;
@@ -273,7 +272,7 @@
   .badge { @apply inline-flex items-center gap-1.5 rounded-full bg-black/[0.04] dark:bg-white/10 px-3 py-1 text-xs font-medium text-ink-muted; }
 
   /* Section label — calm dual-tone blue eyebrow text above headings */
-  .eyebrow { @apply text-[15px] font-semibold text-ink-muted dark:text-[#a1a1a6]; letter-spacing: -0.01em; }
+  .eyebrow { @apply text-[15px] font-semibold text-ink-muted dark:text-slate-300; letter-spacing: -0.01em; }
 
   /* Glass surface */
   .glass { @apply rounded-2xl border border-white/10 bg-white/10 backdrop-blur-xl; }
@@ -822,7 +821,7 @@
 
 /* Dark theme: accent-coloured text needs a lighter tone than accent buttons. */
 .dark .text-accent {
-  color: #2997ff;
+  color: #60a5fa;
 }
 
 /* ── Touch comfort ────────────────────────────────────────────────────────
@@ -846,11 +845,11 @@
 
 /* ── Finishing details ─────────────────────────────────────────────────── */
 ::selection {
-  background-color: rgb(0 113 227 / 0.2);
+  background-color: rgb(0 68 184 / 0.2);
   color: inherit;
 }
 .dark ::selection {
-  background-color: rgb(56 189 248 / 0.3);
+  background-color: rgb(96 165 250 / 0.3);
 }
 html {
   text-rendering: optimizeLegibility;

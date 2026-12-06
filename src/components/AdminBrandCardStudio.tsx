@@ -162,7 +162,7 @@ const NAVY_SKY_LOGO_VARIATIONS: Array<{
     badge: "Signet · Transparent PNG & SVG",
     title: "Minimalistisches „H“-Signet für Stempel & Icons",
     subtitle:
-      "Tiefblauer Kreis, Saphir-Schwung und rubinrotes „H“ – gestochen scharf auf kleinen Druckflächen",
+      "Tiefblauer Kreis, Saphir-Schwung und rubinrotes „H“, gestochen scharf auf kleinen Druckflächen",
     src: "/assets/aistudio/favicon-512_a840f70f.png",
     svgDownload: HANNACHI_BRAND_ASSETS.symbolSvg,
     svgFilename: "hannachi-symbol.svg",
@@ -207,7 +207,7 @@ const GENERATED_BRAND_ASSETS: Array<{
     id: "signage-lockup-pro",
     title: "Fassaden- & Fahrzeug-Schild „Hannachi Fachhandel“ (16:9)",
     subtitle:
-      "Gebürstetes Mitternachtsblau, offizielles Oval-Logo & rubinrote Akzentlinie – bereit für Schaufenster & Transporter",
+      "Gebürstetes Mitternachtsblau, offizielles Oval-Logo & rubinrote Akzentlinie, bereit für Schaufenster & Transporter",
     src: hannachiSignageLockupProImg,
     filename: "hannachi-fachhandel-schild-16x9.jpg",
   },
@@ -215,7 +215,7 @@ const GENERATED_BRAND_ASSETS: Array<{
     id: "parts-brand-showcase",
     title: "Werbegrafik „E-Nr. genügt“ (Ersatzteile)",
     subtitle:
-      "Typenschild & Ersatzteile als Linien-Grafik – für Facebook, WhatsApp-Status & Schaufenster",
+      "Typenschild & Ersatzteile als Linien-Grafik für Facebook, WhatsApp-Status & Schaufenster",
     src: generatedPhotos.pillarSpareParts.src,
     filename: "hannachi-grafik-ersatzteile.jpg",
   },
@@ -223,7 +223,7 @@ const GENERATED_BRAND_ASSETS: Array<{
     id: "showroom-appliances-brand",
     title: "Werbegrafik „Ausgewählte Markengeräte“",
     subtitle:
-      "Waschmaschine, Trockner & Geschirrspüler – für An- & Verkauf-Posts",
+      "Waschmaschine, Trockner & Geschirrspüler für An- & Verkauf-Posts",
     src: generatedPhotos.pillarAppliances.src,
     filename: "hannachi-grafik-markengeraete.jpg",
   },
@@ -231,7 +231,7 @@ const GENERATED_BRAND_ASSETS: Array<{
     id: "consultation-visual",
     title: "Werbegrafik „Persönlich beim Inhaber“",
     subtitle:
-      "Checkliste Gerät · E-Nr. · Teil · Termin – für Beratung & Terminhinweise",
+      "Checkliste Gerät · E-Nr. · Teil · Termin für Beratung & Terminhinweise",
     src: generatedPhotos.pillarConsultation.src,
     filename: "hannachi-grafik-beratung.jpg",
   },
@@ -1609,11 +1609,11 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
       </div>
 
       {/* 1. Interactive Business Card Studio & Design Generator */}
-      <div className="bg-surface dark:bg-slate-900 border border-primary/10 dark:border-white/10 rounded-xl p-5 sm:p-6 space-y-6">
+      <div className="bg-white dark:bg-slate-900 border border-primary/[0.08] dark:border-white/10 rounded-[24px] p-5 sm:p-6 space-y-6 shadow-[0_2px_10px_rgba(11,28,61,0.03)]">
         {/* Studio Header + One-Click Design Generator */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-primary/10 dark:border-white/10 pb-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-primary/[0.08] dark:border-white/10 pb-4">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#071126] border border-[#64B5EC]/40 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-primary border border-accent-light/30 flex items-center justify-center shrink-0">
               <img
                 src={HANNACHI_BRAND_ASSETS.symbolSvg}
                 alt="Hannachi Symbol"
@@ -1621,7 +1621,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
               />
             </div>
             <div>
-              <h2 className="text-lg sm:text-xl font-black text-ink">
+              <h2 className="text-lg sm:text-xl font-bold tracking-tight text-primary dark:text-white">
                 1. Visitenkarten-Studio &amp; Design-Generator ({" "}
                 <span dir="ltr" translate="no" className="notranslate">
                   85 × 55 mm
@@ -1630,7 +1630,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
               </h2>
               <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
                 Inspiriert vom offiziellen{" "}
-                <span translate="no" className="notranslate">Hannachi</span>-Logo – generieren Sie verschiedene
+                <span translate="no" className="notranslate">Hannachi</span>-Logo: Generieren Sie verschiedene
                 Entwürfe, passen Sie jeden Text &amp; Stil frei an und laden Sie
                 druckfertige{" "}
                 <span dir="ltr" translate="no" className="notranslate">300-DPI-PNGs</span>{" "}
@@ -1643,7 +1643,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
             <button
               type="button"
               onClick={generateNextDesign}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-gradient-to-r from-[#0C2558] via-[#1974B8] to-[#C92A42] hover:brightness-110 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer transition-all shadow-sm"
+              className="min-h-[44px] px-5 py-2 rounded-full bg-accent hover:bg-accent-hover text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer transition-colors shadow-sm"
             >
               <Sparkles className="w-4 h-4 shrink-0" />
               <span>Neues Design generieren</span>
@@ -1651,7 +1651,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
             <button
               type="button"
               onClick={resetToDefaults}
-              className="min-h-[44px] px-3.5 py-2 rounded-xl border border-primary/15 dark:border-white/15 bg-background dark:bg-slate-950 hover:border-sky-500 text-ink text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="min-h-[44px] px-4 py-2 rounded-full border border-primary/[0.12] dark:border-white/15 bg-surface dark:bg-slate-950 hover:border-accent text-primary dark:text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5 shrink-0" />
               <span>Standard</span>
@@ -1664,8 +1664,8 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
           {/* 4 Card Layouts */}
           <div className="xl:col-span-8 space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-ink-muted inline-flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
+              <span className="text-xs font-bold text-primary dark:text-slate-200 inline-flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-accent dark:text-accent-light" />
                 Karten-Design auswählen (4 Studio-Entwürfe)
               </span>
               <span className="text-[11px] font-mono text-ink-muted">
@@ -1681,10 +1681,10 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                     key={layout.id}
                     type="button"
                     onClick={() => setLayoutId(layout.id)}
-                    className={`group rounded-xl border p-2.5 text-left transition-all cursor-pointer flex flex-col justify-between gap-2 ${
+                    className={`group rounded-2xl border p-2.5 text-left transition-all cursor-pointer flex flex-col justify-between gap-2 ${
                       isSelected
-                        ? "border-sky-500 bg-sky-500/10 ring-2 ring-sky-500/25"
-                        : "border-primary/15 dark:border-white/15 bg-background dark:bg-slate-950 hover:border-sky-400"
+                        ? "border-accent bg-accent/[0.06] ring-2 ring-accent/20"
+                        : "border-primary/[0.08] dark:border-white/12 bg-surface dark:bg-slate-950/60 hover:border-accent/40"
                     }`}
                   >
                     {/* Mini visual schematic preview */}
@@ -1749,9 +1749,9 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                     </div>
 
                     <div>
-                      <div className="text-xs font-extrabold text-ink flex items-center gap-1">
+                      <div className="text-xs font-bold text-primary dark:text-white flex items-center gap-1">
                         {isSelected && (
-                          <Check key="chk" className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400 shrink-0" />
+                          <Check key="chk" className="w-3.5 h-3.5 text-accent dark:text-accent-light shrink-0" />
                         )}
                         <span className="truncate">{layout.name}</span>
                       </div>
@@ -1768,8 +1768,8 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
           {/* 4 Accent Palettes + Person Quick Presets */}
           <div className="xl:col-span-4 space-y-4">
             <div className="space-y-2">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-ink-muted inline-flex items-center gap-1.5">
-                <Palette className="w-3.5 h-3.5 text-[#C92A42]" />
+              <span className="text-xs font-bold text-primary dark:text-slate-200 inline-flex items-center gap-1.5">
+                <Palette className="w-3.5 h-3.5 text-accent dark:text-accent-light" />
                 Farb-Akzent (Logo-Harmonie)
               </span>
               <div className="grid grid-cols-2 gap-2">
@@ -1780,17 +1780,17 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                       key={palette.id}
                       type="button"
                       onClick={() => setAccentId(palette.id)}
-                      className={`min-h-[44px] px-2.5 py-2 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2 ${
+                      className={`min-h-[44px] px-2.5 py-2 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-2 ${
                         isActive
-                          ? "border-sky-500 bg-sky-500/10 ring-2 ring-sky-500/25"
-                          : "border-primary/15 dark:border-white/15 bg-background dark:bg-slate-950 hover:border-sky-400"
+                          ? "border-accent bg-accent/[0.06] ring-2 ring-accent/20"
+                          : "border-primary/[0.08] dark:border-white/12 bg-surface dark:bg-slate-950/60 hover:border-accent/40"
                       }`}
                     >
                       <span
-                        className="w-5 h-5 rounded-md shrink-0 border border-white/25 shadow-2xs"
+                        className="w-5 h-5 rounded-full shrink-0 border border-white/25 shadow-2xs"
                         style={{ background: palette.swatchGradient }}
                       />
-                      <span className="text-[11px] font-bold text-ink leading-tight truncate">
+                      <span className="text-[11px] font-bold text-primary dark:text-white leading-tight truncate">
                         {palette.label}
                       </span>
                     </button>
@@ -1800,18 +1800,18 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
             </div>
 
             <div className="space-y-2">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-ink-muted inline-flex items-center gap-1.5">
-                <UserCheck className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
+              <span className="text-xs font-bold text-primary dark:text-slate-200 inline-flex items-center gap-1.5">
+                <UserCheck className="w-3.5 h-3.5 text-accent dark:text-accent-light" />
                 Personen-Vorlagen
               </span>
               <div className="grid grid-cols-3 gap-1.5">
                 <button
                   type="button"
                   onClick={() => applyPresetPerson("kamal")}
-                  className={`min-h-[44px] px-2 py-1.5 rounded-xl border text-[11px] font-extrabold cursor-pointer transition-colors ${
+                  className={`min-h-[42px] px-2 py-1.5 rounded-full border text-[11px] font-bold cursor-pointer transition-colors ${
                     personName.toLowerCase().includes("kamal")
-                      ? "bg-[#0C2558] text-white border-[#64B5EC]"
-                      : "bg-background dark:bg-slate-950 text-ink border-primary/15 dark:border-white/15 hover:border-sky-500"
+                      ? "bg-accent text-white border-accent shadow-xs"
+                      : "bg-surface dark:bg-slate-950 text-primary dark:text-white border-primary/[0.1] dark:border-white/12 hover:border-accent/40"
                   }`}
                 >
                   <span translate="no" className="notranslate">Kamal Hannachi</span>
@@ -1819,10 +1819,10 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                 <button
                   type="button"
                   onClick={() => applyPresetPerson("mrs")}
-                  className={`min-h-[44px] px-2 py-1.5 rounded-xl border text-[11px] font-extrabold cursor-pointer transition-colors ${
+                  className={`min-h-[42px] px-2 py-1.5 rounded-full border text-[11px] font-bold cursor-pointer transition-colors ${
                     personName.toLowerCase().includes("frau")
-                      ? "bg-[#0C2558] text-white border-[#64B5EC]"
-                      : "bg-background dark:bg-slate-950 text-ink border-primary/15 dark:border-white/15 hover:border-sky-500"
+                      ? "bg-accent text-white border-accent shadow-xs"
+                      : "bg-surface dark:bg-slate-950 text-primary dark:text-white border-primary/[0.1] dark:border-white/12 hover:border-accent/40"
                   }`}
                 >
                   <span translate="no" className="notranslate">Frau Hannachi</span>
@@ -1830,11 +1830,11 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                 <button
                   type="button"
                   onClick={() => applyPresetPerson("general")}
-                  className={`min-h-[44px] px-2 py-1.5 rounded-xl border text-[11px] font-extrabold cursor-pointer transition-colors ${
+                  className={`min-h-[42px] px-2 py-1.5 rounded-full border text-[11px] font-bold cursor-pointer transition-colors ${
                     !personName.toLowerCase().includes("kamal") &&
                     !personName.toLowerCase().includes("frau")
-                      ? "bg-[#0C2558] text-white border-[#64B5EC]"
-                      : "bg-background dark:bg-slate-950 text-ink border-primary/15 dark:border-white/15 hover:border-sky-500"
+                      ? "bg-accent text-white border-accent shadow-xs"
+                      : "bg-surface dark:bg-slate-950 text-primary dark:text-white border-primary/[0.1] dark:border-white/12 hover:border-accent/40"
                   }`}
                 >
                   Allgemein
@@ -1845,11 +1845,11 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
         </div>
 
         {/* Step B: Logo Variant + Framing + Visual Toggles */}
-        <div className="rounded-xl border border-primary/10 dark:border-white/10 bg-background/70 dark:bg-slate-950/70 p-4 space-y-4">
+        <div className="rounded-[20px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-950/70 p-4 sm:p-5 space-y-4">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             {/* Logo Picker */}
             <div className="lg:col-span-7 space-y-2">
-              <span className="block text-xs font-extrabold uppercase tracking-wider text-ink-muted">
+              <span className="block text-xs font-bold text-primary dark:text-slate-200">
                 Offizielles Logo &amp; Design-Derivate auf der Karte
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -1860,10 +1860,10 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                       key={logo.id}
                       type="button"
                       onClick={() => setSelectedLogoId(logo.id)}
-                      className={`min-h-[76px] px-2 py-2 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 ${
+                      className={`min-h-[76px] px-2 py-2 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 ${
                         isSelected
-                          ? "border-sky-500 bg-sky-500/10 ring-2 ring-sky-500/25"
-                          : "border-primary/15 dark:border-white/15 bg-surface dark:bg-slate-900 hover:border-sky-400"
+                          ? "border-accent bg-accent/[0.08] ring-2 ring-accent/20"
+                          : "border-primary/[0.08] dark:border-white/12 bg-white dark:bg-slate-900 hover:border-accent/40"
                       }`}
                     >
                       <img
@@ -1874,9 +1874,9 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                           logo.darkBg ? "bg-[#071126]" : "bg-white"
                         }`}
                       />
-                      <span className="text-[11px] font-bold text-ink leading-tight flex items-center gap-1">
+                      <span className="text-[11px] font-bold text-primary dark:text-white leading-tight flex items-center gap-1">
                         {isSelected && (
-                          <Check key="chk" className="w-3 h-3 text-sky-700 dark:text-sky-400 shrink-0" />
+                          <Check key="chk" className="w-3 h-3 text-accent dark:text-accent-light shrink-0" />
                         )}
                         <span>{logo.shortLabel}</span>
                       </span>
@@ -1888,8 +1888,8 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
 
             {/* Finish & Visibility Controls */}
             <div className="lg:col-span-5 space-y-2">
-              <span className="block text-xs font-extrabold uppercase tracking-wider text-ink-muted inline-flex items-center gap-1.5">
-                <Scissors className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
+              <span className="block text-xs font-bold text-primary dark:text-slate-200 inline-flex items-center gap-1.5">
+                <Scissors className="w-3.5 h-3.5 text-accent dark:text-accent-light" />
                 Format, Logo-Rahmen &amp; Elemente
               </span>
               <div className="grid grid-cols-2 gap-2">
@@ -1898,10 +1898,10 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                   onClick={() =>
                     setLogoFraming(logoFraming === "seamless" ? "framed" : "seamless")
                   }
-                  className="min-h-[44px] px-3 py-2 rounded-xl border border-primary/15 dark:border-white/15 bg-surface dark:bg-slate-900 hover:border-sky-400 text-xs font-bold text-ink flex items-center justify-between cursor-pointer"
+                  className="min-h-[44px] px-3.5 py-2 rounded-xl border border-primary/[0.1] dark:border-white/12 bg-white dark:bg-slate-900 hover:border-accent/40 text-xs font-semibold text-primary dark:text-white flex items-center justify-between transition-colors cursor-pointer"
                 >
                   <span>Logo-Stil</span>
-                  <span key={logoFraming} className="text-sky-700 dark:text-sky-400 font-extrabold">
+                  <span key={logoFraming} className="text-accent dark:text-accent-light font-bold">
                     {logoFraming === "seamless" ? "Nahtlos" : "Rahmen"}
                   </span>
                 </button>
@@ -1910,10 +1910,10 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                   onClick={() =>
                     setCornerStyle(cornerStyle === "rounded" ? "sharp" : "rounded")
                   }
-                  className="min-h-[44px] px-3 py-2 rounded-xl border border-primary/15 dark:border-white/15 bg-surface dark:bg-slate-900 hover:border-sky-400 text-xs font-bold text-ink flex items-center justify-between cursor-pointer"
+                  className="min-h-[44px] px-3.5 py-2 rounded-xl border border-primary/[0.1] dark:border-white/12 bg-white dark:bg-slate-900 hover:border-accent/40 text-xs font-semibold text-primary dark:text-white flex items-center justify-between transition-colors cursor-pointer"
                 >
                   <span>Ecken</span>
-                  <span key={cornerStyle} className="text-sky-700 dark:text-sky-400 font-extrabold">
+                  <span key={cornerStyle} className="text-accent dark:text-accent-light font-bold">
                     {cornerStyle === "rounded" ? "Abgerundet" : "Eckig (Druck)"}
                   </span>
                 </button>
@@ -1923,10 +1923,10 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                 <button
                   type="button"
                   onClick={() => setShowQr(!showQr)}
-                  className={`min-h-[38px] px-3 py-1.5 rounded-lg border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  className={`min-h-[38px] px-3.5 py-1.5 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                     showQr
-                      ? "border-sky-500 bg-sky-500/15 text-sky-700 dark:text-sky-300"
-                      : "border-primary/15 dark:border-white/15 bg-surface dark:bg-slate-900 text-ink-muted"
+                      ? "border-accent bg-accent text-white"
+                      : "border-primary/[0.1] dark:border-white/12 bg-white dark:bg-slate-900 text-ink-muted hover:text-primary dark:hover:text-white"
                   }`}
                 >
                   <QrCode className="w-3.5 h-3.5" />
@@ -1935,10 +1935,10 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                 <button
                   type="button"
                   onClick={() => setShowHeritage(!showHeritage)}
-                  className={`min-h-[38px] px-3 py-1.5 rounded-lg border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  className={`min-h-[38px] px-3.5 py-1.5 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                     showHeritage
-                      ? "border-sky-500 bg-sky-500/15 text-sky-700 dark:text-sky-300"
-                      : "border-primary/15 dark:border-white/15 bg-surface dark:bg-slate-900 text-ink-muted"
+                      ? "border-accent bg-accent text-white"
+                      : "border-primary/[0.1] dark:border-white/12 bg-white dark:bg-slate-900 text-ink-muted hover:text-primary dark:hover:text-white"
                   }`}
                 >
                   <Eye className="w-3.5 h-3.5" />
@@ -1947,10 +1947,10 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                 <button
                   type="button"
                   onClick={() => setShowBrandsLine(!showBrandsLine)}
-                  className={`min-h-[38px] px-3 py-1.5 rounded-lg border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  className={`min-h-[38px] px-3.5 py-1.5 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                     showBrandsLine
-                      ? "border-sky-500 bg-sky-500/15 text-sky-700 dark:text-sky-300"
-                      : "border-primary/15 dark:border-white/15 bg-surface dark:bg-slate-900 text-ink-muted"
+                      ? "border-accent bg-accent text-white"
+                      : "border-primary/[0.1] dark:border-white/12 bg-white dark:bg-slate-900 text-ink-muted hover:text-primary dark:hover:text-white"
                   }`}
                 >
                   <Eye className="w-3.5 h-3.5" />
@@ -1959,10 +1959,10 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                 <button
                   type="button"
                   onClick={() => setShowBackContact(!showBackContact)}
-                  className={`min-h-[38px] px-3 py-1.5 rounded-lg border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  className={`min-h-[38px] px-3.5 py-1.5 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                     showBackContact
-                      ? "border-sky-500 bg-sky-500/15 text-sky-700 dark:text-sky-300"
-                      : "border-primary/15 dark:border-white/15 bg-surface dark:bg-slate-900 text-ink-muted"
+                      ? "border-accent bg-accent text-white"
+                      : "border-primary/[0.1] dark:border-white/12 bg-white dark:bg-slate-900 text-ink-muted hover:text-primary dark:hover:text-white"
                   }`}
                 >
                   <Eye className="w-3.5 h-3.5" />
@@ -1975,8 +1975,8 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
 
         {/* Step C: Full Custom Text & Contact Fields */}
         <div className="space-y-3">
-          <span className="text-xs font-extrabold uppercase tracking-wider text-ink-muted inline-flex items-center gap-1.5">
-            <Type className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
+          <span className="text-xs font-bold text-primary dark:text-slate-200 inline-flex items-center gap-1.5">
+            <Type className="w-3.5 h-3.5 text-accent dark:text-accent-light" />
             Alle Texte, Kontaktdaten &amp; QR frei anpassen
           </span>
 
@@ -1984,7 +1984,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
             <div>
               <label
                 htmlFor="card-person-name-input"
-                className="block text-xs font-semibold text-ink mb-1"
+                className="block text-xs font-semibold text-primary dark:text-slate-200 mb-1"
               >
                 Name auf der Karte
               </label>
@@ -1993,14 +1993,14 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                 type="text"
                 value={personName}
                 onChange={(e) => setPersonName(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm font-bold text-ink"
+                className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-surface dark:bg-slate-950 border border-primary/[0.12] dark:border-white/12 text-base sm:text-sm font-bold text-ink focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
               />
             </div>
 
             <div>
               <label
                 htmlFor="card-person-role-input"
-                className="block text-xs font-semibold text-ink mb-1"
+                className="block text-xs font-semibold text-primary dark:text-slate-200 mb-1"
               >
                 Position / Schwerpunkt
               </label>
@@ -2009,14 +2009,14 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                 type="text"
                 value={personRole}
                 onChange={(e) => setPersonRole(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink"
+                className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-surface dark:bg-slate-950 border border-primary/[0.12] dark:border-white/12 text-base sm:text-sm text-ink focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
               />
             </div>
 
             <div>
               <label
                 htmlFor="card-phone-input"
-                className="block text-xs font-semibold text-ink mb-1"
+                className="block text-xs font-semibold text-primary dark:text-slate-200 mb-1"
               >
                 Telefon &amp; WhatsApp
               </label>
@@ -2025,14 +2025,14 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                 type="text"
                 value={contactPhone}
                 onChange={(e) => setContactPhone(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm font-mono text-ink"
+                className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-surface dark:bg-slate-950 border border-primary/[0.12] dark:border-white/12 text-base sm:text-sm font-mono text-ink focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
               />
             </div>
 
             <div>
               <label
                 htmlFor="card-email-input"
-                className="block text-xs font-semibold text-ink mb-1"
+                className="block text-xs font-semibold text-primary dark:text-slate-200 mb-1"
               >
                 E-Mail-Adresse
               </label>
@@ -2041,14 +2041,14 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                 type="email"
                 value={contactEmail}
                 onChange={(e) => setContactEmail(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm font-mono text-ink"
+                className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-surface dark:bg-slate-950 border border-primary/[0.12] dark:border-white/12 text-base sm:text-sm font-mono text-ink focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
               />
             </div>
 
             <div>
               <label
                 htmlFor="card-location-input"
-                className="block text-xs font-semibold text-ink mb-1"
+                className="block text-xs font-semibold text-primary dark:text-slate-200 mb-1"
               >
                 Adresse / Standort
               </label>
@@ -2057,14 +2057,14 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                 type="text"
                 value={contactLocation}
                 onChange={(e) => setContactLocation(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink"
+                className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-surface dark:bg-slate-950 border border-primary/[0.12] dark:border-white/12 text-base sm:text-sm text-ink focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
               />
             </div>
 
             <div>
               <label
                 htmlFor="card-tagline-input"
-                className="block text-xs font-semibold text-ink mb-1"
+                className="block text-xs font-semibold text-primary dark:text-slate-200 mb-1"
               >
                 Leistungszeile (Vorderseite)
               </label>
@@ -2073,14 +2073,14 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                 type="text"
                 value={customTagline}
                 onChange={(e) => setCustomTagline(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink"
+                className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-surface dark:bg-slate-950 border border-primary/[0.12] dark:border-white/12 text-base sm:text-sm text-ink focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
               />
             </div>
 
             <div>
               <label
                 htmlFor="card-brand-title-input"
-                className="block text-xs font-semibold text-ink mb-1"
+                className="block text-xs font-semibold text-primary dark:text-slate-200 mb-1"
               >
                 Markenname &amp; Untertitel
               </label>
@@ -2091,14 +2091,14 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                   value={brandTitle}
                   onChange={(e) => setBrandTitle(e.target.value)}
                   aria-label="Markenname"
-                  className="w-full min-h-[44px] px-2.5 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-sm font-bold text-ink"
+                  className="w-full min-h-[44px] px-2.5 py-2 rounded-xl bg-surface dark:bg-slate-950 border border-primary/[0.12] dark:border-white/12 text-sm font-bold text-ink focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:border-accent transition-colors"
                 />
                 <input
                   type="text"
                   value={brandSubtitle}
                   onChange={(e) => setBrandSubtitle(e.target.value)}
                   aria-label="Marken-Untertitel"
-                  className="w-full min-h-[44px] px-2.5 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-xs text-ink"
+                  className="w-full min-h-[44px] px-2.5 py-2 rounded-xl bg-surface dark:bg-slate-950 border border-primary/[0.12] dark:border-white/12 text-xs text-ink focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:border-accent transition-colors"
                 />
               </div>
             </div>
@@ -2106,7 +2106,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
             <div>
               <label
                 htmlFor="card-qr-url-input"
-                className="block text-xs font-semibold text-ink mb-1"
+                className="block text-xs font-semibold text-primary dark:text-slate-200 mb-1"
               >
                 QR-Ziel-URL &amp; Hinweistext
               </label>
@@ -2117,14 +2117,14 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                   value={qrUrl}
                   onChange={(e) => setQrUrl(e.target.value)}
                   aria-label="QR-Code Zieladresse"
-                  className="w-full min-h-[44px] px-2.5 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-xs font-mono text-ink"
+                  className="w-full min-h-[44px] px-2.5 py-2 rounded-xl bg-surface dark:bg-slate-950 border border-primary/[0.12] dark:border-white/12 text-xs font-mono text-ink focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:border-accent transition-colors"
                 />
                 <input
                   type="text"
                   value={qrHint}
                   onChange={(e) => setQrHint(e.target.value)}
                   aria-label="QR-Code Hinweistext"
-                  className="w-full min-h-[44px] px-2.5 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-xs text-ink"
+                  className="w-full min-h-[44px] px-2.5 py-2 rounded-xl bg-surface dark:bg-slate-950 border border-primary/[0.12] dark:border-white/12 text-xs text-ink focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:border-accent transition-colors"
                 />
               </div>
             </div>
@@ -2132,7 +2132,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
             <div className="sm:col-span-2 lg:col-span-2">
               <label
                 htmlFor="card-brands-line-input"
-                className="block text-xs font-semibold text-ink mb-1"
+                className="block text-xs font-semibold text-primary dark:text-slate-200 mb-1"
               >
                 Markenzeile auf der Rückseite
               </label>
@@ -2141,14 +2141,14 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                 type="text"
                 value={brandsLine}
                 onChange={(e) => setBrandsLine(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink"
+                className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-surface dark:bg-slate-950 border border-primary/[0.12] dark:border-white/12 text-base sm:text-sm text-ink focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
               />
             </div>
 
             <div>
               <label
                 htmlFor="card-qr-label-input"
-                className="block text-xs font-semibold text-ink mb-1"
+                className="block text-xs font-semibold text-primary dark:text-slate-200 mb-1"
               >
                 Domain-Anzeige beim QR
               </label>
@@ -2157,14 +2157,14 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                 type="text"
                 value={qrLabel}
                 onChange={(e) => setQrLabel(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm font-mono text-ink"
+                className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-surface dark:bg-slate-950 border border-primary/[0.12] dark:border-white/12 text-base sm:text-sm font-mono text-ink focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
               />
             </div>
 
             <div>
               <label
                 htmlFor="card-heritage-input"
-                className="block text-xs font-semibold text-ink mb-1"
+                className="block text-xs font-semibold text-primary dark:text-slate-200 mb-1"
               >
                 Herkunfts-Siegel
               </label>
@@ -2173,7 +2173,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                 type="text"
                 value={heritageBadge}
                 onChange={(e) => setHeritageBadge(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-base sm:text-sm text-ink"
+                className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-surface dark:bg-slate-950 border border-primary/[0.12] dark:border-white/12 text-base sm:text-sm text-ink focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
               />
             </div>
           </div>
@@ -2761,7 +2761,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
               data-testid="download-card-front-png-btn"
               disabled={exportingMode !== null}
               onClick={() => void exportBusinessCardPng("front")}
-              className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-[#1974B8] hover:bg-[#145E96] disabled:opacity-60 text-white font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              className="w-full min-h-[44px] px-5 py-2 rounded-full bg-accent hover:bg-accent-hover disabled:opacity-60 text-white font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
             >
               <ImageDown className="w-4 h-4 shrink-0" />
               <span key={exportingMode === "front" ? "f-busy" : "f-idle"}>
@@ -2913,9 +2913,9 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
               data-testid="download-card-back-png-btn"
               disabled={exportingMode !== null}
               onClick={() => void exportBusinessCardPng("back")}
-              className="w-full min-h-[44px] px-4 py-2 rounded-xl border border-primary/20 dark:border-white/20 hover:border-sky-500 disabled:opacity-60 text-ink font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              className="w-full min-h-[44px] px-5 py-2 rounded-full border border-primary/[0.14] dark:border-white/15 bg-white dark:bg-slate-900 hover:border-accent disabled:opacity-60 text-primary dark:text-white font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
             >
-              <Download className="w-4 h-4 text-sky-700 dark:text-sky-400 shrink-0" />
+              <Download className="w-4 h-4 text-accent dark:text-accent-light shrink-0" />
               <span key={exportingMode === "back" ? "b-busy" : "b-idle"}>
                 {exportingMode === "back" ? (
                   "Exportiere Rückseite…"
@@ -2931,9 +2931,9 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
         </div>
 
         {/* Combined Print Sheet Export Bar */}
-        <div className="pt-2 border-t border-primary/10 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="pt-4 border-t border-primary/[0.08] dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="text-xs text-ink-muted">
-            <strong className="text-ink">Druckerei-Komplettbogen:</strong> Exportiert
+            <strong className="text-primary dark:text-white">Druckerei-Komplettbogen:</strong> Exportiert
             Vorder- und Rückseite nebeneinander in einem hochauflösenden{" "}
             <span translate="no" className="notranslate">PNG</span> (2240 × 840 px)
             inklusive Formatangaben.
@@ -2942,9 +2942,9 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
             type="button"
             disabled={exportingMode !== null}
             onClick={() => void exportBusinessCardPng("sheet")}
-            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#071126] hover:bg-[#0C2558] disabled:opacity-60 text-white border border-[#64B5EC]/40 text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer shrink-0 transition-colors"
+            className="min-h-[44px] px-5 py-2.5 rounded-full bg-primary hover:bg-primary-light dark:bg-accent dark:hover:bg-accent-hover disabled:opacity-60 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer shrink-0 transition-colors"
           >
-            <ImageDown className="w-4 h-4 text-[#64B5EC]" />
+            <ImageDown className="w-4 h-4 text-accent-light dark:text-white" />
             <span key={exportingMode === "sheet" ? "s-busy" : "s-idle"}>
               {exportingMode === "sheet" ? (
                 "Erstelle Druckbogen…"
@@ -2960,21 +2960,21 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
       </div>
 
       {/* 2. Official Hannachi Logo Variations */}
-      <div className="bg-surface dark:bg-slate-900 border border-primary/10 dark:border-white/10 rounded-xl p-5 sm:p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-primary/10 dark:border-white/10">
+      <div className="bg-white dark:bg-slate-900 border border-primary/[0.08] dark:border-white/10 rounded-[24px] p-5 sm:p-6 space-y-5 shadow-[0_2px_10px_rgba(11,28,61,0.03)]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3.5 border-b border-primary/[0.08] dark:border-white/10">
           <div>
-            <h3 className="text-base sm:text-lg font-extrabold text-ink">
+            <h3 className="text-base sm:text-lg font-bold tracking-tight text-primary dark:text-white">
               2. Offizielle Marken-Logos &amp; Design-Derivate (
               <span translate="no" className="notranslate">SVG</span> + Studio-Varianten)
             </h3>
             <p className="text-xs text-ink-muted mt-0.5">
-              Einheitliche Weiterentwicklungen auf Basis des Hauptlogos (Saphirblau, Lichtbogen &amp; Rubinrot) – direkt auf der Visitenkarte nutzbar oder einzeln herunterladbar.
+              Einheitliche Weiterentwicklungen auf Basis des Hauptlogos (Saphirblau, Lichtbogen &amp; Rubinrot), direkt auf der Visitenkarte nutzbar oder einzeln herunterladbar.
             </p>
           </div>
           <span
             dir="ltr"
             translate="no"
-            className="notranslate text-xs font-mono text-sky-700 dark:text-sky-300 font-bold"
+            className="notranslate text-xs font-mono text-accent dark:text-accent-light font-semibold"
           >
             Farbpalette: #071126 · #1974B8 · #64B5EC · #C92A42 · #FFFFFF
           </span>
@@ -2986,15 +2986,15 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
             return (
               <div
                 key={logo.id}
-                className={`rounded-xl border overflow-hidden flex flex-col justify-between shadow-2xs transition-all ${
+                className={`rounded-[20px] border overflow-hidden flex flex-col justify-between shadow-2xs transition-all ${
                   isSelected
-                    ? "border-sky-500 bg-sky-500/5 ring-2 ring-sky-500/20"
-                    : "border-primary/12 dark:border-white/10 bg-background dark:bg-slate-950"
+                    ? "border-accent bg-accent/[0.04] ring-2 ring-accent/20"
+                    : "border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-950/70"
                 }`}
               >
                 <div>
                   <div
-                    className={`relative overflow-hidden aspect-4/3 border-b border-primary/10 dark:border-white/10 flex items-center justify-center p-4 ${
+                    className={`relative overflow-hidden aspect-4/3 border-b border-primary/[0.08] dark:border-white/10 flex items-center justify-center p-4 ${
                       logo.darkBg ? "bg-[#071126]" : "bg-white"
                     }`}
                   >
@@ -3006,10 +3006,10 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                     />
                   </div>
                   <div className="p-4">
-                    <div className="text-[11px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-400">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-accent dark:text-accent-light">
                       {logo.badge}
                     </div>
-                    <h4 className="text-sm sm:text-base font-extrabold text-ink mt-0.5">
+                    <h4 className="text-sm sm:text-base font-bold text-primary dark:text-white mt-0.5">
                       {logo.title}
                     </h4>
                     <p className="text-xs text-ink-muted mt-1 leading-relaxed">
@@ -3025,10 +3025,10 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                       setSelectedLogoId(logo.id);
                       notify(`${logo.shortLabel} auf der Visitenkarte aktiviert`);
                     }}
-                    className={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                    className={`min-h-[42px] px-4 py-2 rounded-full text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
                       isSelected
                         ? "bg-emerald-700 text-white"
-                        : "bg-surface dark:bg-slate-900 border border-primary/15 dark:border-white/15 text-ink hover:border-sky-500"
+                        : "bg-white dark:bg-slate-900 border border-primary/[0.12] dark:border-white/15 text-primary dark:text-white hover:border-accent"
                     }`}
                   >
                     <Check className="w-4 h-4 shrink-0" />
@@ -3039,7 +3039,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                   <button
                     type="button"
                     onClick={() => handleDownloadAssetImage(logo.src, logo.filename)}
-                    className="flex-1 min-h-[44px] px-4 py-2 rounded-lg bg-[#1974B8] hover:bg-[#145E96] text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                    className="flex-1 min-h-[42px] px-4 py-2 rounded-full bg-accent hover:bg-accent-hover text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
                   >
                     <Download className="w-4 h-4 shrink-0" />
                     <span>
@@ -3052,7 +3052,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                       onClick={() =>
                         handleDownloadAssetImage(logo.svgDownload!, logo.svgFilename!)
                       }
-                      className="min-h-[44px] px-3.5 py-2 rounded-lg border border-sky-500/35 bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                      className="min-h-[42px] px-4 py-2 rounded-full border border-accent/35 bg-accent/10 hover:bg-accent/15 text-accent dark:text-accent-light text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                     >
                       <Download className="w-3.5 h-3.5 shrink-0" />
                       <span>
@@ -3068,9 +3068,9 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
       </div>
 
       {/* 3. Studio Print Mockups, Siegel & Marken-Fotowelten */}
-      <div className="bg-surface dark:bg-slate-900 border border-primary/10 dark:border-white/10 rounded-xl p-5 sm:p-6 space-y-4">
+      <div className="bg-white dark:bg-slate-900 border border-primary/[0.08] dark:border-white/10 rounded-[24px] p-5 sm:p-6 space-y-5 shadow-[0_2px_10px_rgba(11,28,61,0.03)]">
         <div>
-          <h3 className="text-base sm:text-lg font-extrabold text-ink">
+          <h3 className="text-base sm:text-lg font-bold tracking-tight text-primary dark:text-white">
             3. Marken-Vision, Beschilderung &amp; Studio-Welten
           </h3>
           <p className="text-xs text-ink-muted mt-0.5">
@@ -3083,10 +3083,10 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
           {GENERATED_BRAND_ASSETS.map((asset) => (
             <div
               key={asset.id}
-              className="rounded-xl border border-primary/12 dark:border-white/10 bg-background dark:bg-slate-950 overflow-hidden flex flex-col justify-between"
+              className="rounded-[20px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-950/70 overflow-hidden flex flex-col justify-between"
             >
               <div>
-                <div className="relative bg-[#071126] overflow-hidden aspect-video flex items-center justify-center">
+                <div className="relative bg-primary overflow-hidden aspect-video flex items-center justify-center">
                   <img
                     src={asset.src}
                     alt={asset.title}
@@ -3095,7 +3095,7 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                   />
                 </div>
                 <div className="p-4">
-                  <h4 className="text-sm font-extrabold text-ink">{asset.title}</h4>
+                  <h4 className="text-sm font-bold text-primary dark:text-white">{asset.title}</h4>
                   <p className="text-xs text-ink-muted mt-1">{asset.subtitle}</p>
                 </div>
               </div>
@@ -3104,9 +3104,9 @@ export default function AdminBrandCardStudio({ onToast }: AdminBrandCardStudioPr
                 <button
                   type="button"
                   onClick={() => handleDownloadAssetImage(asset.src, asset.filename)}
-                  className="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-[#071126] hover:bg-[#0C2558] text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                  className="w-full min-h-[42px] px-4 py-2 rounded-full bg-primary hover:bg-primary-light dark:bg-accent dark:hover:bg-accent-hover text-white text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
                 >
-                  <Download className="w-4 h-4 text-[#64B5EC]" />
+                  <Download className="w-4 h-4 text-accent-light dark:text-white" />
                   <span>
                     Herunterladen (
                     <span dir="ltr" translate="no" className="notranslate">

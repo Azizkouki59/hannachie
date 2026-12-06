@@ -29,18 +29,7 @@ export default function MobileBottomDock({
   const prefersReducedMotion = useReducedMotion();
   const { place } = useGoogleLivePlace();
   const { isOpen: isQuickRequestOpen } = useQuickRequest();
-  const [isScrolled, setIsScrolled] = useState(false);
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const next = window.scrollY > 24;
-      setIsScrolled((curr) => (curr !== next ? next : curr));
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     const isTextInput = (el: Element | null): boolean => {
@@ -137,7 +126,7 @@ export default function MobileBottomDock({
       <div
         className={`${
           shouldHideDock ? "pointer-events-none" : "pointer-events-auto"
-        } relative mx-auto grid w-full max-w-xl md:max-w-2xl grid-cols-5 items-stretch gap-1 rounded-[26px] p-1 bg-white/80 dark:bg-[#1d1d1f]/80 backdrop-blur-xl backdrop-saturate-150 border border-black/[0.06] dark:border-white/10 shadow-[0_8px_30px_-12px_rgba(0,0,0,0.25)] text-[#1d1d1f] dark:text-white`}
+        } relative mx-auto grid w-full max-w-xl md:max-w-2xl grid-cols-5 items-stretch gap-1 rounded-[26px] p-1 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl backdrop-saturate-150 border border-primary/[0.08] dark:border-white/10 shadow-[0_8px_30px_-12px_rgba(8,22,51,0.22)] text-primary dark:text-white`}
       >
         {/* 1. Start */}
         <Link
@@ -146,14 +135,14 @@ export default function MobileBottomDock({
           aria-current={isHomeActive ? "page" : undefined}
           data-testid="mobile-dock-home"
           className={`relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 rounded-[20px] px-1 sm:px-2.5 py-1 transition-colors active:scale-[0.96] ${
-            isHomeActive ? "text-accent dark:text-accent-light" : "text-[#6e6e73] dark:text-[#a1a1a6]"
+            isHomeActive ? "text-accent dark:text-accent-light" : "text-ink-muted dark:text-slate-400"
           }`}
         >
           {isHomeActive && (
             <motion.span
               layoutId="mobile-dock-active-pill"
               transition={tabSpring}
-              className="absolute inset-0 rounded-[20px] bg-black/[0.05] dark:bg-white/10"
+              className="absolute inset-0 rounded-[20px] bg-accent/[0.08] dark:bg-white/10"
               aria-hidden="true"
             >
             </motion.span>
@@ -192,7 +181,7 @@ export default function MobileBottomDock({
           onClick={handleDirectContactTap}
           aria-label="Direkt per WhatsApp schreiben"
           data-testid="mobile-dock-whatsapp"
-          className="relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 rounded-[20px] px-1 sm:px-2.5 py-1 text-[#1d1d1f] dark:text-white active:scale-[0.96] transition-all"
+          className="relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 rounded-[20px] px-1 sm:px-2.5 py-1 text-primary dark:text-white active:scale-[0.96] transition-all"
         >
           <span className="relative flex items-center justify-center">
             <MessageCircle
@@ -217,7 +206,7 @@ export default function MobileBottomDock({
           onClick={handleDirectContactTap}
           aria-label={`Direkt anrufen: ${effectivePhoneDisplay}`}
           data-testid="mobile-dock-call"
-          className="relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 rounded-[20px] px-1 sm:px-2.5 py-1 text-[#1d1d1f] dark:text-white active:scale-[0.96] transition-all"
+          className="relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 rounded-[20px] px-1 sm:px-2.5 py-1 text-primary dark:text-white active:scale-[0.96] transition-all"
         >
           <span className="relative flex items-center justify-center">
             <Phone
@@ -242,14 +231,14 @@ export default function MobileBottomDock({
           aria-current={isAnfrageActive ? "page" : undefined}
           data-testid="mobile-dock-anfragen"
           className={`relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 rounded-[20px] px-1 sm:px-2.5 py-1 transition-colors active:scale-[0.96] ${
-            isAnfrageActive ? "text-accent dark:text-accent-light" : "text-[#6e6e73] dark:text-[#a1a1a6]"
+            isAnfrageActive ? "text-accent dark:text-accent-light" : "text-ink-muted dark:text-slate-400"
           }`}
         >
           {isAnfrageActive && (
             <motion.span
               layoutId="mobile-dock-active-pill"
               transition={tabSpring}
-              className="absolute inset-0 rounded-[20px] bg-black/[0.05] dark:bg-white/10"
+              className="absolute inset-0 rounded-[20px] bg-accent/[0.08] dark:bg-accent/20"
               aria-hidden="true"
             >
             </motion.span>
@@ -273,7 +262,7 @@ export default function MobileBottomDock({
           <span
             data-compact-label="true"
             className={`relative z-10 text-[10.5px] sm:text-xs tracking-tight leading-none truncate ${
-              isAnfrageActive ? "font-semibold text-white" : "font-semibold"
+              isAnfrageActive ? "font-semibold" : "font-medium"
             }`}
           >
             Anfragen
@@ -287,14 +276,14 @@ export default function MobileBottomDock({
           aria-current={isContactActive ? "page" : undefined}
           data-testid="mobile-dock-kontakt"
           className={`relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 rounded-[20px] px-1 sm:px-2.5 py-1 transition-colors active:scale-[0.96] ${
-            isContactActive ? "text-accent dark:text-accent-light" : "text-[#6e6e73] dark:text-[#a1a1a6]"
+            isContactActive ? "text-accent dark:text-accent-light" : "text-ink-muted dark:text-slate-400"
           }`}
         >
           {isContactActive && (
             <motion.span
               layoutId="mobile-dock-active-pill"
               transition={tabSpring}
-              className="absolute inset-0 rounded-[20px] bg-black/[0.05] dark:bg-white/10"
+              className="absolute inset-0 rounded-[20px] bg-accent/[0.08] dark:bg-accent/20"
               aria-hidden="true"
             >
             </motion.span>

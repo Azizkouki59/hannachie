@@ -110,7 +110,7 @@ export default class ErrorBoundary extends Component<Props, State> {
                 Ansicht kurz unterbrochen
               </h1>
               <p className="text-xs text-ink-muted dark:text-slate-400">
-                Bitte versuchen Sie es noch einmal – Ihre Daten bleiben sicher.
+                Bitte versuchen Sie es noch einmal. Ihre Daten bleiben sicher.
               </p>
             </div>
           </div>

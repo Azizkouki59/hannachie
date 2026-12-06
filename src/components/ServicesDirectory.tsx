@@ -93,11 +93,11 @@ function ApplianceCard({
   const showExtraTopics = isSmUp || showAllMobile;
 
   return (
-    <article className="h-full flex flex-col justify-between rounded-[28px] bg-[#f5f5f7] dark:bg-[#1d1d1f] p-6 sm:p-7">
+    <article className="h-full flex flex-col justify-between rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-7">
       <div>
         {/* Clean Card Header */}
         <div className="flex items-start gap-3 sm:gap-3.5">
-          <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full bg-white dark:bg-white/10 text-[#1d1d1f] dark:text-white">
+          <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full bg-accent/10 dark:bg-accent/20 text-accent dark:text-accent-light">
             <DeviceIcon iconName={device.iconName} className="h-5 w-5" />
           </div>
           <div className="min-w-0">
@@ -211,7 +211,7 @@ function ApplianceCard({
           }}
           className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full bg-primary dark:bg-accent px-3.5 py-2.5 text-center text-xs font-semibold leading-tight text-white hover:bg-accent dark:hover:bg-accent-dark active:scale-[0.98] transition-all sm:whitespace-nowrap cursor-pointer"
         >
-          <span>Teil / Gerät anfragen</span>
+          <span>Teil oder Gerät anfragen</span>
           <ArrowRight size={14} aria-hidden="true" />
         </button>
         <button
@@ -272,7 +272,7 @@ export default function ServicesDirectory() {
   return (
     <div className="w-full">
       {/* Sticky Filter & Search Toolbar */}
-      <div className="border-b border-black/[0.06] dark:border-white/10 bg-white/80 dark:bg-black/75 backdrop-blur-xl py-2.5 sm:py-3 sticky top-[56px] lg:top-[60px] z-30">
+      <div className="border-b border-primary/[0.08] dark:border-white/10 bg-white/85 dark:bg-slate-950/85 backdrop-blur-xl py-2.5 sm:py-3 sticky top-[56px] lg:top-[60px] z-30">
         <div className="container-page flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 sm:gap-3">
           <nav
             aria-label="Kategorienavigation"
@@ -287,8 +287,8 @@ export default function ServicesDirectory() {
               aria-pressed={selectedCategory === "all"}
               className={`relative shrink-0 min-h-[44px] lg:min-h-[36px] rounded-full px-4 py-2 text-xs font-semibold transition-colors active:scale-95 whitespace-nowrap cursor-pointer ${
                 selectedCategory === "all"
-                  ? "text-white dark:text-black"
-                  : "text-ink-muted hover:bg-primary/5 dark:hover:bg-white/5 hover:text-primary dark:hover:text-slate-100"
+                  ? "text-white"
+                  : "text-ink-muted hover:bg-accent/5 dark:hover:bg-white/5 hover:text-primary dark:hover:text-slate-100"
               }`}
             >
               {selectedCategory === "all" && (
@@ -296,7 +296,7 @@ export default function ServicesDirectory() {
                   layoutId="services-category-active-pill"
                   transition={{ type: "spring", stiffness: 420, damping: 32 }}
                   aria-hidden="true"
-                  className="absolute inset-0 rounded-full bg-[#1d1d1f] dark:bg-white"
+                  className="absolute inset-0 rounded-full bg-accent"
                 />
               )}
               <span className="relative z-10">Alle Bereiche</span>
@@ -314,8 +314,8 @@ export default function ServicesDirectory() {
                   aria-pressed={isSelected}
                   className={`relative shrink-0 min-h-[44px] lg:min-h-[36px] rounded-full px-4 py-2 text-xs font-semibold transition-colors active:scale-95 whitespace-nowrap cursor-pointer ${
                     isSelected
-                      ? "text-white dark:text-black"
-                      : "text-ink-muted hover:bg-primary/5 dark:hover:bg-white/5 hover:text-primary dark:hover:text-slate-100"
+                      ? "text-white"
+                      : "text-ink-muted hover:bg-accent/5 dark:hover:bg-white/5 hover:text-primary dark:hover:text-slate-100"
                   }`}
                 >
                   {isSelected && (
@@ -323,7 +323,7 @@ export default function ServicesDirectory() {
                       layoutId="services-category-active-pill"
                       transition={{ type: "spring", stiffness: 420, damping: 32 }}
                       aria-hidden="true"
-                      className="absolute inset-0 rounded-full bg-[#1d1d1f] dark:bg-white"
+                      className="absolute inset-0 rounded-full bg-accent"
                     />
                   )}
                   <span className="relative z-10">{cat.shortTitle}</span>
@@ -350,7 +350,7 @@ export default function ServicesDirectory() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Gerät oder Bauteil suchen…"
-                className="w-full min-h-[44px] lg:min-h-[38px] rounded-full border-0 bg-[#f5f5f7] dark:bg-[#1d1d1f] pl-9 pr-11 py-2 text-base sm:text-xs text-primary dark:text-slate-100 placeholder:text-ink-faint focus:border-accent focus:outline-none"
+                className="w-full min-h-[44px] lg:min-h-[38px] rounded-full border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 pl-9 pr-11 py-2 text-base sm:text-xs text-primary dark:text-slate-100 placeholder:text-ink-faint focus:border-accent focus:outline-none"
                 aria-label="Geräte oder Ersatzteile durchsuchen"
               />
               {searchQuery && (
@@ -378,13 +378,13 @@ export default function ServicesDirectory() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="text-center py-12 bg-[#f5f5f7] dark:bg-[#1d1d1f] rounded-[28px] p-6"
+              className="text-center py-12 border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 rounded-[28px] p-6"
             >
               <p className="text-base font-semibold text-primary dark:text-slate-100">
-                Keine Einträge für „{searchQuery.trim()}“ gefunden.
+                Für „{searchQuery.trim()}“ habe ich hier gerade keinen Eintrag gefunden.
               </p>
               <p className="mt-1.5 text-xs sm:text-sm text-ink-muted">
-                Setzen Sie den Filter zurück oder schildern Sie Ihr Gerät direkt per Anfrage.
+                Setzen Sie den Filter zurück oder schreiben Sie mir einfach direkt, um welches Gerät es geht.
               </p>
               <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
                 <button
@@ -416,10 +416,7 @@ export default function ServicesDirectory() {
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
               className="space-y-16 sm:space-y-20"
             >
-              {filteredCategories.map((category, idx) => {
-                const categoryNumber = allCategories.findIndex((c) => c.id === category.id) + 1;
-                const formattedNumber = String(categoryNumber > 0 ? categoryNumber : idx + 1).padStart(2, "0");
-                return (
+              {filteredCategories.map((category, idx) => (
                   <section
                     key={category.id}
                     id={category.id}
@@ -482,8 +479,7 @@ export default function ServicesDirectory() {
                       ))}
                     </div>
                   </section>
-                );
-              })}
+              ))}
             </motion.div>
           )}
         </AnimatePresence>

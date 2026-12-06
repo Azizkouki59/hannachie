@@ -319,7 +319,7 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
                     aria-hidden="true"
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#2997ff]/35 bg-[#0071e3]/25 text-[#2997ff]"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-accent-light/35 bg-accent/25 text-accent-light"
                   >
                     <MessageCircle size={18} />
                   </span>
@@ -328,13 +328,13 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
                       key={mode}
                       className="text-xs sm:text-sm font-semibold leading-tight truncate"
                     >
-                      {mode === "question" ? "Direkte Frage per WhatsApp" : "Kurze Anfrage per WhatsApp"}
+                      {mode === "question" ? "Kurze Frage per WhatsApp" : "Kurze Anfrage per WhatsApp"}
                     </p>
                     <p className="text-[11px] text-white/65 truncate">
                       <span translate="no" className="notranslate">
                         {business.owner} · {business.city}
                       </span>{" "}
-                      · Termine nach Vereinbarung
+                      · Termine nach Absprache
                     </p>
                   </div>
                 </div>

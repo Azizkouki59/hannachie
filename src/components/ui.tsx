@@ -12,7 +12,6 @@ import type { Review, Service } from "@/data/site";
 import { serviceIcons } from "./Illustrations";
 import { ApplianceGraphic } from "./AnimatedAppliances";
 import { ServiceCardSkeleton } from "./Skeletons";
-import { HeroAnimatedBackdrop } from "./HeroAnimatedBackdrop";
 import { Spatial3DCard, RevealText } from "./animations";
 
 export type WhatsAppButtonVariant =
@@ -192,14 +191,14 @@ export function PageHeader({
 }) {
   const prefersReduced = useReducedMotion();
   return (
-    <section className="relative overflow-hidden bg-white dark:bg-black text-[#1d1d1f] dark:text-[#f5f5f7]">
+    <section className="relative overflow-hidden bg-white dark:bg-slate-950 text-primary dark:text-slate-100">
       <div className="container-page relative z-10 pt-14 pb-10 sm:pt-20 sm:pb-14 text-center">
         {readTime && (
           <motion.div
             initial={prefersReduced ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-            className="mb-3 inline-flex items-center gap-2 text-[14px] text-[#6e6e73] dark:text-[#a1a1a6]"
+            className="mb-3 inline-flex items-center gap-2 text-[14px] text-ink-muted dark:text-slate-400"
           >
             <Clock3 size={13} className="shrink-0" aria-hidden="true" />
             <span>{readTime}</span>
@@ -215,7 +214,7 @@ export function PageHeader({
             initial={prefersReduced ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.48, delay: 0.11, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto mt-4 sm:mt-5 max-w-2xl text-[19px] sm:text-[21px] leading-snug text-[#6e6e73] dark:text-[#a1a1a6]"
+            className="mx-auto mt-4 sm:mt-5 max-w-2xl text-[19px] sm:text-[21px] leading-snug text-ink-muted dark:text-slate-300"
           >
             {intro}
           </motion.p>

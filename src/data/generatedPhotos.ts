@@ -12,7 +12,7 @@ export interface GeneratedPhotoAsset {
 export const generatedPhotos = {
   pillarConsultation: {
     src: pillarConsultationImg,
-    alt: "Grafik: Persönliche Beratung beim Inhaber – Checkliste Gerät, E-Nr., Teil und Termin nach Vereinbarung",
+    alt: "Grafik: Persönliche Beratung beim Inhaber mit Checkliste zu Gerät, E-Nr., Teil und Termin nach Vereinbarung",
     aspectClass: "aspect-[4/3]",
     fallbackGradient: "from-slate-800 via-slate-900 to-sky-950",
   },
@@ -24,7 +24,7 @@ export const generatedPhotos = {
   },
   pillarAppliances: {
     src: pillarShowroomBrandImg,
-    alt: "Grafik: Ausgewählte Markengeräte – Waschmaschine, Trockner und Geschirrspüler im An- und Verkauf",
+    alt: "Grafik: Ausgewählte Markengeräte wie Waschmaschine, Trockner und Geschirrspüler im An- und Verkauf",
     aspectClass: "aspect-[16/10]",
     fallbackGradient: "from-slate-800 via-slate-900 to-slate-950",
   },

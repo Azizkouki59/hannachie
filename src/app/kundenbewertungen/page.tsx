@@ -19,11 +19,11 @@ export default function Kundenbewertungen() {
   return (
     <>
       <PageHeader
-        title={`${ratingFormatted} Sterne. Von echten Kunden.`}
-        intro={`${place.userRatingCount} öffentliche Google-Bewertungen für ${business.name} in ${business.city}.`}
+        title={`${ratingFormatted} Sterne bei Google`}
+        intro={`${place.userRatingCount} öffentliche Bewertungen von Kundinnen und Kunden aus ${business.city} und Umgebung.`}
       />
 
-      <div className="bg-white dark:bg-black pb-14 sm:pb-20 text-center">
+      <div className="bg-white dark:bg-slate-950 pb-14 sm:pb-20 text-center">
         <a
           href={mapsReviewsUri}
           target="_blank"
