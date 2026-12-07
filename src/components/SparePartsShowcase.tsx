@@ -176,7 +176,7 @@ export default function SparePartsShowcase() {
                     <a
                       href={business.phoneHref}
                       aria-label={`Anrufen: ${business.phoneDisplay}`}
-                      className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-full border border-black/[0.1] dark:border-white/15 text-ink dark:text-white hover:border-accent transition-colors"
+                      className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-[8px] border border-rule dark:border-white/15 text-ink dark:text-white hover:border-accent transition-colors"
                     >
                       <Phone size={16} aria-hidden="true" />
                     </a>

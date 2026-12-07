@@ -175,7 +175,7 @@ export default function HomepageClient() {
               .
             </p>
 
-            <div className="mt-6 flex flex-col min-[440px]:flex-row gap-3">
+            <div className="mt-6 grid grid-cols-1 min-[440px]:grid-cols-2 sm:flex sm:flex-wrap gap-3">
               <a
                 href={place.phoneHref}
                 onClick={() => triggerHapticFeedback(35)}
@@ -227,7 +227,7 @@ export default function HomepageClient() {
               </a>
             </p>
 
-            <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-rule pt-4 sm:mt-7 sm:gap-6 sm:pt-5 dark:border-white/10">
+            <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-rule pt-4 text-center sm:mt-7 sm:gap-6 sm:pt-5 sm:text-left dark:border-white/10">
               <div>
                 <dt className="text-[12px] font-medium text-ink-faint dark:text-slate-400">Erfahrung</dt>
                 <dd className="mt-0.5 text-[14px] sm:text-[17px] font-semibold text-ink dark:text-white tabular-nums">
@@ -304,23 +304,23 @@ export default function HomepageClient() {
         aria-labelledby="brands-heading"
         className="border-y border-rule dark:border-white/10 bg-surface dark:bg-slate-900/40"
       >
-        <div className="container-page grid gap-4 py-6 sm:py-7 lg:grid-cols-12 lg:items-center lg:gap-8">
+        <div className="container-page grid gap-5 py-7 sm:py-8 lg:grid-cols-12 lg:items-center lg:gap-8">
           <h2
             id="brands-heading"
-            className="lg:col-span-4 text-[15px] font-medium leading-snug text-ink-muted dark:text-slate-400"
+            className="lg:col-span-4 text-center lg:text-left text-[15px] font-medium leading-snug text-ink-muted dark:text-slate-300"
             style={{ fontStretch: "100%", letterSpacing: 0 }}
           >
             Teile und Beratung für alle gängigen Marken
           </h2>
-          <ul className="lg:col-span-8 flex flex-wrap items-center gap-x-7 gap-y-2 lg:justify-between">
+          <ul className="lg:col-span-8 grid grid-cols-3 sm:grid-cols-4 gap-x-3 sm:gap-x-6 gap-y-2.5 sm:gap-y-3 items-center">
             {BRANDS.map((brand) => (
-              <li key={brand}>
+              <li key={brand} className="flex justify-center lg:justify-start">
                 <button
                   type="button"
                   onClick={() => openForm({ brand })}
                   title={`Anfrage zu ${brand} starten`}
-                  className="notranslate cursor-pointer text-[20px] sm:text-[22px] font-semibold text-ink/75 dark:text-white/75 transition-colors hover:text-ink dark:hover:text-white"
-                  style={{ fontStretch: "112%", letterSpacing: "-0.02em" }}
+                  className="notranslate cursor-pointer py-1 text-[17px] min-[390px]:text-[18px] sm:text-[20px] lg:text-[21px] font-semibold text-ink/80 dark:text-white/80 transition-colors hover:text-accent dark:hover:text-accent-light whitespace-nowrap"
+                  style={{ fontStretch: "106%", letterSpacing: "-0.015em" }}
                   translate="no"
                 >
                   {brand}
@@ -365,7 +365,7 @@ export default function HomepageClient() {
         aria-labelledby="parts-shop-heading"
         className="scroll-mt-[60px] bg-primary text-white dark:bg-[#0b0f14]"
       >
-        <div className="container-page section grid gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="container-page section grid gap-8 sm:gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
           <div className="lg:col-span-6">
             <h2
               id="parts-shop-heading"
@@ -373,53 +373,55 @@ export default function HomepageClient() {
             >
               So finden Sie das passende Teil.
             </h2>
-            <p className="type-lead mt-5 max-w-[42ch] text-white/70">
+            <p className="type-lead mt-4 max-w-[42ch] text-white/80">
               Jedes Hausgerät hat ein Typenschild. Die Nummer darauf ist der Schlüssel zum richtigen
               Ersatzteil.
             </p>
 
-            <ol className="mt-8 border-t border-white/15">
+            <ol className="mt-7 border-t border-white/15">
               {PLATE_STEPS.map((step, i) => (
                 <li key={step.title} className="grid grid-cols-[2.5rem_1fr] gap-4 border-b border-white/15 py-5">
                   <span
-                    className="type-plate text-[28px] font-semibold leading-none text-white/40"
+                    className="type-plate text-[26px] font-semibold leading-none text-white/50"
                     aria-hidden="true"
                   >
                     {i + 1}
                   </span>
                   <div>
-                    <h3 className="type-h3 text-[19px] sm:text-[19px]">
+                    <h3 className="type-h3 text-[18px] sm:text-[19px] text-white">
                       {step.title}
                     </h3>
-                    <p className="mt-1.5 text-[16px] text-white/65">{step.text}</p>
+                    <p className="mt-1.5 text-[15.5px] leading-relaxed text-white/75">{step.text}</p>
                   </div>
                 </li>
               ))}
             </ol>
 
-            <div className="mt-10 flex flex-col min-[440px]:flex-row gap-3">
-              <a
-                href={business.partsShopUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => triggerHapticFeedback(35)}
-                data-testid="parts-shop-cta"
-                aria-label={`Zum Ersatzteil-Shop von Partner ${business.partsShopPartner} (öffnet in neuem Tab)`}
-                className="btn-ghost-light"
-              >
-                <ShoppingCart size={18} aria-hidden="true" />
-                Zum Ersatzteil-Shop
-                <ExternalLink size={14} className="opacity-70" aria-hidden="true" />
-              </a>
+            <div className="mt-7 rounded-[14px] border border-white/15 bg-white/[0.05] p-5 sm:p-6">
+              <div className="flex flex-col min-[440px]:flex-row gap-3">
+                <a
+                  href={business.partsShopUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => triggerHapticFeedback(35)}
+                  data-testid="parts-shop-cta"
+                  aria-label={`Zum Ersatzteil-Shop von Partner ${business.partsShopPartner} (öffnet in neuem Tab)`}
+                  className="btn-ghost-light w-full sm:w-auto"
+                >
+                  <ShoppingCart size={18} aria-hidden="true" />
+                  Zum Ersatzteil-Shop
+                  <ExternalLink size={14} className="opacity-75" aria-hidden="true" />
+                </a>
+              </div>
+              <p className="mt-4 max-w-[58ch] text-[13px] leading-relaxed text-white/75">
+                Der{" "}
+                <span translate="no" className="notranslate font-semibold text-white">
+                  Partner-Shop von {business.partsShopPartner}
+                </span>{" "}
+                öffnet extern in einem neuen Tab: rund 2&nbsp;Millionen Ersatz- und Zubehörteile
+                aller Hersteller. Preise inkl. MwSt., zzgl.&nbsp;Versand.
+              </p>
             </div>
-            <p className="mt-6 max-w-[58ch] text-[13px] leading-relaxed text-white/75">
-              Der{" "}
-              <span translate="no" className="notranslate font-semibold text-white">
-                Partner-Shop von {business.partsShopPartner}
-              </span>{" "}
-              öffnet extern in einem neuen Tab: rund 2&nbsp;Millionen Ersatz- und Zubehörteile
-              aller Hersteller. Preise inkl. MwSt., zzgl.&nbsp;Versand.
-            </p>
           </div>
 
           <div className="lg:col-span-6 flex flex-col gap-6">
@@ -431,9 +433,9 @@ export default function HomepageClient() {
                 alt="Typenschild einer Waschmaschine mit Typ- und FD-Nummer"
                 aspect="aspect-[16/9]"
                 position="50% 45%"
-                className="rounded-[14px] bg-white/5"
+                className="rounded-[14px] border border-white/10 bg-white/5"
               />
-              <figcaption className="type-meta mt-3 text-white/55">
+              <figcaption className="type-meta mt-3 text-white/70">
                 Beispiel: Typenschild im Türrahmen einer Waschmaschine. Gesucht sind die Angaben
                 hinter „Typ“ bzw. „E-Nr.“ und „FD“.
               </figcaption>
@@ -492,7 +494,7 @@ export default function HomepageClient() {
               >
                 <dt
                   className="text-[21px] font-semibold text-ink dark:text-white"
-                  style={{ fontStretch: "110%", letterSpacing: "-0.018em" }}
+                  style={{ fontStretch: "106%", letterSpacing: "-0.015em" }}
                 >
                   {f.href ? (
                     <a href={f.href} className="hover:text-accent dark:hover:text-accent-light">
@@ -507,32 +509,34 @@ export default function HomepageClient() {
             ))}
           </dl>
 
-          <figure className="lg:col-span-12 mt-1 grid gap-5 border-l-[3px] border-accent pl-5 sm:pl-8 lg:grid-cols-12">
-            <blockquote
-              className="lg:col-span-10 text-[24px] sm:text-[32px] font-medium leading-[1.25] text-ink dark:text-white"
-              style={{ fontStretch: "108%", letterSpacing: "-0.02em" }}
-            >
-              „Wir verkaufen Ihnen nur das, was Sie auch wirklich brauchen.“
-            </blockquote>
-            <figcaption className="lg:col-span-12 flex items-center gap-3 text-[15px] text-ink-muted dark:text-slate-400">
-              <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full">
-                <Image
-                  src={herrHannachiImage}
-                  alt=""
-                  fill
-                  loading="lazy"
-                  decoding="async"
-                  className="object-cover object-[50%_20%]"
-                  sizes="44px"
-                />
-              </span>
-              <span>
-                <span translate="no" className="notranslate block font-semibold text-ink dark:text-white">
-                  {business.owner}
+          <figure className="lg:col-span-12 mt-2 rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-card">
+            <div className="grid gap-5 border-l-[3px] border-accent pl-4 sm:pl-6 lg:grid-cols-12">
+              <blockquote
+                className="lg:col-span-11 text-[22px] sm:text-[28px] lg:text-[30px] font-medium leading-[1.3] text-ink dark:text-white"
+                style={{ fontStretch: "104%", letterSpacing: "-0.015em" }}
+              >
+                „Wir verkaufen Ihnen nur das, was Sie auch wirklich brauchen.“
+              </blockquote>
+              <figcaption className="lg:col-span-12 flex items-center gap-3 text-[15px] text-ink-muted dark:text-slate-400">
+                <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full ring-1 ring-rule dark:ring-white/15">
+                  <Image
+                    src={herrHannachiImage}
+                    alt=""
+                    fill
+                    loading="lazy"
+                    decoding="async"
+                    className="object-cover object-[50%_20%]"
+                    sizes="44px"
+                  />
                 </span>
-                Inhaber
-              </span>
-            </figcaption>
+                <span>
+                  <span translate="no" className="notranslate block font-semibold text-ink dark:text-white">
+                    {business.owner}
+                  </span>
+                  Inhaber
+                </span>
+              </figcaption>
+            </div>
           </figure>
         </div>
       </section>
@@ -543,7 +547,7 @@ export default function HomepageClient() {
       {/* ═══ 6 · BEWERTUNGEN ════════════════════════════════════════════════ */}
       <Suspense
         fallback={
-          <section id="kundenstimmen" aria-busy="true" className="bg-white dark:bg-slate-950 py-16">
+          <section id="kundenstimmen" aria-busy="true" className="section bg-white dark:bg-slate-950">
             <div className="container-page">
               <div className="h-[320px] w-full rounded-[14px] border border-rule dark:border-white/10" />
             </div>
@@ -594,7 +598,7 @@ export default function HomepageClient() {
               </Suspense>
             </div>
 
-            <aside className="lg:col-span-4 min-w-0 w-full lg:sticky lg:top-[88px]">
+            <aside className="lg:col-span-4 min-w-0 w-full lg:sticky lg:top-[96px]">
               <div className="panel">
                 <div className="flex items-center gap-3">
                   <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full ring-1 ring-rule dark:ring-white/10">
@@ -652,7 +656,10 @@ export default function HomepageClient() {
                   <div className="flex gap-3">
                     <dt className="sr-only">Termine</dt>
                     <Clock size={16} className="mt-1 shrink-0" aria-hidden="true" />
-                    <dd>Termine nur nach Vereinbarung</dd>
+                    <dd>
+                      <span>Termine nur nach Vereinbarung</span>
+                      <AvailabilityBadge tone="light" className="mt-1 block text-[13px]" />
+                    </dd>
                   </div>
                   <div className="flex gap-3">
                     <dt className="sr-only">Adresse</dt>
@@ -690,17 +697,17 @@ function RatingPlate({
   phoneHref: string;
 }) {
   return (
-    <div className="plate rounded-[10px] px-7 py-5 sm:px-8" role="group" aria-label="Firmendaten">
-      <span className="plate-rivet left-2.5 top-2.5" aria-hidden="true" />
-      <span className="plate-rivet right-2.5 top-2.5" aria-hidden="true" />
-      <span className="plate-rivet left-2.5 bottom-2.5" aria-hidden="true" />
-      <span className="plate-rivet right-2.5 bottom-2.5" aria-hidden="true" />
+    <div className="plate rounded-[10px] px-6 py-5 sm:px-7" role="group" aria-label="Firmendaten">
+      <span className="plate-rivet left-2 top-2" aria-hidden="true" />
+      <span className="plate-rivet right-2 top-2" aria-hidden="true" />
+      <span className="plate-rivet left-2 bottom-2" aria-hidden="true" />
+      <span className="plate-rivet right-2 bottom-2" aria-hidden="true" />
 
       <div className="flex items-baseline justify-between gap-3 border-b plate-rule pb-2">
         <span
           translate="no"
           className="notranslate text-[20px] sm:text-[22px] font-bold leading-none"
-          style={{ fontStretch: "120%", letterSpacing: "-0.02em" }}
+          style={{ fontStretch: "112%", letterSpacing: "-0.02em" }}
         >
           Hannachi
         </span>
@@ -712,7 +719,7 @@ function RatingPlate({
         Elektrohaushaltsgeräte &amp; Ersatzteile
       </p>
 
-      <dl className="type-plate mt-2.5 grid grid-cols-[4.5rem_1fr] gap-x-3 gap-y-1 text-[12.5px] sm:text-[13px] leading-snug">
+      <dl className="type-plate mt-2.5 grid grid-cols-[4.25rem_1fr] gap-x-3 gap-y-1 text-[12.5px] sm:text-[13px] leading-snug">
         <div className="contents">
           <dt className="font-medium text-[#3a424d]">Inhaber</dt>
           <dd translate="no" className="notranslate font-semibold">
@@ -779,11 +786,11 @@ function OfferTile({
         position={offer.focus}
         imgClassName="transition-transform duration-500 ease-out group-hover:scale-[1.02]"
       />
-      <div className="flex flex-1 flex-col p-6 sm:p-7">
-        <h3 className="type-heading text-[24px] text-ink dark:text-white">{offer.title}</h3>
-        <p className="mt-1 text-[16px] font-medium text-ink dark:text-slate-200">{offer.lead}</p>
-        <p className="type-meta mt-3 text-[15px] text-ink-muted dark:text-slate-400">{offer.text}</p>
-        <span className="mt-auto pt-6 inline-flex items-center gap-1.5 text-[16px] font-medium text-accent dark:text-accent-light">
+      <div className="flex flex-1 flex-col p-5 lg:p-6">
+        <h3 className="type-heading text-[21px] lg:text-[23px] text-ink dark:text-white">{offer.title}</h3>
+        <p className="mt-1 text-[15.5px] lg:text-[16px] font-medium text-ink dark:text-slate-200">{offer.lead}</p>
+        <p className="type-meta mt-2.5 text-[14.5px] lg:text-[15px] leading-relaxed text-ink-muted dark:text-slate-400">{offer.text}</p>
+        <span className="mt-auto pt-5 inline-flex items-center gap-1.5 text-[15.5px] lg:text-[16px] font-medium text-accent dark:text-accent-light">
           <span className="underline decoration-1 underline-offset-4 decoration-current/35 group-hover:decoration-current">
             {offer.cta}
           </span>

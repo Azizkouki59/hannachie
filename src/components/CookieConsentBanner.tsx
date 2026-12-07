@@ -84,7 +84,7 @@ export default function CookieConsentBanner() {
               ? { duration: 0.12 }
               : { type: "spring", stiffness: 380, damping: 32 }
           }
-          className="pointer-events-auto mx-auto max-w-4xl max-h-[calc(100dvh-8.75rem-env(safe-area-inset-bottom))] lg:max-h-[85dvh] overflow-y-auto overscroll-contain rounded-[14px] border border-white/10 bg-primary/95 dark:bg-slate-900/95 backdrop-blur-xl p-4 sm:p-6 text-white shadow-[0_20px_60px_-20px_rgba(6,14,32,0.6)]"
+          className="pointer-events-auto mx-auto max-w-4xl max-h-[calc(100dvh-8.75rem-env(safe-area-inset-bottom))] lg:max-h-[85dvh] overflow-y-auto overscroll-contain rounded-[14px] border border-white/15 bg-primary/[0.98] dark:bg-slate-900/[0.98] lg:bg-primary/95 lg:dark:bg-slate-900/95 lg:backdrop-blur-xl p-4 sm:p-6 text-white shadow-[0_20px_60px_-20px_rgba(6,14,32,0.6)]"
         >
           {/* Mobile Swipe-Down Handle */}
           <div
@@ -280,7 +280,7 @@ export default function CookieConsentBanner() {
                 </Link>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
                 {!showDetails && !isCustomizing ? (
                   <>
                     <motion.button
@@ -290,7 +290,7 @@ export default function CookieConsentBanner() {
                         hapticTap();
                         setShowDetails(true);
                       }}
-                      className="flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-[8px] border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/15 transition-colors cursor-pointer"
+                      className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-[8px] border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/15 transition-colors cursor-pointer"
                     >
                       <Sliders size={13} aria-hidden="true" />
                       <span>Anpassen</span>
@@ -302,7 +302,7 @@ export default function CookieConsentBanner() {
                         hapticTap();
                         rejectNonEssential();
                       }}
-                      className="flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center rounded-[8px] border border-white/30 bg-white/12 px-4 py-2 text-xs font-medium text-white hover:bg-white/20 transition-colors cursor-pointer"
+                      className="min-h-[44px] inline-flex items-center justify-center rounded-[8px] border border-white/30 bg-white/12 px-4 py-2 text-xs font-medium text-white hover:bg-white/20 transition-colors cursor-pointer"
                     >
                       Nur notwendige
                     </motion.button>
@@ -313,7 +313,7 @@ export default function CookieConsentBanner() {
                         hapticTap();
                         acceptAll();
                       }}
-                      className="flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-[8px] bg-accent px-4 py-2 text-xs font-medium text-white shadow-sm hover:bg-accent-hover transition-colors cursor-pointer"
+                      className="col-span-2 sm:col-span-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-[8px] bg-accent px-4 py-2 text-xs font-medium text-white shadow-sm hover:bg-accent-hover transition-colors cursor-pointer"
                     >
                       <Check size={14} aria-hidden="true" />
                       <span>Alle akzeptieren</span>
@@ -328,7 +328,7 @@ export default function CookieConsentBanner() {
                         hapticTap();
                         rejectNonEssential();
                       }}
-                      className="flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center rounded-[8px] border border-white/30 bg-white/12 px-4 py-2 text-xs font-medium text-white hover:bg-white/20 transition-colors cursor-pointer"
+                      className="min-h-[44px] inline-flex items-center justify-center rounded-[8px] border border-white/30 bg-white/12 px-4 py-2 text-xs font-medium text-white hover:bg-white/20 transition-colors cursor-pointer"
                     >
                       Nur notwendige
                     </motion.button>
@@ -339,7 +339,7 @@ export default function CookieConsentBanner() {
                         hapticTap();
                         saveCustomPreferences(externalMediaSelected);
                       }}
-                      className="flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center rounded-[8px] bg-accent px-4 py-2 text-xs font-medium text-white hover:bg-accent-hover transition-colors cursor-pointer"
+                      className="min-h-[44px] inline-flex items-center justify-center rounded-[8px] bg-accent px-4 py-2 text-xs font-medium text-white hover:bg-accent-hover transition-colors cursor-pointer"
                     >
                       Auswahl speichern
                     </motion.button>
@@ -350,7 +350,7 @@ export default function CookieConsentBanner() {
                         hapticTap();
                         acceptAll();
                       }}
-                      className="flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-[8px] bg-accent px-4 py-2 text-xs font-medium text-white shadow-sm hover:bg-accent-hover transition-colors cursor-pointer"
+                      className="col-span-2 sm:col-span-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-[8px] bg-accent px-4 py-2 text-xs font-medium text-white shadow-sm hover:bg-accent-hover transition-colors cursor-pointer"
                     >
                       <Check size={14} aria-hidden="true" />
                       <span>Alle akzeptieren</span>

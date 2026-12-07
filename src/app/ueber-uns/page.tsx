@@ -72,12 +72,12 @@ export default function UeberUns() {
   return (
     <>
       {/* 1. Founder hero */}
-      <section className="bg-white dark:bg-slate-950 pt-12 sm:pt-16 lg:pt-20 text-center">
+      <section className="bg-white dark:bg-slate-950 pt-10 sm:pt-14 lg:pt-16 text-center">
         <div className="container-page">
           <p className="eyebrow">
             Über uns
           </p>
-          <h1 className="type-display type-h1 mx-auto mt-3 max-w-[16ch] text-ink dark:text-white">
+          <h1 className="type-display type-h1 mx-auto mt-3 max-w-[17ch] text-ink dark:text-white">
             Seit {yearsOfExperience} Jahren persönlich für Sie da
           </h1>
           <p className="type-lead mx-auto mt-5 max-w-[40ch] text-ink-muted dark:text-slate-300">
@@ -90,13 +90,13 @@ export default function UeberUns() {
             </span>{" "}
             zu Hausgeräten und Original-Ersatzteilen aller Marken, ehrlich, direkt und ohne Umwege.
           </p>
-          <div className="mt-8 flex flex-col min-[420px]:flex-row items-stretch min-[420px]:items-center justify-center gap-3">
+          <div className="mt-7 grid grid-cols-1 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-3 max-w-md sm:max-w-none mx-auto">
             <a
               href={business.whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => triggerHapticFeedback(35)}
-              className="btn-primary px-6"
+              className="btn-primary w-full sm:w-auto px-6"
             >
               <MessageCircle size={18} className="shrink-0" aria-hidden="true" />
               <span>
@@ -106,7 +106,7 @@ export default function UeberUns() {
             <a
               href={place.phoneHref}
               onClick={() => triggerHapticFeedback(35)}
-              className="btn-ghost px-6"
+              className="btn-ghost w-full sm:w-auto px-6"
             >
               <span dir="ltr" translate="no" className="notranslate tabular-nums">
                 {place.phoneDisplay}
@@ -114,8 +114,8 @@ export default function UeberUns() {
             </a>
           </div>
 
-          <figure className="relative mx-auto mt-12 sm:mt-14 w-full max-w-[880px]">
-            <div className="relative aspect-[4/5] sm:aspect-[3/2] w-full overflow-hidden rounded-[14px] bg-surface-muted dark:bg-slate-900">
+          <figure className="relative mx-auto mt-10 sm:mt-12 w-full max-w-[880px]">
+            <div className="relative aspect-[4/5] sm:aspect-[3/2] w-full overflow-hidden rounded-[14px] border border-rule dark:border-white/10 bg-surface-muted dark:bg-slate-900">
               <Image
                 src={herrHannachiImage}
                 alt="Kamal Hannachi, Inhaber für Elektrohaushaltsgeräte & Ersatzteile in Osnabrück"
@@ -133,18 +133,18 @@ export default function UeberUns() {
             </figcaption>
           </figure>
 
-          <dl className="mx-auto mt-12 sm:mt-16 pb-16 sm:pb-20 grid max-w-3xl grid-cols-3 gap-4 sm:gap-6">
+          <dl className="mx-auto mt-10 sm:mt-12 pb-12 sm:pb-16 pt-8 border-t border-rule dark:border-white/10 grid max-w-3xl grid-cols-3 gap-3 sm:gap-6">
             {facts.map((f) => (
               <div key={f.label}>
                 <dt className="sr-only">{f.label}</dt>
                 <dd
                   dir="ltr"
                   translate="no"
-                  className="notranslate type-heading text-[28px] sm:text-[40px] leading-none text-ink dark:text-white tabular-nums"
+                  className="notranslate type-heading text-[24px] sm:text-[38px] leading-none text-ink dark:text-white tabular-nums"
                 >
                   {f.value}
                 </dd>
-                <dd className="mt-2 text-[13px] sm:text-[14px] text-ink-muted dark:text-slate-400">
+                <dd className="mt-2 text-[12.5px] sm:text-[14px] leading-snug text-ink-muted dark:text-slate-400">
                   {f.label}
                 </dd>
               </div>
@@ -215,11 +215,11 @@ export default function UeberUns() {
           <h2 className="type-heading type-h2 text-center text-ink dark:text-white">
             Worauf Sie sich verlassen können
           </h2>
-          <div className="mt-10 sm:mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 sm:mt-12 grid gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {CORE_PRINCIPLES.map((item) => (
               <article
                 key={item.num}
-                className="panel-muted"
+                className="panel-muted p-5 sm:p-6"
               >
                 <h3 className="type-h3 text-ink dark:text-white">
                   {item.title}

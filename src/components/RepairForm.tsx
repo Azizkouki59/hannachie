@@ -88,7 +88,7 @@ function launchWhatsAppDirectly(url: string) {
 }
 
 const inputBase =
-  "w-full min-h-[48px] rounded-xl border bg-white dark:bg-black px-4 py-3 text-base sm:text-[15px] text-ink dark:text-white placeholder:text-ink-faint outline-none transition-colors focus:ring-4";
+  "w-full min-h-[48px] rounded-[8px] border bg-white dark:bg-slate-950/90 px-4 py-3 text-base sm:text-[15px] text-ink dark:text-slate-100 placeholder:text-ink-faint outline-none transition-colors focus:ring-4";
 const inputOk =
   "border-black/[0.12] dark:border-white/15 focus:border-accent focus:ring-accent/15";
 const inputErr = "border-red-500 focus:border-red-500 focus:ring-red-500/15";
@@ -287,7 +287,7 @@ export default function RepairForm({
     return (
       <div
         ref={successRef}
-        className="w-full max-w-full rounded-[14px] bg-white dark:bg-slate-900 p-6 sm:p-8 space-y-5"
+        className="w-full max-w-full rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 p-5 sm:p-7 shadow-card space-y-5"
       >
         <div className="flex items-start gap-3.5">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#30d158]/15 text-[#248a3d] dark:text-[#30d158]">
@@ -306,7 +306,7 @@ export default function RepairForm({
         </div>
 
         {messageText && (
-          <pre className="whitespace-pre-wrap break-words rounded-xl bg-surface dark:bg-black p-4 font-sans text-[14px] leading-relaxed text-ink dark:text-white">
+          <pre className="whitespace-pre-wrap break-words rounded-[10px] border border-rule dark:border-white/10 bg-surface dark:bg-slate-950/90 p-4 font-sans text-[14px] leading-relaxed text-ink dark:text-slate-100">
             {messageText}
           </pre>
         )}
@@ -380,8 +380,8 @@ export default function RepairForm({
       ref={formRef}
       onSubmit={handleSubmit}
       noValidate
-      className={`relative w-full max-w-full rounded-[14px] bg-white dark:bg-slate-900 text-ink dark:text-white ${
-        compact ? "p-5 sm:p-6" : "p-6 sm:p-8"
+      className={`relative w-full max-w-full rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 shadow-card text-ink dark:text-slate-100 ${
+        compact ? "p-5 sm:p-6" : "p-5 sm:p-7"
       }`}
     >
       {/* Honeypot field */}

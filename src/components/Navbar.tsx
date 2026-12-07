@@ -139,11 +139,11 @@ export default function Navbar() {
 
       {/* Minimalist Classic Top Navigation Bar */}
       <div
-        className="relative z-30 h-[70px] sm:h-[76px] lg:h-[80px] border-b border-rule dark:border-white/[0.1] bg-white/92 dark:bg-slate-950/90 backdrop-blur-xl backdrop-saturate-150"
+        className="relative z-30 h-[70px] sm:h-[76px] lg:h-[80px] border-b border-rule dark:border-white/[0.1] bg-white/[0.98] dark:bg-slate-950/[0.98] lg:bg-white/92 lg:dark:bg-slate-950/90 lg:backdrop-blur-xl lg:backdrop-saturate-150"
       >
-        <div className="container-page relative flex h-full items-center justify-between gap-3 sm:gap-5 lg:gap-4 xl:gap-6 2xl:grid 2xl:grid-cols-[1fr_auto_1fr] 2xl:items-center 2xl:gap-8">
+        <div className="container-page relative flex h-full items-center justify-between gap-3 sm:gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center lg:gap-4 xl:gap-6 2xl:gap-8">
           {/* Zone 1: Prominent Royal-Blue Italic Serif "Hannachi" Wordmark + Accent Line + Sublabel */}
-          <div className="flex flex-1 min-w-0 max-w-full h-full items-center lg:flex-initial 2xl:justify-self-start">
+          <div className="flex flex-1 min-w-0 max-w-full h-full items-center lg:flex-initial lg:justify-self-start">
             <Link
               href="/"
               onClick={() => triggerHapticFeedback(35)}
@@ -153,7 +153,7 @@ export default function Navbar() {
                 dir="ltr"
                 translate="no"
                 style={{ fontFamily: '"Georgia", "Times New Roman", Times, serif' }}
-                className="notranslate select-none italic font-bold tracking-[-0.02em] text-[30px] min-[360px]:text-[33px] min-[400px]:text-[35px] sm:text-[37px] lg:text-[38px] xl:text-[42px] leading-[0.92] pr-[3px] -mr-[3px] bg-gradient-to-r from-[#0e2d72] via-[#1846a3] to-[#2563eb] bg-clip-text text-transparent drop-shadow-[0_1px_1px_rgba(24,70,163,0.16)] dark:from-white dark:via-sky-100 dark:to-accent-light dark:drop-shadow-[0_2px_10px_rgba(56,189,248,0.25)] transition-opacity duration-150 group-hover:opacity-85"
+                className="notranslate select-none italic font-bold tracking-[-0.02em] text-[28px] min-[360px]:text-[31px] min-[400px]:text-[34px] sm:text-[36px] lg:text-[33px] xl:text-[38px] 2xl:text-[41px] leading-[0.92] pr-[3px] -mr-[3px] bg-gradient-to-r from-[#0e2d72] via-[#1846a3] to-[#2563eb] bg-clip-text text-transparent drop-shadow-[0_1px_1px_rgba(24,70,163,0.16)] dark:from-white dark:via-sky-100 dark:to-accent-light dark:drop-shadow-[0_2px_10px_rgba(56,189,248,0.25)] transition-opacity duration-150 group-hover:opacity-85"
               >
                 Hannachi
               </span>
@@ -163,7 +163,7 @@ export default function Navbar() {
               />
               <span
                 aria-hidden="true"
-                className="mt-[4px] text-[10.5px] sm:text-[11.5px] font-semibold leading-none text-ink-muted dark:text-slate-300 select-none"
+                className="mt-[4px] text-[10.5px] sm:text-[11px] font-semibold leading-none text-ink-muted dark:text-slate-300 select-none"
                 style={{ fontStretch: "100%", letterSpacing: "0.015em" }}
               >
                 <span className="sm:hidden">Hausgeräte seit {business.founded}</span>
@@ -174,7 +174,7 @@ export default function Navbar() {
           </div>
 
           {/* Zone 2: Single-Line Navigation Links + Partner Teile-Shop */}
-          <nav aria-label="Hauptnavigation" className="hidden lg:flex 2xl:justify-self-center items-center gap-3.5 xl:gap-4 2xl:gap-6">
+          <nav aria-label="Hauptnavigation" className="hidden lg:flex lg:justify-self-center h-full items-center gap-3.5 xl:gap-5 2xl:gap-6">
             {desktopNav.map((n) => {
               const active = isActive(n.href);
               return (
@@ -182,7 +182,7 @@ export default function Navbar() {
                   key={n.href}
                   href={n.href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative py-2.5 text-[15px] whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                  className={`relative inline-flex h-full items-center text-[14px] xl:text-[15px] whitespace-nowrap shrink-0 transition-colors duration-150 ${
                     active
                       ? "font-semibold text-ink dark:text-white"
                       : "font-medium text-ink-muted dark:text-slate-300 hover:text-ink dark:hover:text-white"
@@ -192,7 +192,7 @@ export default function Navbar() {
                   {active && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-0 -bottom-[18px] h-[2px] bg-accent dark:bg-accent-light"
+                      className="absolute inset-x-0 bottom-0 h-[2px] bg-accent dark:bg-accent-light"
                     />
                   )}
                 </Link>
@@ -206,7 +206,7 @@ export default function Navbar() {
               data-testid="navbar-parts-shop-link"
               title={`Ersatzteil-Shop · Partner: ${business.partsShopPartner} (öffnet extern)`}
               aria-label={`Teile-Shop – Partner-Shop von ${business.partsShopPartner} (öffnet in neuem Tab)`}
-              className="inline-flex items-center gap-1.5 py-2.5 text-[15px] font-semibold text-accent dark:text-accent-light hover:text-accent-hover dark:hover:text-white whitespace-nowrap shrink-0 transition-colors duration-150"
+              className="inline-flex h-full items-center gap-1.5 text-[14px] xl:text-[15px] font-semibold text-accent dark:text-accent-light hover:text-accent-hover dark:hover:text-white whitespace-nowrap shrink-0 transition-colors duration-150"
             >
               <ShoppingCart size={14} aria-hidden="true" className="shrink-0" />
               <span>Teile-Shop</span>
@@ -215,7 +215,7 @@ export default function Navbar() {
           </nav>
 
           {/* Zone 3: Minimal Theme Toggle + Desktop CTA + Clean "☰ Menü" Button */}
-          <div className="relative z-10 flex items-center gap-1.5 sm:gap-2.5 shrink-0 2xl:justify-self-end">
+          <div className="relative z-10 flex items-center gap-1.5 sm:gap-2 xl:gap-2.5 shrink-0 lg:justify-self-end">
             <button
               type="button"
               onClick={() => {
@@ -225,7 +225,7 @@ export default function Navbar() {
               aria-label={isDark ? "Hellmodus aktivieren" : "Dunkelmodus aktivieren"}
               aria-pressed={isDark}
               title={isDark ? "Zum Hellmodus wechseln" : "Zum Dunkelmodus wechseln"}
-              className="inline-flex h-10 w-10 min-h-[40px] min-w-[40px] items-center justify-center rounded-[8px] text-primary/70 dark:text-slate-300 transition-colors duration-150 hover:text-accent dark:hover:text-white hover:bg-primary/[0.05] dark:hover:bg-white/[0.08] shrink-0 cursor-pointer"
+              className="inline-flex h-10 w-10 min-h-[40px] min-w-[40px] items-center justify-center rounded-[8px] border border-transparent hover:border-rule dark:hover:border-white/15 text-primary/75 dark:text-slate-300 transition-colors duration-150 hover:text-accent dark:hover:text-white hover:bg-primary/[0.04] dark:hover:bg-white/[0.08] shrink-0 cursor-pointer"
             >
               {isDark ? (
                 <Sun size={16} aria-hidden="true" />
@@ -237,9 +237,9 @@ export default function Navbar() {
             <a
               href={place.phoneHref}
               onClick={() => triggerHapticFeedback(35)}
-              className="hidden xl:inline-flex h-10 items-center gap-2 px-2 text-[15px] font-medium text-ink dark:text-white hover:text-accent dark:hover:text-accent-light transition-colors whitespace-nowrap"
+              className="hidden xl:inline-flex h-10 items-center gap-1.5 px-2 text-[14px] 2xl:text-[15px] font-medium text-ink dark:text-white hover:text-accent dark:hover:text-accent-light transition-colors whitespace-nowrap"
             >
-              <Phone size={15} aria-hidden="true" />
+              <Phone size={14} aria-hidden="true" />
               <span dir="ltr" translate="no" className="notranslate tabular-nums">{place.phoneDisplay}</span>
             </a>
 
@@ -247,7 +247,7 @@ export default function Navbar() {
               type="button"
               onClick={() => openQuickRequest()}
               aria-expanded={isQuickRequestOpen}
-              className="hidden lg:inline-flex h-10 min-h-[40px] items-center rounded-[8px] bg-accent hover:bg-accent-hover px-4 text-[15px] font-medium text-white transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden lg:inline-flex h-10 min-h-[40px] items-center rounded-[8px] bg-accent hover:bg-accent-hover px-3.5 xl:px-4 text-[14px] xl:text-[15px] font-medium text-white transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Anfragen</span>
             </button>
@@ -292,7 +292,7 @@ export default function Navbar() {
             <nav
               id="mobile-nav-drawer"
               aria-label="Mobile Seitennavigation"
-              className="container-page pt-2.5 pb-[max(1rem,env(safe-area-inset-bottom))] max-w-lg"
+              className="container-page pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] max-w-2xl"
             >
               <ul className="space-y-1">
                 {mobileNav.map((item) => {

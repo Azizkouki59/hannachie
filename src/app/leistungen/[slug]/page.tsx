@@ -61,10 +61,10 @@ export default function ServicePage({ params }: Props) {
         intro={service.intro}
       />
 
-      <section className="pb-20 sm:pb-28 bg-white dark:bg-slate-950">
+      <section className="pb-14 sm:pb-20 bg-white dark:bg-slate-950">
         <div className="container-page">
           {/* Quiet Top Breadcrumb */}
-          <div className="mb-10 sm:mb-14 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-center">
+          <div className="mb-8 sm:mb-12 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-center">
             <Link
               href="/leistungen"
               className="inline-flex min-h-[44px] items-center gap-1 text-[15px] text-accent dark:text-accent-light hover:underline"
@@ -229,11 +229,11 @@ export default function ServicePage({ params }: Props) {
             <div
               className={
                 service.customerNote
-                  ? "min-w-0 lg:col-span-5 lg:sticky lg:top-20 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-5 items-stretch"
-                  : "min-w-0 lg:col-span-5 lg:sticky lg:top-20 space-y-5"
+                  ? "min-w-0 lg:col-span-5 lg:sticky lg:top-[96px] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-5 items-stretch"
+                  : "min-w-0 lg:col-span-5 lg:sticky lg:top-[96px] space-y-5"
               }
             >
-              <div className="h-full flex flex-col justify-between overflow-hidden rounded-[14px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900">
+              <div className="h-full flex flex-col justify-between overflow-hidden rounded-[14px] border border-rule dark:border-white/10 bg-surface dark:bg-slate-900">
                 {servicePhoto && (
                   <div className="relative aspect-[3/2] w-full overflow-hidden bg-slate-900">
                     <Image
@@ -394,10 +394,10 @@ export default function ServicePage({ params }: Props) {
       </section>
 
       {/* Other Core Service Categories (Clean Icon Cards, No Photos) */}
-      <section className="py-20 sm:py-28 bg-surface dark:bg-slate-900/50">
+      <section className="section bg-surface dark:bg-slate-900/50">
         <div className="container-page">
           <div className="text-center">
-            <h2 className="text-[36px] sm:text-[48px] font-semibold leading-[1.07] tracking-[-0.03em] text-primary dark:text-slate-100">
+            <h2 className="type-heading type-h2 text-primary dark:text-slate-100">
               Weitere Hausgeräte
             </h2>
             <Link
@@ -409,12 +409,12 @@ export default function ServicePage({ params }: Props) {
             </Link>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-3">
             {others.map((s) => (
               <Link
                 key={s.slug}
                 href={`/leistungen/${s.slug}`}
-                className="h-full group rounded-[14px] border border-primary/[0.08] dark:border-white/10 bg-white dark:bg-slate-900 p-7 text-center flex flex-col justify-between gap-4 transition-all duration-500 hover:border-accent/30 hover:scale-[1.01]"
+                className="h-full group rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 p-5 sm:p-6 text-center flex flex-col justify-between gap-4 transition-all duration-300 hover:border-accent/35 hover:shadow-card-hover"
               >
                 <div>
                   <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-accent/10 dark:bg-accent/20 text-accent dark:text-accent-light">

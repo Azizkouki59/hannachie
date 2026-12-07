@@ -21,21 +21,19 @@ export default function Kundenbewertungen() {
       <PageHeader
         title={`${ratingFormatted} Sterne bei Google`}
         intro={`${place.userRatingCount} öffentliche Bewertungen von Kundinnen und Kunden aus ${business.city} und Umgebung.`}
-      />
-
-      <div className="bg-white dark:bg-slate-950 pb-14 sm:pb-20 text-center">
+      >
         <a
           href={mapsReviewsUri}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[44px] items-center gap-1 text-[17px] text-accent dark:text-accent-light hover:underline"
+          className="inline-flex min-h-[44px] items-center gap-1.5 text-[16px] font-medium text-accent dark:text-accent-light hover:underline"
         >
           <span>
             Auf <span translate="no" className="notranslate">Google Maps</span> ansehen
           </span>
           <ExternalLink size={15} aria-hidden="true" />
         </a>
-      </div>
+      </PageHeader>
 
       <GoogleReviewsSection showViewAllLink={false} mode="full" />
       <ContactCta />

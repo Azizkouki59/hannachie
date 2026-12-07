@@ -100,10 +100,10 @@ export default function Kontakt({
         title="Sprechen Sie uns an."
         intro="Direkt bei Kamal Hannachi in Osnabrück. Per WhatsApp, Telefon oder Kurzformular."
       />
-      <section className="section bg-surface dark:bg-slate-900/40">
+      <section className="section border-t border-rule dark:border-white/10 bg-surface dark:bg-slate-900/40">
         <div className="container-page grid gap-6 lg:gap-8 lg:grid-cols-12 lg:items-start">
           {/* Calm, Steady Direct Contact & Location Sidebar (No 3D Tilt) */}
-          <aside className="min-w-0 self-start space-y-4 lg:col-span-4 lg:sticky lg:top-[84px]">
+          <aside className="min-w-0 self-start space-y-4 lg:col-span-4 lg:sticky lg:top-[96px]">
             <div className="panel space-y-5">
               <div>
                 <p className="type-meta text-ink-muted dark:text-slate-400">

@@ -27,6 +27,7 @@ import {
 } from "@/data/googleReviews82";
 import { useGoogleLivePlace } from "@/lib/googlePlaceLive";
 import { triggerHapticFeedback } from "@/lib/haptics";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import {
   GoogleReviewCardSkeleton,
   GoogleReviewsSummarySkeleton,
@@ -540,7 +541,8 @@ export function GoogleReviewsSection({
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<SortOption>("relevant");
   const [page, setPage] = useState(0);
-  const [visibleFullCount, setVisibleFullCount] = useState(9);
+  const [visibleFullCount, setVisibleFullCount] = useState(12);
+  const isTabletGrid = useMediaQuery("(min-width: 640px) and (max-width: 1023px)", false);
   const [tickerPaused, setTickerPaused] = useState(false);
   const [tickerStep, setTickerStep] = useState<{ delta: number; seq: number }>({
     delta: 0,
@@ -619,7 +621,7 @@ export function GoogleReviewsSection({
     return list;
   }, [allVerifiedReviews, selectedTopic, searchQuery, sortBy]);
 
-  const compactPerPage = 3;
+  const compactPerPage = isTabletGrid ? 4 : 3;
   const totalCompactPages = Math.max(1, Math.ceil(filteredReviews.length / compactPerPage));
   const safePage = Math.min(page, totalCompactPages - 1);
 
@@ -644,7 +646,7 @@ export function GoogleReviewsSection({
     <section
       id="kundenstimmen"
       aria-labelledby="google-reviews-heading"
-      className="cv-auto relative overflow-hidden bg-surface dark:bg-slate-900/50 py-10 sm:py-14 lg:py-16"
+      className="cv-auto section relative overflow-hidden bg-surface dark:bg-slate-900/50"
     >
       <div className="container-page relative z-10">
         {isLoading && allVerifiedReviews.length === 0 ? (
@@ -660,14 +662,14 @@ export function GoogleReviewsSection({
           <div className="space-y-5 sm:space-y-6">
             {mode !== "full" && (
             <FadeUp>
-              <div className="text-center max-w-2xl mx-auto mb-5 sm:mb-8">
+              <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-8">
                 <h2
                   id="google-reviews-heading"
-                  className="text-[36px] sm:text-[48px] lg:text-[56px] font-semibold leading-[1.07] tracking-[-0.03em] text-primary dark:text-slate-100"
+                  className="type-heading type-h2 text-primary dark:text-slate-100"
                 >
                   {ratingFormatted} Sterne bei Google
                 </h2>
-                <p className="mt-4 text-[19px] sm:text-[21px] text-ink-muted dark:text-slate-300">
+                <p className="type-body mt-3 text-ink-muted dark:text-slate-300">
                   {place.userRatingCount} Bewertungen aus Osnabrück und Umgebung auf{" "}
                   <span translate="no" className="notranslate">Google Maps</span>
                 </p>
@@ -710,7 +712,7 @@ export function GoogleReviewsSection({
                       rel="noopener noreferrer"
                       onClick={() => triggerHapticFeedback(30)}
                       data-compact-label="true"
-                      className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full bg-accent hover:bg-accent-hover px-3 sm:px-4 py-2 text-[11.5px] sm:text-xs font-semibold text-white transition-colors sm:whitespace-nowrap min-w-0"
+                      className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-[8px] bg-accent hover:bg-accent-hover px-3 sm:px-4 py-2 text-[11.5px] sm:text-xs font-semibold text-white transition-colors sm:whitespace-nowrap min-w-0"
                     >
                       <MessageSquarePlus size={14} className="shrink-0" aria-hidden="true" />
                       <span className="truncate">
@@ -726,7 +728,7 @@ export function GoogleReviewsSection({
                       target="_blank"
                       rel="noopener noreferrer"
                       data-compact-label="true"
-                      className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border border-slate-200 dark:border-white/15 bg-white dark:bg-slate-800 px-3 sm:px-4 py-2 text-[11.5px] sm:text-xs font-semibold text-primary dark:text-slate-100 hover:border-accent/50 transition-colors sm:whitespace-nowrap min-w-0"
+                      className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-[8px] border border-rule dark:border-white/15 bg-white dark:bg-slate-800 px-3 sm:px-4 py-2 text-[11.5px] sm:text-xs font-semibold text-primary dark:text-slate-100 hover:border-accent/50 transition-colors sm:whitespace-nowrap min-w-0"
                     >
                       <span className="truncate">
                         Alle {place.userRatingCount} auf{" "}
@@ -742,7 +744,7 @@ export function GoogleReviewsSection({
                           void refresh();
                         }}
                         aria-label="Google-Bewertungen aktualisieren"
-                        className="col-span-2 sm:col-span-1 inline-flex h-[42px] sm:w-[42px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/12 bg-slate-50 dark:bg-slate-800 text-xs font-semibold text-ink-muted hover:text-accent hover:border-accent/50 transition-colors cursor-pointer"
+                        className="col-span-2 sm:col-span-1 inline-flex h-[42px] sm:w-[42px] items-center justify-center gap-1.5 rounded-[8px] border border-rule dark:border-white/15 bg-surface dark:bg-slate-800 text-xs font-semibold text-ink-muted hover:text-accent hover:border-accent/50 transition-colors cursor-pointer"
                       >
                         <RefreshCw size={14} aria-hidden="true" />
                         <span className="sm:hidden">Aktualisieren</span>
@@ -767,7 +769,7 @@ export function GoogleReviewsSection({
                         triggerHapticFeedback(20);
                         setSelectedTopic("all");
                         setPage(0);
-                        setVisibleFullCount(9);
+                        setVisibleFullCount(12);
                       }}
                       className={`shrink-0 snap-start whitespace-nowrap min-h-[44px] sm:min-h-[34px] rounded-xl sm:rounded-lg px-3.5 sm:px-2.5 py-1.5 sm:py-1 text-xs font-semibold transition-colors active:scale-95 cursor-pointer ${
                         selectedTopic === "all"
@@ -789,7 +791,7 @@ export function GoogleReviewsSection({
                             triggerHapticFeedback(20);
                             setSelectedTopic(chip.id);
                             setPage(0);
-                            setVisibleFullCount(9);
+                            setVisibleFullCount(12);
                           }}
                           className={`shrink-0 snap-start whitespace-nowrap min-h-[44px] sm:min-h-[34px] rounded-xl sm:rounded-lg px-3.5 sm:px-2.5 py-1.5 sm:py-1 text-xs font-semibold transition-colors active:scale-95 cursor-pointer ${
                             active
@@ -815,7 +817,7 @@ export function GoogleReviewsSection({
                           value={searchQuery}
                           onChange={(e) => {
                             setSearchQuery(e.target.value);
-                            setVisibleFullCount(9);
+                            setVisibleFullCount(12);
                           }}
                           placeholder="Stichwort suchen…"
                           className="w-full min-h-[44px] sm:min-h-[36px] rounded-xl sm:rounded-lg border border-primary/12 dark:border-white/12 bg-surface dark:bg-slate-800 pl-8 pr-3 py-1.5 text-base sm:text-xs text-primary dark:text-slate-100 placeholder:text-ink-faint focus:border-accent focus:outline-none"
@@ -908,7 +910,7 @@ export function GoogleReviewsSection({
                             setPage((p) => (p > 0 ? p - 1 : totalCompactPages - 1));
                           }}
                           aria-label="Vorherige Bewertungen"
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-primary/12 dark:border-white/12 bg-surface dark:bg-slate-800 text-primary dark:text-slate-200 hover:border-accent transition-colors cursor-pointer"
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] border border-rule dark:border-white/12 bg-surface dark:bg-slate-800 text-primary dark:text-slate-200 hover:border-accent transition-colors cursor-pointer"
                         >
                           <ChevronLeft size={15} />
                         </button>
@@ -919,7 +921,7 @@ export function GoogleReviewsSection({
                             setPage((p) => (p + 1) % totalCompactPages);
                           }}
                           aria-label="Nächste Bewertungen"
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-primary/12 dark:border-white/12 bg-surface dark:bg-slate-800 text-primary dark:text-slate-200 hover:border-accent transition-colors cursor-pointer"
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] border border-rule dark:border-white/12 bg-surface dark:bg-slate-800 text-primary dark:text-slate-200 hover:border-accent transition-colors cursor-pointer"
                         >
                           <ChevronRight size={15} />
                         </button>
@@ -976,7 +978,7 @@ export function GoogleReviewsSection({
                           key={rev.id}
                           review={rev}
                           fallbackMapsUri={mapsReviewsUri}
-                          colorIdx={idx + safePage * 3}
+                          colorIdx={idx + safePage * compactPerPage}
                         />
                       ))}
                     </motion.div>
@@ -993,7 +995,7 @@ export function GoogleReviewsSection({
                     type="button"
                     onClick={() => {
                       triggerHapticFeedback(25);
-                      setVisibleFullCount((c) => c + 9);
+                      setVisibleFullCount((c) => c + 6);
                     }}
                     className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-primary/15 dark:border-white/15 bg-white dark:bg-slate-900 px-4 py-2 text-xs font-semibold text-primary dark:text-slate-100 hover:border-accent transition-colors cursor-pointer"
                   >

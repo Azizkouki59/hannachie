@@ -101,10 +101,10 @@
     --color-surface-muted: #232a33;
     --color-paper: #0f1318;
     --color-ink: #eef0f2;
-    --color-ink-muted: #a7afb8;
+    --color-ink-muted: #b0b8c1;
     --color-ink-faint: #979ea6;
-    --color-rule: #2c343e;
-    --color-slate-muted: #a7afb8;
+    --color-rule: #2b333d;
+    --color-slate-muted: #b0b8c1;
     --shadow-card: none;
     --shadow-card-hover: 0 18px 40px -24px rgba(0, 0, 0, 0.6);
   }
@@ -147,15 +147,15 @@
   fieldset {
     min-width: 0;
   }
-  /* Überschriften: Archivo in erweiterter Breite – das typografische Markenzeichen */
+  /* Überschriften: Archivo in sanft erweiterter Breite – ruhig & klar lesbar */
   h1, h2, h3 {
-    font-stretch: 112%;
-    letter-spacing: -0.018em;
+    font-stretch: 106%;
+    letter-spacing: -0.015em;
     font-weight: 600;
-    line-height: 1.12;
+    line-height: 1.18;
     text-wrap: balance;
   }
-  h4, h5, h6 { font-stretch: 104%; letter-spacing: -0.008em; }
+  h4, h5, h6 { font-stretch: 103%; letter-spacing: -0.008em; }
   p { text-wrap: pretty; }
   ::selection { background: rgba(24, 70, 163, 0.18); }
   :focus-visible { @apply outline-2 outline-offset-2 outline-accent outline; }
@@ -177,24 +177,24 @@
 
   /* Typografische Rollen */
   .type-display {
-    font-stretch: 118%;
+    font-stretch: 108%;
     font-weight: 620;
-    letter-spacing: -0.032em;
-    line-height: 1.02;
+    letter-spacing: -0.024em;
+    line-height: 1.1;
   }
   .type-heading {
-    font-stretch: 114%;
+    font-stretch: 106%;
     font-weight: 600;
-    letter-spacing: -0.024em;
-    line-height: 1.08;
+    letter-spacing: -0.02em;
+    line-height: 1.14;
   }
   .type-plate {
-    font-stretch: 86%;
+    font-stretch: 88%;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.01em;
   }
-  .type-lead { font-size: 19px; line-height: 1.55; }
-  @media (min-width: 640px) { .type-lead { font-size: 20px; } }
+  .type-lead { font-size: 17.5px; line-height: 1.6; }
+  @media (min-width: 640px) { .type-lead { font-size: 19px; line-height: 1.58; } }
 
   /* Buttons: rechteckig, präzise, 8px Radius */
   .btn, .btn-primary, .btn-ghost, .btn-ghost-light, .btn-dark {
@@ -235,22 +235,22 @@
   }
   .link-quiet:hover { text-decoration-color: currentColor; }
 
-  .section { @apply py-10 sm:py-14 lg:py-16; }
+  .section { @apply py-12 sm:py-16 lg:py-20; }
 
   /* Einheitliche Typo-Skala für Seiten-Abschnitte */
-  .type-h1 { @apply text-[40px] min-[400px]:text-[46px] sm:text-[60px] lg:text-[68px]; }
-  .type-h2 { @apply text-[30px] sm:text-[40px] lg:text-[44px]; }
-  .type-h3 { @apply text-[20px] sm:text-[22px]; font-stretch: 108%; font-weight: 600; letter-spacing: -0.018em; line-height: 1.2; }
-  .type-body { @apply text-[16px] sm:text-[17px]; line-height: 1.6; }
-  .type-meta { @apply text-[14px]; line-height: 1.5; }
-  .eyebrow { @apply text-[14px] font-semibold text-accent dark:text-accent-light; letter-spacing: 0.01em; }
+  .type-h1 { @apply text-[34px] min-[400px]:text-[38px] sm:text-[52px] lg:text-[60px]; }
+  .type-h2 { @apply text-[28px] sm:text-[36px] lg:text-[42px]; }
+  .type-h3 { @apply text-[19px] sm:text-[21px]; font-stretch: 105%; font-weight: 600; letter-spacing: -0.015em; line-height: 1.24; }
+  .type-body { @apply text-[16px] sm:text-[17px]; line-height: 1.65; }
+  .type-meta { @apply text-[14px]; line-height: 1.55; }
+  .eyebrow { @apply text-[13px] sm:text-[14px] font-semibold text-accent dark:text-accent-light; letter-spacing: 0.015em; }
 
   /* Fläche mit 1px-Kante: eine Polsterung, ein Radius, überall gleich */
   .panel {
-    @apply rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 p-6 sm:p-7;
+    @apply rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 p-5 sm:p-6 lg:p-7 shadow-card;
   }
   .panel-muted {
-    @apply rounded-[14px] border border-rule dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-7;
+    @apply rounded-[14px] border border-rule dark:border-white/10 bg-surface dark:bg-slate-900 p-5 sm:p-6 lg:p-7;
   }
 
   /* Bildrahmen: feste Proportion, Bild füllt per object-fit: cover */
@@ -377,9 +377,6 @@
 
   /* Pill badge */
   .badge { @apply inline-flex items-center gap-1.5 rounded-full bg-black/[0.04] dark:bg-white/10 px-3 py-1 text-xs font-medium text-ink-muted; }
-
-  /* Section label — calm dual-tone blue eyebrow text above headings */
-  .eyebrow { @apply text-[15px] font-semibold text-ink-muted dark:text-slate-300; letter-spacing: -0.01em; }
 
   /* Glass surface */
   .glass { @apply rounded-2xl border border-white/10 bg-white/10 backdrop-blur-xl; }

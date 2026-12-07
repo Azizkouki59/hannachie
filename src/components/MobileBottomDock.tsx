@@ -126,7 +126,7 @@ export default function MobileBottomDock({
       <div
         className={`${
           shouldHideDock ? "pointer-events-none" : "pointer-events-auto"
-        } relative mx-auto grid w-full max-w-xl md:max-w-2xl grid-cols-5 items-stretch gap-1 rounded-[14px] p-1 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl backdrop-saturate-150 border border-primary/[0.08] dark:border-white/10 shadow-[0_8px_30px_-12px_rgba(8,22,51,0.22)] text-primary dark:text-white`}
+        } relative mx-auto grid w-full max-w-xl md:max-w-2xl grid-cols-5 items-stretch gap-1 rounded-[14px] p-1 bg-white/[0.98] dark:bg-slate-900/[0.98] border border-rule dark:border-white/12 shadow-[0_8px_28px_-10px_rgba(15,23,42,0.18)] text-primary dark:text-white`}
       >
         {/* 1. Start */}
         <Link
@@ -134,7 +134,7 @@ export default function MobileBottomDock({
           onClick={handleNavTap}
           aria-current={isHomeActive ? "page" : undefined}
           data-testid="mobile-dock-home"
-          className={`relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 rounded-[10px] px-1 sm:px-2.5 py-1 transition-colors active:scale-[0.96] ${
+          className={`relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 rounded-[10px] px-0.5 sm:px-2.5 py-1 transition-colors active:scale-[0.96] ${
             isHomeActive ? "text-accent dark:text-accent-light" : "text-ink-muted dark:text-slate-400"
           }`}
         >
@@ -180,20 +180,20 @@ export default function MobileBottomDock({
           onClick={handleDirectContactTap}
           aria-label="Direkt per WhatsApp schreiben"
           data-testid="mobile-dock-whatsapp"
-          className="relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 rounded-[10px] px-1 sm:px-2.5 py-1 text-primary dark:text-white active:scale-[0.96] transition-all"
+          className="relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 rounded-[10px] px-0.5 sm:px-2.5 py-1 text-primary dark:text-slate-100 active:scale-[0.96] transition-all"
         >
           <span className="relative flex items-center justify-center">
             <MessageCircle
               size={18}
-              strokeWidth={2.1}
-              className="text-[#25D366] shrink-0"
+              strokeWidth={2}
+              className="text-signal dark:text-emerald-400 shrink-0"
               aria-hidden="true"
             />
           </span>
           <span
             data-compact-label="true"
             translate="no"
-            className="notranslate text-[10.5px] sm:text-xs font-semibold tracking-tight leading-none truncate"
+            className="notranslate text-[10.5px] sm:text-xs font-medium tracking-tight leading-none truncate"
           >
             WhatsApp
           </span>
@@ -205,19 +205,19 @@ export default function MobileBottomDock({
           onClick={handleDirectContactTap}
           aria-label={`Direkt anrufen: ${effectivePhoneDisplay}`}
           data-testid="mobile-dock-call"
-          className="relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 rounded-[10px] px-1 sm:px-2.5 py-1 text-primary dark:text-white active:scale-[0.96] transition-all"
+          className="relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 rounded-[10px] px-0.5 sm:px-2.5 py-1 text-primary dark:text-slate-100 active:scale-[0.96] transition-all"
         >
           <span className="relative flex items-center justify-center">
             <Phone
               size={18}
-              strokeWidth={2.1}
-              className="text-[#30d158] shrink-0"
+              strokeWidth={2}
+              className="text-accent dark:text-accent-light shrink-0"
               aria-hidden="true"
             />
           </span>
           <span
             data-compact-label="true"
-            className="text-[10.5px] sm:text-xs font-semibold tracking-tight leading-none truncate"
+            className="text-[10.5px] sm:text-xs font-medium tracking-tight leading-none truncate"
           >
             Anrufen
           </span>
@@ -229,7 +229,7 @@ export default function MobileBottomDock({
           onClick={handleNavTap}
           aria-current={isAnfrageActive ? "page" : undefined}
           data-testid="mobile-dock-anfragen"
-          className={`relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 rounded-[10px] px-1 sm:px-2.5 py-1 transition-colors active:scale-[0.96] ${
+          className={`relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 rounded-[10px] px-0.5 sm:px-2.5 py-1 transition-colors active:scale-[0.96] ${
             isAnfrageActive ? "text-accent dark:text-accent-light" : "text-ink-muted dark:text-slate-400"
           }`}
         >
@@ -273,7 +273,7 @@ export default function MobileBottomDock({
           onClick={handleNavTap}
           aria-current={isContactActive ? "page" : undefined}
           data-testid="mobile-dock-kontakt"
-          className={`relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 rounded-[10px] px-1 sm:px-2.5 py-1 transition-colors active:scale-[0.96] ${
+          className={`relative flex min-w-0 min-h-[46px] flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 rounded-[10px] px-0.5 sm:px-2.5 py-1 transition-colors active:scale-[0.96] ${
             isContactActive ? "text-accent dark:text-accent-light" : "text-ink-muted dark:text-slate-400"
           }`}
         >

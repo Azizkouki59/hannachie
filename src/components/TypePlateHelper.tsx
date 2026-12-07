@@ -60,7 +60,7 @@ export default function TypePlateHelper({
 
   return (
     <form
-      className="panel text-ink dark:text-white"
+      className="panel p-5 sm:p-6 text-ink dark:text-white"
       aria-labelledby={`${uid}-title`}
       onSubmit={(e) => e.preventDefault()}
       noValidate
@@ -150,7 +150,7 @@ export default function TypePlateHelper({
         </p>
       )}
 
-      <div className="mt-5 flex flex-col gap-2.5 sm:flex-row [&>*]:whitespace-nowrap">
+      <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         <a
           href={waHref}
           target="_blank"
@@ -158,9 +158,9 @@ export default function TypePlateHelper({
           onClick={(e) => {
             if (guard(e)) triggerHapticFeedback(35);
           }}
-          className="btn-primary flex-1"
+          className="btn-primary w-full px-3.5 text-[14.5px] xl:text-[15px]"
         >
-          <MessageCircle size={17} aria-hidden="true" />
+          <MessageCircle size={16} className="shrink-0" aria-hidden="true" />
           <span>
             Per <span translate="no" className="notranslate">WhatsApp</span> senden
           </span>
@@ -171,10 +171,10 @@ export default function TypePlateHelper({
             if (!guard(e)) return;
             onTransfer({ brand: brand.trim(), topic: `Ersatzteil gesucht: ${typePlateSummary(input)}` });
           }}
-          className="btn-ghost flex-1 cursor-pointer"
+          className="btn-ghost w-full px-3.5 text-[14.5px] xl:text-[15px] cursor-pointer"
         >
-          <ArrowDown size={17} aria-hidden="true" />
-          In Anfrage übernehmen
+          <ArrowDown size={16} className="shrink-0" aria-hidden="true" />
+          <span>In Anfrage übernehmen</span>
         </button>
       </div>
 

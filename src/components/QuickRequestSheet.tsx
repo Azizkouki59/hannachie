@@ -305,7 +305,7 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
                   dragControls.start(e);
                 }
               }}
-              className="sticky top-0 z-20 shrink-0 bg-primary-dark text-white px-3.5 sm:px-6 pt-2 pb-2.5 border-b border-white/10 touch-none sm:touch-auto select-none cursor-grab active:cursor-grabbing sm:cursor-default"
+              className="sticky top-0 z-20 shrink-0 bg-primary dark:bg-slate-900 text-white px-3.5 sm:px-6 pt-2 pb-2.5 border-b border-white/10 touch-none sm:touch-auto select-none cursor-grab active:cursor-grabbing sm:cursor-default"
             >
               <motion.div
                 animate={{

@@ -23,7 +23,7 @@ export default function AnfragePage({
         intro="Name, Telefon und Problem eingeben – direkt per WhatsApp senden."
       />
 
-      <section className="py-8 sm:py-14 bg-surface dark:bg-slate-950">
+      <section className="section border-t border-rule dark:border-white/10 bg-surface dark:bg-slate-950">
         <div className="container-page">
           <div className="mx-auto max-w-4xl space-y-6 sm:space-y-8">
           <RepairForm
@@ -33,8 +33,8 @@ export default function AnfragePage({
           />
 
           <div className="grid gap-4 sm:gap-5 sm:grid-cols-3">
-            <div className="rounded-[14px] bg-white dark:bg-slate-900 p-6 text-left">
-              <MessageSquareText size={18} className="text-ink dark:text-white mb-3" aria-hidden="true" />
+            <div className="rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-card text-left">
+              <MessageSquareText size={18} className="text-accent dark:text-accent-light mb-3" aria-hidden="true" />
               <p className="font-semibold text-[17px] text-primary dark:text-slate-100">1. Beratung</p>
               <p className="mt-1 text-[14px] text-ink-muted leading-relaxed">
                 Direkt mit Inhaber{" "}
@@ -44,8 +44,8 @@ export default function AnfragePage({
                 .
               </p>
             </div>
-            <div className="rounded-[14px] bg-white dark:bg-slate-900 p-6 text-left">
-              <PackageSearch size={18} className="text-ink dark:text-white mb-3" aria-hidden="true" />
+            <div className="rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-card text-left">
+              <PackageSearch size={18} className="text-accent dark:text-accent-light mb-3" aria-hidden="true" />
               <p className="font-semibold text-[17px] text-primary dark:text-slate-100">2. Ersatzteilsuche</p>
               <p className="mt-1 text-[14px] text-ink-muted leading-relaxed">
                 Passgenau nach Typenschild (
@@ -55,8 +55,8 @@ export default function AnfragePage({
                 ).
               </p>
             </div>
-            <div className="rounded-[14px] bg-white dark:bg-slate-900 p-6 text-left">
-              <CalendarCheck size={18} className="text-ink dark:text-white mb-3" aria-hidden="true" />
+            <div className="rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-card text-left">
+              <CalendarCheck size={18} className="text-accent dark:text-accent-light mb-3" aria-hidden="true" />
               <p className="font-semibold text-[17px] text-primary dark:text-slate-100">3. Termin</p>
               <p className="mt-1 text-[14px] text-ink-muted leading-relaxed">
                 Nach Vereinbarung in{" "}

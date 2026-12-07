@@ -92,7 +92,7 @@ function ApplianceCard({
   const showExtraTopics = isSmUp || showAllMobile;
 
   return (
-    <article className="h-full flex flex-col justify-between rounded-[14px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-7">
+    <article className="h-full flex flex-col justify-between rounded-[14px] border border-rule dark:border-white/10 bg-surface dark:bg-slate-900 p-5 sm:p-6">
       <div>
         {/* Clean Card Header */}
         <div className="flex items-start gap-3 sm:gap-3.5">
@@ -221,7 +221,7 @@ function ApplianceCard({
           }}
           title={`Direkte Frage für ${device.name}`}
           aria-label={`Direkte Frage für ${device.name}`}
-          className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full border border-emerald-200 dark:border-emerald-500/25 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-700 hover:text-white active:scale-95 transition-all cursor-pointer"
+          className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[8px] border border-emerald-600/25 dark:border-emerald-500/25 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-700 hover:text-white active:scale-95 transition-all cursor-pointer"
         >
           <MessageCircle size={17} aria-hidden="true" />
         </button>
@@ -271,7 +271,7 @@ export default function ServicesDirectory() {
   return (
     <div className="w-full">
       {/* Sticky Filter & Search Toolbar */}
-      <div className="border-b border-primary/[0.08] dark:border-white/10 bg-white/85 dark:bg-slate-950/85 backdrop-blur-xl py-2.5 sm:py-3 sticky top-[56px] lg:top-[60px] z-30">
+      <div className="border-b border-rule dark:border-white/10 bg-white/[0.97] dark:bg-slate-950/[0.97] lg:bg-white/90 lg:dark:bg-slate-950/90 lg:backdrop-blur-xl py-2.5 sm:py-3 sticky top-[70px] sm:top-[76px] lg:top-[80px] z-30">
         <div className="container-page flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 sm:gap-3">
           <nav
             aria-label="Kategorienavigation"
@@ -295,7 +295,7 @@ export default function ServicesDirectory() {
                   layoutId="services-category-active-pill"
                   transition={{ type: "spring", stiffness: 420, damping: 32 }}
                   aria-hidden="true"
-                  className="absolute inset-0 rounded-full bg-accent"
+                  className="absolute inset-0 rounded-[8px] bg-accent"
                 />
               )}
               <span className="relative z-10">Alle Bereiche</span>
@@ -322,7 +322,7 @@ export default function ServicesDirectory() {
                       layoutId="services-category-active-pill"
                       transition={{ type: "spring", stiffness: 420, damping: 32 }}
                       aria-hidden="true"
-                      className="absolute inset-0 rounded-full bg-accent"
+                      className="absolute inset-0 rounded-[8px] bg-accent"
                     />
                   )}
                   <span className="relative z-10">{cat.shortTitle}</span>
@@ -368,7 +368,7 @@ export default function ServicesDirectory() {
       </div>
 
       {/* Directory Grid with Smooth Filter Transitions */}
-      <div className="container-page py-14 sm:py-20">
+      <div className="container-page section">
         <AnimatePresence mode="wait" initial={false}>
           {filteredCategories.length === 0 ? (
             <motion.div

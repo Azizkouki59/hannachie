@@ -70,13 +70,13 @@ export function WhatsAppButton(props: WhatsAppButtonProps) {
 
   const variantClasses: Record<WhatsAppButtonVariant, string> = {
     "hover-emerald":
-      "btn-whatsapp-hover group inline-flex min-h-[52px] sm:min-h-[48px] items-center justify-center gap-3 rounded-full bg-emerald-700 hover:bg-emerald-800 px-5 sm:px-6 py-3.5 text-sm sm:text-[15px] font-semibold text-white shadow-xs cursor-pointer w-full sm:w-auto",
+      "btn-whatsapp-hover group inline-flex min-h-[52px] sm:min-h-[48px] items-center justify-center gap-3 rounded-[8px] bg-emerald-700 hover:bg-emerald-800 px-5 sm:px-6 py-3.5 text-sm sm:text-[15px] font-semibold text-white shadow-xs cursor-pointer w-full sm:w-auto",
     "hover-outline-light":
-      "btn-whatsapp-hover group inline-flex min-h-[52px] sm:min-h-[46px] items-center justify-center gap-2.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 hover:bg-emerald-500/25 hover:border-emerald-400/55 px-5 sm:px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-xs cursor-pointer w-full sm:w-auto",
+      "btn-whatsapp-hover group inline-flex min-h-[52px] sm:min-h-[46px] items-center justify-center gap-2.5 rounded-[8px] border border-emerald-400/35 bg-emerald-500/15 hover:bg-emerald-500/25 hover:border-emerald-400/55 px-5 sm:px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-xs cursor-pointer w-full sm:w-auto",
     "hover-outline":
-      "btn-whatsapp-hover group inline-flex min-h-[48px] sm:min-h-[44px] items-center justify-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/16 hover:border-emerald-500/50 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-300 cursor-pointer",
+      "btn-whatsapp-hover group inline-flex min-h-[48px] sm:min-h-[44px] items-center justify-center gap-2 rounded-[8px] border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/16 hover:border-emerald-500/50 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-300 cursor-pointer",
     emerald:
-      "inline-flex min-h-[52px] sm:min-h-[46px] items-center justify-center gap-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 px-5 py-3.5 text-sm font-semibold text-white shadow-xs transition-colors cursor-pointer w-full sm:w-auto",
+      "inline-flex min-h-[52px] sm:min-h-[46px] items-center justify-center gap-2.5 rounded-[8px] bg-emerald-700 hover:bg-emerald-800 px-5 py-3.5 text-sm font-semibold text-white shadow-xs transition-colors cursor-pointer w-full sm:w-auto",
   };
 
   const combinedClassName = `${variantClasses[variant]} ${className}`.trim();
@@ -184,15 +184,17 @@ export function PageHeader({
   title,
   intro,
   readTime,
+  children,
 }: {
   title: string;
   intro?: string;
   readTime?: string;
+  children?: ReactNode;
 }) {
   const prefersReduced = useReducedMotion();
   return (
     <section className="relative overflow-hidden bg-white dark:bg-slate-950 text-primary dark:text-slate-100">
-      <div className="container-page relative z-10 pt-12 pb-10 sm:pt-16 sm:pb-14 text-center">
+      <div className="container-page relative z-10 pt-10 pb-8 sm:pt-14 sm:pb-12 text-center">
         {readTime && (
           <motion.div
             initial={prefersReduced ? false : { opacity: 0, y: 10 }}
@@ -219,6 +221,7 @@ export function PageHeader({
             {intro}
           </motion.p>
         )}
+        {children && <div className="mt-7 sm:mt-8">{children}</div>}
       </div>
     </section>
   );

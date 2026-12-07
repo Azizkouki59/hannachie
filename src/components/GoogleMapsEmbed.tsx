@@ -413,12 +413,12 @@ function MapTimeoutFallbackCard({
             : <span translate="no" className="notranslate">{placeAddress}</span>}
         </p>
 
-        <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
+        <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
             onClick={onRetry}
             data-testid="map-retry-btn"
-            className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full bg-primary dark:bg-accent px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:opacity-95 active:scale-95 transition-all cursor-pointer"
+            className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-[8px] bg-primary dark:bg-accent px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:opacity-95 active:scale-95 transition-all cursor-pointer"
           >
             <RotateCw size={13} aria-hidden="true" />
             <span>Erneut laden</span>
@@ -427,7 +427,7 @@ function MapTimeoutFallbackCard({
             href={mapsExternalHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-xl border border-primary/15 dark:border-white/15 bg-surface px-2.5 py-1.5 text-[11px] font-semibold text-primary dark:text-slate-100 hover:text-accent transition-colors"
+            className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-[8px] border border-primary/15 dark:border-white/15 bg-surface px-3 py-1.5 text-xs font-semibold text-primary dark:text-slate-100 hover:text-accent transition-colors"
           >
             <span>
               <span translate="no" className="notranslate">Maps</span> öffnen
@@ -957,7 +957,7 @@ function ConsentFreeMapView({
       <button
         type="button"
         onClick={onLoadGoogle}
-        className="absolute bottom-2.5 right-2.5 z-10 inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-white/95 px-2.5 text-[11px] font-semibold text-primary shadow-md ring-1 ring-black/5 hover:bg-white dark:bg-slate-900/95 dark:text-slate-100 cursor-pointer"
+        className="absolute bottom-2.5 right-2.5 z-10 inline-flex min-h-[36px] items-center gap-1.5 rounded-[8px] bg-white/95 px-2.5 text-[11px] font-semibold text-primary shadow-md ring-1 ring-black/5 hover:bg-white dark:bg-slate-900/95 dark:text-slate-100 cursor-pointer"
       >
         Google Maps laden
       </button>
