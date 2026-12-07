@@ -301,7 +301,7 @@ function getRouteOrder(path: string): number {
   if (path.startsWith("/leistungen/")) return 1.5;
   if (path === "/simulator") return 2;
   if (path === "/anfrage") return 3;
-  if (path === "/kundenbewertungen" || path === "/bewertungen") return 4;
+  if (path === "/kundenbewertungen" || path === "/bewertungen" || path === "/kunden-bewertung") return 4;
   if (path === "/ueber-uns") return 5;
   if (path === "/kontakt") return 6;
   if (path === "/impressum") return 7;
@@ -418,7 +418,7 @@ export default function App() {
       if (cleanPath === "/simulator") return <Home />;
       if (cleanPath === "/anfrage") return <AnfragePage searchParams={searchParamsObj} />;
       if (cleanPath === "/ueber-uns") return <UeberUns />;
-      if (cleanPath === "/kundenbewertungen" || cleanPath === "/bewertungen") return <Kundenbewertungen />;
+      if (cleanPath === "/kundenbewertungen" || cleanPath === "/bewertungen" || cleanPath === "/kunden-bewertung") return <Kundenbewertungen />;
       if (cleanPath === "/kontakt") return <Kontakt searchParams={searchParamsObj} />;
       if (cleanPath === "/impressum") return <Impressum />;
       if (cleanPath === "/datenschutz") return <Datenschutz />;

@@ -169,7 +169,7 @@ export function getRouteSeo(cleanPath: string): RouteSeoConfig {
     };
   }
 
-  if (normalizedPath === "/kundenbewertungen" || normalizedPath === "/bewertungen") {
+  if (normalizedPath === "/kundenbewertungen" || normalizedPath === "/bewertungen" || normalizedPath === "/kunden-bewertung") {
     return {
       title: "Google-Bewertungen & Kundenstimmen | Hannachi Osnabrück",
       description:

@@ -55,18 +55,44 @@ export default function Impressum() {
               id="impressum"
               className="rounded-[14px] bg-primary text-white p-7 sm:p-10 dark:bg-[#0b0f14] dark:ring-1 dark:ring-white/10"
             >
-              <div className="grid gap-8 sm:grid-cols-[1fr_auto] sm:items-end">
+              <p className="text-[14px] font-medium text-white/60">
+                Elektrohaushaltsgeräte Service &amp; Ersatzteile-Shop Alle Fabrikate
+              </p>
+              <h2 className="mt-5 whitespace-nowrap text-[18px] min-[400px]:text-[20px] sm:text-[24px] font-semibold tracking-[0.22em] sm:tracking-[0.4em] text-white">
+                E R S A T Z T E I L E
+              </h2>
+              <p className="mt-3 max-w-[60ch] text-[16px] sm:text-[17px] leading-relaxed text-white/75">
+                Bei Verschleiß und im Reparaturfall halten wir Ersatzteile von den bekanntesten
+                deutschen Herstellerfirmen bereit. Einzelteile, die zur Reparatur anderer, weniger
+                bekannter Markengeräte benötigt werden, fordern wir bei Bedarf umgehend für Sie an.
+              </p>
+
+              <div className="mt-8 h-px w-full bg-white/15" />
+
+              <div className="mt-8 grid gap-8 sm:grid-cols-[1fr_auto] sm:items-end">
                 <address className="not-italic text-[17px] sm:text-[18px] leading-[1.65] text-white/85">
                   <strong className="block text-[26px] sm:text-[30px] font-semibold tracking-[-0.02em] text-white">
                     <NoTx>{business.owner}</NoTx>
                   </strong>
                   Elektrohaushaltsgeräte Service &amp; Ersatzteile-Shop
                   <br />
-                  <NoTx>{business.street}</NoTx>
+                  <NoTx>Iburger Straße 5</NoTx>
+                  <br />
+                  Im Hof
                   <br />
                   <NoTx ltr>
                     {business.zip} {business.city}
                   </NoTx>
+                  <br />
+                  Tel.:{" "}
+                  <a
+                    href={business.phoneHref}
+                    dir="ltr"
+                    translate="no"
+                    className="notranslate tabular-nums underline decoration-white/30 underline-offset-4 hover:decoration-white"
+                  >
+                    0170 / 349 349 4
+                  </a>
                 </address>
 
                 <div className="flex flex-col gap-2.5 sm:items-end">
@@ -86,6 +112,10 @@ export default function Impressum() {
                   </a>
                 </div>
               </div>
+
+              <p className="mt-10 text-[13px] text-white/50">
+                Copyright {new Date().getFullYear()} – Hannachi.de
+              </p>
             </article>
 
             {/* Pflichtangaben */}
@@ -144,8 +174,7 @@ export default function Impressum() {
               </Row>
             </dl>
 
-            <p className="flex flex-wrap items-center justify-between gap-3 text-[14px] text-ink-faint dark:text-slate-500">
-              <span>© {new Date().getFullYear()} Hannachi.de</span>
+            <p className="flex justify-end text-[14px]">
               <Link
                 href="/datenschutz"
                 className="font-medium text-accent dark:text-accent-light hover:underline underline-offset-4"
