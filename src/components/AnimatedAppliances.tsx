@@ -288,7 +288,7 @@ export function AnimatedWasher({
         <motion.div
           animate={{ y: [-4, 4, -4], rotate: [-5, 5, -5] }}
           transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute -top-3 -right-3 flex h-10 w-10 items-center justify-center rounded-[22px] bg-gradient-to-tr from-accent to-sky-400 text-white shadow-lg shadow-accent/40 ring-2 ring-white"
+          className="absolute -top-3 -right-3 flex h-10 w-10 items-center justify-center rounded-[14px] bg-gradient-to-tr from-accent to-sky-400 text-white shadow-lg shadow-accent/40 ring-2 ring-white"
         >
           <Zap size={18} className="fill-current" />
         </motion.div>
@@ -441,7 +441,7 @@ export function AnimatedDishwasher({
         </svg>
 
         {/* Badge */}
-        <div className="absolute -top-2 -right-2 flex h-9 w-9 items-center justify-center rounded-[22px] bg-sky-500 text-white shadow-md">
+        <div className="absolute -top-2 -right-2 flex h-9 w-9 items-center justify-center rounded-[14px] bg-sky-500 text-white shadow-md">
           <Sparkles size={16} />
         </div>
       </motion.div>
@@ -560,7 +560,7 @@ export function AnimatedFridge({
         </svg>
 
         {/* Badge */}
-        <div className="absolute -top-2 -right-2 flex h-9 w-9 items-center justify-center rounded-[22px] bg-cyan-500 text-white shadow-md">
+        <div className="absolute -top-2 -right-2 flex h-9 w-9 items-center justify-center rounded-[14px] bg-cyan-500 text-white shadow-md">
           <Snowflake size={16} />
         </div>
       </motion.div>
@@ -691,7 +691,7 @@ export function AnimatedOven({
         </svg>
 
         {/* Badge */}
-        <div className="absolute -top-2 -right-2 flex h-9 w-9 items-center justify-center rounded-[22px] bg-amber-500 text-white shadow-md">
+        <div className="absolute -top-2 -right-2 flex h-9 w-9 items-center justify-center rounded-[14px] bg-amber-500 text-white shadow-md">
           <Flame size={16} />
         </div>
       </motion.div>
@@ -755,9 +755,9 @@ export function InteractiveApplianceShowcase({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-[22px] sm:rounded-3xl border border-black/[0.08] dark:border-white/12 bg-white dark:bg-slate-900 p-4 shadow-card sm:p-8 lg:p-10">
+    <div className="relative overflow-hidden rounded-[14px] sm:rounded-[14px] border border-rule dark:border-white/12 bg-white dark:bg-slate-900 p-4 shadow-card sm:p-8 lg:p-10">
       {/* Tabs */}
-      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2 border-b border-black/[0.06] dark:border-white/10 pb-4 sm:pb-6">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2 border-b border-rule dark:border-white/10 pb-4 sm:pb-6">
         {tabs.map((t, index) => {
           const Icon = t.icon;
           const isSelected = activeTab === t.id;
@@ -803,8 +803,8 @@ export function InteractiveApplianceShowcase({
               {activeTab === "fridge" && <AnimatedFridge size="lg" />}
               {activeTab === "oven" && <AnimatedOven size="lg" />}
               {activeTab === "other" && (
-                <div className="relative flex flex-col items-center justify-center p-5 sm:p-8 rounded-3xl bg-slate-900 border border-white/10 text-white shadow-2xl overflow-hidden w-full max-w-sm">
-                  <div className="relative z-10 flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-[22px] bg-accent text-white shadow-lg mb-4">
+                <div className="relative flex flex-col items-center justify-center p-5 sm:p-8 rounded-[14px] bg-slate-900 border border-white/10 text-white shadow-2xl overflow-hidden w-full max-w-sm">
+                  <div className="relative z-10 flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-[14px] bg-accent text-white shadow-lg mb-4">
                     <PackageSearch size={32} />
                   </div>
                   <h4 className="relative z-10 text-base sm:text-lg font-semibold text-white text-center">
@@ -836,7 +836,7 @@ export function InteractiveApplianceShowcase({
 
         {/* Right: Interactive Symptom Picker & Instant Transfer to Form */}
         <div className="min-w-0 lg:col-span-6">
-          <div className="text-xs font-semibold uppercase  text-accent dark:text-accent-light">
+          <div className="text-xs font-semibold text-accent dark:text-accent-light">
             {activeTab === "other" ? "Freie Geräteauswahl" : "Interaktive Fehlervorauswahl"}
           </div>
 
@@ -854,7 +854,7 @@ export function InteractiveApplianceShowcase({
 
           {activeTab === "other" ? (
             <div className="mt-6 space-y-4">
-              <div className="rounded-[22px] border border-accent/30 bg-accent/5 dark:bg-accent/10 p-4 sm:p-5">
+              <div className="rounded-[14px] border border-accent/30 bg-accent/5 dark:bg-accent/10 p-4 sm:p-5">
                 <label htmlFor="interactive-custom-device" className="block text-xs font-semibold text-primary dark:text-slate-100 mb-2">
                   Für welches Gerät suchen Sie ein Ersatzteil oder Ersatzgerät?
                 </label>
@@ -871,7 +871,7 @@ export function InteractiveApplianceShowcase({
                     <button
                       type="button"
                       onClick={() => triggerRepair(customDeviceText.trim() || "Anderes Gerät (Sonstiges)")}
-                      className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-full bg-accent px-5 py-2.5 text-center text-xs font-semibold text-white shadow-sm hover:bg-accent-dark transition-all shrink-0 sm:whitespace-nowrap cursor-pointer"
+                      className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-[8px] bg-accent px-5 py-2.5 text-center text-xs font-semibold text-white shadow-sm hover:bg-accent-dark transition-all shrink-0 sm:whitespace-nowrap cursor-pointer"
                     >
                       <span>In Anfrage übernehmen</span>
                       <ArrowRight size={14} className="shrink-0" />
@@ -879,7 +879,7 @@ export function InteractiveApplianceShowcase({
                   ) : (
                     <Link
                       href={`/kontakt?geraet=${encodeURIComponent(customDeviceText.trim() || "Anderes Gerät")}#anfrage`}
-                      className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-full bg-accent px-5 py-2.5 text-center text-xs font-semibold text-white shadow-sm hover:bg-accent-dark transition-all shrink-0 sm:whitespace-nowrap"
+                      className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-[8px] bg-accent px-5 py-2.5 text-center text-xs font-semibold text-white shadow-sm hover:bg-accent-dark transition-all shrink-0 sm:whitespace-nowrap"
                     >
                       <span>Gerät anfragen</span>
                       <ArrowRight size={14} className="shrink-0" />
@@ -889,7 +889,7 @@ export function InteractiveApplianceShowcase({
               </div>
             </div>
           ) : (
-            <div className="mt-5 rounded-[22px] border border-black/[0.06] dark:border-white/10 bg-surface dark:bg-slate-800/70 p-4 sm:p-5">
+            <div className="mt-5 rounded-[14px] border border-rule dark:border-white/10 bg-surface dark:bg-slate-800/70 p-4 sm:p-5">
               <p className="text-xs font-semibold text-ink-muted dark:text-slate-400 mb-3">
                 Klicken Sie auf Ihr gesuchtes Anliegen, um es direkt in das Anfrageformular zu übernehmen:
               </p>
@@ -907,7 +907,7 @@ export function InteractiveApplianceShowcase({
                       className={`group flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-sm font-semibold transition-all ${
                         isChosen
                           ? "border-accent bg-accent text-white shadow-xs"
-                          : "border-black/[0.06] dark:border-white/10 bg-white dark:bg-slate-900 text-primary dark:text-slate-100 hover:border-accent hover:text-accent dark:hover:text-accent-light"
+                          : "border-rule dark:border-white/10 bg-white dark:bg-slate-900 text-primary dark:text-slate-100 hover:border-accent hover:text-accent dark:hover:text-accent-light"
                       }`}
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
@@ -1034,7 +1034,7 @@ export function FloatingHeroMascot() {
       <motion.div
         animate={{ y: [-3, 3, -3] }}
         transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-        className="mb-2 relative rounded-[22px] border border-accent/30 bg-white/95 dark:bg-slate-900/95 px-4 py-2 text-xs font-semibold text-primary dark:text-slate-100 shadow-xl backdrop-blur-sm"
+        className="mb-2 relative rounded-[14px] border border-accent/30 bg-white/95 dark:bg-slate-900/95 px-4 py-2 text-xs font-semibold text-primary dark:text-slate-100 shadow-xl backdrop-blur-sm"
       >
         <span className="flex items-center gap-1.5 text-accent dark:text-accent-light">
           <Sparkles size={14} />

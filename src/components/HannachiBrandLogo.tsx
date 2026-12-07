@@ -108,8 +108,8 @@ export default function HannachiBrandLogo({
       variant === "lockup-dark"
         ? "text-white [filter:drop-shadow(0_2px_6px_rgba(2,6,23,0.55))]"
         : variant === "lockup-light"
-          ? "text-[#003399]"
-          : "text-[#003399] dark:text-white";
+          ? "text-accent"
+          : "text-accent dark:text-white";
 
     const accentLineClass =
       variant === "lockup-dark"
@@ -164,7 +164,7 @@ export default function HannachiBrandLogo({
               ? { width: size, height: size }
               : { height: height ?? 180 }
         }
-        className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[22px] border border-sky-400/30 bg-[#020617] shadow-[0_8px_28px_rgba(2,6,23,0.45)] ${className}`.trim()}
+        className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-sky-400/30 bg-[#020617] shadow-[0_8px_28px_rgba(2,6,23,0.45)] ${className}`.trim()}
       >
         <img
           src={cfg.src}

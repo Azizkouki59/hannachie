@@ -221,7 +221,7 @@ export default function SimulatorFaqSection() {
     >
       <div className="container-page">
         <div className="mx-auto max-w-3xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/10 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-accent dark:text-accent-light mb-3">
+          <div className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/10 px-3.5 py-1 text-[11px] font-extrabold  text-accent dark:text-accent-light mb-3">
             <HelpCircle size={13} aria-hidden="true" />
             <span>Häufige Fragen zur Selbsthilfe · FAQ</span>
           </div>
@@ -396,7 +396,7 @@ export default function SimulatorFaqSection() {
                           </p>
 
                           <div className="rounded-xl bg-surface dark:bg-slate-800/70 p-3.5 sm:p-4">
-                            <p className="text-[11px] font-extrabold uppercase tracking-wider text-accent dark:text-accent-light mb-2.5">
+                            <p className="text-[11px] font-extrabold  text-accent dark:text-accent-light mb-2.5">
                               Empfohlene Prüfschritte vor einer Anfrage:
                             </p>
                             <ol className="space-y-2">

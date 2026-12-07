@@ -246,7 +246,7 @@ export default function SideContactWidget({
                       opacity: { duration: 0.16, ease: [0.16, 1, 0.3, 1] },
                     }
               }
-              className="pointer-events-auto origin-bottom-right relative mb-3 w-[min(calc(100vw-2rem),22.5rem)] max-h-[calc(100dvh-6.75rem)] overflow-y-auto overflow-x-hidden overscroll-contain rounded-[26px] border border-white/10 bg-primary/95 dark:bg-slate-900/95 backdrop-blur-xl p-4 sm:p-5 text-white shadow-[0_24px_60px_-20px_rgba(6,14,32,0.65)]"
+              className="pointer-events-auto origin-bottom-right relative mb-3 w-[min(calc(100vw-2rem),22.5rem)] max-h-[calc(100dvh-6.75rem)] overflow-y-auto overflow-x-hidden overscroll-contain rounded-[14px] border border-white/10 bg-primary/95 dark:bg-slate-900/95 backdrop-blur-xl p-4 sm:p-5 text-white shadow-[0_24px_60px_-20px_rgba(6,14,32,0.65)]"
             >
               {/* Soft Sky-Blue Sheen inside Expanded Panel */}
               <div

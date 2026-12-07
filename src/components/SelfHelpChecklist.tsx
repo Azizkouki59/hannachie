@@ -250,11 +250,11 @@ export default function SelfHelpChecklist() {
       className="py-12 sm:py-20 bg-white dark:bg-slate-900/50 border-t border-primary/8 dark:border-white/10"
     >
       <div className="container-page">
-        <div className="rounded-3xl border border-primary/12 dark:border-white/12 bg-surface dark:bg-slate-900 p-5 sm:p-8 lg:p-10 shadow-card">
+        <div className="rounded-[14px] border border-primary/12 dark:border-white/12 bg-surface dark:bg-slate-900 p-5 sm:p-8 lg:p-10 shadow-card">
           {/* Header & Safety Pill */}
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-primary/10 dark:border-white/10">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/10 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-accent dark:text-accent-light mb-2.5">
+              <div className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/10 px-3 py-1 text-[11px] font-extrabold  text-accent dark:text-accent-light mb-2.5">
                 <ClipboardCheck size={13} aria-hidden="true" />
                 <span>Vorab-Checkliste · Hinweise zur Selbstkontrolle</span>
               </div>

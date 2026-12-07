@@ -28,7 +28,7 @@ function NoTx({ children, ltr = false }: { children: React.ReactNode; ltr?: bool
 }
 
 const CARD =
-  "scroll-mt-24 rounded-[28px] border border-black/[0.06] dark:border-white/10 bg-white/80 dark:bg-white/[0.03] backdrop-blur-sm p-6 sm:p-8 shadow-[0_1px_0_rgba(0,0,0,0.02),0_20px_40px_-24px_rgba(11,28,61,0.18)]";
+  "scroll-mt-24 rounded-[14px] border border-rule dark:border-white/10 bg-white/80 dark:bg-white/[0.03] backdrop-blur-sm p-6 sm:p-8 shadow-[0_1px_0_rgba(0,0,0,0.02),0_20px_40px_-24px_rgba(11,28,61,0.18)]";
 
 export default function Impressum() {
   const { legal } = business;
@@ -36,28 +36,28 @@ export default function Impressum() {
   return (
     <>
       {/* Premium header */}
-      <section className="relative overflow-hidden bg-[#f5f5f7] dark:bg-black">
+      <section className="relative overflow-hidden bg-surface dark:bg-black">
         <AmbientBackground />
         <div className="container-page relative z-10 pt-16 pb-12 sm:pt-24 sm:pb-16 text-center">
-          <p className="text-[15px] font-semibold tracking-[0.18em] uppercase text-[#bf4800] dark:text-[#ff9f0a]">
+          <p className="text-[15px] font-semibold tracking-[0.18em] text-[#bf4800] dark:text-[#ff9f0a]">
             Rechtliches
           </p>
-          <h1 className="mt-3 text-[44px] sm:text-[64px] lg:text-[72px] font-semibold leading-[1.04] tracking-[-0.035em] text-[#1d1d1f] dark:text-[#f5f5f7]">
+          <h1 className="mt-3 text-[44px] sm:text-[64px] lg:text-[72px] font-semibold leading-[1.04] tracking-[-0.035em] text-ink dark:text-white">
             Impressum
           </h1>
-          <p className="mx-auto mt-4 max-w-[46ch] text-[17px] sm:text-[19px] text-[#6e6e73] dark:text-[#a1a1a6]">
+          <p className="mx-auto mt-4 max-w-[46ch] text-[17px] sm:text-[19px] text-ink-muted dark:text-slate-400">
             Angaben gemäß <NoTx>§ 5 DDG</NoTx> und <NoTx>§ 18 Abs. 2 MStV</NoTx>.
           </p>
         </div>
       </section>
 
-      <section className="relative bg-[#f5f5f7] dark:bg-black pb-20 sm:pb-28 text-primary dark:text-slate-100">
+      <section className="relative bg-surface dark:bg-black pb-20 sm:pb-28 text-primary dark:text-slate-100">
         <div className="container-page">
           <div className="mx-auto max-w-3xl space-y-6 leading-relaxed">
             {/* Original Impressum (wie auf hannachi.de) */}
             <article
               id="impressum"
-              className="relative overflow-hidden rounded-[32px] bg-[#0b1c3d] text-white p-7 sm:p-10 shadow-[0_30px_60px_-30px_rgba(11,28,61,0.6)]"
+              className="relative overflow-hidden rounded-[14px] bg-primary text-white p-7 sm:p-10 shadow-[0_30px_60px_-30px_rgba(11,28,61,0.6)]"
             >
               <div
                 aria-hidden="true"
@@ -108,13 +108,13 @@ export default function Impressum() {
                   <div className="flex flex-col gap-2.5 sm:items-end">
                     <a
                       href={business.phoneHref}
-                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-white px-5 text-[15px] font-semibold text-[#0b1c3d] hover:bg-white/90 transition-colors"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[8px] bg-white px-5 text-[15px] font-semibold text-ink hover:bg-white/90 transition-colors"
                     >
                       <Phone size={15} aria-hidden="true" /> Anrufen
                     </a>
                     <a
                       href={`mailto:${business.email}`}
-                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-white/25 px-5 text-[15px] text-white hover:bg-white/10 transition-colors"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[8px] border border-white/25 px-5 text-[15px] text-white hover:bg-white/10 transition-colors"
                     >
                       <Mail size={15} aria-hidden="true" />
                       <NoTx ltr>{business.email}</NoTx>
@@ -127,7 +127,7 @@ export default function Impressum() {
             </article>
 
             <div className="flex items-center justify-between gap-3 px-1 pt-6">
-              <h2 className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.02em] text-[#1d1d1f] dark:text-[#f5f5f7]">
+              <h2 className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.02em] text-ink dark:text-white">
                 Weitere Pflichtangaben
               </h2>
               <Link
@@ -194,7 +194,7 @@ export default function Impressum() {
                 </div>
               </div>
 
-              <div className="border-t border-black/[0.06] dark:border-white/10 pt-5 grid gap-4 sm:grid-cols-2 text-sm sm:text-base">
+              <div className="border-t border-rule dark:border-white/10 pt-5 grid gap-4 sm:grid-cols-2 text-sm sm:text-base">
                 <div className="flex items-start gap-2.5">
                   <Phone size={16} className="text-accent shrink-0 mt-1" aria-hidden="true" />
                   <div>
@@ -237,7 +237,7 @@ export default function Impressum() {
               </div>
 
               {/* Gewerbeanmeldung, Kammer & Umsatzsteuer */}
-              <div className="border-t border-black/[0.06] dark:border-white/10 pt-5 space-y-2.5 text-xs sm:text-sm text-ink-muted dark:text-slate-300">
+              <div className="border-t border-rule dark:border-white/10 pt-5 space-y-2.5 text-xs sm:text-sm text-ink-muted dark:text-slate-300">
                 <p>
                   <strong className="font-semibold text-primary dark:text-slate-100">
                     Gewerbeanmeldung (<NoTx>§ 14 GewO</NoTx>):
@@ -331,7 +331,7 @@ export default function Impressum() {
                   {legal.usedGoodsBgb476Note}
                 </p>
 
-                <div className="rounded-xl border border-black/[0.06] dark:border-white/10 bg-surface dark:bg-slate-950/60 p-4 sm:p-5 space-y-2.5 text-xs sm:text-sm">
+                <div className="rounded-xl border border-rule dark:border-white/10 bg-surface dark:bg-slate-950/60 p-4 sm:p-5 space-y-2.5 text-xs sm:text-sm">
                   <p className="font-semibold text-primary dark:text-white">
                     Pflichtangaben zur freiwilligen schriftlichen Verkäufergarantie (<NoTx>§ 479 BGB</NoTx>)
                   </p>

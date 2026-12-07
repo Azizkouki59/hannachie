@@ -32,7 +32,7 @@ export default function SimulatorPage() {
         <div className="container-page">
           <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-accent mb-1.5">
+              <p className="text-xs font-bold  text-accent mb-1.5">
                 Interaktives Gerätelabor
               </p>
               <h2 className="text-2xl font-extrabold text-primary dark:text-slate-100 sm:text-3xl">
@@ -65,7 +65,7 @@ export default function SimulatorPage() {
       <section className="py-14 sm:py-24 bg-white dark:bg-slate-900/60 border-t border-primary/8 dark:border-white/10">
         <div className="container-page">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="text-xs font-bold uppercase tracking-wider text-accent mb-2">
+            <p className="text-xs font-bold  text-accent mb-2">
               Originalteile &amp; Lieferanten
             </p>
             <h2 className="text-2xl font-extrabold text-primary dark:text-slate-100 sm:text-4xl">
@@ -97,10 +97,10 @@ export default function SimulatorPage() {
           </div>
 
           {/* Baugruppen Matrix */}
-          <div className="mt-10 rounded-2xl sm:rounded-3xl border border-primary/10 bg-slate-900 text-white p-4 sm:p-8 lg:p-10">
+          <div className="mt-10 rounded-2xl sm:rounded-[14px] border border-primary/10 bg-slate-900 text-white p-4 sm:p-8 lg:p-10">
             <div className="pb-6 border-b border-white/10">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-accent-light">
+                <p className="text-xs font-bold  text-accent-light">
                   Sortiment im Überblick
                 </p>
                 <h3 className="text-xl sm:text-2xl font-extrabold text-white mt-1">

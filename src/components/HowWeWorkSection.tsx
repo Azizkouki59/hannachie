@@ -52,7 +52,7 @@ const HOW_WE_WORK_STEPS: HowWeWorkStep[] = [
     requestType: "check_parts",
     icon: PackageSearch,
     iconShellClass:
-      "border-[#0044B8]/28 bg-gradient-to-br from-[#0044B8]/14 to-[#38BDF8]/5 text-[#003399] dark:text-[#60A5FA]",
+      "border-[#0044B8]/28 bg-gradient-to-br from-[#0044B8]/14 to-[#38BDF8]/5 text-accent dark:text-[#60A5FA]",
     accentBarClass: "from-[#003399] to-[#38BDF8]",
   },
   {

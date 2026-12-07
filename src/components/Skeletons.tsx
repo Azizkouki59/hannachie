@@ -37,7 +37,7 @@ export function ServiceCardSkeleton({
       <div
         role="status"
         aria-label="Leistung wird geladen"
-        className="h-full overflow-hidden rounded-[22px] border border-black/[0.08] dark:border-white/10 bg-white dark:bg-slate-900 shadow-xs flex flex-col justify-between"
+        className="h-full overflow-hidden rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 shadow-xs flex flex-col justify-between"
       >
         <div className="relative aspect-[16/10] w-full overflow-hidden">
           <SkeletonBox className="h-full w-full rounded-none" />
@@ -60,7 +60,7 @@ export function ServiceCardSkeleton({
       className="card flex h-full flex-col overflow-hidden bg-white dark:bg-slate-900"
     >
       {/* Top 4:3 Image / Graphic Slot */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-black/[0.08] dark:border-white/10">
+      <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-rule dark:border-white/10">
         <SkeletonBox className="h-full w-full rounded-none" />
         <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
           <SkeletonBox className="h-4 w-28 rounded-md bg-white/35 dark:bg-slate-700/80" />
@@ -78,7 +78,7 @@ export function ServiceCardSkeleton({
         </div>
 
         {/* Footer Action Row */}
-        <div className="mt-4 pt-3 border-t border-black/[0.06] dark:border-white/10 flex items-center justify-between gap-2">
+        <div className="mt-4 pt-3 border-t border-rule dark:border-white/10 flex items-center justify-between gap-2">
           <SkeletonBox className="h-4 w-24 rounded-md" />
           <SkeletonBox className="h-4 w-12 rounded-md" />
         </div>
@@ -95,7 +95,7 @@ export function ApplianceDirectoryCardSkeleton() {
     <div
       role="status"
       aria-label="Gerätekategorie wird geladen"
-      className="flex flex-col justify-between rounded-[22px] border border-black/[0.08] dark:border-white/10 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-xs"
+      className="flex flex-col justify-between rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-xs"
     >
       <div>
         <div className="flex items-start gap-3.5">
@@ -151,7 +151,7 @@ export function RepairFormStepSkeleton({ step = 1 }: { step?: 1 | 2 | 3 }) {
         </div>
 
         {/* Live Technician Diagnostic Hint Box Skeleton */}
-        <div className="rounded-[22px] border border-black/[0.08] dark:border-white/10 bg-surface p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="rounded-[14px] border border-rule dark:border-white/10 bg-surface p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-2 flex-1">
             <SkeletonBox className="h-4 w-56 rounded-md" />
             <SkeletonBox className="h-3 w-full max-w-lg rounded-md" />
@@ -191,7 +191,7 @@ export function RepairFormStepSkeleton({ step = 1 }: { step?: 1 | 2 | 3 }) {
         </div>
 
         {/* Step 1 Footer CTA Skeleton */}
-        <div className="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-black/[0.06] dark:border-white/10">
+        <div className="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-rule dark:border-white/10">
           <SkeletonBox className="h-4 w-56 rounded-md" />
           <SkeletonBox className="h-12 w-full sm:w-64 rounded-xl" />
         </div>
@@ -208,7 +208,7 @@ export function RepairFormStepSkeleton({ step = 1 }: { step?: 1 | 2 | 3 }) {
         className="mt-6 space-y-6"
       >
         {/* Summary Chip Bar Skeleton */}
-        <div className="flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3 border border-black/[0.06] dark:border-white/10">
+        <div className="flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3 border border-rule dark:border-white/10">
           <div className="flex items-center gap-2">
             <SkeletonBox className="h-4 w-28 rounded-md" />
             <SkeletonBox className="h-4 w-20 rounded-md" />
@@ -250,7 +250,7 @@ export function RepairFormStepSkeleton({ step = 1 }: { step?: 1 | 2 | 3 }) {
         </div>
 
         {/* Footer Buttons Skeleton */}
-        <div className="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-black/[0.06] dark:border-white/10">
+        <div className="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-rule dark:border-white/10">
           <SkeletonBox className="h-11 w-full sm:w-40 rounded-xl" />
           <SkeletonBox className="h-12 w-full sm:w-64 rounded-xl" />
         </div>
@@ -266,7 +266,7 @@ export function RepairFormStepSkeleton({ step = 1 }: { step?: 1 | 2 | 3 }) {
       className="mt-6 space-y-6"
     >
       {/* Summary Bar Skeleton */}
-      <div className="flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3 border border-black/[0.06] dark:border-white/10">
+      <div className="flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3 border border-rule dark:border-white/10">
         <SkeletonBox className="h-4 w-3/4 rounded-md" />
         <SkeletonBox className="h-4 w-14 rounded-md" />
       </div>
@@ -298,7 +298,7 @@ export function RepairFormStepSkeleton({ step = 1 }: { step?: 1 | 2 | 3 }) {
       </div>
 
       {/* Submit Row Skeleton */}
-      <div className="pt-4 border-t border-black/[0.06] dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="pt-4 border-t border-rule dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <SkeletonBox className="h-11 w-full sm:w-40 rounded-xl" />
         <SkeletonBox className="h-12 w-full sm:w-72 rounded-xl" />
       </div>
@@ -322,7 +322,7 @@ export function GoogleReviewCardSkeleton({ index = 0 }: { index?: number }) {
     <div
       role="status"
       aria-label="Google-Rezension wird synchronisiert"
-      className={`card animate-pulse ${delayClass} shrink-0 w-[265px] min-[400px]:w-[285px] sm:w-[350px] lg:w-[390px] flex flex-col justify-between p-3 sm:p-5 lg:p-6 bg-white/90 dark:bg-slate-900/90 border border-black/[0.08] dark:border-white/10`}
+      className={`card animate-pulse ${delayClass} shrink-0 w-[265px] min-[400px]:w-[285px] sm:w-[350px] lg:w-[390px] flex flex-col justify-between p-3 sm:p-5 lg:p-6 bg-white/90 dark:bg-slate-900/90 border border-rule dark:border-white/10`}
     >
       <div>
         {/* Reviewer Header */}
@@ -355,7 +355,7 @@ export function GoogleReviewCardSkeleton({ index = 0 }: { index?: number }) {
       </div>
 
       {/* Footer Row */}
-      <div className="mt-3 sm:mt-5 pt-2 sm:pt-3 border-t border-black/[0.06] dark:border-white/10 flex items-center justify-between gap-2">
+      <div className="mt-3 sm:mt-5 pt-2 sm:pt-3 border-t border-rule dark:border-white/10 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 sm:gap-3">
           <SkeletonBox className="h-3 sm:h-3.5 w-14 sm:w-16 rounded-md opacity-60" />
           <SkeletonBox className="h-3 sm:h-3.5 w-10 sm:w-12 rounded-md opacity-55" />
@@ -374,11 +374,11 @@ export function GoogleReviewsSummarySkeleton() {
     <div
       role="status"
       aria-label="Bewertungsübersicht wird synchronisiert"
-      className="card animate-pulse bg-white/95 dark:bg-slate-900/95 p-3.5 sm:p-6 border border-black/[0.08] dark:border-white/10"
+      className="card animate-pulse bg-white/95 dark:bg-slate-900/95 p-3.5 sm:p-6 border border-rule dark:border-white/10"
     >
       <div className="grid gap-3.5 sm:gap-6 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-5 flex items-center gap-3 sm:gap-5 min-w-0">
-          <SkeletonBox className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-[22px] shrink-0 opacity-75" />
+          <SkeletonBox className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-[14px] shrink-0 opacity-75" />
           <div className="space-y-1.5 sm:space-y-2 flex-1 min-w-0">
             <div className="flex items-center gap-2 sm:gap-2.5">
               <SkeletonBox className="h-6 sm:h-8 w-12 sm:w-14 rounded-lg opacity-80" />
@@ -389,7 +389,7 @@ export function GoogleReviewsSummarySkeleton() {
           </div>
         </div>
 
-        <div className="lg:col-span-4 space-y-1.5 sm:space-y-2 border-y lg:border-y-0 lg:border-x border-black/[0.06] dark:border-white/10 py-2.5 sm:py-4 lg:py-0 lg:px-6">
+        <div className="lg:col-span-4 space-y-1.5 sm:space-y-2 border-y lg:border-y-0 lg:border-x border-rule dark:border-white/10 py-2.5 sm:py-4 lg:py-0 lg:px-6">
           {[1, 2, 3, 4, 5].map((row) => (
             <div key={row} className="flex items-center gap-2 sm:gap-2.5">
               <SkeletonBox className="h-2 sm:h-2.5 w-5 sm:w-6 rounded-sm opacity-60" />

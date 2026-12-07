@@ -86,7 +86,7 @@ export default function ValidationToast({
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
+                    <p className="text-xs font-extrabold  text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
                       <MessageCircle size={13} aria-hidden />
                       <span key={missingFields.length === 1 ? "vt-1" : "vt-n"}>
                         Noch {missingFields.length}{" "}

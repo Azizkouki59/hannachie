@@ -367,7 +367,7 @@ export function GlassBadge({
       initial={prefersReduced ? false : { opacity: 0, scale: 0.94, y: 10 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={prefersReduced ? { duration: 0.01 } : { ...smoothRevealTransition, delay }}
-      className={`rounded-[22px] border border-white/10 bg-slate-950/85 px-5 py-3 shadow-xl ${className}`}
+      className={`rounded-[14px] border border-white/10 bg-slate-950/85 px-5 py-3 shadow-xl ${className}`}
     >
       {children}
     </motion.div>
@@ -422,7 +422,7 @@ export function MobileQuickActions({
       transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
       className="fixed bottom-3 inset-x-3 z-40 sm:hidden pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="flex items-center justify-between gap-2 rounded-[22px] border border-white/20 bg-primary-dark/95 p-2 shadow-2xl backdrop-blur-xl ring-1 ring-black/20">
+      <div className="flex items-center justify-between gap-2 rounded-[14px] border border-white/20 bg-primary-dark/95 p-2 shadow-2xl backdrop-blur-xl ring-1 ring-black/20">
         <button
           type="button"
           onClick={() => openQuickRequest("", "", "", "question")}
@@ -524,7 +524,7 @@ export function Marquee({
                 aria-hidden={isDuplicate ? true : undefined}
                 onClick={() => onSelectBrand(rawName)}
                 title={`${rawName}: Ersatzteile & Geräte anfragen`}
-                className="group/brand inline-flex h-[52px] min-w-[132px] shrink-0 items-center justify-center rounded-[22px] border border-black/[0.06] dark:border-white/10 bg-white dark:bg-slate-900 px-6 transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-primary/25 dark:hover:border-white/25 hover:shadow-[0_6px_18px_-10px_rgba(15,23,42,0.35)] active:scale-[0.98] cursor-pointer"
+                className="group/brand inline-flex h-[52px] min-w-[132px] shrink-0 items-center justify-center rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 px-6 transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-primary/25 dark:hover:border-white/25 hover:shadow-[0_6px_18px_-10px_rgba(15,23,42,0.35)] active:scale-[0.98] cursor-pointer"
               >
                 {content}
               </button>
@@ -535,7 +535,7 @@ export function Marquee({
             <div
               key={`${rawName}-${i}`}
               aria-hidden={isDuplicate ? true : undefined}
-              className="group/brand inline-flex h-[52px] min-w-[132px] shrink-0 items-center justify-center rounded-[22px] border border-black/[0.06] dark:border-white/10 bg-white dark:bg-slate-900 px-6 transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-primary/25 dark:hover:border-white/25 hover:shadow-[0_6px_18px_-10px_rgba(15,23,42,0.35)]"
+              className="group/brand inline-flex h-[52px] min-w-[132px] shrink-0 items-center justify-center rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 px-6 transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-primary/25 dark:hover:border-white/25 hover:shadow-[0_6px_18px_-10px_rgba(15,23,42,0.35)]"
             >
               {content}
             </div>
@@ -891,7 +891,7 @@ export function FloatingSupportLauncher({
             animate="visible"
             exit="hidden"
             style={{ transformOrigin: "bottom right" }}
-            className="mb-3 w-[min(calc(100vw-2.25rem),20rem)] max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain rounded-3xl border border-white/15 bg-primary-dark/95 p-4 sm:p-5 text-white shadow-[0_24px_60px_rgba(0,0,0,0.5)] backdrop-blur-2xl ring-1 ring-white/10"
+            className="mb-3 w-[min(calc(100vw-2.25rem),20rem)] max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain rounded-[14px] border border-white/15 bg-primary-dark/95 p-4 sm:p-5 text-white shadow-[0_24px_60px_rgba(0,0,0,0.5)] backdrop-blur-2xl ring-1 ring-white/10"
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div className="flex items-center gap-2">
@@ -899,7 +899,7 @@ export function FloatingSupportLauncher({
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
                 </span>
-                <span className="text-xs font-semibold uppercase  text-white">
+                <span className="text-xs font-semibold text-white">
                   Direktkontakt <span translate="no" className="notranslate">Hannachi</span>
                 </span>
               </div>
@@ -945,7 +945,7 @@ export function FloatingSupportLauncher({
                   setOpen(false);
                   openQuickRequest("", "", "", "repair");
                 }}
-                className="w-full text-left group flex items-center justify-between rounded-[22px] border border-accent/40 bg-accent p-3 text-xs font-semibold text-white shadow-md shadow-accent/20 transition-all hover:bg-accent-dark cursor-pointer"
+                className="w-full text-left group flex items-center justify-between rounded-[14px] border border-accent/40 bg-accent p-3 text-xs font-semibold text-white shadow-md shadow-accent/20 transition-all hover:bg-accent-dark cursor-pointer"
               >
                 <span className="flex items-center gap-3">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white">
@@ -972,7 +972,7 @@ export function FloatingSupportLauncher({
                   setOpen(false);
                   openQuickRequest("", "", "", "question");
                 }}
-                className="w-full text-left group flex items-center justify-between rounded-[22px] border border-emerald-500/35 bg-emerald-500/15 p-3 text-xs font-semibold text-emerald-300 transition-all hover:bg-emerald-700 hover:text-white hover:border-emerald-500 hover:shadow-md cursor-pointer"
+                className="w-full text-left group flex items-center justify-between rounded-[14px] border border-emerald-500/35 bg-emerald-500/15 p-3 text-xs font-semibold text-emerald-300 transition-all hover:bg-emerald-700 hover:text-white hover:border-emerald-500 hover:shadow-md cursor-pointer"
               >
                 <span className="flex items-center gap-3">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/25 text-emerald-300 group-hover:bg-white/20 group-hover:text-white transition-colors">
@@ -1020,7 +1020,7 @@ export function FloatingSupportLauncher({
             permanentlyDisableIntroPulse();
           }
         }}
-        className={`floating-support-trigger group relative flex h-13 sm:h-14 items-center gap-2.5 rounded-[22px] px-4 sm:px-5 text-white shadow-[0_14px_34px_rgba(14,165,233,0.42)] ring-2 transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/60 ${
+        className={`floating-support-trigger group relative flex h-13 sm:h-14 items-center gap-2.5 rounded-[14px] px-4 sm:px-5 text-white shadow-[0_14px_34px_rgba(14,165,233,0.42)] ring-2 transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/60 ${
           open
             ? "bg-primary-dark ring-white/20"
             : "bg-accent hover:bg-accent-dark ring-emerald-300/45"
@@ -1037,7 +1037,7 @@ export function FloatingSupportLauncher({
         {showIntroPulse && (
           <span
             aria-hidden="true"
-            className="floating-support-intro-halo pointer-events-none absolute -inset-1 rounded-[22px]"
+            className="floating-support-intro-halo pointer-events-none absolute -inset-1 rounded-[14px]"
           />
         )}
         <AnimatePresence>

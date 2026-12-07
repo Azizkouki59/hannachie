@@ -140,7 +140,7 @@ export default function ServicePage({ params }: Props) {
                             "repair"
                           );
                         }}
-                        className="group inline-flex min-h-[40px] items-center gap-1 rounded-full border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 px-4 py-2 text-left text-[14px] text-primary dark:text-slate-200 hover:border-accent/35 hover:bg-surface-muted dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                        className="group inline-flex min-h-[40px] items-center gap-1 rounded-[8px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 px-4 py-2 text-left text-[14px] text-primary dark:text-slate-200 hover:border-accent/35 hover:bg-surface-muted dark:hover:bg-slate-800 transition-colors cursor-pointer"
                       >
                         <span className="truncate">{part}</span>
                         <ChevronRight
@@ -241,7 +241,7 @@ export default function ServicePage({ params }: Props) {
                   : "min-w-0 lg:col-span-5 lg:sticky lg:top-20 space-y-5"
               }
             >
-              <div className="h-full flex flex-col justify-between overflow-hidden rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900">
+              <div className="h-full flex flex-col justify-between overflow-hidden rounded-[14px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900">
                 {servicePhoto && (
                   <div className="relative aspect-[3/2] w-full overflow-hidden bg-slate-900">
                     <Image
@@ -338,7 +338,7 @@ export default function ServicePage({ params }: Props) {
                       triggerHapticFeedback(35);
                       openQuickRequest(service.title, "", "", "repair");
                     }}
-                    className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 rounded-full bg-accent px-4 py-2.5 text-[15px] text-white hover:bg-accent-hover transition-colors cursor-pointer"
+                    className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 rounded-[8px] bg-accent px-4 py-2.5 text-[15px] text-white hover:bg-accent-hover transition-colors cursor-pointer"
                   >
                     <span>Jetzt für {service.title} anfragen</span>
                     <ArrowRight size={15} aria-hidden="true" />
@@ -346,7 +346,7 @@ export default function ServicePage({ params }: Props) {
                   <div className="grid grid-cols-2 gap-2">
                     <a
                       href={business.phoneHref}
-                      className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-full border border-accent px-3 py-2 text-[13px] text-accent dark:text-accent-light dark:border-accent-light hover:bg-accent hover:text-white transition-colors"
+                      className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-[8px] border border-accent px-3 py-2 text-[13px] text-accent dark:text-accent-light dark:border-accent-light hover:bg-accent hover:text-white transition-colors"
                     >
                       <Phone size={14} className="shrink-0" aria-hidden="true" />
                       <span dir="ltr" translate="no" className="notranslate tabular-nums truncate">
@@ -363,7 +363,7 @@ export default function ServicePage({ params }: Props) {
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-full border border-accent px-3 py-2 text-[13px] text-accent dark:text-accent-light dark:border-accent-light hover:bg-accent hover:text-white transition-colors"
+                      className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-[8px] border border-accent px-3 py-2 text-[13px] text-accent dark:text-accent-light dark:border-accent-light hover:bg-accent hover:text-white transition-colors"
                     >
                       <MessageCircle size={14} className="shrink-0" aria-hidden="true" />
                       <span translate="no" className="notranslate">
@@ -422,7 +422,7 @@ export default function ServicePage({ params }: Props) {
               <Link
                 key={s.slug}
                 href={`/leistungen/${s.slug}`}
-                className="h-full group rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-white dark:bg-slate-900 p-7 text-center flex flex-col justify-between gap-4 transition-all duration-500 hover:border-accent/30 hover:scale-[1.01]"
+                className="h-full group rounded-[14px] border border-primary/[0.08] dark:border-white/10 bg-white dark:bg-slate-900 p-7 text-center flex flex-col justify-between gap-4 transition-all duration-500 hover:border-accent/30 hover:scale-[1.01]"
               >
                 <div>
                   <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-accent/10 dark:bg-accent/20 text-accent dark:text-accent-light">

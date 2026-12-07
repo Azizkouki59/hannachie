@@ -1,96 +1,112 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* 100% DSGVO-konforme lokale Schriftarteneinbindung (Zero IP-Leak zu Google) */
+/* 100% DSGVO-konforme lokale Schriftarteneinbindung (Zero IP-Leak zu Google).
+   Archivo Variable (SIL OFL, siehe /fonts/ARCHIVO-OFL.txt) – Gewicht 100–900, Breite 62–125 %. */
 @font-face {
-  font-family: 'Plus Jakarta Sans';
+  font-family: 'Archivo';
   font-style: normal;
-  font-weight: 400 800;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
   font-display: swap;
-  src: url('/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+  src: url('/fonts/archivo-latin-wdth.woff2') format('woff2-variations'), url('/fonts/archivo-latin-wdth.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Plus Jakarta Sans';
+  font-family: 'Archivo';
   font-style: normal;
-  font-weight: 400 800;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
   font-display: swap;
-  src: url('/fonts/plus-jakarta-sans-latin-ext.woff2') format('woff2');
+  src: url('/fonts/archivo-latin-ext-wdth.woff2') format('woff2-variations'), url('/fonts/archivo-latin-ext-wdth.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+/* ─────────────────────────────────────────────────────────────────────────
+   Hannachi Designsystem 2026
+   Graphit · Stahlgrau · Emaille · Kante · Hannachi-Blau · Betrieb-Grün
+   Leitmotiv: das Typenschild. Präzise, ruhig, technisch – keine Effekte.
+   ───────────────────────────────────────────────────────────────────────── */
 @theme {
-  --color-primary: #0b1c3d;
-  --color-primary-dark: #060e20;
-  --color-primary-light: #2b426d;
-  --color-accent: #0044b8;
-  --color-accent-dark: #003399;
-  --color-accent-hover: #003399;
-  --color-accent-light: #60a5fa;
-  --color-crimson: #0044b8;
-  --color-crimson-dark: #003399;
-  --color-crimson-light: #60a5fa;
+  --color-primary: #161b22;
+  --color-primary-dark: #0d1117;
+  --color-primary-light: #3a424d;
+  --color-accent: #1846a3;
+  --color-accent-dark: #11357f;
+  --color-accent-hover: #11357f;
+  --color-accent-light: #8fb0f0;
+  --color-crimson: #1846a3;
+  --color-crimson-dark: #11357f;
+  --color-crimson-light: #8fb0f0;
   --color-background: #ffffff;
-  --color-surface: #f4f7fb;
+  --color-surface: #f3f4f2;
   --color-surface-card: #ffffff;
-  --color-surface-muted: #e6eef8;
-  --color-ink: #0b1c3d;
-  --color-ink-muted: #4b5d7a;
-  --color-ink-faint: #6e7f9b;
+  --color-surface-muted: #e7e9e6;
+  --color-ink: #161b22;
+  --color-ink-muted: #535c68;
+  --color-ink-faint: #7a828c;
+  --color-rule: #d6dad9;
+  --color-steel: #c9ced2;
+  --color-signal: #1e7a46;
 
-  --color-navy: #081633;
-  --color-navy-dark: #050c1d;
-  --color-amber: #0044b8;
-  --color-amber-deep: #003399;
-  --color-paper: #f4f7fb;
-  --color-slate-muted: #4b5d7a;
+  --color-navy: #161b22;
+  --color-navy-dark: #0d1117;
+  --color-amber: #1846a3;
+  --color-amber-deep: #11357f;
+  --color-paper: #f3f4f2;
+  --color-slate-muted: #535c68;
 
-  /* Cohesive cool slate-navy neutral scale harmonized with Hannachi Royal Blue */
-  --color-slate-50: #f8fafd;
-  --color-slate-100: #f1f5fb;
-  --color-slate-200: #e2e9f4;
-  --color-slate-300: #cbd5e6;
-  --color-slate-400: #94a5c2;
-  --color-slate-500: #647694;
-  --color-slate-600: #4b5d7a;
-  --color-slate-700: #2f4161;
-  --color-slate-800: #152544;
-  --color-slate-900: #0d1a34;
-  --color-slate-950: #060e20;
+  /* Neutrale Graphit-Skala (leicht kühl, nicht blaustichig) */
+  --color-slate-50: #f7f8f7;
+  --color-slate-100: #eff0ef;
+  --color-slate-200: #e1e4e3;
+  --color-slate-300: #c9ced2;
+  --color-slate-400: #979ea6;
+  --color-slate-500: #6c747e;
+  --color-slate-600: #535c68;
+  --color-slate-700: #3a424d;
+  --color-slate-800: #232a33;
+  --color-slate-900: #181e26;
+  --color-slate-950: #0f1318;
 
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-sans: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
 
-  --shadow-card: 0 2px 12px -4px rgba(8, 22, 51, 0.06);
-  --shadow-card-hover: 0 14px 32px -14px rgba(0, 51, 153, 0.16);
-  --shadow-glow: 0 0 0 3px rgba(0, 68, 184, 0.24);
-  --shadow-glow-lg: 0 0 40px 10px rgba(0, 68, 184, 0.12);
+  --radius-plate: 4px;
+  --radius-control: 8px;
+  --radius-panel: 14px;
+
+  --shadow-card: 0 1px 0 rgba(22, 27, 34, 0.04);
+  --shadow-card-hover: 0 18px 40px -24px rgba(22, 27, 34, 0.28);
+  --shadow-glow: 0 0 0 3px rgba(24, 70, 163, 0.22);
+  --shadow-glow-lg: 0 0 40px 10px rgba(24, 70, 163, 0.1);
   --shadow-inner-top: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 
-  --background-image-hero-gradient: linear-gradient(160deg, #0a1a3a 0%, #071226 55%, #050c1a 100%);
-  --background-image-accent-gradient: linear-gradient(135deg, #003399 0%, #0055d4 100%);
-  --background-image-dark-gradient: linear-gradient(160deg, #0a1a3a 0%, #060e20 100%);
-  --background-image-surface-gradient: linear-gradient(180deg, #f4f7fb 0%, #eef3fa 100%);
+  --background-image-hero-gradient: linear-gradient(180deg, #181e26 0%, #0f1318 100%);
+  --background-image-accent-gradient: linear-gradient(180deg, #1846a3 0%, #11357f 100%);
+  --background-image-dark-gradient: linear-gradient(180deg, #181e26 0%, #0f1318 100%);
+  --background-image-surface-gradient: linear-gradient(180deg, #f3f4f2 0%, #eff0ef 100%);
 
   --animate-brand-ticker: brand-ticker 34s linear infinite;
 }
 
 @layer base {
   :root {
-    --font-jakarta: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-jakarta: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     --mobile-dock-height: 3.5rem;
   }
 
   .dark {
-    --color-surface: #0a152b;
-    --color-surface-card: #0d1a34;
-    --color-surface-muted: #152544;
-    --color-paper: #060e20;
-    --color-ink: #f1f5fb;
-    --color-ink-muted: #9eb2d1;
-    --color-ink-faint: #7890b5;
-    --color-slate-muted: #9eb2d1;
+    --color-surface: #12171d;
+    --color-surface-card: #181e26;
+    --color-surface-muted: #232a33;
+    --color-paper: #0f1318;
+    --color-ink: #eef0f2;
+    --color-ink-muted: #a7afb8;
+    --color-ink-faint: #838c96;
+    --color-rule: #2c343e;
+    --color-slate-muted: #a7afb8;
     --shadow-card: none;
-    --shadow-card-hover: 0 14px 32px -14px rgba(0, 0, 0, 0.45);
+    --shadow-card-hover: 0 18px 40px -24px rgba(0, 0, 0, 0.6);
   }
 
   html {
@@ -117,7 +133,9 @@
   body {
     @apply bg-white text-primary dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200;
     font-size: 17px;
-    letter-spacing: -0.011em;
+    line-height: 1.6;
+    letter-spacing: -0.003em;
+    font-feature-settings: "ss01" 0, "kern" 1;
     overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
     padding-left: env(safe-area-inset-left);
@@ -129,8 +147,17 @@
   fieldset {
     min-width: 0;
   }
-  h1, h2, h3 { letter-spacing: -0.022em; font-weight: 600; text-wrap: balance; }
+  /* Überschriften: Archivo in erweiterter Breite – das typografische Markenzeichen */
+  h1, h2, h3 {
+    font-stretch: 112%;
+    letter-spacing: -0.018em;
+    font-weight: 600;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  h4, h5, h6 { font-stretch: 104%; letter-spacing: -0.008em; }
   p { text-wrap: pretty; }
+  ::selection { background: rgba(24, 70, 163, 0.18); }
   :focus-visible { @apply outline-2 outline-offset-2 outline-accent outline; }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -140,52 +167,80 @@
 
 @layer components {
   .max-w-page { max-width: 76rem; }
-  .bg-hero-gradient { background-image: linear-gradient(160deg, #0a1a3a 0%, #071226 55%, #050c1a 100%); background-color: #081633; }
-  .bg-accent-gradient { background-image: linear-gradient(135deg, #003399 0%, #0055d4 100%); background-color: #0044b8; }
-  .bg-dark-gradient { background-image: linear-gradient(160deg, #0a1a3a 0%, #060e20 100%); background-color: #081633; }
-  .bg-surface-gradient { background-image: none; background-color: #f4f7fb; }
-  .dark .bg-surface-gradient { background-color: #0a152b; }
+  .bg-hero-gradient { background-image: linear-gradient(180deg, #181e26 0%, #0f1318 100%); background-color: #161b22; }
+  .bg-accent-gradient { background-image: none; background-color: #1846a3; }
+  .bg-dark-gradient { background-image: linear-gradient(180deg, #181e26 0%, #0f1318 100%); background-color: #161b22; }
+  .bg-surface-gradient { background-image: none; background-color: #f3f4f2; }
+  .dark .bg-surface-gradient { background-color: #12171d; }
 
-  .container-page { @apply mx-auto w-full px-4 sm:px-6 lg:px-8; max-width: 66rem; }
-  .btn {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-6 py-3 text-[17px] font-normal;
+  .container-page { @apply mx-auto w-full px-4 sm:px-6 lg:px-8; max-width: 74rem; }
+
+  /* Typografische Rollen */
+  .type-display {
+    font-stretch: 118%;
+    font-weight: 620;
+    letter-spacing: -0.032em;
+    line-height: 1.02;
+  }
+  .type-heading {
+    font-stretch: 114%;
+    font-weight: 600;
+    letter-spacing: -0.024em;
+    line-height: 1.08;
+  }
+  .type-plate {
+    font-stretch: 86%;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+  }
+  .type-lead { font-size: 19px; line-height: 1.55; }
+  @media (min-width: 640px) { .type-lead { font-size: 20px; } }
+
+  /* Buttons: rechteckig, präzise, 8px Radius */
+  .btn, .btn-primary, .btn-ghost, .btn-ghost-light, .btn-dark {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 px-5 py-3 text-[16px] font-medium;
+    border-radius: 8px;
+    line-height: 1.25;
     transition:
-      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
       background-color 160ms ease,
       border-color 160ms ease,
-      color 160ms ease;
+      color 160ms ease,
+      box-shadow 160ms ease;
   }
-  .btn:active { transform: translate3d(0, 1px, 0) scale(0.975); }
   .btn-primary {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-6 py-3 text-[17px] font-normal bg-accent text-white hover:bg-accent-hover;
-    transition:
-      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 160ms ease;
+    @apply bg-accent text-white hover:bg-accent-hover;
+    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.18);
   }
-  .btn-primary:active { transform: translate3d(0, 1px, 0) scale(0.975); }
   .btn-ghost {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-6 py-3 text-[17px] font-normal border border-accent text-accent bg-transparent hover:bg-accent hover:text-white dark:border-accent-light dark:text-accent-light dark:hover:bg-accent-light dark:hover:text-black;
-    transition:
-      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 160ms ease,
-      color 160ms ease;
+    @apply border border-primary/20 text-primary bg-white hover:border-primary/60 dark:bg-transparent dark:border-white/25 dark:text-white dark:hover:border-white/60;
   }
-  .btn-ghost:active { transform: translate3d(0, 1px, 0) scale(0.975); }
   .btn-ghost-light {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-6 py-3 text-[17px] font-normal border border-white/60 text-white hover:bg-white hover:text-black;
-    transition:
-      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 160ms ease,
-      border-color 160ms ease;
+    @apply border border-white/30 text-white hover:border-white/70 hover:bg-white/[0.06];
   }
-  .btn-ghost-light:active { transform: translate3d(0, 1px, 0) scale(0.975); }
+  .btn-dark {
+    @apply bg-primary text-white hover:bg-primary-light dark:bg-white dark:text-primary dark:hover:bg-slate-200;
+  }
+  .btn:active, .btn-primary:active, .btn-ghost:active, .btn-ghost-light:active, .btn-dark:active {
+    transform: translate3d(0, 1px, 0);
+  }
+
+  /* Textlink mit präziser Unterstreichung */
+  .link-quiet {
+    @apply text-accent dark:text-accent-light;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    transition: text-decoration-color 160ms ease;
+  }
+  .link-quiet:hover { text-decoration-color: currentColor; }
+
   .section { @apply py-16 sm:py-20 lg:py-28; }
 
-  /* Calm, studio-grade crisp card: GPU-composited -1.5px lift & soft hairline rim */
+  /* Karte: flache Fläche, 1px-Kante, kleiner Radius */
   .card {
-    @apply rounded-[22px] border border-primary/[0.08] dark:border-white/10 bg-white dark:bg-slate-900 shadow-none;
+    @apply border border-rule dark:border-white/10 bg-white dark:bg-slate-900 shadow-none;
+    border-radius: 14px;
     position: relative;
     --lift-y: 0px;
     --card-scale: 1;
@@ -196,6 +251,28 @@
       border-color 180ms ease,
       background-color 180ms ease;
   }
+
+  /* ── Typenschild: gebürsteter Stahl, das Markenzeichen ── */
+  .plate {
+    position: relative;
+    border-radius: 4px;
+    color: #1b2129;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.0) 0 2px, rgba(255,255,255,0.22) 2px 3px, rgba(0,0,0,0.018) 3px 5px),
+      linear-gradient(170deg, #eef0f1 0%, #dfe3e6 38%, #e9ecee 62%, #d3d8dc 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.9),
+      inset 0 -1px 0 rgba(0,0,0,0.12),
+      0 0 0 1px rgba(22,27,34,0.18),
+      0 24px 48px -28px rgba(13,17,23,0.55);
+  }
+  .plate-rivet {
+    position: absolute;
+    width: 9px; height: 9px; border-radius: 9999px;
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #c4c9ce 45%, #8b929a 100%);
+    box-shadow: 0 0 0 1px rgba(22,27,34,0.25), inset 0 -1px 1px rgba(0,0,0,0.25);
+  }
+  .plate-rule { border-color: rgba(22, 27, 34, 0.22); }
 
   @media (hover: hover) and (pointer: fine) {
     .card:hover,

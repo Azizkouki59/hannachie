@@ -336,7 +336,7 @@ function MapLoadingBackdrop({ mode }: { mode: ContactMapViewMode }) {
         aria-hidden="true"
         className="absolute inset-0 opacity-45 dark:opacity-25 bg-[radial-gradient(#0284c7_1px,transparent_1px)] [background-size:18px_18px]"
       />
-      <div className="relative z-10 inline-flex items-center gap-2 rounded-xl border border-black/[0.08] dark:border-white/10 bg-white/90 dark:bg-slate-950/90 px-3.5 py-2 text-xs font-semibold text-primary dark:text-slate-200 shadow-sm backdrop-blur-xs">
+      <div className="relative z-10 inline-flex items-center gap-2 rounded-xl border border-rule dark:border-white/10 bg-white/90 dark:bg-slate-950/90 px-3.5 py-2 text-xs font-semibold text-primary dark:text-slate-200 shadow-sm backdrop-blur-xs">
         <span className="h-2 w-2 rounded-full bg-sky-500 animate-pulse" aria-hidden="true" />
         <span key={mode}>
           {mode === "service-area"
@@ -377,7 +377,7 @@ function MapTimeoutFallbackCard({
         className="pointer-events-none absolute inset-0 opacity-40 dark:opacity-20 bg-[radial-gradient(#0284c7_1px,transparent_1px)] [background-size:18px_18px]"
       />
 
-      <div className="relative z-10 w-full max-w-[272px] rounded-[22px] border border-primary/12 dark:border-white/15 bg-white/95 dark:bg-slate-950/95 p-3 text-center shadow-lg">
+      <div className="relative z-10 w-full max-w-[272px] rounded-[14px] border border-primary/12 dark:border-white/15 bg-white/95 dark:bg-slate-950/95 p-3 text-center shadow-lg">
         <div className="mx-auto mb-1.5 flex h-8 w-8 items-center justify-center rounded-xl bg-sky-500/12 text-sky-600 dark:text-sky-400">
           {mode === "service-area" ? (
             <Radar size={16} aria-hidden="true" />
@@ -1272,7 +1272,7 @@ export default function GoogleMapsEmbed({
     <div className="@container w-full">
       {/* Optional Inline Toggle Bar (when component manages its own mode switch) */}
       {showModeToggle && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.06] dark:border-white/10 bg-surface px-3 sm:px-3.5 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule dark:border-white/10 bg-surface px-3 sm:px-3.5 py-2.5">
           <div
             role="group"
             aria-label="Kartenansicht umschalten"
@@ -1597,7 +1597,7 @@ export default function GoogleMapsEmbed({
       </div>
 
       {/* Docked Container-Responsive Map Action Bar (Never obscures map markers on 320px phones or narrow sidebars) */}
-      <div className="border-t border-black/[0.06] dark:border-white/10 bg-surface dark:bg-slate-950/70 px-3 py-2.5 space-y-2">
+      <div className="border-t border-rule dark:border-white/10 bg-surface dark:bg-slate-950/70 px-3 py-2.5 space-y-2">
         <div className="flex flex-col @md:flex-row @md:items-center @md:justify-between gap-2">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
@@ -1855,7 +1855,7 @@ export default function GoogleMapsEmbed({
               ease: MAP_CROSSFADE_EASE,
             }}
             data-testid="service-area-municipalities-strip"
-            className="overflow-hidden border-t border-black/[0.06] dark:border-white/10 bg-primary/[0.025] dark:bg-slate-950/60"
+            className="overflow-hidden border-t border-rule dark:border-white/10 bg-primary/[0.025] dark:bg-slate-950/60"
           >
             <div className="px-3 py-2.5 space-y-2">
               <div className="flex items-center justify-between gap-2 text-[11px]">

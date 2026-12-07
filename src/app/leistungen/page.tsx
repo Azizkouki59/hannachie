@@ -62,7 +62,7 @@ export default function LeistungenPage() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => triggerHapticFeedback(35)}
-            className="inline-flex min-h-[48px] w-full min-[480px]:w-auto items-center justify-center gap-2 rounded-full bg-accent hover:bg-accent-hover px-7 text-[17px] font-medium text-white transition-colors"
+            className="inline-flex min-h-[48px] w-full min-[480px]:w-auto items-center justify-center gap-2 rounded-[8px] bg-accent hover:bg-accent-hover px-7 text-[17px] font-medium text-white transition-colors"
           >
             <MessageCircle size={18} className="shrink-0" aria-hidden="true" />
             <span>
@@ -103,7 +103,7 @@ export default function LeistungenPage() {
             {services.map((s) => (
               <article
                 key={s.slug}
-                className="flex h-full flex-col rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-white dark:bg-slate-900 p-7 text-center"
+                className="flex h-full flex-col rounded-[14px] border border-primary/[0.08] dark:border-white/10 bg-white dark:bg-slate-900 p-7 text-center"
               >
                 <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-accent/10 dark:bg-accent/20 text-accent dark:text-accent-light">
                   <ApplianceLogo device={s.title} size={26} />

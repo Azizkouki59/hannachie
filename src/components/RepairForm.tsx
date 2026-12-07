@@ -88,7 +88,7 @@ function launchWhatsAppDirectly(url: string) {
 }
 
 const inputBase =
-  "w-full min-h-[48px] rounded-xl border bg-white dark:bg-black px-4 py-3 text-base sm:text-[15px] text-[#1d1d1f] dark:text-[#f5f5f7] placeholder:text-[#86868b] outline-none transition-colors focus:ring-4";
+  "w-full min-h-[48px] rounded-xl border bg-white dark:bg-black px-4 py-3 text-base sm:text-[15px] text-ink dark:text-white placeholder:text-ink-faint outline-none transition-colors focus:ring-4";
 const inputOk =
   "border-black/[0.12] dark:border-white/15 focus:border-accent focus:ring-accent/15";
 const inputErr = "border-red-500 focus:border-red-500 focus:ring-red-500/15";
@@ -287,17 +287,17 @@ export default function RepairForm({
     return (
       <div
         ref={successRef}
-        className="w-full max-w-full rounded-[28px] bg-white dark:bg-[#1d1d1f] p-6 sm:p-8 space-y-5"
+        className="w-full max-w-full rounded-[14px] bg-white dark:bg-slate-900 p-6 sm:p-8 space-y-5"
       >
         <div className="flex items-start gap-3.5">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#30d158]/15 text-[#248a3d] dark:text-[#30d158]">
             <CheckCircle2 size={22} aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h3 className="text-lg sm:text-xl font-semibold text-[#1d1d1f] dark:text-white">
+            <h3 className="text-lg sm:text-xl font-semibold text-ink dark:text-white">
               <span translate="no" className="notranslate">WhatsApp</span> wird geöffnet
             </h3>
-            <p className="mt-1 text-[14px] text-[#6e6e73] dark:text-[#a1a1a6] leading-relaxed">
+            <p className="mt-1 text-[14px] text-ink-muted dark:text-slate-400 leading-relaxed">
               Vielen Dank, {name.trim().split(" ")[0]}! Falls sich{" "}
               <span translate="no" className="notranslate">WhatsApp</span> nicht automatisch
               geöffnet hat, tippen Sie auf den Button unten.
@@ -306,7 +306,7 @@ export default function RepairForm({
         </div>
 
         {messageText && (
-          <pre className="whitespace-pre-wrap break-words rounded-xl bg-[#f5f5f7] dark:bg-black p-4 font-sans text-[14px] leading-relaxed text-[#1d1d1f] dark:text-[#f5f5f7]">
+          <pre className="whitespace-pre-wrap break-words rounded-xl bg-surface dark:bg-black p-4 font-sans text-[14px] leading-relaxed text-ink dark:text-white">
             {messageText}
           </pre>
         )}
@@ -317,7 +317,7 @@ export default function RepairForm({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => triggerHapticFeedback(40)}
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-accent hover:bg-accent-hover px-4 py-3 text-[17px] text-white transition-colors"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[8px] bg-accent hover:bg-accent-hover px-4 py-3 text-[17px] text-white transition-colors"
           >
             <MessageCircle size={17} className="shrink-0" aria-hidden="true" />
             <span>
@@ -328,7 +328,7 @@ export default function RepairForm({
           <button
             type="button"
             onClick={() => void handleCopyMessage()}
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-accent px-4 py-3 text-[17px] text-accent dark:text-accent-light hover:bg-accent hover:text-white transition-colors cursor-pointer"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[8px] border border-accent px-4 py-3 text-[17px] text-accent dark:text-accent-light hover:bg-accent hover:text-white transition-colors cursor-pointer"
           >
             {copied ? (
               <span key="rf-copied" className="inline-flex items-center gap-1.5">
@@ -344,11 +344,11 @@ export default function RepairForm({
           </button>
         </div>
 
-        <div className="pt-3 border-t border-black/[0.08] dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-[14px]">
+        <div className="pt-3 border-t border-rule dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-[14px]">
           <a
             href={business.phoneHref}
             onClick={() => triggerHapticFeedback(35)}
-            className="inline-flex min-h-[44px] items-center gap-1.5 text-[#1d1d1f] dark:text-[#f5f5f7] hover:text-accent transition-colors"
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-ink dark:text-white hover:text-accent transition-colors"
           >
             <Phone size={14} className="text-accent shrink-0" aria-hidden="true" />
             <span>
@@ -373,14 +373,14 @@ export default function RepairForm({
   }
 
   const isSubmitting = status === "submitting";
-  const labelClass = "block text-[14px] font-medium text-[#1d1d1f] dark:text-[#f5f5f7] mb-1.5";
+  const labelClass = "block text-[14px] font-medium text-ink dark:text-white mb-1.5";
 
   return (
     <form
       ref={formRef}
       onSubmit={handleSubmit}
       noValidate
-      className={`relative w-full max-w-full rounded-[28px] bg-white dark:bg-[#1d1d1f] text-[#1d1d1f] dark:text-[#f5f5f7] ${
+      className={`relative w-full max-w-full rounded-[14px] bg-white dark:bg-slate-900 text-ink dark:text-white ${
         compact ? "p-5 sm:p-6" : "p-6 sm:p-8"
       }`}
     >
@@ -444,7 +444,7 @@ export default function RepairForm({
 
           <div>
             <label htmlFor={id("email")} className={labelClass}>
-              E-Mail <span className="font-normal text-[#86868b]">(optional)</span>
+              E-Mail <span className="font-normal text-ink-faint">(optional)</span>
             </label>
             <input
               id={id("email")}
@@ -468,17 +468,17 @@ export default function RepairForm({
         {/* Problem */}
         <div>
           <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-            <label htmlFor={id("problem")} className="text-[14px] font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">
+            <label htmlFor={id("problem")} className="text-[14px] font-medium text-ink dark:text-white">
               Problem
             </label>
             {topic && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#f5f5f7] dark:bg-white/10 pl-3 pr-1 py-0.5 text-[13px] text-[#1d1d1f] dark:text-[#f5f5f7]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-surface dark:bg-white/10 pl-3 pr-1 py-0.5 text-[13px] text-ink dark:text-white">
                 {topic}
                 <button
                   type="button"
                   onClick={() => setTopic("")}
                   aria-label={`${topic} entfernen`}
-                  className="flex h-6 w-6 items-center justify-center rounded-full text-[#86868b] hover:text-[#1d1d1f] dark:hover:text-white cursor-pointer"
+                  className="flex h-6 w-6 items-center justify-center rounded-full text-ink-faint hover:text-ink dark:hover:text-white cursor-pointer"
                 >
                   <X size={13} aria-hidden="true" />
                 </button>
@@ -505,7 +505,7 @@ export default function RepairForm({
         <div>
           <label
             htmlFor={id("privacy")}
-            className="flex items-start gap-3 py-1 text-[13px] leading-relaxed text-[#6e6e73] dark:text-[#a1a1a6] cursor-pointer"
+            className="flex items-start gap-3 py-1 text-[13px] leading-relaxed text-ink-muted dark:text-slate-400 cursor-pointer"
           >
             <input
               id={id("privacy")}
@@ -550,7 +550,7 @@ export default function RepairForm({
             transition={{ type: "spring", stiffness: 520, damping: 26 }}
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-accent hover:bg-accent-hover px-5 py-3 text-[17px] text-white transition-colors disabled:opacity-60 cursor-pointer"
+            className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-[8px] bg-accent hover:bg-accent-hover px-5 py-3 text-[17px] text-white transition-colors disabled:opacity-60 cursor-pointer"
           >
             {isSubmitting ? (
               <span key="rf-submitting" className="inline-flex items-center gap-2">
@@ -566,7 +566,7 @@ export default function RepairForm({
               </span>
             )}
           </motion.button>
-          <p className="text-center text-[12px] text-[#86868b]">
+          <p className="text-center text-[12px] text-ink-faint">
             Öffnet <span translate="no" className="notranslate">WhatsApp</span> mit Ihrer fertigen
             Nachricht an <span translate="no" className="notranslate">{business.owner}</span>.
           </p>

@@ -126,7 +126,7 @@ export default function MobileBottomDock({
       <div
         className={`${
           shouldHideDock ? "pointer-events-none" : "pointer-events-auto"
-        } relative mx-auto grid w-full max-w-xl md:max-w-2xl grid-cols-5 items-stretch gap-1 rounded-[26px] p-1 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl backdrop-saturate-150 border border-primary/[0.08] dark:border-white/10 shadow-[0_8px_30px_-12px_rgba(8,22,51,0.22)] text-primary dark:text-white`}
+        } relative mx-auto grid w-full max-w-xl md:max-w-2xl grid-cols-5 items-stretch gap-1 rounded-[14px] p-1 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl backdrop-saturate-150 border border-primary/[0.08] dark:border-white/10 shadow-[0_8px_30px_-12px_rgba(8,22,51,0.22)] text-primary dark:text-white`}
       >
         {/* 1. Start */}
         <Link

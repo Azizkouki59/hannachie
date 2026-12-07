@@ -32,7 +32,7 @@ export default function ContactCta() {
             href={business.whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[48px] w-full min-[480px]:w-auto items-center justify-center gap-2 rounded-full bg-accent hover:bg-accent-hover px-7 text-[17px] font-medium text-white transition-colors"
+            className="inline-flex min-h-[48px] w-full min-[480px]:w-auto items-center justify-center gap-2 rounded-[8px] bg-accent hover:bg-accent-hover px-7 text-[17px] font-medium text-white transition-colors"
           >
             <MessageCircle size={18} className="shrink-0" aria-hidden="true" />
             <span>
@@ -41,7 +41,7 @@ export default function ContactCta() {
           </a>
           <a
             href={business.phoneHref}
-            className="inline-flex min-h-[48px] w-full min-[480px]:w-auto items-center justify-center rounded-full border border-white/35 px-7 text-[17px] text-white hover:bg-white hover:text-navy transition-colors"
+            className="inline-flex min-h-[48px] w-full min-[480px]:w-auto items-center justify-center rounded-[8px] border border-white/35 px-7 text-[17px] text-white hover:bg-white hover:text-navy transition-colors"
           >
             <span dir="ltr" translate="no" className="notranslate tabular-nums">
               {business.phoneDisplay}

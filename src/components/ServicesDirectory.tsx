@@ -93,7 +93,7 @@ function ApplianceCard({
   const showExtraTopics = isSmUp || showAllMobile;
 
   return (
-    <article className="h-full flex flex-col justify-between rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-7">
+    <article className="h-full flex flex-col justify-between rounded-[14px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-7">
       <div>
         {/* Clean Card Header */}
         <div className="flex items-start gap-3 sm:gap-3.5">
@@ -143,7 +143,7 @@ function ApplianceCard({
                   animate={{ opacity: 1, height: "auto" }}
                   exit={prefersReducedMotion ? undefined : { opacity: 0, height: 0 }}
                   transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-                  className="overflow-hidden border-t border-black/[0.06] dark:border-white/10 divide-y divide-primary/8 dark:divide-white/10"
+                  className="overflow-hidden border-t border-rule dark:border-white/10 divide-y divide-primary/8 dark:divide-white/10"
                 >
                   {extraTopics.map((topic) => (
                     <li key={topic}>
@@ -178,7 +178,7 @@ function ApplianceCard({
                 setShowAllMobile((prev) => !prev);
               }}
               aria-expanded={showAllMobile}
-              className="flex min-h-[44px] w-full items-center justify-between border-t border-black/[0.06] dark:border-white/10 py-2 text-xs font-semibold text-accent cursor-pointer"
+              className="flex min-h-[44px] w-full items-center justify-between border-t border-rule dark:border-white/10 py-2 text-xs font-semibold text-accent cursor-pointer"
             >
               <span key={showAllMobile ? "sd-less" : "sd-more"}>
                 {showAllMobile
@@ -209,7 +209,7 @@ function ApplianceCard({
             triggerHapticFeedback(35);
             onSelectInquiry(device.name, "");
           }}
-          className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full bg-primary dark:bg-accent px-3.5 py-2.5 text-center text-xs font-semibold leading-tight text-white hover:bg-accent dark:hover:bg-accent-dark active:scale-[0.98] transition-all sm:whitespace-nowrap cursor-pointer"
+          className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-[8px] bg-primary dark:bg-accent px-3.5 py-2.5 text-center text-xs font-semibold leading-tight text-white hover:bg-accent dark:hover:bg-accent-dark active:scale-[0.98] transition-all sm:whitespace-nowrap cursor-pointer"
         >
           <span>Teil oder Gerät anfragen</span>
           <ArrowRight size={14} aria-hidden="true" />
@@ -285,7 +285,7 @@ export default function ServicesDirectory() {
                 setSelectedCategory("all");
               }}
               aria-pressed={selectedCategory === "all"}
-              className={`relative shrink-0 min-h-[44px] lg:min-h-[36px] rounded-full px-4 py-2 text-xs font-semibold transition-colors active:scale-95 whitespace-nowrap cursor-pointer ${
+              className={`relative shrink-0 min-h-[44px] lg:min-h-[36px] rounded-[8px] px-4 py-2 text-xs font-semibold transition-colors active:scale-95 whitespace-nowrap cursor-pointer ${
                 selectedCategory === "all"
                   ? "text-white"
                   : "text-ink-muted hover:bg-accent/5 dark:hover:bg-white/5 hover:text-primary dark:hover:text-slate-100"
@@ -312,7 +312,7 @@ export default function ServicesDirectory() {
                     setSelectedCategory(cat.id);
                   }}
                   aria-pressed={isSelected}
-                  className={`relative shrink-0 min-h-[44px] lg:min-h-[36px] rounded-full px-4 py-2 text-xs font-semibold transition-colors active:scale-95 whitespace-nowrap cursor-pointer ${
+                  className={`relative shrink-0 min-h-[44px] lg:min-h-[36px] rounded-[8px] px-4 py-2 text-xs font-semibold transition-colors active:scale-95 whitespace-nowrap cursor-pointer ${
                     isSelected
                       ? "text-white"
                       : "text-ink-muted hover:bg-accent/5 dark:hover:bg-white/5 hover:text-primary dark:hover:text-slate-100"
@@ -378,7 +378,7 @@ export default function ServicesDirectory() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="text-center py-12 border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 rounded-[28px] p-6"
+              className="text-center py-12 border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 rounded-[14px] p-6"
             >
               <p className="text-base font-semibold text-primary dark:text-slate-100">
                 Für „{searchQuery.trim()}“ habe ich hier gerade keinen Eintrag gefunden.
@@ -393,14 +393,14 @@ export default function ServicesDirectory() {
                     setSearchQuery("");
                     setSelectedCategory("all");
                   }}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-accent px-4 py-2 text-xs text-accent cursor-pointer"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] border border-accent px-4 py-2 text-xs text-accent cursor-pointer"
                 >
                   Filter zurücksetzen
                 </button>
                 <button
                   type="button"
                   onClick={() => openQuickRequest("", searchQuery.trim(), "", "repair")}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] bg-accent px-4 py-2 text-xs font-semibold text-white cursor-pointer"
                 >
                   <span>Direkt anfragen</span>
                   <ArrowRight size={13} />

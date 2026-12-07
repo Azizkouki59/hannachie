@@ -297,7 +297,7 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
                     opacity: { duration: 0.16, ease: [0.16, 1, 0.3, 1] },
                   }
             }
-            className="relative z-10 flex max-h-[88dvh] sm:max-h-[90dvh] w-full max-w-2xl mx-auto flex-col rounded-t-3xl sm:rounded-3xl bg-surface dark:bg-slate-950 shadow-2xl overflow-hidden border border-white/15 will-change-transform"
+            className="relative z-10 flex max-h-[88dvh] sm:max-h-[90dvh] w-full max-w-2xl mx-auto flex-col rounded-t-3xl sm:rounded-[14px] bg-surface dark:bg-slate-950 shadow-2xl overflow-hidden border border-white/15 will-change-transform"
           >
             <div
               onPointerDown={(e) => {
@@ -376,7 +376,7 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
                 fallback={
                   <div
                     aria-busy="true"
-                    className="min-h-[420px] animate-pulse rounded-[22px] bg-slate-100 dark:bg-slate-800/60"
+                    className="min-h-[420px] animate-pulse rounded-[14px] bg-slate-100 dark:bg-slate-800/60"
                   />
                 }
               >

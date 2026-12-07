@@ -96,7 +96,7 @@ export default function UeberUns() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => triggerHapticFeedback(35)}
-              className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center gap-2 rounded-full bg-accent hover:bg-accent-hover px-7 text-[17px] font-medium text-white transition-colors"
+              className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center gap-2 rounded-[8px] bg-accent hover:bg-accent-hover px-7 text-[17px] font-medium text-white transition-colors"
             >
               <MessageCircle size={18} className="shrink-0" aria-hidden="true" />
               <span translate="no" className="notranslate">WhatsApp</span>
@@ -104,7 +104,7 @@ export default function UeberUns() {
             <a
               href={place.phoneHref}
               onClick={() => triggerHapticFeedback(35)}
-              className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center rounded-full border border-accent dark:border-accent-light px-7 text-[17px] font-medium text-accent dark:text-accent-light hover:bg-accent hover:text-white dark:hover:bg-accent-light dark:hover:text-slate-950 transition-colors"
+              className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center rounded-[8px] border border-accent dark:border-accent-light px-7 text-[17px] font-medium text-accent dark:text-accent-light hover:bg-accent hover:text-white dark:hover:bg-accent-light dark:hover:text-slate-950 transition-colors"
             >
               <span dir="ltr" translate="no" className="notranslate tabular-nums">
                 {place.phoneDisplay}
@@ -113,7 +113,7 @@ export default function UeberUns() {
           </div>
 
           <figure className="relative mx-auto mt-12 sm:mt-16 w-full max-w-[880px]">
-            <div className="relative aspect-[4/5] sm:aspect-[16/11] w-full overflow-hidden rounded-[28px] sm:rounded-[36px] bg-surface dark:bg-slate-900 border border-primary/[0.08] dark:border-white/10">
+            <div className="relative aspect-[4/5] sm:aspect-[16/11] w-full overflow-hidden rounded-[14px] sm:rounded-[36px] bg-surface dark:bg-slate-900 border border-primary/[0.08] dark:border-white/10">
               <Image
                 src={herrHannachiImage}
                 alt="Kamal Hannachi, Inhaber für Elektrohaushaltsgeräte & Ersatzteile in Osnabrück"
@@ -186,7 +186,7 @@ export default function UeberUns() {
           </div>
 
           <figure className="mx-auto mt-16 max-w-[880px]">
-            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[28px] bg-slate-900 border border-primary/[0.08] dark:border-white/10">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[14px] bg-slate-900 border border-primary/[0.08] dark:border-white/10">
               <Image
                 src={ladenArchivImage}
                 alt="Archivbild: früheres Hannachi-Ladengeschäft in Osnabrück mit Hausgeräten im Schaufenster und Firmenwagen"
@@ -222,7 +222,7 @@ export default function UeberUns() {
             {CORE_PRINCIPLES.map((item) => (
               <article
                 key={item.num}
-                className="rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-7"
+                className="rounded-[14px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-7"
               >
                 <h3 className="text-[21px] font-semibold tracking-[-0.02em] leading-snug text-primary dark:text-slate-100">
                   {item.title}
@@ -256,7 +256,7 @@ export default function UeberUns() {
             {FEATURED_VOICES.map((item) => (
               <figure
                 key={item.author}
-                className="rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-white dark:bg-slate-900 p-7 flex flex-col justify-between gap-6"
+                className="rounded-[14px] border border-primary/[0.08] dark:border-white/10 bg-white dark:bg-slate-900 p-7 flex flex-col justify-between gap-6"
               >
                 <blockquote className="text-[19px] leading-snug tracking-[-0.01em] text-primary dark:text-slate-100">
                   „{item.quote}“

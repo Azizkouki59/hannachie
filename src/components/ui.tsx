@@ -237,12 +237,12 @@ export function ServiceCard({
 
   const Icon = serviceIcons[service.slug];
   return (
-    <Spatial3DCard maxTilt={5.5} className="rounded-[22px]">
+    <Spatial3DCard maxTilt={5.5} className="rounded-[14px]">
       <Link
         href={`/leistungen/${service.slug}`}
-        className="group flex h-full flex-col overflow-hidden rounded-[22px] border border-black/[0.06] dark:border-white/10 bg-white dark:bg-slate-900 shadow-card transition-shadow duration-300 hover:shadow-card-hover"
+        className="group flex h-full flex-col overflow-hidden rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 shadow-card transition-shadow duration-300 hover:shadow-card-hover"
       >
-        <div className="relative flex aspect-[4/3] items-center justify-center bg-navy dark:bg-slate-950 p-4 overflow-hidden border-b border-black/[0.06] dark:border-white/10">
+        <div className="relative flex aspect-[4/3] items-center justify-center bg-navy dark:bg-slate-950 p-4 overflow-hidden border-b border-rule dark:border-white/10">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(14,165,233,0.14),transparent_70%)] opacity-80 group-hover:opacity-100 transition-opacity duration-300"
@@ -257,7 +257,7 @@ export function ServiceCard({
             <h3 className="text-lg font-semibold text-primary dark:text-slate-100">{service.title}</h3>
           </div>
           <p className="mt-2 flex-1 text-[14px] leading-relaxed text-ink-muted">{service.short}</p>
-          <span className="mt-4 inline-flex min-h-[44px] items-center justify-between rounded-xl border border-black/[0.06] dark:border-white/10 bg-surface dark:bg-slate-800/70 px-3.5 py-2 text-[13px] font-semibold text-accent group-hover:border-accent/40 transition-colors">
+          <span className="mt-4 inline-flex min-h-[44px] items-center justify-between rounded-xl border border-rule dark:border-white/10 bg-surface dark:bg-slate-800/70 px-3.5 py-2 text-[13px] font-semibold text-accent group-hover:border-accent/40 transition-colors">
             <span>Mehr erfahren</span>
             <ArrowRight size={15} className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1" />
           </span>
@@ -354,7 +354,7 @@ export function ReviewCard({ review, large = false }: { review: Review; large?: 
       {review.ownerReply && (
         <div
           aria-label="Antwort vom Inhaber Kamal Hannachi"
-          className="mt-4 rounded-xl bg-surface dark:bg-slate-800/80 border border-black/[0.06] dark:border-white/10 px-3.5 py-2.5 text-xs"
+          className="mt-4 rounded-xl bg-surface dark:bg-slate-800/80 border border-rule dark:border-white/10 px-3.5 py-2.5 text-xs"
         >
           <p className="font-semibold text-primary dark:text-slate-100 mb-0.5">
             Antwort vom Inhaber · <span translate="no" className="notranslate">Kamal Hannachi</span>
@@ -362,7 +362,7 @@ export function ReviewCard({ review, large = false }: { review: Review; large?: 
           <p dir="auto" className="text-ink-muted leading-relaxed">{review.ownerReply}</p>
         </div>
       )}
-      <figcaption className="mt-5 border-t border-black/[0.06] dark:border-white/10 pt-4 text-sm flex items-center justify-between gap-2">
+      <figcaption className="mt-5 border-t border-rule dark:border-white/10 pt-4 text-sm flex items-center justify-between gap-2">
         <div>
           <span translate="no" className="notranslate font-semibold text-primary dark:text-slate-100">
             {review.author}

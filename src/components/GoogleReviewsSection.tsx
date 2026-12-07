@@ -158,7 +158,7 @@ function VerifiedReviewCard({
   return (
     <article
       aria-hidden={isDuplicate || undefined}
-      className="card flex h-full flex-col justify-between rounded-[22px] border border-black/[0.06] dark:border-white/10 bg-white dark:bg-slate-900 p-4 sm:p-5 transition-colors hover:border-accent/30"
+      className="card flex h-full flex-col justify-between rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 p-4 sm:p-5 transition-colors hover:border-accent/30"
     >
       <div>
         <div className="flex items-start justify-between gap-2.5">
@@ -211,7 +211,7 @@ function VerifiedReviewCard({
             rel="noopener noreferrer"
             tabIndex={dupTabIndex}
             aria-label={`Rezension von ${review.author} auf Google Maps öffnen`}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-black/[0.08] dark:border-white/10 bg-surface dark:bg-slate-800 text-ink-muted hover:border-accent hover:text-accent transition-colors"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-rule dark:border-white/10 bg-surface dark:bg-slate-800 text-ink-muted hover:border-accent hover:text-accent transition-colors"
           >
             <ExternalLink size={13} aria-hidden="true" />
           </a>
@@ -274,7 +274,7 @@ function VerifiedReviewCard({
         )}
       </div>
 
-      <div className="mt-3.5 pt-2.5 border-t border-black/[0.06] dark:border-white/10 flex items-center justify-between gap-2 text-[11px] text-ink-faint">
+      <div className="mt-3.5 pt-2.5 border-t border-rule dark:border-white/10 flex items-center justify-between gap-2 text-[11px] text-ink-faint">
         <span className="inline-flex items-center gap-1 font-medium">
           <CheckCircle2 size={12} className="text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
           <span key={review.isLiveFromApi ? "src-live" : "src-maps"} translate="no" className="notranslate">
@@ -676,10 +676,10 @@ export function GoogleReviewsSection({
             )}
             {/* Compact Unified Summary & Direct Google Action Header */}
             <FadeUp>
-              <div className="relative overflow-hidden rounded-[22px] border border-primary/[0.08] dark:border-white/10 bg-white dark:bg-slate-900 p-4 sm:p-5">
+              <div className="relative overflow-hidden rounded-[14px] border border-primary/[0.08] dark:border-white/10 bg-white dark:bg-slate-900 p-4 sm:p-5">
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-black/[0.06] dark:border-white/10 bg-slate-50 dark:bg-slate-800">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rule dark:border-white/10 bg-slate-50 dark:bg-slate-800">
                       <GoogleGLogo className="h-5 w-5" />
                     </div>
                     <div className="min-w-0">
@@ -753,7 +753,7 @@ export function GoogleReviewsSection({
 
                 {/* Filter & Controls Bar (Full page shows topic filters + search; compact homepage stays ultra-clean) */}
                 {mode === "full" ? (
-                <div className="mt-4 pt-3.5 border-t border-black/[0.06] dark:border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div className="mt-4 pt-3.5 border-t border-rule dark:border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-3">
                   <div
                     role="tablist"
                     aria-label="Bewertungen nach Thema filtern"
@@ -834,7 +834,7 @@ export function GoogleReviewsSection({
                   </div>
                 </div>
                 ) : (
-                  <div className="mt-3 pt-2.5 border-t border-black/[0.06] dark:border-white/10 flex items-center justify-between gap-2">
+                  <div className="mt-3 pt-2.5 border-t border-rule dark:border-white/10 flex items-center justify-between gap-2">
                     <span className="text-[11px] font-medium text-ink-faint">
                       Stimmen aus{" "}
                       <span translate="no" className="notranslate">Osnabrück</span>
@@ -932,7 +932,7 @@ export function GoogleReviewsSection({
 
             {/* Verified Reviews Display: Desktop Infinite Ticker (compact) + Responsive Grid */}
             {displayedReviews.length === 0 ? (
-              <div className="rounded-[22px] border border-black/[0.08] dark:border-white/10 bg-white dark:bg-slate-900 p-8 text-center">
+              <div className="rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 p-8 text-center">
                 <p className="text-sm font-semibold text-primary dark:text-slate-100">
                   Zu diesem Filter gibt es gerade keine passenden Bewertungen.
                 </p>

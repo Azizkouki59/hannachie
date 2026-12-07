@@ -49,7 +49,7 @@ export default function Datenschutz() {
         <div className="container-page">
           <div className="mx-auto max-w-3xl space-y-8 leading-relaxed">
             {/* Meta & Jump Anchor Bar */}
-            <div className="space-y-3 border-b border-black/[0.06] dark:border-white/10 pb-4">
+            <div className="space-y-3 border-b border-rule dark:border-white/10 pb-4">
               <div className="flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-ink-muted dark:text-slate-400">
                 <div className="inline-flex items-center gap-2 font-semibold text-primary dark:text-slate-200">
                   <Clock3 size={16} className="text-accent shrink-0" aria-hidden="true" />
@@ -91,7 +91,7 @@ export default function Datenschutz() {
             {/* 1. Verantwortliche Stelle */}
             <section
               id="verantwortlicher"
-              className="scroll-mt-24 rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-7 space-y-3"
+              className="scroll-mt-24 rounded-[14px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-7 space-y-3"
             >
               <div className="flex items-center gap-2 text-accent dark:text-accent-light">
                 <ShieldCheck size={20} aria-hidden="true" />
@@ -160,7 +160,7 @@ export default function Datenschutz() {
             {/* 3. Anfrageformular, Telefon, E-Mail & WhatsApp */}
             <section
               id="whatsapp"
-              className="scroll-mt-24 space-y-3.5 rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-8"
+              className="scroll-mt-24 space-y-3.5 rounded-[14px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-8"
             >
               <div className="flex items-center gap-2 text-accent dark:text-accent-light">
                 <MessageCircle size={20} aria-hidden="true" />
@@ -347,7 +347,7 @@ export default function Datenschutz() {
             {/* 6. Ihre Rechte & Aufsichtsbehörde */}
             <section
               id="rechte"
-              className="scroll-mt-24 space-y-4 rounded-[28px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-7"
+              className="scroll-mt-24 space-y-4 rounded-[14px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-6 sm:p-7"
             >
               <div className="flex items-center gap-2 text-accent dark:text-accent-light">
                 <Eye size={20} aria-hidden="true" />
@@ -379,7 +379,7 @@ export default function Datenschutz() {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-black/[0.06] dark:border-white/10 space-y-1 text-xs sm:text-sm text-ink-muted dark:text-slate-300">
+              <div className="pt-3 border-t border-rule dark:border-white/10 space-y-1 text-xs sm:text-sm text-ink-muted dark:text-slate-300">
                 <p className="font-semibold text-primary dark:text-slate-100">
                   Beschwerderecht bei der Aufsichtsbehörde (<NoTx>Art. 77 DSGVO</NoTx>):
                 </p>
