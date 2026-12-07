@@ -4,6 +4,7 @@ import {
   type EdgeApiEnv,
   type EdgeExecutionContext,
 } from "./src/server/repairApiEdge.ts";
+import { isMissingFileFallback } from "./src/server/assetFallback.ts";
 
 interface AssetsFetcher {
   fetch(input: Request | string): Promise<Response>;
@@ -26,6 +27,22 @@ export default {
     }
 
     const assetResponse = await env.ASSETS.fetch(request);
+
+    // SPA fallback must only answer page navigations. A missing file
+    // (e.g. /assets/index-<oldhash>.js after a redeploy) would otherwise get
+    // index.html with 200, which the browser refuses to run as a script
+    // (nosniff) – leaving a blank white page. Return a real 404 instead.
+    if (isMissingFileFallback(url.pathname, assetResponse)) {
+      return new Response("Not found", {
+        status: 404,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "no-store",
+          ...SECURITY_HEADERS,
+        },
+      });
+    }
+
     const headers = new Headers(assetResponse.headers);
     for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
       if (!headers.has(key)) {
@@ -40,3 +57,4 @@ export default {
     });
   },
 };
+
