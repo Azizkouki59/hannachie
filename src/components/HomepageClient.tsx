@@ -154,18 +154,18 @@ export default function HomepageClient() {
     <>
       {/* ═══ 1 · HERO ═══════════════════════════════════════════════════════ */}
       <section className="relative overflow-x-clip bg-white dark:bg-slate-950">
-        <div className="container-page grid gap-8 pt-7 pb-14 sm:gap-10 sm:pt-10 sm:pb-16 lg:grid-cols-12 lg:items-center lg:gap-12 lg:pt-12 lg:pb-20">
+        <div className="container-page grid gap-7 pt-5 pb-10 sm:gap-8 sm:pt-8 sm:pb-12 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pt-10 lg:pb-14">
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease }}
-            className="lg:col-span-7 lg:pr-6 flex flex-col justify-center"
+            className="lg:col-span-7 lg:pr-4 flex flex-col justify-center"
           >
             <h1 className="type-display type-h1 text-ink dark:text-white">
               Ersatzteile und Hausgeräte aller Fabrikate.
             </h1>
 
-            <p className="type-lead mt-5 max-w-[40ch] text-ink-muted dark:text-slate-300">
+            <p className="type-lead mt-4 max-w-[42ch] text-ink-muted dark:text-slate-300">
               Seit {business.founded} in{" "}
               <span translate="no" className="notranslate">{business.city}</span>: Original-Ersatzteile
               nach Typenschild, ausgewählte Markengeräte und ehrliche Beratung, persönlich bei{" "}
@@ -175,12 +175,12 @@ export default function HomepageClient() {
               .
             </p>
 
-            <div className="mt-8 flex flex-col min-[440px]:flex-row gap-3">
+            <div className="mt-6 flex flex-col min-[440px]:flex-row gap-3">
               <a
                 href={place.phoneHref}
                 onClick={() => triggerHapticFeedback(35)}
                 data-testid="hero-call-btn"
-                className="btn-primary min-h-[54px] px-6 text-[17px]"
+                className="btn-primary min-h-[52px] px-6 text-[17px]"
               >
                 <Phone size={18} aria-hidden="true" />
                 <span dir="ltr" translate="no" className="notranslate tabular-nums">
@@ -193,7 +193,7 @@ export default function HomepageClient() {
                 rel="noopener noreferrer"
                 onClick={() => triggerHapticFeedback(50)}
                 data-testid="hero-direct-whatsapp-btn"
-                className="btn-ghost min-h-[54px] px-6 text-[17px]"
+                className="btn-ghost min-h-[52px] px-6 text-[17px]"
               >
                 <MessageCircle size={18} className="text-signal" aria-hidden="true" />
                 <span>
@@ -202,7 +202,7 @@ export default function HomepageClient() {
               </a>
             </div>
 
-            <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-ink-muted dark:text-slate-400">
+            <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-ink-muted dark:text-slate-400">
               <span>oder</span>
               <button
                 type="button"
@@ -226,10 +226,33 @@ export default function HomepageClient() {
                 <ArrowUpRight size={14} aria-hidden="true" />
               </a>
             </p>
+
+            <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-rule pt-4 sm:mt-7 sm:gap-6 sm:pt-5 dark:border-white/10">
+              <div>
+                <dt className="text-[12px] font-medium text-ink-faint dark:text-slate-400">Erfahrung</dt>
+                <dd className="mt-0.5 text-[14px] sm:text-[17px] font-semibold text-ink dark:text-white tabular-nums">
+                  Seit {business.founded}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[12px] font-medium text-ink-faint dark:text-slate-400">Ersatzteile</dt>
+                <dd className="mt-0.5 text-[14px] sm:text-[17px] font-semibold text-ink dark:text-white">
+                  Alle Marken
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[12px] font-medium text-ink-faint dark:text-slate-400">Bewertung</dt>
+                <dd className="mt-0.5 text-[14px] sm:text-[17px] font-semibold text-ink dark:text-white tabular-nums">
+                  <a href="#kundenstimmen" className="hover:text-accent dark:hover:text-accent-light transition-colors">
+                    {ratingFormatted} ★ ({place.userRatingCount})
+                  </a>
+                </dd>
+              </div>
+            </dl>
           </motion.div>
 
-          {/* Porträt mit Erreichbarkeit darüber & Typenschild – das Markenzeichen */}
-          <div className="lg:col-span-5 relative mx-auto w-full max-w-[440px] lg:max-w-none">
+          {/* Porträt mit Erreichbarkeit darüber & bündigem Typenschild darunter */}
+          <div className="lg:col-span-5 mx-auto w-full max-w-[440px] lg:ml-auto lg:max-w-[430px]">
             <div className="mb-2.5 flex min-h-[40px]">
               <AvailabilityBadge
                 tone="light"
@@ -238,37 +261,40 @@ export default function HomepageClient() {
               />
             </div>
 
-            <div className="relative">
-              <motion.figure
-                initial={reduceMotion ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.7, ease }}
-                className="relative aspect-[4/5] w-full overflow-hidden rounded-[14px] border border-rule bg-surface-muted shadow-[0_18px_40px_-24px_rgba(22,27,34,0.22)] dark:border-white/10 dark:bg-slate-900 lg:aspect-[5/6]"
-              >
-                <Image
-                  src={herrHannachiImage}
-                  alt="Kamal Hannachi, Inhaber, im Fachhandel für Elektrohaushaltsgeräte in Osnabrück"
-                  fill
-                  priority
-                  preload
-                  mobilePriority
-                  quality={92}
-                  placeholder="blur"
-                  blurDataURL={herrHannachiImage.blurDataURL}
-                  sizes="(max-width: 1024px) 440px, 480px"
-                  className="object-cover object-[50%_18%]"
-                />
-              </motion.figure>
+            <motion.figure
+              initial={reduceMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.7, ease }}
+              className="relative aspect-[5/4] w-full overflow-hidden rounded-[12px] border border-rule bg-surface-muted shadow-[0_14px_32px_-22px_rgba(22,27,34,0.22)] dark:border-white/10 dark:bg-slate-900"
+            >
+              <Image
+                src={herrHannachiImage}
+                alt="Kamal Hannachi, Inhaber, im Fachhandel für Elektrohaushaltsgeräte in Osnabrück"
+                fill
+                priority
+                preload
+                mobilePriority
+                quality={92}
+                placeholder="blur"
+                blurDataURL={herrHannachiImage.blurDataURL}
+                sizes="(max-width: 1024px) 440px, 430px"
+                className="object-cover object-[50%_15%]"
+              />
+            </motion.figure>
 
-              <motion.div
-                initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.3, ease }}
-                className="relative z-10 -mt-14 mx-3 sm:mx-6 sm:-mt-20 lg:absolute lg:-left-8 lg:bottom-6 lg:m-0 lg:w-[320px] xl:-left-12 xl:bottom-8 xl:w-[340px] lg:-rotate-[1.2deg]"
-              >
-                <RatingPlate rating={ratingFormatted} reviews={place.userRatingCount} phone={place.phoneDisplay} />
-              </motion.div>
-            </div>
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.15, ease }}
+              className="mt-2.5 w-full"
+            >
+              <RatingPlate
+                rating={ratingFormatted}
+                reviews={place.userRatingCount}
+                phone={place.phoneDisplay}
+                phoneHref={place.phoneHref}
+              />
+            </motion.div>
           </div>
         </div>
       </section>
@@ -278,15 +304,15 @@ export default function HomepageClient() {
         aria-labelledby="brands-heading"
         className="border-y border-rule dark:border-white/10 bg-surface dark:bg-slate-900/40"
       >
-        <div className="container-page grid gap-5 py-8 sm:py-10 lg:grid-cols-12 lg:items-baseline">
+        <div className="container-page grid gap-4 py-6 sm:py-7 lg:grid-cols-12 lg:items-center lg:gap-8">
           <h2
             id="brands-heading"
-            className="lg:col-span-3 text-[15px] font-medium leading-snug text-ink-muted dark:text-slate-400"
+            className="lg:col-span-4 text-[15px] font-medium leading-snug text-ink-muted dark:text-slate-400"
             style={{ fontStretch: "100%", letterSpacing: 0 }}
           >
             Teile und Beratung für alle gängigen Marken
           </h2>
-          <ul className="lg:col-span-9 flex flex-wrap gap-x-7 gap-y-2 sm:gap-x-9">
+          <ul className="lg:col-span-8 flex flex-wrap items-center gap-x-7 gap-y-2 lg:justify-between">
             {BRANDS.map((brand) => (
               <li key={brand}>
                 <button
@@ -325,7 +351,7 @@ export default function HomepageClient() {
             </p>
           </div>
 
-          <div className="mt-10 sm:mt-14 grid gap-5 md:grid-cols-3">
+          <div className="mt-7 sm:mt-10 grid gap-5 md:grid-cols-3">
             {OFFERS.map((offer) => (
               <OfferTile key={offer.title} offer={offer} onSelect={openForm} />
             ))}
@@ -339,7 +365,7 @@ export default function HomepageClient() {
         aria-labelledby="parts-shop-heading"
         className="scroll-mt-[60px] bg-primary text-white dark:bg-[#0b0f14]"
       >
-        <div className="container-page section grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className="container-page section grid gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-6">
             <h2
               id="parts-shop-heading"
@@ -423,7 +449,7 @@ export default function HomepageClient() {
         aria-labelledby="trust-heading"
         className="section bg-surface dark:bg-slate-900/40"
       >
-        <div className="container-page grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className="container-page grid gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-5">
             <h2
               id="trust-heading"
@@ -431,7 +457,7 @@ export default function HomepageClient() {
             >
               Läuft die Waschmaschine aus?
             </h2>
-            <p className="type-body mt-5 max-w-[42ch] text-ink-muted dark:text-slate-400">
+            <p className="type-body mt-4 max-w-[42ch] text-ink-muted dark:text-slate-400">
               Streikt der Backofen oder kühlt der Kühlschrank nicht mehr richtig? Seit{" "}
               {yearsOfExperience} Jahren sind wir in der Region Ihr Ansprechpartner. Mit dem passenden
               Original-Ersatzteil und ehrlicher Beratung läuft Ihr Gerät oft schnell wieder.
@@ -460,12 +486,12 @@ export default function HomepageClient() {
             ].map((f, i) => (
               <div
                 key={f.term}
-                className={`border-b border-rule dark:border-white/10 py-7 ${
+                className={`border-b border-rule dark:border-white/10 py-5 ${
                   i % 2 === 0 ? "sm:pr-8" : "sm:pl-8 sm:border-l"
                 }`}
               >
                 <dt
-                  className="text-[22px] font-semibold text-ink dark:text-white"
+                  className="text-[21px] font-semibold text-ink dark:text-white"
                   style={{ fontStretch: "110%", letterSpacing: "-0.018em" }}
                 >
                   {f.href ? (
@@ -476,12 +502,12 @@ export default function HomepageClient() {
                     f.term
                   )}
                 </dt>
-                <dd className="mt-2 text-[16px] text-ink-muted dark:text-slate-400">{f.desc}</dd>
+                <dd className="mt-1.5 text-[15px] sm:text-[16px] text-ink-muted dark:text-slate-400">{f.desc}</dd>
               </div>
             ))}
           </dl>
 
-          <figure className="lg:col-span-12 mt-4 grid gap-6 border-l-[3px] border-accent pl-6 sm:pl-10 lg:grid-cols-12">
+          <figure className="lg:col-span-12 mt-1 grid gap-5 border-l-[3px] border-accent pl-5 sm:pl-8 lg:grid-cols-12">
             <blockquote
               className="lg:col-span-10 text-[24px] sm:text-[32px] font-medium leading-[1.25] text-ink dark:text-white"
               style={{ fontStretch: "108%", letterSpacing: "-0.02em" }}
@@ -534,7 +560,7 @@ export default function HomepageClient() {
         className="section scroll-mt-[60px] border-t border-rule dark:border-white/10 bg-surface dark:bg-slate-900/40"
       >
         <div className="container-page">
-          <div className="grid gap-6 lg:grid-cols-12 lg:items-end mb-10 sm:mb-14">
+          <div className="grid gap-4 lg:grid-cols-12 lg:items-end mb-7 sm:mb-10">
             <h2
               id="request-heading"
               className="type-heading type-h2 lg:col-span-7 text-ink dark:text-white"
@@ -656,54 +682,77 @@ function RatingPlate({
   rating,
   reviews,
   phone,
+  phoneHref,
 }: {
   rating: string;
   reviews: number;
   phone: string;
+  phoneHref: string;
 }) {
-  const rows: Array<[string, string]> = [
-    ["Inhaber", business.owner],
-    ["Seit", String(business.founded)],
-    ["Ort", `${business.street.replace("Straße", "Str.")}, ${business.zip} ${business.city}`],
-    ["Telefon", phone],
-    ["Google", `${rating} / 5 aus ${reviews} Bewertungen`],
-  ];
   return (
-    <div className="plate px-5 pt-5 pb-4 sm:px-6" role="group" aria-label="Firmendaten">
-      <span className="plate-rivet left-2 top-2" aria-hidden="true" />
-      <span className="plate-rivet right-2 top-2" aria-hidden="true" />
-      <span className="plate-rivet left-2 bottom-2" aria-hidden="true" />
-      <span className="plate-rivet right-2 bottom-2" aria-hidden="true" />
+    <div className="plate rounded-[10px] px-7 py-5 sm:px-8" role="group" aria-label="Firmendaten">
+      <span className="plate-rivet left-2.5 top-2.5" aria-hidden="true" />
+      <span className="plate-rivet right-2.5 top-2.5" aria-hidden="true" />
+      <span className="plate-rivet left-2.5 bottom-2.5" aria-hidden="true" />
+      <span className="plate-rivet right-2.5 bottom-2.5" aria-hidden="true" />
 
-      <div className="flex items-baseline justify-between gap-3 border-b plate-rule pb-2.5">
+      <div className="flex items-baseline justify-between gap-3 border-b plate-rule pb-2">
         <span
           translate="no"
-          className="notranslate text-[22px] font-bold leading-none"
+          className="notranslate text-[20px] sm:text-[22px] font-bold leading-none"
           style={{ fontStretch: "120%", letterSpacing: "-0.02em" }}
         >
           Hannachi
         </span>
-        <span className="type-plate text-[12px] font-medium opacity-70">
-          {business.city}
+        <span className="type-plate text-[12px] font-medium text-[#3a424d]">
+          {business.city} · seit {business.founded}
         </span>
       </div>
-      <p className="type-plate mt-2 text-[12px] font-medium opacity-80">
+      <p className="type-plate mt-1.5 text-[12px] font-medium text-[#2c343e]">
         Elektrohaushaltsgeräte &amp; Ersatzteile
       </p>
 
-      <dl className="type-plate mt-3 grid grid-cols-[4.75rem_1fr] gap-x-3 gap-y-1 text-[13px] leading-snug">
-        {rows.map(([k, v]) => (
-          <div key={k} className="contents">
-            <dt className="opacity-60">{k}</dt>
-            <dd translate="no" className="notranslate font-semibold">
-              {v}
-            </dd>
-          </div>
-        ))}
+      <dl className="type-plate mt-2.5 grid grid-cols-[4.5rem_1fr] gap-x-3 gap-y-1 text-[12.5px] sm:text-[13px] leading-snug">
+        <div className="contents">
+          <dt className="font-medium text-[#3a424d]">Inhaber</dt>
+          <dd translate="no" className="notranslate font-semibold">
+            {business.owner}
+          </dd>
+        </div>
+        <div className="contents">
+          <dt className="font-medium text-[#3a424d]">Ort</dt>
+          <dd translate="no" className="notranslate font-semibold">
+            {business.street.replace("Straße", "Str.")}, {business.zip} {business.city}
+          </dd>
+        </div>
+        <div className="contents">
+          <dt className="font-medium text-[#3a424d]">Telefon</dt>
+          <dd>
+            <a
+              href={phoneHref}
+              dir="ltr"
+              translate="no"
+              className="notranslate font-semibold underline decoration-1 underline-offset-2 decoration-current/45 hover:decoration-current tabular-nums"
+            >
+              {phone}
+            </a>
+          </dd>
+        </div>
+        <div className="contents">
+          <dt className="font-medium text-[#3a424d]">Google</dt>
+          <dd>
+            <a
+              href="#kundenstimmen"
+              className="font-semibold underline decoration-1 underline-offset-2 decoration-current/45 hover:decoration-current tabular-nums"
+            >
+              {rating} / 5 ({reviews} Bewertungen)
+            </a>
+          </dd>
+        </div>
       </dl>
 
-      <p className="type-plate mt-3 hidden border-t plate-rule pt-2 text-[11.5px] leading-snug opacity-70 sm:block">
-        Halten Sie das Typenschild Ihres Geräts bereit. Mit der E-Nr. finden wir das passende Teil.
+      <p className="type-plate mt-2.5 border-t plate-rule pt-2 text-[11.5px] leading-snug text-[#3a424d]">
+        Halten Sie das Typenschild bereit – mit der E-Nr. finden wir das passende Teil.
       </p>
     </div>
   );

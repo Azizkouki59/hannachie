@@ -644,7 +644,7 @@ export function GoogleReviewsSection({
     <section
       id="kundenstimmen"
       aria-labelledby="google-reviews-heading"
-      className="cv-auto relative overflow-hidden bg-surface dark:bg-slate-900/50 py-20 sm:py-28"
+      className="cv-auto relative overflow-hidden bg-surface dark:bg-slate-900/50 py-10 sm:py-14 lg:py-16"
     >
       <div className="container-page relative z-10">
         {isLoading && allVerifiedReviews.length === 0 ? (
@@ -660,7 +660,7 @@ export function GoogleReviewsSection({
           <div className="space-y-5 sm:space-y-6">
             {mode !== "full" && (
             <FadeUp>
-              <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-10">
+              <div className="text-center max-w-2xl mx-auto mb-5 sm:mb-8">
                 <h2
                   id="google-reviews-heading"
                   className="text-[36px] sm:text-[48px] lg:text-[56px] font-semibold leading-[1.07] tracking-[-0.03em] text-primary dark:text-slate-100"
