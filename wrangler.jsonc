@@ -4,9 +4,6 @@
   "compatibility_date": "2026-01-01",
   "compatibility_flags": ["nodejs_compat"],
   "main": "worker.ts",
-  // Public URL: https://hannachie.<account>.workers.dev (+ preview URLs per version)
-  "workers_dev": true,
-  "preview_urls": true,
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
