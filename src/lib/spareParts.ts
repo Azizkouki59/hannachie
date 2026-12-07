@@ -221,3 +221,12 @@ export function partImageUrl(part: Pick<SparePart, "id" | "imageVersion">): stri
     ? `/api/spare-parts/${encodeURIComponent(part.id)}/image?v=${encodeURIComponent(part.imageVersion)}`
     : null;
 }
+
+export type PartAvailability = "in_stock" | "low" | "last";
+
+/** Bestandsanzeige für die Website (nur sichtbare Teile, also quantity > 0). */
+export function partAvailability(quantity: number): { state: PartAvailability; label: string } {
+  if (quantity <= 1) return { state: "last", label: "Letztes Stück" };
+  if (quantity <= 3) return { state: "low", label: `Nur noch ${quantity} Stück` };
+  return { state: "in_stock", label: "Auf Lager" };
+}

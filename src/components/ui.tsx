@@ -192,7 +192,7 @@ export function PageHeader({
   const prefersReduced = useReducedMotion();
   return (
     <section className="relative overflow-hidden bg-white dark:bg-slate-950 text-primary dark:text-slate-100">
-      <div className="container-page relative z-10 pt-14 pb-10 sm:pt-20 sm:pb-14 text-center">
+      <div className="container-page relative z-10 pt-12 pb-10 sm:pt-16 sm:pb-14 text-center">
         {readTime && (
           <motion.div
             initial={prefersReduced ? false : { opacity: 0, y: 10 }}
@@ -205,7 +205,7 @@ export function PageHeader({
           </motion.div>
         )}
         <div className="overflow-hidden pb-0.5">
-          <h1 className="mx-auto max-w-3xl text-[36px] min-[375px]:text-[40px] sm:text-[56px] lg:text-[64px] font-semibold leading-[1.06] tracking-[-0.03em]">
+          <h1 className="type-display type-h1 mx-auto max-w-3xl">
             <RevealText trigger="mount" delay={0.04} segments={[{ text: title }]} />
           </h1>
         </div>
@@ -214,7 +214,7 @@ export function PageHeader({
             initial={prefersReduced ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.48, delay: 0.11, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto mt-4 sm:mt-5 max-w-2xl text-[19px] sm:text-[21px] leading-snug text-ink-muted dark:text-slate-300"
+            className="type-lead mx-auto mt-4 sm:mt-5 max-w-2xl text-ink-muted dark:text-slate-300"
           >
             {intro}
           </motion.p>

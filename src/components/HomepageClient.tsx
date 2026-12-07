@@ -21,10 +21,9 @@ import { useGoogleLivePlace } from "@/lib/googlePlaceLive";
 import { triggerHapticFeedback } from "@/lib/haptics";
 import AvailabilityBadge from "@/components/AvailabilityBadge";
 import SparePartsShowcase from "@/components/SparePartsShowcase";
-import partsPhoto from "@/assets/images/pillar_spare_parts_1795293956791.jpg";
+import CardPhoto from "@/components/CardPhoto";
+import TypePlateHelper from "@/components/TypePlateHelper";
 import appliancesPhoto from "@/assets/images/markengeraete_showroom_atelier_1795860742361.jpg";
-import showroomPhoto from "@/assets/images/showroom_fachhandel_studio_1795784878152.jpg";
-import ratingPlatePhoto from "@/assets/images/typenschild_good_photo_1794912996684.jpg";
 
 const GoogleReviewsSection = lazy(() =>
   import("@/components/GoogleReviewsSection").then((m) => ({
@@ -56,6 +55,9 @@ type Offer = {
   requestType: RequestTypeId;
   prefillTopic: string;
   photo: string;
+  photoSet?: string;
+  /** object-position, damit das Motiv im 3:2-Rahmen sitzt */
+  focus?: string;
   alt: string;
 };
 
@@ -67,7 +69,8 @@ const OFFERS: Offer[] = [
     cta: "Teil anfragen",
     requestType: "check_parts",
     prefillTopic: "Ersatzteil nach Typenschild (E-Nr.) gesucht",
-    photo: partsPhoto,
+    photo: "/images/site/ersatzteile-1200.webp",
+    photoSet: "/images/site/ersatzteile-640.webp 640w, /images/site/ersatzteile-1200.webp 1200w",
     alt: "Ersatzteile für Hausgeräte: Kugellager, Motor, Zulaufschlauch und Dichtung",
   },
   {
@@ -78,6 +81,7 @@ const OFFERS: Offer[] = [
     requestType: "replacement_offer",
     prefillTopic: "Anfrage zu An- & Verkauf ausgewählter Markengeräte",
     photo: appliancesPhoto,
+    focus: "50% 60%",
     alt: "Waschmaschine, Trockner und Geschirrspüler im Ausstellungsraum",
   },
   {
@@ -87,8 +91,10 @@ const OFFERS: Offer[] = [
     cta: "Beratung anfragen",
     requestType: "check_parts",
     prefillTopic: "Persönliche Beratung zu meinem Elektrohaushaltsgerät",
-    photo: showroomPhoto,
-    alt: "Fachhandel mit Ersatzteilregal und Markengeräten",
+    photo: "/images/site/inhaber-896.webp",
+    photoSet: "/images/site/inhaber-640.webp 640w, /images/site/inhaber-896.webp 896w",
+    focus: "50% 22%",
+    alt: `${business.owner}, Inhaber, berät persönlich im Fachhandel in Osnabrück`,
   },
 ];
 
@@ -143,7 +149,6 @@ export default function HomepageClient() {
   };
 
   const ease = [0.22, 1, 0.36, 1] as const;
-  const [feature, ...secondary] = OFFERS;
 
   return (
     <>
@@ -158,11 +163,11 @@ export default function HomepageClient() {
           >
             <AvailabilityBadge tone="light" className="self-start text-[14px]" />
 
-            <h1 className="type-display mt-6 text-[40px] min-[400px]:text-[46px] sm:text-[64px] lg:text-[72px] text-ink dark:text-white">
+            <h1 className="type-display type-h1 mt-5 text-ink dark:text-white">
               Ersatzteile und Hausgeräte aller Fabrikate.
             </h1>
 
-            <p className="type-lead mt-6 max-w-[40ch] text-ink-muted dark:text-slate-300">
+            <p className="type-lead mt-5 max-w-[40ch] text-ink-muted dark:text-slate-300">
               Seit {business.founded} in{" "}
               <span translate="no" className="notranslate">{business.city}</span>: Original-Ersatzteile
               nach Typenschild, ausgewählte Markengeräte und ehrliche Beratung, persönlich bei{" "}
@@ -172,7 +177,7 @@ export default function HomepageClient() {
               .
             </p>
 
-            <div className="mt-9 flex flex-col min-[440px]:flex-row gap-3">
+            <div className="mt-8 flex flex-col min-[440px]:flex-row gap-3">
               <a
                 href={place.phoneHref}
                 onClick={() => triggerHapticFeedback(35)}
@@ -199,7 +204,8 @@ export default function HomepageClient() {
               </a>
             </div>
 
-            <div className="mt-6 flex flex-wrap gap-x-7 gap-y-2 text-[16px]">
+            <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-ink-muted dark:text-slate-400">
+              <span>oder</span>
               <button
                 type="button"
                 onClick={() => openForm({})}
@@ -208,6 +214,7 @@ export default function HomepageClient() {
               >
                 Anfrage schreiben
               </button>
+              <span aria-hidden="true">·</span>
               <a
                 href={business.partsShopUrl}
                 target="_blank"
@@ -216,9 +223,9 @@ export default function HomepageClient() {
                 className="link-quiet inline-flex items-center gap-1"
               >
                 Ersatzteil-Shop
-                <ArrowUpRight size={15} aria-hidden="true" />
+                <ArrowUpRight size={14} aria-hidden="true" />
               </a>
-            </div>
+            </p>
           </motion.div>
 
           {/* Porträt mit Typenschild – das Markenzeichen */}
@@ -227,7 +234,7 @@ export default function HomepageClient() {
               initial={reduceMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.7, ease }}
-              className="relative aspect-[4/5] w-full overflow-hidden rounded-[14px] bg-surface-muted dark:bg-slate-900"
+              className="relative aspect-[4/5] w-full overflow-hidden rounded-[14px] bg-surface-muted dark:bg-slate-900 lg:aspect-[5/6]"
             >
               <Image
                 src={herrHannachiImage}
@@ -245,10 +252,10 @@ export default function HomepageClient() {
             </motion.figure>
 
             <motion.div
-              initial={reduceMotion ? false : { opacity: 0, y: 28, rotate: -2.5 }}
-              animate={{ opacity: 1, y: 0, rotate: -1.2 }}
-              transition={{ duration: 0.9, delay: 0.35, ease }}
-              className="relative z-10 -mt-28 ml-4 mr-4 sm:ml-8 sm:mr-auto sm:max-w-[360px] lg:absolute lg:-left-16 lg:bottom-10 lg:m-0 lg:w-[360px]"
+              initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.3, ease }}
+              className="relative z-10 -mt-14 mx-3 sm:mx-6 sm:-mt-20 lg:absolute lg:-left-14 lg:bottom-8 lg:m-0 lg:w-[340px] lg:-rotate-[1.2deg]"
             >
               <RatingPlate rating={ratingFormatted} reviews={place.userRatingCount} phone={place.phoneDisplay} />
             </motion.div>
@@ -292,26 +299,25 @@ export default function HomepageClient() {
       <section
         id="leistungen"
         aria-labelledby="offer-heading"
-        className="bg-white dark:bg-slate-950 py-20 sm:py-28"
+        className="section bg-white dark:bg-slate-950"
       >
         <div className="container-page">
           <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
             <h2
               id="offer-heading"
-              className="type-heading lg:col-span-7 text-[34px] sm:text-[48px] text-ink dark:text-white"
+              className="type-heading type-h2 lg:col-span-7 text-ink dark:text-white"
             >
               Alles für Ihr Gerät, an einem Ort.
             </h2>
-            <p className="lg:col-span-5 max-w-[44ch] text-[17px] text-ink-muted dark:text-slate-400">
+            <p className="type-body lg:col-span-5 max-w-[44ch] text-ink-muted dark:text-slate-400">
               Ein Ansprechpartner für Teile, Geräte und Rat. Termine nach Vereinbarung in{" "}
               <span translate="no" className="notranslate">{business.city}</span> und Umgebung.
             </p>
           </div>
 
-          <div className="mt-12 sm:mt-16 grid gap-5 lg:grid-cols-12">
-            <OfferTile offer={feature} featured onSelect={openForm} className="lg:col-span-6 lg:row-span-2" />
-            {secondary.map((offer) => (
-              <OfferTile key={offer.title} offer={offer} onSelect={openForm} className="lg:col-span-6" />
+          <div className="mt-10 sm:mt-14 grid gap-5 md:grid-cols-3">
+            {OFFERS.map((offer) => (
+              <OfferTile key={offer.title} offer={offer} onSelect={openForm} />
             ))}
           </div>
         </div>
@@ -323,11 +329,11 @@ export default function HomepageClient() {
         aria-labelledby="parts-shop-heading"
         className="scroll-mt-[60px] bg-primary text-white dark:bg-[#0b0f14]"
       >
-        <div className="container-page grid gap-12 py-20 sm:py-28 lg:grid-cols-12 lg:gap-16">
+        <div className="container-page section grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-6">
             <h2
               id="parts-shop-heading"
-              className="type-heading text-[34px] sm:text-[48px]"
+              className="type-heading type-h2"
             >
               So finden Sie das passende Teil.
             </h2>
@@ -336,9 +342,9 @@ export default function HomepageClient() {
               Ersatzteil.
             </p>
 
-            <ol className="mt-10 border-t border-white/15">
+            <ol className="mt-8 border-t border-white/15">
               {PLATE_STEPS.map((step, i) => (
-                <li key={step.title} className="grid grid-cols-[3rem_1fr] gap-4 border-b border-white/15 py-6">
+                <li key={step.title} className="grid grid-cols-[2.5rem_1fr] gap-4 border-b border-white/15 py-5">
                   <span
                     className="type-plate text-[28px] font-semibold leading-none text-white/40"
                     aria-hidden="true"
@@ -346,7 +352,7 @@ export default function HomepageClient() {
                     {i + 1}
                   </span>
                   <div>
-                    <h3 className="text-[19px] font-semibold" style={{ fontStretch: "106%" }}>
+                    <h3 className="type-h3 text-[19px] sm:text-[19px]">
                       {step.title}
                     </h3>
                     <p className="mt-1.5 text-[16px] text-white/65">{step.text}</p>
@@ -356,18 +362,6 @@ export default function HomepageClient() {
             </ol>
 
             <div className="mt-10 flex flex-col min-[440px]:flex-row gap-3">
-              <a
-                href={business.whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => triggerHapticFeedback(35)}
-                className="btn bg-white text-primary hover:bg-slate-200"
-              >
-                <MessageCircle size={18} aria-hidden="true" />
-                <span>
-                  Foto per <span translate="no" className="notranslate">WhatsApp</span> senden
-                </span>
-              </a>
               <a
                 href={business.partsShopUrl}
                 target="_blank"
@@ -388,23 +382,24 @@ export default function HomepageClient() {
             </p>
           </div>
 
-          <figure className="lg:col-span-6 self-center">
-            <div className="overflow-hidden rounded-[14px] bg-white/5">
-              <img
-                src={ratingPlatePhoto}
+          <div className="lg:col-span-6 flex flex-col gap-6">
+            <figure>
+              <CardPhoto
+                src="/images/site/typenschild-1200.webp"
+                srcSet="/images/site/typenschild-640.webp 640w, /images/site/typenschild-1200.webp 1200w"
+                sizes="(min-width: 1024px) 560px, 100vw"
                 alt="Typenschild einer Waschmaschine mit Typ- und FD-Nummer"
-                loading="lazy"
-                decoding="async"
-                width={1200}
-                height={896}
-                className="h-full w-full object-cover"
+                aspect="aspect-[16/9]"
+                position="50% 45%"
+                className="rounded-[14px] bg-white/5"
               />
-            </div>
-            <figcaption className="mt-4 text-[14px] text-white/55">
-              Beispiel: Typenschild im Türrahmen einer Waschmaschine. Gesucht sind die Angaben
-              hinter „Typ“ bzw. „E-Nr.“ und „FD“.
-            </figcaption>
-          </figure>
+              <figcaption className="type-meta mt-3 text-white/55">
+                Beispiel: Typenschild im Türrahmen einer Waschmaschine. Gesucht sind die Angaben
+                hinter „Typ“ bzw. „E-Nr.“ und „FD“.
+              </figcaption>
+            </figure>
+            <TypePlateHelper onTransfer={({ brand, topic }) => openForm({ type: "check_parts", brand, topic })} />
+          </div>
         </div>
       </section>
 
@@ -412,17 +407,17 @@ export default function HomepageClient() {
       <section
         id="ueber-uns-kurz"
         aria-labelledby="trust-heading"
-        className="bg-surface dark:bg-slate-900/40 py-20 sm:py-28"
+        className="section bg-surface dark:bg-slate-900/40"
       >
         <div className="container-page grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
             <h2
               id="trust-heading"
-              className="type-heading text-[34px] sm:text-[44px] text-ink dark:text-white"
+              className="type-heading type-h2 text-ink dark:text-white"
             >
               Läuft die Waschmaschine aus?
             </h2>
-            <p className="mt-5 max-w-[42ch] text-[17px] text-ink-muted dark:text-slate-400">
+            <p className="type-body mt-5 max-w-[42ch] text-ink-muted dark:text-slate-400">
               Streikt der Backofen oder kühlt der Kühlschrank nicht mehr richtig? Seit{" "}
               {yearsOfExperience} Jahren sind wir in der Region Ihr Ansprechpartner. Mit dem passenden
               Original-Ersatzteil und ehrlicher Beratung läuft Ihr Gerät oft schnell wieder.
@@ -522,17 +517,17 @@ export default function HomepageClient() {
       <section
         id="anfrage"
         aria-labelledby="request-heading"
-        className="scroll-mt-[60px] border-t border-rule dark:border-white/10 bg-surface dark:bg-slate-900/40 py-20 sm:py-28"
+        className="section scroll-mt-[60px] border-t border-rule dark:border-white/10 bg-surface dark:bg-slate-900/40"
       >
         <div className="container-page">
           <div className="grid gap-6 lg:grid-cols-12 lg:items-end mb-10 sm:mb-14">
             <h2
               id="request-heading"
-              className="type-heading lg:col-span-7 text-[34px] sm:text-[48px] text-ink dark:text-white"
+              className="type-heading type-h2 lg:col-span-7 text-ink dark:text-white"
             >
               Anfrage senden.
             </h2>
-            <p className="lg:col-span-5 max-w-[44ch] text-[17px] text-ink-muted dark:text-slate-400">
+            <p className="type-body lg:col-span-5 max-w-[44ch] text-ink-muted dark:text-slate-400">
               Gerät, Marke und E-Nr. angeben. Ihre Nachricht öffnet sich danach direkt in{" "}
               <span translate="no" className="notranslate">WhatsApp</span>.
             </p>
@@ -560,7 +555,7 @@ export default function HomepageClient() {
             </div>
 
             <aside className="lg:col-span-4 min-w-0 w-full lg:sticky lg:top-[88px]">
-              <div className="rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 p-6 sm:p-7">
+              <div className="panel">
                 <div className="flex items-center gap-4">
                   <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full">
                     <Image
@@ -693,56 +688,38 @@ function RatingPlate({
         ))}
       </dl>
 
-      <p className="type-plate mt-3 border-t plate-rule pt-2 text-[11.5px] leading-snug opacity-70">
+      <p className="type-plate mt-3 hidden border-t plate-rule pt-2 text-[11.5px] leading-snug opacity-70 sm:block">
         Halten Sie das Typenschild Ihres Geräts bereit. Mit der E-Nr. finden wir das passende Teil.
       </p>
     </div>
   );
 }
 
-/* ─── Angebots-Kachel: hervorgehoben (groß, Bild oben) oder kompakt (Bild seitlich) ─── */
+/* ─── Angebots-Kachel: einheitliches 3:2-Bild, gleiche Polsterung ─── */
 function OfferTile({
   offer,
-  featured = false,
   onSelect,
-  className = "",
 }: {
   offer: Offer;
-  featured?: boolean;
   onSelect: (opts: { type?: RequestTypeId; topic?: string }) => void;
-  className?: string;
 }) {
   return (
     <button
       type="button"
       onClick={() => onSelect({ type: offer.requestType, topic: offer.prefillTopic })}
-      className={`group flex h-full cursor-pointer overflow-hidden rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 text-left transition-[border-color,box-shadow] duration-200 hover:border-ink/30 hover:shadow-card-hover dark:hover:border-white/30 ${
-        featured ? "flex-col" : "flex-col sm:flex-row"
-      } ${className}`}
+      className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 text-left transition-[border-color,box-shadow] duration-200 hover:border-ink/30 hover:shadow-card-hover dark:hover:border-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      <div
-        className={`overflow-hidden bg-surface-muted dark:bg-slate-800 ${
-          featured ? "aspect-[16/10] w-full lg:aspect-auto lg:flex-1 lg:min-h-[280px]" : "aspect-[16/10] w-full sm:aspect-auto sm:w-[42%] sm:shrink-0"
-        }`}
-      >
-        <img
-          src={offer.photo}
-          alt={offer.alt}
-          loading="lazy"
-          decoding="async"
-          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
-        />
-      </div>
-      <div className={`flex flex-col ${featured ? "p-7 sm:p-9" : "flex-1 p-6 sm:p-7"}`}>
-        <h3
-          className={`type-heading text-ink dark:text-white ${featured ? "text-[30px] sm:text-[36px]" : "text-[24px]"}`}
-        >
-          {offer.title}
-        </h3>
+      <CardPhoto
+        src={offer.photo}
+        srcSet={offer.photoSet}
+        alt={offer.alt}
+        position={offer.focus}
+        imgClassName="transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+      />
+      <div className="flex flex-1 flex-col p-6 sm:p-7">
+        <h3 className="type-heading text-[24px] text-ink dark:text-white">{offer.title}</h3>
         <p className="mt-1 text-[16px] font-medium text-ink dark:text-slate-200">{offer.lead}</p>
-        <p className={`mt-3 text-[15.5px] text-ink-muted dark:text-slate-400 ${featured ? "max-w-[52ch]" : ""}`}>
-          {offer.text}
-        </p>
+        <p className="type-meta mt-3 text-[15px] text-ink-muted dark:text-slate-400">{offer.text}</p>
         <span className="mt-auto pt-6 inline-flex items-center gap-1.5 text-[16px] font-medium text-accent dark:text-accent-light">
           <span className="underline decoration-1 underline-offset-4 decoration-current/35 group-hover:decoration-current">
             {offer.cta}

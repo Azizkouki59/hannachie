@@ -72,15 +72,15 @@ export default function UeberUns() {
   return (
     <>
       {/* 1. Founder hero */}
-      <section className="bg-white dark:bg-slate-950 pt-14 sm:pt-20 lg:pt-24 text-center">
+      <section className="bg-white dark:bg-slate-950 pt-12 sm:pt-16 lg:pt-20 text-center">
         <div className="container-page">
-          <p className="text-[16px] sm:text-[18px] font-semibold tracking-wide text-accent dark:text-accent-light">
+          <p className="eyebrow">
             Über uns
           </p>
-          <h1 className="mx-auto mt-2 max-w-[14ch] text-[44px] min-[400px]:text-[52px] sm:text-[72px] lg:text-[80px] font-semibold leading-[1.04] tracking-[-0.035em] text-primary dark:text-slate-100">
+          <h1 className="type-display type-h1 mx-auto mt-3 max-w-[16ch] text-ink dark:text-white">
             Seit {yearsOfExperience} Jahren persönlich für Sie da
           </h1>
-          <p className="mx-auto mt-5 sm:mt-6 max-w-[38ch] text-[19px] sm:text-[24px] leading-snug text-ink-muted dark:text-slate-300">
+          <p className="type-lead mx-auto mt-5 max-w-[40ch] text-ink-muted dark:text-slate-300">
             <span translate="no" className="notranslate font-medium text-primary dark:text-white">
               {business.owner}
             </span>{" "}
@@ -90,21 +90,23 @@ export default function UeberUns() {
             </span>{" "}
             zu Hausgeräten und Original-Ersatzteilen aller Marken, ehrlich, direkt und ohne Umwege.
           </p>
-          <div className="mt-8 flex flex-col min-[420px]:flex-row items-center justify-center gap-3 sm:gap-4">
+          <div className="mt-8 flex flex-col min-[420px]:flex-row items-stretch min-[420px]:items-center justify-center gap-3">
             <a
               href={business.whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => triggerHapticFeedback(35)}
-              className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center gap-2 rounded-[8px] bg-accent hover:bg-accent-hover px-7 text-[17px] font-medium text-white transition-colors"
+              className="btn-primary px-6"
             >
               <MessageCircle size={18} className="shrink-0" aria-hidden="true" />
-              <span translate="no" className="notranslate">WhatsApp</span>
+              <span>
+                <span translate="no" className="notranslate">WhatsApp</span> schreiben
+              </span>
             </a>
             <a
               href={place.phoneHref}
               onClick={() => triggerHapticFeedback(35)}
-              className="inline-flex min-h-[48px] w-full min-[420px]:w-auto items-center justify-center rounded-[8px] border border-accent dark:border-accent-light px-7 text-[17px] font-medium text-accent dark:text-accent-light hover:bg-accent hover:text-white dark:hover:bg-accent-light dark:hover:text-slate-950 transition-colors"
+              className="btn-ghost px-6"
             >
               <span dir="ltr" translate="no" className="notranslate tabular-nums">
                 {place.phoneDisplay}
@@ -112,8 +114,8 @@ export default function UeberUns() {
             </a>
           </div>
 
-          <figure className="relative mx-auto mt-12 sm:mt-16 w-full max-w-[880px]">
-            <div className="relative aspect-[4/5] sm:aspect-[16/11] w-full overflow-hidden rounded-[14px] sm:rounded-[36px] bg-surface dark:bg-slate-900 border border-primary/[0.08] dark:border-white/10">
+          <figure className="relative mx-auto mt-12 sm:mt-14 w-full max-w-[880px]">
+            <div className="relative aspect-[4/5] sm:aspect-[3/2] w-full overflow-hidden rounded-[14px] bg-surface-muted dark:bg-slate-900">
               <Image
                 src={herrHannachiImage}
                 alt="Kamal Hannachi, Inhaber für Elektrohaushaltsgeräte & Ersatzteile in Osnabrück"
@@ -126,23 +128,23 @@ export default function UeberUns() {
                 className="object-cover object-[50%_18%]"
               />
             </div>
-            <figcaption className="mt-4 text-[14px] text-ink-faint dark:text-slate-400">
+            <figcaption className="type-meta mt-3 text-ink-muted dark:text-slate-400">
               <span translate="no" className="notranslate">{business.owner}</span>, Alleininhaber.
             </figcaption>
           </figure>
 
-          <dl className="mx-auto mt-16 sm:mt-20 pb-16 sm:pb-24 grid max-w-3xl grid-cols-3 gap-6">
+          <dl className="mx-auto mt-12 sm:mt-16 pb-16 sm:pb-20 grid max-w-3xl grid-cols-3 gap-4 sm:gap-6">
             {facts.map((f) => (
               <div key={f.label}>
                 <dt className="sr-only">{f.label}</dt>
                 <dd
                   dir="ltr"
                   translate="no"
-                  className="notranslate text-[30px] sm:text-[44px] font-semibold tracking-[-0.03em] leading-none text-primary dark:text-slate-100 tabular-nums"
+                  className="notranslate type-heading text-[28px] sm:text-[40px] leading-none text-ink dark:text-white tabular-nums"
                 >
                   {f.value}
                 </dd>
-                <dd className="mt-2 text-[13px] sm:text-[15px] text-ink-muted dark:text-slate-400">
+                <dd className="mt-2 text-[13px] sm:text-[14px] text-ink-muted dark:text-slate-400">
                   {f.label}
                 </dd>
               </div>
@@ -152,18 +154,18 @@ export default function UeberUns() {
       </section>
 
       {/* 2. Story + quote */}
-      <section className="py-20 sm:py-28 bg-surface dark:bg-slate-900/50">
+      <section className="section bg-surface dark:bg-slate-900/40">
         <div className="container-page">
           <div className="mx-auto max-w-3xl text-center">
             <blockquote>
-              <p className="text-[32px] sm:text-[44px] lg:text-[52px] font-semibold leading-[1.1] tracking-[-0.03em] text-primary dark:text-slate-100">
+              <p className="type-heading type-h2 text-ink dark:text-white">
                 „Gute Beratung heißt für mich, ehrlich zu sagen, was sich wirklich lohnt.“
               </p>
-              <footer className="mt-5 text-[17px] text-ink-muted dark:text-slate-400">
+              <footer className="type-body mt-4 text-ink-muted dark:text-slate-400">
                 <span translate="no" className="notranslate">{business.owner}</span>
               </footer>
             </blockquote>
-            <p className="mx-auto mt-12 max-w-[60ch] text-[19px] leading-relaxed text-ink-muted dark:text-slate-300 text-left sm:text-center">
+            <p className="type-body mx-auto mt-10 max-w-[60ch] text-ink-muted dark:text-slate-300 text-left sm:text-center">
               Seit {business.founded} hilft{" "}
               <span translate="no" className="notranslate font-medium text-primary dark:text-white">
                 {business.owner}
@@ -185,8 +187,8 @@ export default function UeberUns() {
             </p>
           </div>
 
-          <figure className="mx-auto mt-16 max-w-[880px]">
-            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[14px] bg-slate-900 border border-primary/[0.08] dark:border-white/10">
+          <figure className="mx-auto mt-12 sm:mt-14 max-w-[880px]">
+            <div className="relative aspect-[3/2] w-full overflow-hidden rounded-[14px] bg-surface-muted dark:bg-slate-900">
               <Image
                 src={ladenArchivImage}
                 alt="Archivbild: früheres Hannachi-Ladengeschäft in Osnabrück mit Hausgeräten im Schaufenster und Firmenwagen"
@@ -198,7 +200,7 @@ export default function UeberUns() {
                 className="object-cover object-center"
               />
             </div>
-            <figcaption className="mt-4 text-center text-[14px] text-ink-faint dark:text-slate-400">
+            <figcaption className="type-meta mt-3 text-center text-ink-muted dark:text-slate-400">
               Archivbild: das frühere Ladengeschäft. Heute finden Sie uns in der{" "}
               <span translate="no" className="notranslate">
                 {business.street}, {business.zip} {business.city}
@@ -213,21 +215,21 @@ export default function UeberUns() {
       </section>
 
       {/* 3. Principles */}
-      <section className="py-20 sm:py-28 bg-white dark:bg-slate-950">
+      <section className="section bg-white dark:bg-slate-950">
         <div className="container-page">
-          <h2 className="text-center text-[36px] sm:text-[48px] font-semibold leading-[1.07] tracking-[-0.03em] text-primary dark:text-slate-100">
+          <h2 className="type-heading type-h2 text-center text-ink dark:text-white">
             Worauf Sie sich verlassen können
           </h2>
-          <div className="mt-12 sm:mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 sm:mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {CORE_PRINCIPLES.map((item) => (
               <article
                 key={item.num}
-                className="rounded-[14px] border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-900 p-7"
+                className="panel-muted"
               >
-                <h3 className="text-[21px] font-semibold tracking-[-0.02em] leading-snug text-primary dark:text-slate-100">
+                <h3 className="type-h3 text-ink dark:text-white">
                   {item.title}
                 </h3>
-                <p className="mt-3 text-[15px] leading-relaxed text-ink-muted dark:text-slate-300">
+                <p className="type-meta mt-3 text-[15px] text-ink-muted dark:text-slate-300">
                   {item.text}
                 </p>
               </article>
@@ -237,31 +239,31 @@ export default function UeberUns() {
       </section>
 
       {/* 4. Customer voices */}
-      <section className="py-20 sm:py-28 bg-surface dark:bg-slate-900/50">
+      <section className="section bg-surface dark:bg-slate-900/40">
         <div className="container-page">
           <div className="text-center">
-            <h2 className="text-[36px] sm:text-[48px] font-semibold leading-[1.07] tracking-[-0.03em] text-primary dark:text-slate-100">
+            <h2 className="type-heading type-h2 text-ink dark:text-white">
               Was Kunden über uns schreiben
             </h2>
             <Link
               href="/kundenbewertungen"
-              className="mt-4 inline-flex items-center gap-0.5 text-[17px] text-accent dark:text-accent-light hover:underline tabular-nums"
+              className="link-quiet type-body mt-4 inline-flex items-center gap-0.5 tabular-nums"
             >
               Alle {place.userRatingCount} Bewertungen ansehen
               <ChevronRight size={17} aria-hidden="true" />
             </Link>
           </div>
 
-          <div className="mt-12 grid gap-4 md:grid-cols-3">
+          <div className="mt-10 sm:mt-14 grid gap-5 md:grid-cols-3">
             {FEATURED_VOICES.map((item) => (
               <figure
                 key={item.author}
-                className="rounded-[14px] border border-primary/[0.08] dark:border-white/10 bg-white dark:bg-slate-900 p-7 flex flex-col justify-between gap-6"
+                className="panel flex flex-col justify-between gap-6"
               >
-                <blockquote className="text-[19px] leading-snug tracking-[-0.01em] text-primary dark:text-slate-100">
+                <blockquote className="text-[18px] sm:text-[19px] leading-snug text-ink dark:text-white">
                   „{item.quote}“
                 </blockquote>
-                <figcaption className="text-[14px] text-ink-muted dark:text-slate-400">
+                <figcaption className="type-meta text-ink-muted dark:text-slate-400">
                   <span translate="no" className="notranslate font-medium text-primary dark:text-slate-100">
                     {item.author}
                   </span>

@@ -1,9 +1,10 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MessageCircle, Package, Phone } from "lucide-react";
 import {
   PART_CONDITIONS,
   formatPriceCents,
+  partAvailability,
   partImageUrl,
   type SparePart,
 } from "@/lib/spareParts";
@@ -17,6 +18,7 @@ import { triggerHapticFeedback } from "@/lib/haptics";
  */
 export default function SparePartsShowcase() {
   const [parts, setParts] = useState<SparePart[]>([]);
+  const [device, setDevice] = useState<string>("");
 
   useEffect(() => {
     let alive = true;
@@ -31,36 +33,72 @@ export default function SparePartsShowcase() {
     };
   }, []);
 
+  // Filter chips only for device groups that actually have parts in stock.
+  const devices = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const p of parts) {
+      const key = p.device || "Sonstiges";
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  }, [parts]);
+  const visible = device ? parts.filter((p) => (p.device || "Sonstiges") === device) : parts;
+
   if (parts.length === 0) return null;
 
   return (
     <section
       id="ersatzteile-verfuegbar"
       aria-labelledby="parts-available-heading"
-      className="relative scroll-mt-[60px] bg-white dark:bg-black py-20 sm:py-24"
+      className="section relative scroll-mt-[60px] bg-white dark:bg-slate-950"
     >
       <div className="container-page">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-[13px] font-semibold tracking-[0.16em] text-accent dark:text-accent-light">
-            Sofort verfügbar
-          </p>
-          <h2
-            id="parts-available-heading"
-            className="mt-3 text-[32px] sm:text-[44px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink dark:text-white"
-          >
-            Ersatzteile auf Lager
-          </h2>
-          <p className="mx-auto mt-4 max-w-[48ch] text-[17px] sm:text-[19px] text-ink-muted dark:text-slate-400">
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <p className="eyebrow">Sofort verfügbar</p>
+            <h2
+              id="parts-available-heading"
+              className="type-heading type-h2 mt-2 text-ink dark:text-white"
+            >
+              Ersatzteile auf Lager
+            </h2>
+          </div>
+          <p className="type-body lg:col-span-5 max-w-[44ch] text-ink-muted dark:text-slate-400">
             Diese Teile sind bei uns in <span translate="no" className="notranslate">{business.city}</span>{" "}
             vorrätig. Kurz anfragen, reservieren und nach Termin abholen.
           </p>
         </div>
 
-        <ul className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {parts.map((p) => {
+        {devices.length > 1 && (
+          <div role="group" aria-label="Nach Gerät filtern" className="mt-8 -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+            {[["", parts.length] as [string, number], ...devices].map(([key, count]) => {
+              const active = device === key;
+              return (
+                <button
+                  key={key || "alle"}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setDevice(key)}
+                  className={`inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-[14px] font-medium transition-colors ${
+                    active
+                      ? "border-primary bg-primary text-white dark:border-white dark:bg-white dark:text-primary"
+                      : "border-rule bg-white text-ink hover:border-ink/40 dark:border-white/15 dark:bg-transparent dark:text-white dark:hover:border-white/40"
+                  }`}
+                >
+                  {key || "Alle"}
+                  <span className={`tabular-nums ${active ? "opacity-70" : "text-ink-muted dark:text-slate-400"}`}>{count}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        <ul className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">
+          {visible.map((p) => {
             const img = partImageUrl(p);
             const condition = PART_CONDITIONS.find((c) => c.id === p.condition)?.label;
             const meta = [p.brand, p.device].filter(Boolean).join(" · ");
+            const stock = partAvailability(p.quantity);
             const message = [
               "Guten Tag Herr Hannachi,",
               `ich interessiere mich für das Ersatzteil „${p.title}“${p.brand ? ` (${p.brand})` : ""}${p.partNumber ? `, Nr. ${p.partNumber}` : ""}.`,
@@ -69,23 +107,36 @@ export default function SparePartsShowcase() {
             return (
               <li
                 key={p.id}
-                className="flex flex-col overflow-hidden rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(11,28,61,0.04)]"
+                className="flex flex-col overflow-hidden rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900"
                 data-testid="public-part-card"
               >
-                <div className="aspect-[4/3] w-full bg-surface dark:bg-slate-900 flex items-center justify-center">
+                <div className="relative aspect-[4/3] w-full bg-surface dark:bg-slate-800 flex items-center justify-center">
                   {img ? (
                     <img
                       src={img}
                       alt={p.title}
                       loading="lazy"
                       decoding="async"
-                      className="h-full w-full object-contain"
+                      className="absolute inset-0 h-full w-full object-contain p-3"
                     />
                   ) : (
-                    <Package size={40} className="text-accent/40" aria-hidden="true" />
+                    <Package size={40} className="text-ink-faint" aria-hidden="true" />
                   )}
+                  <span
+                    className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold backdrop-blur ${
+                      stock.state === "in_stock"
+                        ? "bg-emerald-50/95 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300"
+                        : "bg-amber-50/95 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300"
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 w-1.5 rounded-full ${stock.state === "in_stock" ? "bg-emerald-600" : "bg-amber-500"}`}
+                    />
+                    {stock.label}
+                  </span>
                 </div>
-                <div className="flex flex-1 flex-col p-5">
+                <div className="flex flex-1 flex-col p-6">
                   {meta && <p className="text-[13px] text-ink-muted dark:text-slate-400">{meta}</p>}
                   <h3 className="mt-1 text-[18px] font-semibold leading-snug text-ink dark:text-white">
                     {p.title}
@@ -135,7 +186,7 @@ export default function SparePartsShowcase() {
             );
           })}
         </ul>
-        <p className="mx-auto mt-6 max-w-[60ch] text-center text-[13px] text-ink-muted dark:text-ink-faint">
+        <p className="type-meta mt-6 text-ink-muted dark:text-slate-400">
           Solange Vorrat reicht. Abholung in{" "}
           <span translate="no" className="notranslate">{business.city}</span> nach Terminvereinbarung.
         </p>
