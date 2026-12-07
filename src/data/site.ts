@@ -31,12 +31,8 @@ export const businessFullAddress = `${BUSINESS_STREET}, ${BUSINESS_ZIP} ${BUSINE
 export const business = {
   name: "Hannachi",
   tagline: "Elektrohaushaltsgeräte & Ersatzteile-Shop Alle Fabrikate",
-  legalLicense:
-    "Handelsgewerbe gemäß § 14 GewO für Elektrohaushaltsgeräte, persönliche Fachberatung, Original-Ersatzteile & ausgewählte Markengeräte auf Anfrage",
   nonMeisterNotice:
     "Handelsgewerbe gemäß § 14 GewO (Fachberatung, Original-Ersatzteile & ausgewählte Markengeräte auf Anfrage), kein eingetragener Handwerks- oder Meisterbetrieb i. S. d. Anlage A HwO.",
-  hwoDisclaimer:
-    "Rechtlicher Hinweis gemäß § 14 GewO & Handwerksordnung (HwO): Selbstständiges Handelsgewerbe für persönliche Fachberatung, Original-Ersatzteile nach Typenschild sowie ausgewählte Markengeräte auf Anfrage, kein eingetragener Handwerks- oder Meisterbetrieb nach Anlage A HwO. Über diese Website werden weder handwerkliche Reparatur-, Wartungs- noch Elektroanschlussleistungen (z. B. Starkstromanschluss) beworben, vermittelt oder angeboten. Gesetzliche Gewährleistungsrechte sowie eine schriftliche Verkäufergarantie bestehen ausschließlich für direkt bei Hannachi erworbene Geräte.",
   mobileServiceNotice:
     "Osnabrück & Umgebung · Termine nach Vereinbarung.",
   warrantyNotice:
@@ -78,38 +74,10 @@ export const business = {
   } as ServiceNotice,
   legal: {
     legalForm: "Einzelunternehmen",
-    tradeAuthority:
-      "Stadt Osnabrück, Fachbereich Bürger und Ordnung (Gewerbeabteilung), Natruper-Tor-Wall 2, 49076 Osnabrück",
-    chamber:
-      "Industrie- und Handelskammer (IHK) Osnabrück – Emsland – Grafschaft Bentheim, Neuer Graben 38, 49074 Osnabrück",
     // Optional: falls eine offizielle DE-USt-IdNr. (§ 27a UStG) vorliegt, hier zentral eintragen.
     ustIdNr: "",
     // Optional: Wirtschafts-Identifikationsnummer (W-IdNr. gemäß § 139c AO / § 5 Abs. 1 Nr. 6 DDG), sofern zugeteilt.
     wirtschaftsIdNr: "",
-    vatTransparencyNote:
-      "Es handelt sich um ein Einzelunternehmen im Handelsgewerbe (§ 14 GewO). Die jeweils anfallende Umsatzsteuer bzw. der steuerliche Rechnungsausweis erfolgt transparent auf dem individuellen Kaufbeleg bei persönlichem Geschäftsabschluss. Eine gesonderte Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG wird derzeit nicht geführt.",
-    pangvNotice:
-      "Diese Website ist ein reines Informations- und unverbindliches Anfrageportal ohne automatisierten Online-Shop oder Warenkorb-Checkout. Alle Preise, Liefer- bzw. Abholkonditionen sowie die Verfügbarkeit ausgewählter Markengeräte und Original-Ersatzteile werden individuell im persönlichen Gespräch bzw. auf dem schriftlichen Kaufbeleg verbindlich vereinbart; Endpreise verstehen sich stets inklusive der jeweils gesetzlich anfallenden Umsatzsteuer.",
-    warrantyBgb479: {
-      guarantor: `Kamal Hannachi, Hannachi Elektrohaushaltsgeräte & Ersatzteile, ${businessFullAddress}, Deutschland, Tel.: ${BUSINESS_PHONE_DISPLAY}, E-Mail: ${BUSINESS_EMAIL}`,
-      territorialScope:
-        "Bundesrepublik Deutschland (vorrangig Abwicklung im Raum Osnabrück & Umgebung nach persönlicher Terminvereinbarung).",
-      durationAndContent:
-        "Sofern für ein direkt bei Hannachi erworbenes Elektrohaushaltsgerät zusätzlich eine schriftliche Verkäufergarantie gewährt wird, ergeben sich die genaue Garantiedauer (in der Regel 6 bis 12 Monate ab Übergabe) sowie der konkrete Leistungsumfang verbindlich aus dem ausgehändigten Kauf- und Garantiebeleg. Im Garantiefall erfolgt nach Wahl des Garantiegebers eine kostenfreie Mängelbeseitigung durch einen beauftragten Fachbetrieb oder die Ersatzlieferung eines gleichwertigen Geräts. Verschleißteile, unsachgemäße Handhabung, Fremdeingriffe sowie Transportschäden nach Übergabe sind nicht Gegenstand der freiwilligen Verkäufergarantie.",
-      claimProcedure: `Zur Geltendmachung genügt eine formlose Mitteilung unter Vorlage des Kauf- und Garantiebelegs per Telefon (${BUSINESS_PHONE_DISPLAY}), E-Mail (${BUSINESS_EMAIL}) oder persönlich nach Terminvereinbarung.`,
-      statutoryRightsNotice:
-        "Wichtiger gesetzlicher Hinweis (§ 479 Abs. 1 Nr. 1 BGB): Ihre gesetzlichen Rechte bei Mängeln (Gewährleistung nach §§ 437 ff. BGB) bestehen unabhängig von einer Verkäufergarantie, können gegenüber dem Verkäufer unentgeltlich in Anspruch genommen werden und werden durch die Garantie in keiner Weise eingeschränkt.",
-    },
-    usedGoodsBgb476Note:
-      "Für alle verkauften Waren gelten die gesetzlichen Mängelhaftungsrechte (Gewährleistung). Bei gebrauchten Elektrohaushaltsgeräten richtet sich die Verjährungsfrist für Mängelansprüche nach den gesetzlichen Bestimmungen des BGB; eine etwaige Verkürzung gegenüber Verbrauchern auf ein Jahr erfolgt ausschließlich bei gesonderter, ausdrücklicher und einzelvertraglicher Vereinbarung gemäß § 476 Abs. 2 BGB vor Vertragsschluss.",
-    elektroG: {
-      disposalNotice:
-        "Elektro- und Elektronikgeräte dürfen gemäß Elektro- und Elektronikgerätegesetz (ElektroG) nicht im unsortierten Hausmüll entsorgt werden. Darauf weist das Symbol der durchgestrichenen Mülltonne auf dem Gerät oder der Verpackung hin.",
-      returnOptions:
-        "Alte Haushaltsgeräte können kostenfrei an den kommunalen Sammelstellen und Recyclinghöfen (z. B. beim Osnabrücker ServiceBetrieb, OSB) abgegeben werden. Soweit beim Kauf eines entsprechenden Neugeräts oder im Rahmen der gesetzlichen Vorgaben des § 17 ElektroG eine Rücknahmepflicht besteht, informieren wir Sie vor Übergabe transparent über die unentgeltliche Rückgabemöglichkeit.",
-      dataDeletionNotice:
-        "Bitte beachten Sie bei smarten oder vernetzten Haushaltsgeräten, vor der Abgabe oder Entsorgung eigenverantwortlich alle gespeicherten personenbezogenen Daten (z. B. WLAN-Zugangsdaten oder App-Verknüpfungen) auf dem Altgerät zu löschen.",
-    },
     dataProtectionAuthority: {
       name: "Der Landesbeauftragte für den Datenschutz Niedersachsen (LfD Niedersachsen)",
       street: "Prinzenstraße 5",

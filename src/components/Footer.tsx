@@ -69,13 +69,7 @@ export default function Footer() {
               <span translate="no" className="notranslate">
                 HwO
               </span>
-              ).{" "}
-              <Link
-                href="/impressum#gewerbe"
-                className="text-white/55 hover:text-white underline underline-offset-2"
-              >
-                Rechtliche Hinweise
-              </Link>
+              ).
             </p>
 
             {/* Social Media Section */}
@@ -266,17 +260,6 @@ export default function Footer() {
                   <Sliders size={13} aria-hidden="true" />
                   <span>Cookie-Einstellungen</span>
                 </button>
-              </li>
-              <li>
-                <Link
-                  href="/impressum#garantie"
-                  className="inline-flex min-h-[44px] sm:min-h-[36px] items-center hover:text-white transition-colors"
-                >
-                  Garantie &amp;{" "}
-                  <span translate="no" className="notranslate ml-1">
-                    ElektroG
-                  </span>
-                </Link>
               </li>
               <li>
                 <Link

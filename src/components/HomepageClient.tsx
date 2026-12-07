@@ -91,10 +91,10 @@ const OFFERS: Offer[] = [
     cta: "Beratung anfragen",
     requestType: "check_parts",
     prefillTopic: "Persönliche Beratung zu meinem Elektrohaushaltsgerät",
-    photo: "/images/site/inhaber-896.webp",
-    photoSet: "/images/site/inhaber-640.webp 640w, /images/site/inhaber-896.webp 896w",
-    focus: "50% 22%",
-    alt: `${business.owner}, Inhaber, berät persönlich im Fachhandel in Osnabrück`,
+    photo: "/images/showroom-960w.webp",
+    photoSet: "/images/showroom-480w.webp 480w, /images/showroom-960w.webp 960w, /images/showroom-1600w.webp 1600w",
+    focus: "45% 60%",
+    alt: "Beratungsplatz mit Ersatzteilregal und Waschmaschinen im Fachhandel",
   },
 ];
 
@@ -556,8 +556,8 @@ export default function HomepageClient() {
 
             <aside className="lg:col-span-4 min-w-0 w-full lg:sticky lg:top-[88px]">
               <div className="panel">
-                <div className="flex items-center gap-4">
-                  <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full">
+                <div className="flex items-center gap-3">
+                  <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full ring-1 ring-rule dark:ring-white/10">
                     <Image
                       src={herrHannachiImage}
                       alt="Kamal Hannachi"
@@ -567,17 +567,17 @@ export default function HomepageClient() {
                       placeholder="blur"
                       blurDataURL={herrHannachiImage.blurDataURL}
                       className="object-cover object-[50%_20%]"
-                      sizes="56px"
+                      sizes="36px"
                     />
                   </div>
                   <div className="min-w-0">
                     <h3
                       translate="no"
-                      className="notranslate text-[19px] font-semibold text-ink dark:text-white"
+                      className="notranslate text-[17px] font-semibold leading-tight text-ink dark:text-white"
                     >
                       {business.owner}
                     </h3>
-                    <p className="text-[14px] text-ink-muted dark:text-slate-400">
+                    <p className="text-[13px] text-ink-muted dark:text-slate-400">
                       Inhaber, seit {business.founded}
                     </p>
                   </div>

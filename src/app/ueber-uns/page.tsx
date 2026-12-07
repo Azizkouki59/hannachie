@@ -177,12 +177,7 @@ export default function UeberUns() {
               <span translate="no" className="notranslate">{brands.join(", ")}</span> &amp;{" "}
               <span translate="no" className="notranslate">Liebherr</span> sowie ausgewählten
               Markengeräten inklusive{" "}
-              <Link
-                href="/impressum#garantie"
-                className="text-accent dark:text-accent-light hover:underline"
-              >
-                schriftlicher Verkäufergarantie
-              </Link>
+              schriftlicher Verkäufergarantie
               .
             </p>
           </div>

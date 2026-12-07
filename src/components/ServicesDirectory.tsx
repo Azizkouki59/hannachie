@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
@@ -438,17 +437,6 @@ export default function ServicesDirectory() {
                         </h2>
                         <p className="mt-1 text-xs sm:text-sm text-ink-muted leading-relaxed">
                           {category.description}
-                          {category.id === "elektronik" && (
-                            <>
-                              {" "}
-                              <Link
-                                href="/impressum#garantie"
-                                className="font-semibold text-accent underline underline-offset-2 hover:text-accent-dark sm:whitespace-nowrap"
-                              >
-                                Garantiebedingungen
-                              </Link>
-                            </>
-                          )}
                         </p>
                       </div>
                     </div>

@@ -208,13 +208,7 @@ export default function LeistungenPage() {
             ))}
           </ul>
           <p className="mx-auto mt-10 max-w-[56ch] text-[14px] leading-relaxed text-ink-muted dark:text-slate-400">
-            {business.warrantyNotice}{" "}
-            <Link
-              href="/impressum#garantie"
-              className="text-accent dark:text-accent-light hover:underline"
-            >
-              Garantiebedingungen
-            </Link>
+            {business.warrantyNotice}
           </p>
         </div>
       </section>

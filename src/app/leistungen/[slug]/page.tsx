@@ -192,15 +192,7 @@ export default function ServicePage({ params }: Props) {
                         Für ausgewählte Markengeräte bei direktem Erwerb über{" "}
                         <span translate="no" className="notranslate">
                           Hannachi
-                        </span>{" "}
-                        (
-                        <Link
-                          href="/impressum#garantie"
-                          className="font-semibold text-accent underline underline-offset-2"
-                        >
-                          Garantiebedingungen
-                        </Link>
-                        ).
+                        </span>. Die Garantiebedingungen erhalten Sie mit dem Kaufbeleg.
                       </span>
                     </div>
                   </div>
