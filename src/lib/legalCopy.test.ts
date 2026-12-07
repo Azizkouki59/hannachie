@@ -4,9 +4,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { findBlockedWording } from "./siteStatus.ts";
 
-const ROOT = new URL("../../", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
 
 function sourceFiles(dir: string): string[] {
@@ -60,5 +61,31 @@ test('display name does not use "Service" (could suggest repair work)', () => {
   // Exception: the Impressum reproduces the owner's original imprint text word for word (requested by the owner).
   for (const f of files.filter((f) => f !== "src/app/impressum/page.tsx")) {
     assert.doesNotMatch(read(f), /Elektrohaushaltsgeräte Service/, f);
+  }
+});
+
+test("external partner spare-parts shop links and PAngV/UWG disclosures are consistent", () => {
+  const site = read("src/data/site.ts");
+  assert.match(site, /partsShopUrl:\s*"https:\/\/www\.gundlach-hausgeraete\.de\/ersatzteile---onlineshop"/);
+  assert.match(site, /partsShopPartner:\s*"Elektro Gundlach \/ euras \(Osnabrück\)"/);
+
+  for (const component of [
+    "src/components/Navbar.tsx",
+    "src/components/HomepageClient.tsx",
+    "src/components/TypePlateHelper.tsx",
+    "src/components/SparePartsShowcase.tsx",
+  ]) {
+    const src = read(component);
+    assert.match(src, /href=\{business\.partsShopUrl\}/, component);
+    assert.match(src, /rel="noopener noreferrer"/, component);
+    assert.match(src, /business\.partsShopPartner/, component);
+  }
+
+  for (const disclosed of [
+    "src/components/HomepageClient.tsx",
+    "src/components/TypePlateHelper.tsx",
+    "src/components/SparePartsShowcase.tsx",
+  ]) {
+    assert.match(read(disclosed), /Preise inkl\. MwSt\., zzgl\./, disclosed);
   }
 });

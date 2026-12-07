@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { MessageCircle, Package, Phone } from "lucide-react";
+import { ExternalLink, MessageCircle, Package, Phone, ShoppingCart } from "lucide-react";
 import {
   PART_CONDITIONS,
   formatPriceCents,
@@ -190,6 +190,34 @@ export default function SparePartsShowcase() {
           Solange Vorrat reicht. Abholung in{" "}
           <span translate="no" className="notranslate">{business.city}</span> nach Terminvereinbarung.
         </p>
+
+        <div className="mt-6 flex flex-col gap-4 rounded-[14px] border border-rule dark:border-white/10 bg-surface dark:bg-slate-900 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="min-w-0">
+            <h3 className="text-[17px] font-semibold text-ink dark:text-white">
+              Passendes Teil hier nicht auf Lager?
+            </h3>
+            <p className="mt-1 text-[14px] leading-relaxed text-ink-muted dark:text-slate-400">
+              Im Partner-Shop von{" "}
+              <span translate="no" className="notranslate font-medium text-ink dark:text-slate-200">
+                {business.partsShopPartner}
+              </span>{" "}
+              finden Sie rund 2&nbsp;Millionen Ersatzteile aller Hersteller. Preise inkl. MwSt., zzgl.&nbsp;Versand.
+            </p>
+          </div>
+          <a
+            href={business.partsShopUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => triggerHapticFeedback(35)}
+            data-testid="showcase-parts-shop-cta"
+            aria-label={`Zum Ersatzteil-Shop von Partner ${business.partsShopPartner} (öffnet in neuem Tab)`}
+            className="btn-primary shrink-0 px-5 text-[15px]"
+          >
+            <ShoppingCart size={16} aria-hidden="true" />
+            <span>Zum Ersatzteil-Shop</span>
+            <ExternalLink size={14} className="opacity-80" aria-hidden="true" />
+          </a>
+        </div>
       </div>
     </section>
   );

@@ -5,16 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import {
   motion,
   AnimatePresence,
-  useDragControls,
   useReducedMotion,
-  type PanInfo,
-  type Variants,
 } from "framer-motion";
 import {
   Menu,
   X,
   Phone,
-  ArrowRight,
+  ChevronRight,
   MapPin,
   Home,
   PackageSearch,
@@ -22,31 +19,15 @@ import {
   Star,
   Sun,
   Moon,
-  MessageCircle,
+  FileText,
+  ShoppingCart,
+  ExternalLink,
 } from "lucide-react";
 import { business } from "@/data/site";
 import { useQuickRequest } from "@/components/QuickRequestSheet";
 import { useTheme } from "@/components/ThemeProvider";
 import { useGoogleLivePlace } from "@/lib/googlePlaceLive";
-import { hapticDismiss, triggerHapticFeedback } from "@/lib/haptics";
-
-const drawerListVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.045, delayChildren: 0.03 },
-  },
-};
-
-const drawerItemVariants: Variants = {
-  hidden: { opacity: 0, y: -8, scale: 0.98 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { type: "spring", stiffness: 420, damping: 30 },
-  },
-};
+import { triggerHapticFeedback } from "@/lib/haptics";
 
 const desktopNav = [
   { href: "/", label: "Startseite" },
@@ -56,9 +37,18 @@ const desktopNav = [
   { href: "/kontakt", label: "Kontakt" },
 ];
 
+const mobileNav = [
+  { href: "/", label: "Startseite", icon: Home },
+  { href: "/leistungen", label: "Geräte & Teile", icon: PackageSearch },
+  { href: "/kundenbewertungen", label: "Bewertungen", icon: Star },
+  { href: "/ueber-uns", label: "Über uns", icon: Sparkles },
+  { href: "/kontakt", label: "Kontakt", icon: MapPin },
+  { href: "/impressum", label: "Impressum", icon: FileText },
+];
+
 export default function Navbar() {
   const pathname = usePathname();
-  const { place, ratingFormatted } = useGoogleLivePlace();
+  const { place } = useGoogleLivePlace();
   const [open, setOpen] = useState(false);
   const [contactWidgetOpen, setContactWidgetOpen] = useState(false);
   const [isPinned, setIsPinned] = useState(false);
@@ -66,50 +56,6 @@ export default function Navbar() {
   const { isOpen: isQuickRequestOpen, openQuickRequest } = useQuickRequest();
   const { isDark, toggleTheme } = useTheme();
   const prefersReducedMotion = useReducedMotion();
-  const drawerDragControls = useDragControls();
-
-  const mobileDrawerPages = [
-    {
-      href: "/",
-      label: "Startseite",
-      sub: "Hausgeräte & Ersatzteile seit 1990",
-      icon: Home,
-    },
-    {
-      href: "/leistungen",
-      label: "Geräte & Teile",
-      sub: "Originalteile & Geräte auf Anfrage",
-      icon: PackageSearch,
-    },
-    {
-      href: "/kundenbewertungen",
-      label: "Bewertungen",
-      sub: `${ratingFormatted} ★ aus ${place.userRatingCount} Bewertungen`,
-      icon: Star,
-    },
-    {
-      href: "/ueber-uns",
-      label: "Über uns",
-      sub: `${business.owner} · seit ${business.founded}`,
-      icon: Sparkles,
-    },
-    {
-      href: "/kontakt",
-      label: "Kontakt",
-      sub: "Anfahrt & Termine nach Absprache",
-      icon: MapPin,
-    },
-  ];
-
-  const handleDrawerDragEnd = (
-    _event: MouseEvent | TouchEvent | PointerEvent,
-    info: PanInfo
-  ) => {
-    if (info.offset.y < -55 || info.velocity.y < -360) {
-      hapticDismiss();
-      setOpen(false);
-    }
-  };
 
   useEffect(() => {
     setOpen(false);
@@ -172,7 +118,7 @@ export default function Navbar() {
     <>
       <div ref={sentinelRef} aria-hidden="true" className="h-0 w-full" />
       {isPinned && (
-        <div aria-hidden="true" className="h-[64px] lg:h-[68px] w-full shrink-0" />
+        <div aria-hidden="true" className="h-[70px] sm:h-[76px] lg:h-[80px] w-full shrink-0" />
       )}
       <header className={isPinned ? "fixed top-0 inset-x-0 z-50" : "sticky top-0 z-50"}>
         {/* Backdrop anchored beneath top bar & drawer */}
@@ -193,11 +139,11 @@ export default function Navbar() {
 
       {/* Minimalist Classic Top Navigation Bar */}
       <div
-        className="relative z-30 h-[64px] lg:h-[68px] border-b border-rule dark:border-white/[0.1] bg-white/92 dark:bg-slate-950/90 backdrop-blur-xl backdrop-saturate-150"
+        className="relative z-30 h-[70px] sm:h-[76px] lg:h-[80px] border-b border-rule dark:border-white/[0.1] bg-white/92 dark:bg-slate-950/90 backdrop-blur-xl backdrop-saturate-150"
       >
-        <div className="container-page relative flex h-full items-center justify-between gap-3 sm:gap-5 lg:gap-4 xl:grid xl:grid-cols-[1fr_auto_1fr] xl:items-center xl:gap-8">
-          {/* Zone 1: Classic Royal-Blue Italic Serif "Hannachi" Wordmark + Accent Line + Fine Sublabel */}
-          <div className="flex flex-1 min-w-0 max-w-full h-full items-center lg:flex-initial xl:justify-self-start">
+        <div className="container-page relative flex h-full items-center justify-between gap-3 sm:gap-5 lg:gap-4 xl:gap-6 2xl:grid 2xl:grid-cols-[1fr_auto_1fr] 2xl:items-center 2xl:gap-8">
+          {/* Zone 1: Prominent Royal-Blue Italic Serif "Hannachi" Wordmark + Accent Line + Sublabel */}
+          <div className="flex flex-1 min-w-0 max-w-full h-full items-center lg:flex-initial 2xl:justify-self-start">
             <Link
               href="/"
               onClick={() => triggerHapticFeedback(35)}
@@ -207,24 +153,28 @@ export default function Navbar() {
                 dir="ltr"
                 translate="no"
                 style={{ fontFamily: '"Georgia", "Times New Roman", Times, serif' }}
-                className="notranslate select-none italic font-bold tracking-[-0.015em] text-[26px] sm:text-[28px] leading-[0.95] text-accent dark:text-white transition-opacity duration-150 group-hover:opacity-80"
+                className="notranslate select-none italic font-bold tracking-[-0.02em] text-[30px] min-[360px]:text-[33px] min-[400px]:text-[35px] sm:text-[37px] lg:text-[38px] xl:text-[42px] leading-[0.92] pr-[3px] -mr-[3px] bg-gradient-to-r from-[#0e2d72] via-[#1846a3] to-[#2563eb] bg-clip-text text-transparent drop-shadow-[0_1px_1px_rgba(24,70,163,0.16)] dark:from-white dark:via-sky-100 dark:to-accent-light dark:drop-shadow-[0_2px_10px_rgba(56,189,248,0.25)] transition-opacity duration-150 group-hover:opacity-85"
               >
                 Hannachi
               </span>
               <span
                 aria-hidden="true"
-                className="mt-[5px] text-[11px] font-medium leading-none text-ink-muted dark:text-slate-400 select-none"
-                style={{ fontStretch: "100%", letterSpacing: "0.005em" }}
+                className="mt-[3px] h-[2.5px] w-full rounded-full bg-gradient-to-r from-[#1846a3] via-[#2563eb] to-[#38bdf8] dark:from-[#38bdf8] dark:via-[#60a5fa] dark:to-white/90"
+              />
+              <span
+                aria-hidden="true"
+                className="mt-[4px] text-[10.5px] sm:text-[11.5px] font-semibold leading-none text-ink-muted dark:text-slate-300 select-none"
+                style={{ fontStretch: "100%", letterSpacing: "0.015em" }}
               >
                 <span className="sm:hidden">Hausgeräte seit {business.founded}</span>
-                <span className="hidden sm:inline">Elektrohaushaltsgeräte, Osnabrück</span>
+                <span className="hidden sm:inline">Elektrohaushaltsgeräte · Osnabrück</span>
               </span>
               <span className="sr-only">, zur Startseite</span>
             </Link>
           </div>
 
-          {/* Zone 2: 5 Clean Single-Line Navigation Links (True Center) */}
-          <nav aria-label="Hauptnavigation" className="hidden lg:flex xl:justify-self-center items-center gap-4 xl:gap-7">
+          {/* Zone 2: Single-Line Navigation Links + Partner Teile-Shop */}
+          <nav aria-label="Hauptnavigation" className="hidden lg:flex 2xl:justify-self-center items-center gap-3.5 xl:gap-4 2xl:gap-6">
             {desktopNav.map((n) => {
               const active = isActive(n.href);
               return (
@@ -242,16 +192,30 @@ export default function Navbar() {
                   {active && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-0 -bottom-[12px] h-[2px] bg-accent dark:bg-accent-light"
+                      className="absolute inset-x-0 -bottom-[18px] h-[2px] bg-accent dark:bg-accent-light"
                     />
                   )}
                 </Link>
               );
             })}
+            <a
+              href={business.partsShopUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => triggerHapticFeedback(35)}
+              data-testid="navbar-parts-shop-link"
+              title={`Ersatzteil-Shop · Partner: ${business.partsShopPartner} (öffnet extern)`}
+              aria-label={`Teile-Shop – Partner-Shop von ${business.partsShopPartner} (öffnet in neuem Tab)`}
+              className="inline-flex items-center gap-1.5 py-2.5 text-[15px] font-semibold text-accent dark:text-accent-light hover:text-accent-hover dark:hover:text-white whitespace-nowrap shrink-0 transition-colors duration-150"
+            >
+              <ShoppingCart size={14} aria-hidden="true" className="shrink-0" />
+              <span>Teile-Shop</span>
+              <ExternalLink size={12} aria-hidden="true" className="shrink-0 opacity-75" />
+            </a>
           </nav>
 
           {/* Zone 3: Minimal Theme Toggle + Desktop CTA + Clean "☰ Menü" Button */}
-          <div className="relative z-10 flex items-center gap-1.5 sm:gap-2.5 shrink-0 xl:justify-self-end">
+          <div className="relative z-10 flex items-center gap-1.5 sm:gap-2.5 shrink-0 2xl:justify-self-end">
             <button
               type="button"
               onClick={() => {
@@ -309,165 +273,123 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Animated Mobile Navigation Drawer anchored cleanly directly beneath top bar */}
+      {/* Simple Mobile Navigation Menu anchored cleanly beneath top bar */}
       <AnimatePresence>
         {open && (
           <motion.div
             key="mobile-nav-sheet"
             id="mobile-nav-sheet"
-            drag={prefersReducedMotion ? false : "y"}
-            dragControls={drawerDragControls}
-            dragListener={false}
-            dragConstraints={{ top: 0, bottom: 0 }}
-            dragElastic={{ top: 0.9, bottom: 0.05 }}
-            onDragEnd={handleDrawerDragEnd}
-            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
-            animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -18 }}
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
             transition={
               prefersReducedMotion
-                ? { duration: 0.12 }
-                : { type: "spring", stiffness: 390, damping: 32, mass: 0.85 }
+                ? { duration: 0.1 }
+                : { duration: 0.16, ease: [0.22, 1, 0.36, 1] }
             }
-            className="absolute inset-x-0 top-full z-20 rounded-b-[14px] border-b border-slate-200 dark:border-white/12 bg-white dark:bg-slate-950 text-primary dark:text-white shadow-2xl lg:hidden max-h-[calc(100dvh-4.25rem-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain will-change-transform"
+            className="absolute inset-x-0 top-full z-20 rounded-b-[14px] border-b border-rule dark:border-white/12 bg-white dark:bg-slate-950 text-primary dark:text-white shadow-xl lg:hidden max-h-[calc(100dvh-5rem-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain"
           >
             <nav
               id="mobile-nav-drawer"
               aria-label="Mobile Seitennavigation"
-              className="container-page pt-3.5 sm:pt-5 pb-2 max-w-2xl"
+              className="container-page pt-2.5 pb-[max(1rem,env(safe-area-inset-bottom))] max-w-lg"
             >
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-accent dark:text-accent-light">
-                  Elektrohaushaltsgeräte &amp; Ersatzteile-Shop Alle Fabrikate
-                </span>
-                <span className="text-[11px] font-medium text-ink-muted dark:text-white/55">
-                  Seit {business.founded}
-                </span>
-              </div>
-
-              <motion.ul
-                variants={prefersReducedMotion ? undefined : drawerListVariants}
-                initial="hidden"
-                animate="visible"
-                className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2"
-              >
-                {mobileDrawerPages.map((p) => {
-                  const active = isActive(p.href);
-                  const Icon = p.icon;
+              <ul className="space-y-1">
+                {mobileNav.map((item) => {
+                  const active = isActive(item.href);
+                  const Icon = item.icon;
                   return (
-                    <motion.li
-                      key={p.href}
-                      variants={prefersReducedMotion ? undefined : drawerItemVariants}
-                      whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
-                      className={p.href === "/" ? "min-[360px]:col-span-2" : ""}
-                    >
+                    <li key={item.href}>
                       <Link
-                        href={p.href}
+                        href={item.href}
                         onClick={() => {
                           triggerHapticFeedback(35);
                           setOpen(false);
                         }}
                         aria-current={active ? "page" : undefined}
-                        className={`flex min-h-[54px] sm:min-h-[58px] items-center justify-between gap-3 rounded-[14px] border px-3.5 py-2.5 transition-colors ${
+                        className={`flex min-h-[44px] items-center justify-between rounded-[8px] px-3 py-1.5 text-[16px] transition-colors ${
                           active
-                            ? "border-accent bg-accent text-white shadow-xs"
-                            : "border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-white/[0.04] text-primary dark:text-white hover:bg-slate-100 dark:hover:bg-white/10"
+                            ? "bg-accent/[0.08] dark:bg-white/10 text-accent dark:text-accent-light font-semibold"
+                            : "text-ink dark:text-slate-100 hover:bg-surface dark:hover:bg-white/[0.06] font-medium"
                         }`}
                       >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div
-                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                        <span className="flex items-center gap-3 min-w-0">
+                          <Icon
+                            size={17}
+                            aria-hidden="true"
+                            className={`shrink-0 ${
                               active
-                                ? "bg-white/20 text-white"
-                                : "bg-accent/10 dark:bg-accent/20 text-accent dark:text-accent-light"
+                                ? "text-accent dark:text-accent-light"
+                                : "text-ink-muted dark:text-slate-400"
                             }`}
-                          >
-                            <Icon size={18} />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-sm font-semibold truncate">{p.label}</p>
-                            <p
-                              className={`text-xs truncate ${
-                                active ? "text-white/90" : "text-ink-muted dark:text-white/60"
-                              }`}
-                            >
-                              {p.sub}
-                            </p>
-                          </div>
-                        </div>
-                        <ArrowRight
+                          />
+                          <span className="truncate">{item.label}</span>
+                        </span>
+                        <ChevronRight
                           size={16}
-                          className={`shrink-0 ${active ? "text-white" : "text-slate-400 dark:text-white/40"}`}
+                          aria-hidden="true"
+                          className={`shrink-0 ${
+                            active
+                              ? "text-accent dark:text-accent-light"
+                              : "text-ink-faint dark:text-slate-400"
+                          }`}
                         />
                       </Link>
-                    </motion.li>
+                    </li>
                   );
                 })}
-              </motion.ul>
+              </ul>
 
-              <div className="mt-4 pt-3.5 border-t border-rule dark:border-white/10 space-y-2.5">
-                <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2.5">
-                  <motion.a
-                    whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
-                    href={place.phoneHref}
-                    onClick={() => triggerHapticFeedback(50)}
-                    className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/8 px-3 py-2.5 text-xs font-semibold text-primary dark:text-white hover:bg-slate-100 dark:hover:bg-white/15 transition-colors min-w-0"
-                  >
-                    <Phone size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span dir="ltr" translate="no" className="notranslate truncate">
-                      {place.phoneDisplay}
-                    </span>
-                  </motion.a>
-                  <motion.a
-                    whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
-                    href={business.whatsappHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => {
-                      triggerHapticFeedback(50);
-                      setOpen(false);
-                    }}
-                    className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-700 px-3.5 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-emerald-800 transition-colors whitespace-nowrap min-w-0"
-                  >
-                    <MessageCircle size={15} className="shrink-0" />
-                    <span className="truncate">
-                      <span translate="no" className="notranslate">
-                        WhatsApp
-                      </span>{" "}
-                      schreiben
-                    </span>
-                  </motion.a>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rule dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.03] px-3 py-2 text-[11px] text-ink-muted dark:text-white/70">
-                  <span className="truncate">{place.hoursSummary}</span>
-                  <a
-                    href={business.facebookUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => triggerHapticFeedback(35)}
-                    className="inline-flex min-h-[44px] items-center px-1.5 -mr-1.5 font-semibold text-accent dark:text-accent-light hover:underline shrink-0"
-                  >
-                    <span translate="no" className="notranslate">
-                      Facebook
-                    </span>
-                  </a>
-                </div>
+              <div className="mt-3 pt-3 border-t border-rule dark:border-white/10 grid grid-cols-2 gap-2.5">
+                <a
+                  href={place.phoneHref}
+                  onClick={() => triggerHapticFeedback(35)}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[8px] border border-rule dark:border-white/15 bg-surface dark:bg-slate-900 px-3 py-2 text-[14px] font-semibold text-ink dark:text-white hover:border-accent/50 transition-colors min-w-0"
+                >
+                  <Phone size={15} className="text-accent dark:text-accent-light shrink-0" aria-hidden="true" />
+                  <span dir="ltr" translate="no" className="notranslate tabular-nums truncate">
+                    {place.phoneDisplay}
+                  </span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHapticFeedback(35);
+                    setOpen(false);
+                    openQuickRequest();
+                  }}
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-[8px] bg-accent hover:bg-accent-hover px-3 py-2 text-[14px] font-semibold text-white transition-colors cursor-pointer"
+                >
+                  Anfragen
+                </button>
               </div>
-            </nav>
 
-            {/* Swipe-Up Handle Bar for Easy Thumb Dismissal */}
-            <div
-              onPointerDown={(e) => {
-                if (!prefersReducedMotion) {
-                  drawerDragControls.start(e);
-                }
-              }}
-              aria-hidden="true"
-              className="flex w-full items-center justify-center pt-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))] touch-none select-none cursor-grab active:cursor-grabbing"
-            >
-              <span className="h-1 w-10 rounded-full bg-slate-300 dark:bg-white/25" />
-            </div>
+              <a
+                href={business.partsShopUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  triggerHapticFeedback(35);
+                  setOpen(false);
+                }}
+                data-testid="mobile-nav-parts-shop-link"
+                aria-label={`Ersatzteil-Shop – Partner-Shop von ${business.partsShopPartner} (öffnet in neuem Tab)`}
+                className="mt-2.5 flex min-h-[50px] items-center justify-between gap-3 rounded-[8px] border border-accent/25 dark:border-accent-light/25 bg-accent/[0.06] dark:bg-accent/15 px-3.5 py-2 transition-colors hover:border-accent/50"
+              >
+                <span className="flex items-center gap-3 min-w-0">
+                  <ShoppingCart size={17} className="text-accent dark:text-accent-light shrink-0" aria-hidden="true" />
+                  <span className="min-w-0">
+                    <span className="block text-[15px] font-semibold leading-tight text-ink dark:text-white">
+                      Ersatzteil-Shop
+                    </span>
+                    <span className="block truncate text-[12px] leading-tight text-ink-muted dark:text-slate-300">
+                      Partner: <span translate="no" className="notranslate">{business.partsShopPartner}</span>
+                    </span>
+                  </span>
+                </span>
+                <ExternalLink size={15} className="text-accent dark:text-accent-light shrink-0" aria-hidden="true" />
+              </a>
+            </nav>
           </motion.div>
         )}
       </AnimatePresence>

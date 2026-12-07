@@ -50,8 +50,9 @@ export const business = {
   taxNote: "Alles klären wir offen und direkt miteinander, ohne Umwege.",
   url: "https://hannachi.de",
   facebookUrl: "https://www.facebook.com/hannachi.elektroservice",
-  /** Ersatzteil-Onlineshop (euras-Partnershop). Bei eigenem Partnerzugang nur diese URL ändern. */
-  partsShopUrl: "https://shop.euras.com/de_de/gundlach-hausgeraete/startpage.html",
+  /** Partner-Ersatzteil-Onlineshop (Elektro Gundlach / euras, Osnabrück). Bei eigenem Partnerzugang nur diese URL ändern. */
+  partsShopUrl: "https://www.gundlach-hausgeraete.de/ersatzteile---onlineshop",
+  partsShopPartner: "Elektro Gundlach / euras (Osnabrück)",
   facebookHandle: "hannachi.elektroservice",
   placeId: "ChIJ_RB_R7_luUcRHnvjhljngB8",
   mapsUrl:

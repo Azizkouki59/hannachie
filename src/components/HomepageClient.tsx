@@ -154,16 +154,14 @@ export default function HomepageClient() {
     <>
       {/* ═══ 1 · HERO ═══════════════════════════════════════════════════════ */}
       <section className="relative overflow-x-clip bg-white dark:bg-slate-950">
-        <div className="container-page grid gap-12 pt-10 pb-16 sm:pt-16 sm:pb-20 lg:grid-cols-12 lg:gap-10 lg:pt-20 lg:pb-24">
+        <div className="container-page grid gap-8 pt-7 pb-14 sm:gap-10 sm:pt-10 sm:pb-16 lg:grid-cols-12 lg:items-center lg:gap-12 lg:pt-12 lg:pb-20">
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease }}
             className="lg:col-span-7 lg:pr-6 flex flex-col justify-center"
           >
-            <AvailabilityBadge tone="light" className="self-start text-[14px]" />
-
-            <h1 className="type-display type-h1 mt-5 text-ink dark:text-white">
+            <h1 className="type-display type-h1 text-ink dark:text-white">
               Ersatzteile und Hausgeräte aller Fabrikate.
             </h1>
 
@@ -220,6 +218,8 @@ export default function HomepageClient() {
                 target="_blank"
                 rel="noopener noreferrer"
                 data-testid="hero-parts-shop-btn"
+                title={`Ersatzteil-Shop · Partner: ${business.partsShopPartner} (öffnet extern)`}
+                aria-label={`Ersatzteil-Shop – Partner-Shop von ${business.partsShopPartner} (öffnet in neuem Tab)`}
                 className="link-quiet inline-flex items-center gap-1"
               >
                 Ersatzteil-Shop
@@ -228,37 +228,47 @@ export default function HomepageClient() {
             </p>
           </motion.div>
 
-          {/* Porträt mit Typenschild – das Markenzeichen */}
+          {/* Porträt mit Erreichbarkeit darüber & Typenschild – das Markenzeichen */}
           <div className="lg:col-span-5 relative mx-auto w-full max-w-[440px] lg:max-w-none">
-            <motion.figure
-              initial={reduceMotion ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.7, ease }}
-              className="relative aspect-[4/5] w-full overflow-hidden rounded-[14px] bg-surface-muted dark:bg-slate-900 lg:aspect-[5/6]"
-            >
-              <Image
-                src={herrHannachiImage}
-                alt="Kamal Hannachi, Inhaber, im Fachhandel für Elektrohaushaltsgeräte in Osnabrück"
-                fill
-                priority
-                preload
-                mobilePriority
-                quality={92}
-                placeholder="blur"
-                blurDataURL={herrHannachiImage.blurDataURL}
-                sizes="(max-width: 1024px) 440px, 480px"
-                className="object-cover object-[50%_18%]"
+            <div className="mb-2.5 flex min-h-[40px]">
+              <AvailabilityBadge
+                tone="light"
+                variant="pill"
+                className="w-full justify-center text-[13px] shadow-[0_1px_0_rgba(22,27,34,0.04)] sm:text-[14px]"
               />
-            </motion.figure>
+            </div>
 
-            <motion.div
-              initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.3, ease }}
-              className="relative z-10 -mt-14 mx-3 sm:mx-6 sm:-mt-20 lg:absolute lg:-left-14 lg:bottom-8 lg:m-0 lg:w-[340px] lg:-rotate-[1.2deg]"
-            >
-              <RatingPlate rating={ratingFormatted} reviews={place.userRatingCount} phone={place.phoneDisplay} />
-            </motion.div>
+            <div className="relative">
+              <motion.figure
+                initial={reduceMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.7, ease }}
+                className="relative aspect-[4/5] w-full overflow-hidden rounded-[14px] border border-rule bg-surface-muted shadow-[0_18px_40px_-24px_rgba(22,27,34,0.22)] dark:border-white/10 dark:bg-slate-900 lg:aspect-[5/6]"
+              >
+                <Image
+                  src={herrHannachiImage}
+                  alt="Kamal Hannachi, Inhaber, im Fachhandel für Elektrohaushaltsgeräte in Osnabrück"
+                  fill
+                  priority
+                  preload
+                  mobilePriority
+                  quality={92}
+                  placeholder="blur"
+                  blurDataURL={herrHannachiImage.blurDataURL}
+                  sizes="(max-width: 1024px) 440px, 480px"
+                  className="object-cover object-[50%_18%]"
+                />
+              </motion.figure>
+
+              <motion.div
+                initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.3, ease }}
+                className="relative z-10 -mt-14 mx-3 sm:mx-6 sm:-mt-20 lg:absolute lg:-left-8 lg:bottom-6 lg:m-0 lg:w-[320px] xl:-left-12 xl:bottom-8 xl:w-[340px] lg:-rotate-[1.2deg]"
+              >
+                <RatingPlate rating={ratingFormatted} reviews={place.userRatingCount} phone={place.phoneDisplay} />
+              </motion.div>
+            </div>
           </div>
         </div>
       </section>
@@ -283,7 +293,7 @@ export default function HomepageClient() {
                   type="button"
                   onClick={() => openForm({ brand })}
                   title={`Anfrage zu ${brand} starten`}
-                  className="notranslate cursor-pointer text-[20px] sm:text-[22px] font-semibold text-ink/55 dark:text-white/50 transition-colors hover:text-ink dark:hover:text-white"
+                  className="notranslate cursor-pointer text-[20px] sm:text-[22px] font-semibold text-ink/75 dark:text-white/75 transition-colors hover:text-ink dark:hover:text-white"
                   style={{ fontStretch: "112%", letterSpacing: "-0.02em" }}
                   translate="no"
                 >
@@ -368,6 +378,7 @@ export default function HomepageClient() {
                 rel="noopener noreferrer"
                 onClick={() => triggerHapticFeedback(35)}
                 data-testid="parts-shop-cta"
+                aria-label={`Zum Ersatzteil-Shop von Partner ${business.partsShopPartner} (öffnet in neuem Tab)`}
                 className="btn-ghost-light"
               >
                 <ShoppingCart size={18} aria-hidden="true" />
@@ -375,10 +386,13 @@ export default function HomepageClient() {
                 <ExternalLink size={14} className="opacity-70" aria-hidden="true" />
               </a>
             </div>
-            <p className="mt-6 max-w-[58ch] text-[13px] leading-relaxed text-white/50">
-              Der Shop öffnet in einem neuen Tab und wird von unserem Partner{" "}
-              <span translate="no" className="notranslate">euras</span> betrieben: rund 2&nbsp;Millionen
-              Ersatz- und Zubehörteile aller Hersteller. Preise inkl. MwSt., zzgl. Versand.
+            <p className="mt-6 max-w-[58ch] text-[13px] leading-relaxed text-white/75">
+              Der{" "}
+              <span translate="no" className="notranslate font-semibold text-white">
+                Partner-Shop von {business.partsShopPartner}
+              </span>{" "}
+              öffnet extern in einem neuen Tab: rund 2&nbsp;Millionen Ersatz- und Zubehörteile
+              aller Hersteller. Preise inkl. MwSt., zzgl.&nbsp;Versand.
             </p>
           </div>
 

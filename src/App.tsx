@@ -2,6 +2,7 @@ import { Suspense, lazy, type ComponentType, useEffect, useRef, useState } from 
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import ServiceNoticeBanner from "@/components/ServiceNoticeBanner";
+import TopInfoBand from "@/components/TopInfoBand";
 import Footer from "@/components/Footer";
 import { QuickRequestProvider } from "@/components/QuickRequestSheet";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -461,6 +462,7 @@ export default function App() {
               )}
               {!isAdminRoute && <ServiceNoticeBanner notice={business.serviceNotice} />}
               {!isAdminRoute && <Navbar />}
+              {!isAdminRoute && <TopInfoBand cleanPath={cleanPath} />}
               <main id="main" className="flex-1 overflow-x-hidden relative">
                 <ErrorBoundary resetKey={cleanPath}>
                   {isAdminRoute ? (

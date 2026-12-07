@@ -20,7 +20,7 @@ function NoTx({ children, ltr = false }: { children: React.ReactNode; ltr?: bool
 function Row({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="grid gap-1 py-4 sm:py-5 sm:grid-cols-[15rem_1fr] sm:gap-8">
-      <dt className="text-[14px] font-medium text-ink-faint dark:text-slate-500">{label}</dt>
+      <dt className="text-[14px] font-medium text-ink-faint dark:text-slate-400">{label}</dt>
       <dd className="text-[16px] leading-relaxed text-ink dark:text-slate-200">{children}</dd>
     </div>
   );
@@ -113,7 +113,7 @@ export default function Impressum() {
                 </div>
               </div>
 
-              <p className="mt-10 text-[13px] text-white/50">
+              <p className="mt-10 text-[13px] text-white/75">
                 Copyright {new Date().getFullYear()} – Hannachi.de
               </p>
             </article>

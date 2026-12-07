@@ -1,5 +1,5 @@
-import { useId, useState } from "react";
-import { ArrowDown, MessageCircle } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { ArrowDown, ExternalLink, MessageCircle, ShoppingCart } from "lucide-react";
 import {
   E_NR_MAX,
   TYPE_PLATE_BRANDS,
@@ -10,6 +10,7 @@ import {
   normalizeFd,
   typePlateSummary,
 } from "@/lib/typePlate";
+import { business } from "@/data/site";
 import { buildWhatsAppDirectUrl } from "@/utils/whatsapp";
 import { triggerHapticFeedback } from "@/lib/haptics";
 
@@ -28,6 +29,16 @@ export default function TypePlateHelper({
   const [fd, setFd] = useState("");
   const [part, setPart] = useState("");
   const [showError, setShowError] = useState(false);
+  const [copiedToShop, setCopiedToShop] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const plausible = isPlausibleENr(eNr);
   const fdRelevant = brandUsesFd(brand) || fd.length > 0;
@@ -165,6 +176,44 @@ export default function TypePlateHelper({
           <ArrowDown size={17} aria-hidden="true" />
           In Anfrage übernehmen
         </button>
+      </div>
+
+      <div className="mt-4 pt-4 border-t border-rule dark:border-white/10">
+        <a
+          href={business.partsShopUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => {
+            triggerHapticFeedback(35);
+            const cleanENr = normalizeENr(eNr);
+            if (plausible && cleanENr && typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+              navigator.clipboard.writeText(cleanENr).then(
+                () => {
+                  setCopiedToShop(true);
+                  if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+                  copyTimerRef.current = window.setTimeout(() => setCopiedToShop(false), 4000);
+                },
+                () => undefined
+              );
+            }
+          }}
+          data-testid="typeplate-parts-shop-link"
+          aria-label={`Selbst im Ersatzteil-Shop von Partner ${business.partsShopPartner} suchen (öffnet in neuem Tab)`}
+          className="btn-ghost w-full text-[15px]"
+        >
+          <ShoppingCart size={16} className="text-accent dark:text-accent-light shrink-0" aria-hidden="true" />
+          <span className="truncate">
+            {copiedToShop
+              ? "E-Nr. kopiert – im Shop einfügen"
+              : plausible
+                ? `Mit E-Nr. ${normalizeENr(eNr)} zum Shop`
+                : "Selbst im Ersatzteil-Shop suchen"}
+          </span>
+          <ExternalLink size={14} className="opacity-70 shrink-0" aria-hidden="true" />
+        </a>
+        <p className="mt-2 text-center text-[12px] leading-snug text-ink-muted dark:text-slate-400">
+          Partner-Shop <span translate="no" className="notranslate">{business.partsShopPartner}</span> · Preise inkl. MwSt., zzgl. Versand.
+        </p>
       </div>
     </form>
   );

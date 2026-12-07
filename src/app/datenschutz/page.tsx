@@ -319,6 +319,16 @@ export default function Datenschutz() {
                   Tracking-Cookies bereitgestellt. Der Verweis auf <NoTx>Facebook</NoTx> ist ein reiner
                   externer Link ohne Tracking-Pixel.
                 </p>
+
+                <p>
+                  <strong className="font-semibold text-primary dark:text-slate-100">
+                    Externer Ersatzteil-Shop (<NoTx>{business.partsShopPartner}</NoTx>):
+                  </strong>{" "}
+                  Die Links zum Ersatzteil-Onlineshop sind reine externe Verlinkungen ohne
+                  eingebettete Tracking-Skripte. Erst beim aktiven Öffnen gelten die Datenschutz-
+                  und Geschäftsbedingungen des externen Shop-Betreibers (<NoTx>Elektro Gundlach</NoTx>{" "}
+                  / <NoTx>gundlach-hausgeraete.de</NoTx> bzw. <NoTx>euras</NoTx>).
+                </p>
               </div>
             </section>
 
