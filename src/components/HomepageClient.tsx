@@ -244,7 +244,7 @@ export default function HomepageClient() {
           </motion.div>
 
           {/* Porträt mit Erreichbarkeit darüber & bündigem Typenschild darunter */}
-          <div className="lg:col-span-5 mx-auto w-full max-w-[440px] lg:ml-auto lg:max-w-[430px]">
+          <div className="lg:col-span-5 mx-auto w-full max-w-[420px] lg:ml-auto lg:max-w-[400px]">
             <div className="mb-2.5 flex min-h-[40px]">
               <AvailabilityBadge
                 tone="light"
@@ -257,7 +257,7 @@ export default function HomepageClient() {
               initial={reduceMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.7, ease }}
-              className="relative aspect-[5/4] w-full overflow-hidden rounded-[12px] border border-rule bg-surface-muted shadow-[0_14px_32px_-22px_rgba(22,27,34,0.22)] dark:border-white/10 dark:bg-slate-900"
+              className="relative aspect-square sm:aspect-[4/5] w-full overflow-hidden rounded-[12px] border border-rule bg-surface-muted shadow-[0_14px_32px_-22px_rgba(22,27,34,0.22)] dark:border-white/10 dark:bg-slate-900"
             >
               <Image
                 src={herrHannachiImage}
@@ -269,8 +269,8 @@ export default function HomepageClient() {
                 quality={92}
                 placeholder="blur"
                 blurDataURL={herrHannachiImage.blurDataURL}
-                sizes="(max-width: 1024px) 440px, 430px"
-                className="object-cover object-[50%_15%]"
+                sizes="(max-width: 1024px) 420px, 400px"
+                className="object-cover object-[50%_22%]"
               />
             </motion.figure>
 

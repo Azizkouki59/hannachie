@@ -165,6 +165,11 @@ export default function Impressum() {
                   <NoTx ltr>{legal.wirtschaftsIdNr}</NoTx>
                 </Row>
               )}
+              <Row label="Gewerbe">
+                Handelsgewerbe gemäß <NoTx>§ 14 GewO</NoTx>: Fachberatung, Original-Ersatzteile und
+                ausgewählte Markengeräte. Kein Handwerks- oder Meisterbetrieb im Sinne der{" "}
+                <NoTx>HwO</NoTx>.
+              </Row>
               <Row label={<>Verantwortlich nach <NoTx>§ 18 Abs. 2 MStV</NoTx></>}>
                 <NoTx>{business.owner}</NoTx>, Anschrift wie oben
               </Row>

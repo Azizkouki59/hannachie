@@ -61,17 +61,6 @@ export default function Footer() {
               </strong>{" "}
               und ausgewählte Markengeräte auf Anfrage.
             </p>
-            <p className="mt-2.5 max-w-sm text-[12px] leading-relaxed text-white/70">
-              Handelsgewerbe gemäß{" "}
-              <span translate="no" className="notranslate">
-                § 14 GewO
-              </span>{" "}
-              (kein Handwerks- oder Meisterbetrieb i. S. d.{" "}
-              <span translate="no" className="notranslate">
-                HwO
-              </span>
-              ).
-            </p>
 
             {/* Social Media Section */}
             <div className="mt-5 pt-4 border-t border-white/10 max-w-sm">

@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { ChevronRight, MessageCircle } from "lucide-react";
 import { business } from "@/data/site";
 import { useQuickRequest } from "@/components/QuickRequestSheet";
@@ -58,13 +57,6 @@ export default function ContactCta() {
           <ChevronRight size={17} aria-hidden="true" />
         </button>
 
-        <p className="mt-5 text-[12px] text-white/70">
-          Freiwillige Weiterleitung zu <span translate="no" className="notranslate">WhatsApp</span>{" "}
-          (Meta).{" "}
-          <Link href="/datenschutz#whatsapp" className="underline underline-offset-2 hover:text-white">
-            Datenschutz
-          </Link>
-        </p>
       </div>
     </section>
   );
