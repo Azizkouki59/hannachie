@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, lazy, useState, type ReactNode } from "react";
+import { Suspense, lazy, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
@@ -249,14 +249,14 @@ export default function HomepageClient() {
             </p>
           </motion.div>
 
-          {/* Porträt mit aufgesetztem Typenschild */}
-          <div className="lg:col-span-5 relative mx-auto w-full max-w-[440px] lg:mr-0 lg:max-w-[420px]">
-            <motion.figure
-              initial={reduceMotion ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.8, ease }}
-              className="relative aspect-[5/4] lg:aspect-[4/5] w-full overflow-hidden rounded-[6px] bg-kobalt ring-1 ring-white/15 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.65)]"
-            >
+          {/* Porträt mit Firmendaten direkt darunter, als eine Karte */}
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.1, ease }}
+            className="lg:col-span-5 mx-auto w-full max-w-[440px] lg:mr-0 lg:max-w-[430px] overflow-hidden rounded-[10px] ring-1 ring-white/15 bg-[#0b1d46] shadow-[0_40px_80px_-40px_rgba(0,0,0,0.7)]"
+          >
+            <figure className="relative aspect-[5/4] lg:aspect-square w-full bg-kobalt">
               <Image
                 src={herrHannachiImage}
                 alt="Kamal Hannachi, Inhaber, im Fachhandel für Elektrohaushaltsgeräte in Osnabrück"
@@ -267,25 +267,18 @@ export default function HomepageClient() {
                 quality={92}
                 placeholder="blur"
                 blurDataURL={herrHannachiImage.blurDataURL}
-                sizes="(max-width: 1024px) 440px, 420px"
+                sizes="(max-width: 1024px) 440px, 430px"
                 className="object-cover object-[50%_24%]"
               />
-            </motion.figure>
-
-            <motion.div
-              initial={reduceMotion ? false : { opacity: 0, y: 18, rotate: -2 }}
-              animate={{ opacity: 1, y: 0, rotate: 0 }}
-              transition={{ duration: 0.7, delay: 0.35, ease }}
-              className="relative z-10 -mt-14 mx-3 sm:mx-6 lg:absolute lg:-left-16 lg:bottom-10 lg:m-0 lg:w-[330px]"
-            >
-              <HeroPlate
-                rating={ratingFormatted}
-                reviews={place.userRatingCount}
-                phone={contact.phoneDisplay}
-                phoneHref={contact.phoneHref}
-              />
-            </motion.div>
-          </div>
+            </figure>
+            <HeroFacts
+              rating={ratingFormatted}
+              ratingValue={place.rating || 4.8}
+              reviews={place.userRatingCount}
+              phone={contact.phoneDisplay}
+              phoneHref={contact.phoneHref}
+            />
+          </motion.div>
         </div>
       </section>
 
@@ -650,83 +643,91 @@ export default function HomepageClient() {
   );
 }
 
-/* ─── Typenschild: Firmendaten im Format eines Geräte-Typenschilds ─── */
-function HeroPlate({
+/* ─── Firmendaten unter dem Porträt: Inhaber, Bewertung, Marken, Telefon ─── */
+function HeroFacts({
   rating,
+  ratingValue,
   reviews,
   phone,
   phoneHref,
 }: {
   rating: string;
+  ratingValue: number;
   reviews: number;
   phone: string;
   phoneHref: string;
 }) {
-  const rows: { label: string; value: ReactNode }[] = [
-    {
-      label: "Google",
-      value: (
+  return (
+    <div className="border-t border-white/10 px-5 py-5 sm:px-6" role="group" aria-label="Firmendaten">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <p translate="no" className="notranslate text-[19px] font-semibold leading-tight text-white">
+            {business.owner}
+          </p>
+          <p className="mt-1 text-[14px] text-white/65">
+            Inhaber, seit {business.founded} in{" "}
+            <span translate="no" className="notranslate">{business.city}</span>
+          </p>
+        </div>
         <a
           href="#kundenstimmen"
-          className="inline-flex flex-wrap items-baseline gap-x-2 underline decoration-1 underline-offset-2 decoration-current/35 hover:decoration-current"
+          className="shrink-0 rounded-[6px] text-right outline-offset-4 hover:opacity-90"
+          aria-label={`Google-Bewertung ${rating} von 5, ${reviews} Bewertungen ansehen`}
         >
-          <span className="tabular-nums">{rating} / 5</span>
-          <span className="font-medium text-[#3a424d]">{reviews} Bewertungen</span>
+          <span className="flex items-center justify-end gap-1.5">
+            <HeroStars value={ratingValue} />
+            <span className="text-[19px] font-semibold leading-none tabular-nums text-white">{rating}</span>
+          </span>
+          <span className="mt-1.5 block text-[13px] text-white/65 underline decoration-white/30 underline-offset-2">
+            {reviews} Google-Bewertungen
+          </span>
         </a>
-      ),
-    },
-    { label: "Baujahr", value: <span className="tabular-nums">{business.founded}, {business.city}</span> },
-    { label: "Inhaber", value: business.owner },
-    { label: "Fabrikat", value: "alle Marken, Teile nach E-Nr." },
-    {
-      label: "Telefon",
-      value: (
-        <a
-          href={phoneHref}
-          dir="ltr"
-          className="tabular-nums underline decoration-1 underline-offset-2 decoration-current/35 hover:decoration-current"
-        >
-          {phone}
-        </a>
-      ),
-    },
-  ];
-
-  return (
-    <div
-      className="plate rounded-[6px] px-5 py-4 sm:px-6 sm:py-5 shadow-[0_24px_48px_-20px_rgba(0,0,0,0.55)]"
-      role="group"
-      aria-label="Firmendaten"
-    >
-      <span className="plate-rivet left-2 top-2" aria-hidden="true" />
-      <span className="plate-rivet right-2 top-2" aria-hidden="true" />
-      <span className="plate-rivet left-2 bottom-2" aria-hidden="true" />
-      <span className="plate-rivet right-2 bottom-2" aria-hidden="true" />
-
-      <div className="flex items-baseline justify-between gap-3 border-b plate-rule pb-2">
-        <span
-          translate="no"
-          className="notranslate text-[21px] font-bold leading-none text-kobalt"
-          style={{ fontStretch: "112%", letterSpacing: "-0.02em" }}
-        >
-          Hannachi
-        </span>
-        <span className="type-plate text-[12px] font-medium text-[#3a424d]">
-          Elektrohaushaltsgeräte
-        </span>
       </div>
 
-      <dl className="type-plate mt-2.5 grid grid-cols-[4.5rem_1fr] gap-x-3 gap-y-1.5 text-[13px] leading-snug">
-        {rows.map((row) => (
-          <div key={row.label} className="contents">
-            <dt className="font-medium text-[#3a424d]">{row.label}</dt>
-            <dd translate="no" className="notranslate font-semibold text-[#161b22]">
-              {row.value}
-            </dd>
-          </div>
-        ))}
+      <dl className="mt-5 grid grid-cols-2 border-t border-white/10 pt-4 text-[14px]">
+        <div className="pr-4">
+          <dt className="text-white/55">Fabrikat</dt>
+          <dd className="mt-0.5 font-medium text-white">Alle Marken, Teile nach <span className="whitespace-nowrap">E-Nr.</span></dd>
+        </div>
+        <div className="border-l border-white/10 pl-4">
+          <dt className="text-white/55">Telefon</dt>
+          <dd className="mt-0.5">
+            <a
+              href={phoneHref}
+              dir="ltr"
+              translate="no"
+              className="notranslate font-medium tabular-nums text-white underline decoration-white/30 underline-offset-2 hover:decoration-white"
+            >
+              {phone}
+            </a>
+          </dd>
+        </div>
       </dl>
     </div>
+  );
+}
+
+function HeroStars({ value }: { value: number }) {
+  return (
+    <span className="flex" aria-hidden="true">
+      {[0, 1, 2, 3, 4].map((i) => {
+        const fill = Math.max(0, Math.min(1, value - i));
+        return (
+          <svg key={i} viewBox="0 0 20 20" className="h-4 w-4">
+            <defs>
+              <linearGradient id={`hs-${i}`}>
+                <stop offset={`${fill * 100}%`} stopColor="#f5c04a" />
+                <stop offset={`${fill * 100}%`} stopColor="rgba(255,255,255,0.25)" />
+              </linearGradient>
+            </defs>
+            <path
+              fill={`url(#hs-${i})`}
+              d="M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9z"
+            />
+          </svg>
+        );
+      })}
+    </span>
   );
 }
 
