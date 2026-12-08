@@ -48,6 +48,9 @@
   --color-rule: #d6dad9;
   --color-steel: #c9ced2;
   --color-signal: #1e7a46;
+  /* Kobalt: tiefes Markenblau aus dem Hannachi-Logo (#003399), für dunkle Bänder */
+  --color-kobalt: #0e2a66;
+  --color-kobalt-deep: #0a1f4d;
 
   --color-navy: #161b22;
   --color-navy-dark: #0d1117;

@@ -139,7 +139,19 @@ export default function HomepageClient() {
   const scrollAndFocusForm = () => {
     const el = document.getElementById("anfrage");
     if (!el) return;
-    el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+    const behavior: ScrollBehavior = reduceMotion ? "auto" : "smooth";
+    el.scrollIntoView({ behavior });
+    // Lazy sections above the form (reviews, stock) can load while the page
+    // scrolls and push the form down, so the first scroll stops short. Check
+    // the landing spot a few times and scroll again until the form is in place.
+    [500, 1000, 1600].forEach((delay) => {
+      window.setTimeout(() => {
+        const offset = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+        if (Math.abs(el.getBoundingClientRect().top - offset) > 12) {
+          el.scrollIntoView({ behavior });
+        }
+      }, delay);
+    });
     window.setTimeout(() => {
       const target =
         el.querySelector<HTMLElement>('[data-field="name"]') ||
@@ -287,7 +299,7 @@ export default function HomepageClient() {
         <div className="container-page grid gap-6 py-10 sm:py-14 lg:grid-cols-12 lg:items-center lg:gap-8">
           <h2
             id="brands-heading"
-            className="lg:col-span-4 text-center lg:text-left text-[15px] font-medium leading-snug text-ink-muted dark:text-slate-300"
+            className="lg:col-span-4 lg:self-start text-center lg:text-left text-[17px] sm:text-[19px] font-semibold leading-snug text-kobalt dark:text-slate-200 lg:max-w-[22ch]"
             style={{ fontStretch: "100%", letterSpacing: 0 }}
           >
             Teile und Beratung für alle gängigen Marken
@@ -332,10 +344,16 @@ export default function HomepageClient() {
             </p>
           </div>
 
-          <div className="mt-12 sm:mt-16 grid gap-6 lg:gap-8 md:grid-cols-3">
-            {OFFERS.map((offer) => (
-              <OfferTile key={offer.title} offer={offer} onSelect={openForm} />
-            ))}
+          {/* Ersatzteile sind das Kerngeschäft: groß links, die zwei weiteren Angebote rechts gestapelt */}
+          <div className="mt-12 sm:mt-16 grid gap-6 lg:gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <OfferTile offer={OFFERS[0]} onSelect={openForm} variant="feature" />
+            </div>
+            <div className="lg:col-span-5 grid gap-6 lg:gap-8">
+              {OFFERS.slice(1).map((offer) => (
+                <OfferTile key={offer.title} offer={offer} onSelect={openForm} variant="compact" />
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -344,7 +362,7 @@ export default function HomepageClient() {
       <section
         id="ersatzteil-shop"
         aria-labelledby="parts-shop-heading"
-        className="scroll-mt-[60px] bg-primary text-white dark:bg-[#0b0f14]"
+        className="scroll-mt-[60px] bg-kobalt text-white dark:bg-[#0b0f14]"
       >
         <div className="container-page section grid gap-12 sm:gap-14 lg:grid-cols-12 lg:items-start lg:gap-20">
           <div className="lg:col-span-6">
@@ -432,7 +450,7 @@ export default function HomepageClient() {
       <section
         id="ueber-uns-kurz"
         aria-labelledby="trust-heading"
-        className="section bg-surface dark:bg-slate-900/40"
+        className="section bg-white dark:bg-slate-950"
       >
         <div className="container-page grid gap-10 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
@@ -450,34 +468,32 @@ export default function HomepageClient() {
           </div>
 
 
-          <figure className="lg:col-span-7 lg:self-center rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-card">
-            <div className="grid gap-5 border-l-[3px] border-accent pl-4 sm:pl-6 lg:grid-cols-12">
-              <blockquote
-                className="lg:col-span-12 text-[22px] sm:text-[28px] lg:text-[30px] font-medium leading-[1.3] text-ink dark:text-white"
-                style={{ fontStretch: "104%", letterSpacing: "-0.015em" }}
-              >
-                „{content.quoteText || "Wir verkaufen Ihnen nur das, was Sie auch wirklich brauchen."}“
-              </blockquote>
-              <figcaption className="lg:col-span-12 flex items-center gap-3 text-[15px] text-ink-muted dark:text-slate-400">
-                <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full ring-1 ring-rule dark:ring-white/15">
-                  <Image
-                    src={herrHannachiImage}
-                    alt=""
-                    fill
-                    loading="lazy"
-                    decoding="async"
-                    className="object-cover object-[50%_20%]"
-                    sizes="44px"
-                  />
+          <figure className="lg:col-span-7 lg:self-center lg:pl-10 lg:border-l lg:border-steel dark:lg:border-white/15">
+            <blockquote
+              className="type-display text-[30px] sm:text-[40px] lg:text-[46px] text-kobalt dark:text-white"
+            >
+              „{content.quoteText || "Wir verkaufen Ihnen nur das, was Sie auch wirklich brauchen."}“
+            </blockquote>
+            <figcaption className="mt-8 flex items-center gap-4 text-[15px] text-ink-muted dark:text-slate-400">
+              <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full ring-1 ring-rule dark:ring-white/15">
+                <Image
+                  src={herrHannachiImage}
+                  alt=""
+                  fill
+                  loading="lazy"
+                  decoding="async"
+                  className="object-cover object-[50%_20%]"
+                  sizes="56px"
+                />
+              </span>
+              <span>
+                <span translate="no" className="notranslate block text-[17px] font-semibold text-ink dark:text-white">
+                  {business.owner}
                 </span>
-                <span>
-                  <span translate="no" className="notranslate block font-semibold text-ink dark:text-white">
-                    {business.owner}
-                  </span>
-                  Inhaber
-                </span>
-              </figcaption>
-            </div>
+                Inhaber, seit {business.founded} in{" "}
+                <span translate="no" className="notranslate">{business.city}</span>
+              </span>
+            </figcaption>
           </figure>
         </div>
       </section>
@@ -510,7 +526,7 @@ export default function HomepageClient() {
       <section
         id="anfrage"
         aria-labelledby="request-heading"
-        className="section scroll-mt-[60px] border-t border-rule dark:border-white/10 bg-surface dark:bg-slate-900/40"
+        className="section scroll-mt-[60px] bg-white dark:bg-slate-950"
       >
         <div className="container-page">
           <div className="grid gap-4 lg:grid-cols-12 lg:items-end mb-10 sm:mb-14">
@@ -718,28 +734,53 @@ function RatingPlate({
 function OfferTile({
   offer,
   onSelect,
+  variant,
 }: {
   offer: Offer;
   onSelect: (opts: { type?: RequestTypeId; topic?: string }) => void;
+  variant: "feature" | "compact";
 }) {
+  const isFeature = variant === "feature";
   return (
     <button
       type="button"
       onClick={() => onSelect({ type: offer.requestType, topic: offer.prefillTopic })}
-      className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 text-left transition-[border-color,box-shadow] duration-200 hover:border-ink/30 hover:shadow-card-hover dark:hover:border-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className={`group flex h-full w-full cursor-pointer overflow-hidden rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 text-left transition-[border-color,box-shadow] duration-200 hover:border-accent/40 hover:shadow-card-hover dark:hover:border-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+        isFeature ? "flex-col" : "flex-col sm:flex-row"
+      }`}
     >
       <CardPhoto
         src={offer.photo}
         srcSet={offer.photoSet}
+        sizes={isFeature ? "(min-width: 1024px) 680px, 100vw" : "(min-width: 1024px) 220px, (min-width: 640px) 40vw, 100vw"}
         alt={offer.alt}
         position={offer.focus}
+        aspect={isFeature ? "aspect-[3/2] lg:aspect-[16/11]" : "aspect-[3/2] sm:aspect-auto sm:w-[42%] sm:min-h-[220px] shrink-0"}
         imgClassName="transition-transform duration-500 ease-out group-hover:scale-[1.02]"
       />
-      <div className="flex flex-1 flex-col p-5 lg:p-6">
-        <h3 className="type-heading text-[21px] lg:text-[23px] text-ink dark:text-white">{offer.title}</h3>
-        <p className="mt-1 text-[15.5px] lg:text-[16px] font-medium text-ink dark:text-slate-200">{offer.lead}</p>
-        <p className="type-meta mt-2.5 text-[14.5px] lg:text-[15px] leading-relaxed text-ink-muted dark:text-slate-400">{offer.text}</p>
-        <span className="mt-auto pt-5 inline-flex items-center gap-1.5 text-[15.5px] lg:text-[16px] font-medium text-accent dark:text-accent-light">
+      <div className={`flex flex-1 flex-col ${isFeature ? "p-6 sm:p-8 lg:p-10" : "p-6 lg:p-7"}`}>
+        <h3
+          className={`type-heading text-ink dark:text-white ${
+            isFeature ? "text-[26px] sm:text-[30px] lg:text-[34px]" : "text-[21px] lg:text-[23px]"
+          }`}
+        >
+          {offer.title}
+        </h3>
+        <p className={`mt-1.5 font-medium text-kobalt dark:text-accent-light ${isFeature ? "text-[17px] sm:text-[18px]" : "text-[15.5px]"}`}>
+          {offer.lead}
+        </p>
+        <p
+          className={`mt-3 leading-relaxed text-ink-muted dark:text-slate-400 ${
+            isFeature ? "max-w-[52ch] text-[16px] sm:text-[17px]" : "text-[15px]"
+          }`}
+        >
+          {offer.text}
+        </p>
+        <span
+          className={`mt-auto pt-6 inline-flex items-center gap-1.5 font-semibold text-accent dark:text-accent-light ${
+            isFeature ? "text-[17px]" : "text-[15.5px]"
+          }`}
+        >
           <span className="underline decoration-1 underline-offset-4 decoration-current/35 group-hover:decoration-current">
             {offer.cta}
           </span>
