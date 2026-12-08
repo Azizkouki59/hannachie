@@ -13,7 +13,6 @@ import {
   FileText,
   History,
   Mail,
-  MapPin,
   MessageCircle,
   Pencil,
   Phone,
@@ -27,7 +26,6 @@ import {
 } from "lucide-react";
 import {
   ADMIN_TIME_SLOTS,
-  ADMIN_URGENCY_META,
   WORKFLOW_STATUS_OPTIONS,
   calculateTicketTotals,
   formatEuro,
@@ -49,7 +47,6 @@ import {
   buildAdminWhatsAppReplyUrl,
 } from "@/lib/adminClient";
 import { formatWaiting } from "@/lib/formatWaiting";
-import { isSafeGoogleMapsUrl } from "@/utils/sanitize";
 import type { PartsShopPartnerConfig } from "@/lib/partners";
 
 export interface TicketDraftFields {
@@ -86,7 +83,6 @@ interface Props {
   onOpenCompletion: (ticket: AdminRepairTicket, preferredOutcome?: TicketCompletionOutcome) => void;
   onOpenReceipt: (ticket: AdminRepairTicket) => void;
   onOpenCustomerHistory: (key: string) => void;
-  onGoToSchedule: () => void;
   onCopyText: (text: string, label: string) => void;
 }
 
@@ -105,10 +101,6 @@ function safeDateTimeLabel(iso?: string | null): string {
   return Number.isNaN(d.getTime())
     ? "—"
     : d.toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-}
-
-function safeCleanZip(zip?: string | null): string {
-  return typeof zip === "string" ? zip.replace(" (Werkstatt)", "").trim() : "";
 }
 
 export default function AdminOrdersWorkspace({
@@ -135,7 +127,6 @@ export default function AdminOrdersWorkspace({
   onOpenCompletion,
   onOpenReceipt,
   onOpenCustomerHistory,
-  onGoToSchedule,
   onCopyText,
 }: Props) {
   const [openWaMenuId, setOpenWaMenuId] = useState<string | null>(null);
@@ -246,16 +237,6 @@ export default function AdminOrdersWorkspace({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {stats.todayScheduled > 0 && (
-              <button
-                type="button"
-                onClick={onGoToSchedule}
-                className="min-h-[40px] px-3.5 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-700/50 text-emerald-800 dark:text-emerald-300 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
-              >
-                <Calendar className="w-3.5 h-3.5" />
-                <span>Heute: {stats.todayScheduled} Termin{stats.todayScheduled === 1 ? "" : "e"}</span>
-              </button>
-            )}
             {statusFilter !== "all" && (
               <button
                 type="button"
@@ -411,11 +392,6 @@ export default function AdminOrdersWorkspace({
                             </span>
                           );
                         })()}
-                      {ticket.urgency !== "normal" && (
-                        <span className="font-sans font-semibold text-red-600 dark:text-red-400">
-                          · {ADMIN_URGENCY_META[ticket.urgency]?.label}
-                        </span>
-                      )}
                     </div>
 
                     <h2 dir="auto" className="mt-1 text-lg sm:text-xl font-bold text-primary dark:text-white tracking-tight truncate">
@@ -445,11 +421,6 @@ export default function AdminOrdersWorkspace({
                           <a href={emailHref || `mailto:${ticket.email.trim()}`} className="truncate max-w-[240px] hover:text-accent underline decoration-primary/20 underline-offset-2">
                             {ticket.email.trim()}
                           </a>
-                        </span>
-                      )}
-                      {ticket.visitType === "home_visit" && (
-                        <span dir="auto" className="text-xs text-ink-muted">
-                          {[ticket.streetAddress, safeCleanZip(ticket.zip)].filter(Boolean).join(", ") || "Osnabrück"}
                         </span>
                       )}
                     </div>
@@ -570,7 +541,7 @@ export default function AdminOrdersWorkspace({
                       >
                         <ArrowRight className="w-3 h-3" /> Direkt Bereit
                       </button>
-                      {ticket.model && partsShop.enabled && (
+                      {ticket.model && partsShop.enabled && Boolean(partsShop.url) && (
                         <button
                           type="button"
                           onClick={() => handlePartnerShopLookup(ticket.model)}
@@ -604,7 +575,7 @@ export default function AdminOrdersWorkspace({
                       >
                         <ArrowRight className="w-3 h-3" /> Teil ist da (Bereit)
                       </button>
-                      {ticket.model && partsShop.enabled && (
+                      {ticket.model && partsShop.enabled && Boolean(partsShop.url) && (
                         <button
                           type="button"
                           onClick={() => handlePartnerShopLookup(ticket.model)}
@@ -848,22 +819,6 @@ export default function AdminOrdersWorkspace({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-primary/[0.06] dark:border-white/10">
-                      {ticket.visitType === "home_visit" && (
-                        <a
-                          href={
-                            isSafeGoogleMapsUrl(ticket.mapsLocationUrl)
-                              ? ticket.mapsLocationUrl
-                              : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                                  [ticket.streetAddress, safeCleanZip(ticket.zip)].filter(Boolean).join(", ")
-                                )}`
-                          }
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="min-h-[36px] px-3.5 rounded-full border border-primary/[0.12] dark:border-white/12 bg-white dark:bg-slate-900 text-xs font-semibold text-primary dark:text-white inline-flex items-center gap-1.5"
-                        >
-                          <MapPin className="w-3.5 h-3.5 text-accent" /> Route
-                        </a>
-                      )}
                       {customerKey && (
                         <button
                           type="button"

@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
-  CalendarDays,
   CheckCircle2,
   ClipboardList,
   Globe,
@@ -25,6 +24,7 @@ import {
   hasCallablePhone,
   normalizeWorkflowStatus,
   sortPipelineTickets,
+  stripMockTickets,
   type AdminRepairTicket,
   type PipelineSortMode,
   type TicketCompletionDetails,
@@ -34,9 +34,6 @@ import {
 import {
   clearAdminToken,
   getSavedAdminToken,
-  mergeServerAndLocalTickets,
-  removePendingSyncId,
-  resolveCoordinatesForZip,
   saveAdminToken,
   type TicketExportType,
 } from "@/lib/adminClient";
@@ -52,7 +49,6 @@ import AdminWebsiteControl from "@/components/AdminWebsiteControl";
 import AdminLoginGate from "@/components/admin/AdminLoginGate";
 import AdminInventoryWorkspace from "@/components/admin/AdminInventoryWorkspace";
 import AdminOrdersWorkspace, { type TicketDraftFields } from "@/components/admin/AdminOrdersWorkspace";
-import AdminScheduleView from "@/components/admin/AdminScheduleView";
 import AdminReceiptModal from "@/components/admin/AdminReceiptModal";
 import {
   CompletionModal,
@@ -90,7 +86,7 @@ export default function AdminPage() {
   const publicAppliances = usePublicAppliances();
   const publicParts = usePublicSpareParts();
 
-  const [activeTab, setActiveTab] = useState<"orders" | "schedule" | "inventory" | "website">("orders");
+  const [activeTab, setActiveTab] = useState<"orders" | "inventory" | "website">("orders");
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<WorkflowAdminStatus | "all">("all");
   const [sortMode, setSortMode] = useState<PipelineSortMode>("priority");
@@ -191,7 +187,9 @@ export default function AdminPage() {
         if (res.ok) {
           const data = (await res.json()) as { tickets?: AdminRepairTicket[] };
           if (Array.isArray(data.tickets)) {
-            const authoritative = mergeServerAndLocalTickets(data.tickets, []);
+            const authoritative = stripMockTickets(data.tickets).sort(
+              (a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0)
+            );
             const nextIds = new Set(authoritative.map((t) => t.id));
             if (silent && knownIdsRef.current) {
               const newIncoming = authoritative.filter((t) => !knownIdsRef.current!.has(t.id));
@@ -338,10 +336,6 @@ export default function AdminPage() {
         return optimistic;
       })
     );
-    if (!isAuthenticated) {
-      showToast(toastMessage);
-      return optimistic;
-    }
     try {
       const res = await fetch(`/api/admin/tickets/${encodeURIComponent(ticketId)}`, {
         method: "PATCH",
@@ -396,22 +390,19 @@ export default function AdminPage() {
   };
 
   const handleDeleteTicket = async (ticketId: string) => {
-    removePendingSyncId(ticketId);
-    if (isAuthenticated) {
-      try {
-        const res = await fetch(`/api/admin/tickets/${encodeURIComponent(ticketId)}`, {
-          method: "DELETE",
-          credentials: "include",
-          headers: buildAdminHeaders(token, false),
-        });
-        if (!res.ok) {
-          showToast("Vorgang konnte nicht gelöscht werden");
-          return;
-        }
-      } catch {
-        showToast("Serverfehler beim Löschen");
+    try {
+      const res = await fetch(`/api/admin/tickets/${encodeURIComponent(ticketId)}`, {
+        method: "DELETE",
+        credentials: "include",
+        headers: buildAdminHeaders(token, false),
+      });
+      if (!res.ok) {
+        showToast("Vorgang konnte nicht gelöscht werden");
         return;
       }
+    } catch {
+      showToast("Serverfehler beim Löschen");
+      return;
     }
     knownIdsRef.current?.delete(ticketId);
     setTickets((prev) => prev.filter((t) => t.id !== ticketId));
@@ -453,14 +444,10 @@ export default function AdminPage() {
       name: ticket.name || "",
       phone: hasCallablePhone(ticket.phone) ? ticket.phone : "",
       email: ticket.email || "",
-      visitType: ticket.visitType || "workshop",
-      urgency: ticket.urgency || "normal",
       device: safeDeviceLabel(ticket.device, ticket.customDevice),
       brand: cleanTicketBrand(ticket.brand),
       model: ticket.model || "",
       problem: ticket.problem || "",
-      zip: ticket.zip || "49082 Osnabrück",
-      streetAddress: ticket.visitType === "home_visit" ? ticket.streetAddress || "" : "",
       scheduledDate: ticket.scheduledDate || "",
       scheduledSlot: ticket.scheduledSlot || "Nach Vereinbarung",
       totalGross: totals.grossTotal > 0 ? String(totals.grossTotal) : "",
@@ -511,14 +498,10 @@ export default function AdminPage() {
         name: cleanName,
         phone: cleanPhone,
         email: cleanEmail,
-        visitType: orderForm.visitType,
-        urgency: orderForm.urgency,
         device: cleanDevice,
         brand: cleanBrand,
         model: orderForm.model.trim(),
         problem: orderForm.problem.trim() || "Kundenanfrage",
-        zip: orderForm.visitType === "home_visit" ? orderForm.zip : "49082 Osnabrück",
-        streetAddress: orderForm.visitType === "home_visit" ? orderForm.streetAddress.trim() : "",
         scheduledDate: orderForm.scheduledDate,
         scheduledSlot: orderForm.scheduledSlot,
         technicianNotes: orderForm.technicianNotes.trim(),
@@ -536,70 +519,38 @@ export default function AdminPage() {
       return;
     }
 
-    const nowIso = new Date().toISOString();
-    const randomId = `HN-${Math.floor(1000 + Math.random() * 9000)}`;
-    const coords = resolveCoordinatesForZip(orderForm.zip, null);
-    let createdTicket: AdminRepairTicket = {
-      id: randomId,
-      createdAt: nowIso,
-      updatedAt: nowIso,
-      inquiryMode: "repair",
-      visitType: orderForm.visitType,
-      device: cleanDevice,
-      customDevice: "",
-      brand: cleanBrand,
-      model: orderForm.model.trim(),
-      problem: orderForm.problem.trim() || "Kundenanfrage",
-      urgency: orderForm.urgency,
-      callbackTime: "Jederzeit erreichbar",
-      zip: orderForm.visitType === "home_visit" ? orderForm.zip : "49082 Osnabrück",
-      streetAddress: orderForm.visitType === "home_visit" ? orderForm.streetAddress.trim() : "",
-      mapsLocationUrl: `https://www.google.com/maps?q=${coords.lat},${coords.lng}`,
-      locationVerified: true,
-      coordinates: coords,
-      name: cleanName,
-      phone: cleanPhone,
-      email: cleanEmail,
-      photoName: null,
-      ...(orderForm.marketplaceItemId ? { marketplaceItemId: orderForm.marketplaceItemId } : {}),
-      ...(orderForm.marketplaceItemTitle ? { marketplaceItemTitle: orderForm.marketplaceItemTitle } : {}),
-      status: orderForm.scheduledDate ? "in_progress" : "new",
-      scheduledDate: orderForm.scheduledDate,
-      scheduledSlot: orderForm.scheduledSlot,
-      technicianNotes: orderForm.technicianNotes.trim(),
-      invoiceNumber: `RE-${new Date().getFullYear()}-${randomId.replace("HN-", "")}`,
-      invoiceItems: nextInvoiceItems,
-    };
-
-    if (isAuthenticated) {
-      try {
-        const res = await fetch("/api/admin/tickets", {
-          method: "POST",
-          credentials: "include",
-          headers: buildAdminHeaders(token, true),
-          body: JSON.stringify({
-            ...orderForm,
-            name: cleanName,
-            phone: cleanPhone,
-            email: cleanEmail,
-            device: cleanDevice,
-            brand: cleanBrand,
-            status: orderForm.scheduledDate ? "in_progress" : "new",
-            totalGross: grossVal,
-          }),
-        });
-        if (res.ok) {
-          const data = (await res.json()) as { ticket?: AdminRepairTicket };
-          if (data.ticket) createdTicket = data.ticket;
-        } else {
-          const errData = (await res.json().catch(() => null)) as { error?: string } | null;
-          setOrderFormError(errData?.error || "Vorgang konnte nicht gespeichert werden.");
-          return;
-        }
-      } catch {
-        setOrderFormError("Server nicht erreichbar. Vorgang nicht gespeichert.");
+    let createdTicket: AdminRepairTicket | null = null;
+    try {
+      const res = await fetch("/api/admin/tickets", {
+        method: "POST",
+        credentials: "include",
+        headers: buildAdminHeaders(token, true),
+        body: JSON.stringify({
+          ...orderForm,
+          name: cleanName,
+          phone: cleanPhone,
+          email: cleanEmail,
+          device: cleanDevice,
+          brand: cleanBrand,
+          status: orderForm.scheduledDate ? "in_progress" : "new",
+          totalGross: grossVal,
+        }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { ticket?: AdminRepairTicket };
+        createdTicket = data.ticket ?? null;
+      } else {
+        const errData = (await res.json().catch(() => null)) as { error?: string } | null;
+        setOrderFormError(errData?.error || "Vorgang konnte nicht gespeichert werden.");
         return;
       }
+    } catch {
+      setOrderFormError("Server nicht erreichbar. Vorgang nicht gespeichert.");
+      return;
+    }
+    if (!createdTicket) {
+      setOrderFormError("Vorgang konnte nicht gespeichert werden.");
+      return;
     }
 
     knownIdsRef.current?.add(createdTicket.id);
@@ -677,7 +628,6 @@ export default function AdminPage() {
       partsOrSerial: resolved.completionDetails?.partsOrSerial || resolved.model || "",
       finalGrossInput: totals.grossTotal > 0 ? String(totals.grossTotal) : "",
       warrantyMonths,
-      confirmedBy: resolved.completionDetails?.confirmedBy || "Kamal Hannachi",
       updateWebsiteStock: hasLinkedStock,
       openReceiptAfter: outcome === "sold" || totals.grossTotal > 0,
     });
@@ -727,7 +677,6 @@ export default function AdminPage() {
       partsOrSerial,
       finalGrossInput,
       warrantyMonths,
-      confirmedBy,
       updateWebsiteStock,
       openReceiptAfter,
     } = completionModal;
@@ -739,12 +688,10 @@ export default function AdminPage() {
     const completionDetails: TicketCompletionDetails = {
       outcome,
       confirmedAt: new Date().toISOString(),
-      confirmedBy: confirmedBy.trim() || "Kamal Hannachi",
       workOrSaleSummary: cleanSummary,
       partsOrSerial: partsOrSerial.trim(),
       warrantyMonths: Math.max(0, Math.min(60, warrantyMonths)),
       finalGrossAmount: grossVal,
-      savedToWebsite: true,
     };
     const nextItems = buildSingleGrossInvoiceItems(grossVal, cleanSummary);
     setDraftsById((prev) => ({
@@ -801,19 +748,6 @@ export default function AdminPage() {
     }
     return map;
   }, [tickets]);
-
-  const scheduledTickets = useMemo(
-    () =>
-      tickets
-        .filter((t) => Boolean(t.scheduledDate) && normalizeWorkflowStatus(t.status) !== "completed")
-        .sort((a, b) => (a.scheduledDate || "").localeCompare(b.scheduledDate || "")),
-    [tickets]
-  );
-
-  const unscheduledOpenTickets = useMemo(
-    () => tickets.filter((t) => !t.scheduledDate && normalizeWorkflowStatus(t.status) !== "completed"),
-    [tickets]
-  );
 
   const stats = useMemo(() => computePipelineStats(tickets), [tickets]);
 
@@ -958,11 +892,10 @@ export default function AdminPage() {
         <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 space-y-5">
           <nav
             aria-label="Admin Bereiche"
-            className="fixed bottom-0 inset-x-0 z-40 border-t border-primary/[0.08] dark:border-white/10 bg-white/92 dark:bg-slate-950/90 backdrop-blur-xl px-1.5 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] grid grid-cols-4 gap-1 shadow-[0_-4px_20px_rgba(11,28,61,0.06)] md:static md:rounded-full md:border md:border-primary/[0.08] md:dark:border-white/10 md:bg-white md:dark:bg-slate-900 md:p-1.5 md:shadow-[0_2px_10px_rgba(11,28,61,0.03)]"
+            className="fixed bottom-0 inset-x-0 z-40 border-t border-primary/[0.08] dark:border-white/10 bg-white/92 dark:bg-slate-950/90 backdrop-blur-xl px-1.5 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] grid grid-cols-3 gap-1 shadow-[0_-4px_20px_rgba(11,28,61,0.06)] md:static md:rounded-full md:border md:border-primary/[0.08] md:dark:border-white/10 md:bg-white md:dark:bg-slate-900 md:p-1.5 md:shadow-[0_2px_10px_rgba(11,28,61,0.03)]"
           >
             {[
               { id: "orders" as const, label: `Vorgänge (${stats.all})`, mobile: "Vorgänge", icon: ClipboardList },
-              { id: "schedule" as const, label: `Termine (${scheduledTickets.length})`, mobile: "Termine", icon: CalendarDays },
               { id: "inventory" as const, label: "Geräte & Teile", mobile: "Lager", icon: Package },
               { id: "website" as const, label: "Website & Partner", mobile: "Website", icon: Globe },
             ].map((tab) => {
@@ -992,15 +925,6 @@ export default function AdminPage() {
             <AdminInventoryWorkspace token={token} onToast={showToast} />
           ) : activeTab === "website" ? (
             <AdminWebsiteControl token={token} onToast={showToast} />
-          ) : activeTab === "schedule" ? (
-            <AdminScheduleView
-              scheduledTickets={scheduledTickets}
-              unscheduledOpenTickets={unscheduledOpenTickets}
-              resolveTicketWithDraft={resolveTicketWithDraft}
-              onUpdateTicket={(id, patch, msg) => void updateTicket(id, patch, msg)}
-              onOpenCompletion={(t) => openCompletionModal(t)}
-              onOpenReceipt={handleOpenPrintPreview}
-            />
           ) : (
             <AdminOrdersWorkspace
               tickets={tickets}
@@ -1026,7 +950,6 @@ export default function AdminPage() {
               onOpenCompletion={openCompletionModal}
               onOpenReceipt={handleOpenPrintPreview}
               onOpenCustomerHistory={setCustomerHistoryKey}
-              onGoToSchedule={() => setActiveTab("schedule")}
               onCopyText={(txt, lbl) => void handleCopyText(txt, lbl)}
             />
           )}

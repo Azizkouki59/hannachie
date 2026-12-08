@@ -12,8 +12,6 @@ import {
   sanitizeSingleLine,
   sanitizeText,
 } from "@/utils/sanitize";
-import { type AdminRepairTicket } from "@/lib/adminTypes";
-import { recordClientSubmittedTicket, resolveCoordinatesForZip } from "@/lib/adminClient";
 
 export const deviceTypes = [
   "Waschmaschine",
@@ -1521,54 +1519,6 @@ export async function submitRepairRequest(
         STORAGE_KEY,
         JSON.stringify([record, ...existing].slice(0, 10))
       );
-
-      const nowIso = new Date().toISOString();
-      const resolvedCoords = isHomeVisit
-        ? resolveCoordinatesForZip(normalizedValues.zip, normalizedValues.coordinates)
-        : { lat: 52.2647, lng: 8.0548, accuracy: 10 };
-
-      const adminTicket: AdminRepairTicket = {
-        id: referenceId,
-        createdAt: nowIso,
-        updatedAt: nowIso,
-        inquiryMode: normalizedValues.inquiryMode || "repair",
-        visitType: normalizedValues.visitType,
-        device: normalizedValues.device,
-        customDevice: normalizedValues.customDevice || "",
-        brand: normalizedValues.brand.trim() || "Unbekannt",
-        model: normalizedValues.model.trim(),
-        problem: normalizedValues.problem.trim(),
-        urgency: normalizedValues.urgency || "normal",
-        callbackTime: normalizedValues.callbackTime || "Jederzeit erreichbar",
-        zip: isHomeVisit ? normalizedValues.zip.trim() : "49082 Osnabrück (Lager / Termin)",
-        streetAddress: isHomeVisit
-          ? normalizedValues.streetAddress?.trim() || ""
-          : "Iburger Straße 5, Im Hof",
-        mapsLocationUrl:
-          mapsLocationUrl ||
-          `https://www.google.com/maps?q=${resolvedCoords.lat},${resolvedCoords.lng}`,
-        locationVerified: Boolean(normalizedValues.locationVerified),
-        coordinates: resolvedCoords,
-        name: normalizedValues.name.trim(),
-        phone: normalizedValues.phone.trim(),
-        email: normalizedValues.email.trim(),
-        photoName: normalizedValues.photo
-          ? sanitizeSingleLine(normalizedValues.photo.name, 180)
-          : null,
-        ...(normalizedValues.marketplaceItemId
-          ? { marketplaceItemId: normalizedValues.marketplaceItemId }
-          : {}),
-        ...(normalizedValues.marketplaceItemTitle
-          ? { marketplaceItemTitle: normalizedValues.marketplaceItemTitle }
-          : {}),
-        status: "new",
-        scheduledDate: "",
-        scheduledSlot: "Nach Vereinbarung",
-        technicianNotes: "",
-        invoiceNumber: `RE-${new Date().getFullYear()}-${referenceId.replace("HN-", "")}`,
-        invoiceItems: [],
-      };
-      recordClientSubmittedTicket(adminTicket);
     } catch {
       // Ignore storage quota issues
     }

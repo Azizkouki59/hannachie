@@ -29,12 +29,12 @@ export type TicketCompletionOutcome = "sold" | "repaired";
 export interface TicketCompletionDetails {
   outcome: TicketCompletionOutcome;
   confirmedAt: string;
-  confirmedBy: string;
+  confirmedBy?: string;
   workOrSaleSummary: string;
   partsOrSerial: string;
   warrantyMonths: number;
   finalGrossAmount: number;
-  savedToWebsite: boolean;
+  savedToWebsite?: boolean;
   marketplaceItemId?: string;
   marketplaceItemTitle?: string;
 }

@@ -9,10 +9,9 @@ import {
   ShoppingBag,
   X,
 } from "lucide-react";
-import { deviceTypes, osnabrueckServiceAreas, popularBrands } from "@/lib/repairRequest";
+import { deviceTypes, popularBrands } from "@/lib/repairRequest";
 import {
   ADMIN_TIME_SLOTS,
-  ADMIN_URGENCY_META,
   calculateTicketTotals,
   formatEuro,
   formatTicketDeviceLabel,
@@ -28,14 +27,10 @@ export interface OrderFormState {
   name: string;
   phone: string;
   email: string;
-  visitType: "home_visit" | "workshop";
-  urgency: "normal" | "express" | "notfall";
   device: string;
   brand: string;
   model: string;
   problem: string;
-  zip: string;
-  streetAddress: string;
   scheduledDate: string;
   scheduledSlot: AdminTimeSlot;
   totalGross: string;
@@ -49,14 +44,10 @@ export const EMPTY_ORDER_FORM: OrderFormState = {
   name: "",
   phone: "",
   email: "",
-  visitType: "workshop",
-  urgency: "normal",
   device: "",
   brand: "",
   model: "",
   problem: "",
-  zip: "49082 Osnabrück",
-  streetAddress: "",
   scheduledDate: "",
   scheduledSlot: "Nach Vereinbarung",
   totalGross: "",
@@ -91,7 +82,6 @@ export interface CompletionModalState {
   partsOrSerial: string;
   finalGrossInput: string;
   warrantyMonths: number;
-  confirmedBy: string;
   updateWebsiteStock: boolean;
   openReceiptAfter: boolean;
 }
@@ -114,12 +104,7 @@ export function OrderFormModal({
   onSubmit: (e: React.FormEvent) => void;
 }) {
   const [showExtra, setShowExtra] = useState(() =>
-    Boolean(
-      form.scheduledDate ||
-        form.visitType === "home_visit" ||
-        form.urgency !== "normal" ||
-        form.email
-    )
+    Boolean(form.scheduledDate || form.email || form.technicianNotes)
   );
 
   if (!isOpen) return null;
@@ -308,79 +293,12 @@ export function OrderFormModal({
               aria-expanded={showExtra}
               className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-primary/15 dark:border-white/15 bg-background dark:bg-slate-950 hover:border-accent text-xs font-semibold text-ink flex items-center justify-between cursor-pointer"
             >
-              <span>Termin, Lieferung, E-Mail &amp; Notiz</span>
+              <span>Termin, E-Mail &amp; Notiz</span>
               {showExtra ? <ChevronUp className="w-4 h-4 text-ink-muted" /> : <ChevronDown className="w-4 h-4 text-ink-muted" />}
             </button>
 
             {showExtra && (
               <div className="space-y-3.5 pt-1 border-t border-primary/10 dark:border-white/10">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-ink mb-1">E-Mail (optional)</label>
-                    <input
-                      type="email"
-                      value={form.email}
-                      onChange={(e) => onChange({ ...form, email: e.target.value })}
-                      placeholder="kunde@beispiel.de"
-                      className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-sm text-ink"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-ink mb-1">Übergabe-Art</label>
-                    <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15">
-                      <button
-                        type="button"
-                        onClick={() => onChange({ ...form, visitType: "workshop" })}
-                        className={`min-h-[36px] px-2 rounded-lg text-xs font-bold cursor-pointer ${
-                          form.visitType === "workshop"
-                            ? "bg-primary text-white dark:bg-white dark:text-slate-900"
-                            : "text-ink-muted"
-                        }`}
-                      >
-                        Abholung
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onChange({ ...form, visitType: "home_visit" })}
-                        className={`min-h-[36px] px-2 rounded-lg text-xs font-bold cursor-pointer ${
-                          form.visitType === "home_visit"
-                            ? "bg-primary text-white dark:bg-white dark:text-slate-900"
-                            : "text-ink-muted"
-                        }`}
-                      >
-                        Lieferung vor Ort
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {form.visitType === "home_visit" && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-semibold text-ink mb-1">PLZ / Ort</label>
-                      <select
-                        value={form.zip}
-                        onChange={(e) => onChange({ ...form, zip: e.target.value })}
-                        className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-sm text-ink"
-                      >
-                        {osnabrueckServiceAreas.map((area) => (
-                          <option key={area.value} value={area.value}>{area.label}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-ink mb-1">Straße &amp; Hausnr.</label>
-                      <input
-                        type="text"
-                        value={form.streetAddress}
-                        onChange={(e) => onChange({ ...form, streetAddress: e.target.value })}
-                        placeholder="z. B. Iburger Straße 5"
-                        className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-sm text-ink"
-                      />
-                    </div>
-                  </div>
-                )}
-
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className="block text-xs font-semibold text-ink mb-1">Termin-Datum</label>
@@ -404,16 +322,14 @@ export function OrderFormModal({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-ink mb-1">Dringlichkeit</label>
-                    <select
-                      value={form.urgency}
-                      onChange={(e) => onChange({ ...form, urgency: e.target.value as OrderFormState["urgency"] })}
+                    <label className="block text-xs font-semibold text-ink mb-1">E-Mail (optional)</label>
+                    <input
+                      type="email"
+                      value={form.email}
+                      onChange={(e) => onChange({ ...form, email: e.target.value })}
+                      placeholder="kunde@beispiel.de"
                       className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-sm text-ink"
-                    >
-                      {(["normal", "express", "notfall"] as const).map((u) => (
-                        <option key={u} value={u}>{ADMIN_URGENCY_META[u].label}</option>
-                      ))}
-                    </select>
+                    />
                   </div>
                 </div>
 
@@ -577,38 +493,27 @@ export function CompletionModal({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">Garantie</label>
-                <select
-                  value={state.warrantyMonths}
-                  onChange={(e) => {
-                    const nextW = Number(e.target.value) || 0;
-                    onChange({
-                      ...state,
-                      warrantyMonths: nextW,
-                      workOrSaleSummary: state.hasCustomSummary
-                        ? state.workOrSaleSummary
-                        : buildTemplate(state.ticket, state.outcome, nextW),
-                    });
-                  }}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-sm text-ink"
-                >
-                  <option value={12}>12 Monate schriftliche Garantie</option>
-                  <option value={24}>24 Monate Garantie / Gewährleistung</option>
-                  <option value={6}>6 Monate Funktionsgarantie</option>
-                  <option value={0}>Ohne gesonderte Garantie</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">Bestätigt durch</label>
-                <input
-                  type="text"
-                  value={state.confirmedBy}
-                  onChange={(e) => onChange({ ...state, confirmedBy: e.target.value })}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-sm text-ink"
-                />
-              </div>
+            <div>
+              <label className="block text-xs font-semibold text-ink mb-1">Garantie</label>
+              <select
+                value={state.warrantyMonths}
+                onChange={(e) => {
+                  const nextW = Number(e.target.value) || 0;
+                  onChange({
+                    ...state,
+                    warrantyMonths: nextW,
+                    workOrSaleSummary: state.hasCustomSummary
+                      ? state.workOrSaleSummary
+                      : buildTemplate(state.ticket, state.outcome, nextW),
+                  });
+                }}
+                className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-sm text-ink"
+              >
+                <option value={12}>12 Monate schriftliche Garantie</option>
+                <option value={24}>24 Monate Garantie / Gewährleistung</option>
+                <option value={6}>6 Monate Funktionsgarantie</option>
+                <option value={0}>Ohne gesonderte Garantie</option>
+              </select>
             </div>
 
             <div className="space-y-2 pt-1">

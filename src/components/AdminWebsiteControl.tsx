@@ -378,30 +378,17 @@ export default function AdminWebsiteControl({ token, onToast }: Props) {
             icon={LayoutGrid}
           >
             <div className="space-y-4">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-ink-muted">Telefonnummer auf Website (optional)</span>
-                  <input
-                    type="tel"
-                    maxLength={32}
-                    value={contentDraft.contactPhone}
-                    onChange={(e) => setContentDraft((c) => ({ ...c, contactPhone: e.target.value }))}
-                    placeholder="Standard: 0170 3493494"
-                    className={inputCls}
-                  />
-                </label>
-                <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-ink-muted">E-Mail auf Website (optional)</span>
-                  <input
-                    type="email"
-                    maxLength={120}
-                    value={contentDraft.contactEmail}
-                    onChange={(e) => setContentDraft((c) => ({ ...c, contactEmail: e.target.value }))}
-                    placeholder="Standard: contact@hannachi.de"
-                    className={inputCls}
-                  />
-                </label>
-              </div>
+              <label className="block sm:max-w-md">
+                <span className="mb-1 block text-xs font-semibold text-ink-muted">Telefonnummer auf Website (optional)</span>
+                <input
+                  type="tel"
+                  maxLength={32}
+                  value={contentDraft.contactPhone}
+                  onChange={(e) => setContentDraft((c) => ({ ...c, contactPhone: e.target.value }))}
+                  placeholder="Standard: 0170 3493494"
+                  className={inputCls}
+                />
+              </label>
 
               <label className="block">
                 <span className="mb-1 flex justify-between text-xs font-semibold text-ink-muted">
