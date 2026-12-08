@@ -238,7 +238,7 @@
   }
   .link-quiet:hover { text-decoration-color: currentColor; }
 
-  .section { @apply py-16 sm:py-24 lg:py-32; }
+  .section { @apply py-12 sm:py-24 lg:py-32; }
 
   /* Einheitliche Typo-Skala für Seiten-Abschnitte */
   .type-h1 { @apply text-[36px] min-[400px]:text-[40px] sm:text-[56px] lg:text-[68px]; }

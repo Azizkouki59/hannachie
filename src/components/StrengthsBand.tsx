@@ -5,10 +5,19 @@ import { useReducedMotion } from "framer-motion";
 import { business, yearsOfExperience } from "@/data/site";
 import { useGoogleLivePlace } from "@/lib/googlePlaceLive";
 
+type Item = {
+  key: string;
+  value: string;
+  extra?: React.ReactNode;
+  label: string;
+  href?: string;
+};
+
 /**
- * Hannachis Stärken direkt unter dem Hero: Google-Bewertung, Erfahrung,
- * alle Fabrikate und ein persönlicher Ansprechpartner. Die Zahlen zählen
- * einmal hoch, sobald das Band sichtbar wird (nicht bei reduzierter Bewegung).
+ * Schmales Stärken-Band unter dem Hero: Google-Bewertung, Erfahrung,
+ * alle Marken, ein Ansprechpartner.
+ * Desktop: eine ruhige Zeile. Handy: ein langsam laufendes Laufband,
+ * damit die Startseite kurz bleibt (bei reduzierter Bewegung von Hand wischbar).
  */
 export default function StrengthsBand() {
   const { place } = useGoogleLivePlace();
@@ -16,13 +25,10 @@ export default function StrengthsBand() {
   const ref = useRef<HTMLElement>(null);
   const [progress, setProgress] = useState(reduceMotion ? 1 : 0);
 
+  // Zahlen zählen einmal hoch, sobald das Band sichtbar ist
   useEffect(() => {
-    if (reduceMotion) {
-      setProgress(1);
-      return;
-    }
     const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") {
+    if (reduceMotion || !el || typeof IntersectionObserver === "undefined") {
       setProgress(1);
       return;
     }
@@ -32,15 +38,14 @@ export default function StrengthsBand() {
         if (!entries.some((e) => e.isIntersecting)) return;
         observer.disconnect();
         const start = performance.now();
-        const duration = 1100;
         const tick = (now: number) => {
-          const t = Math.min(1, (now - start) / duration);
+          const t = Math.min(1, (now - start) / 1000);
           setProgress(1 - Math.pow(1 - t, 3));
           if (t < 1) frame = requestAnimationFrame(tick);
         };
         frame = requestAnimationFrame(tick);
       },
-      { threshold: 0.35 },
+      { threshold: 0.4 },
     );
     observer.observe(el);
     return () => {
@@ -50,136 +55,124 @@ export default function StrengthsBand() {
   }, [reduceMotion]);
 
   const rating = place.rating || 4.8;
-  const ratingShown = (rating * progress).toLocaleString("de-DE", {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
-  const yearsShown = Math.round(yearsOfExperience * progress);
+  const items: Item[] = [
+    {
+      key: "rating",
+      value: (rating * progress).toLocaleString("de-DE", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      }),
+      extra: <Stars rating={rating} />,
+      label: `Google, ${place.userRatingCount} Bewertungen`,
+      href: "#kundenstimmen",
+    },
+    {
+      key: "years",
+      value: String(Math.round(yearsOfExperience * progress)),
+      label: `Jahre Erfahrung, seit ${business.founded}`,
+    },
+    { key: "brands", value: "Alle", label: "Marken, Teile nach E-Nr." },
+    { key: "person", value: "1", label: `Ansprechpartner: ${business.owner}` },
+  ];
 
   return (
     <section
       ref={ref}
-      aria-labelledby="strengths-heading"
-      className="bg-kobalt text-white dark:bg-[#0b0f14]"
+      aria-label="Warum Hannachi"
+      className="bg-kobalt text-white dark:bg-[#0b0f14] overflow-hidden"
     >
-      <h2 id="strengths-heading" className="sr-only">
-        Warum Hannachi
-      </h2>
-      <div className="container-page">
-        <ul className="grid grid-cols-2 lg:grid-cols-4">
-          <Strength
-            href="#kundenstimmen"
-            value={ratingShown}
-            unit={<Stars rating={rating} />}
-            label="Google-Bewertung"
-            text={`Aus ${place.userRatingCount} Bewertungen von Kunden aus der Region.`}
-            index={0}
-          />
-          <Strength
-            value={String(yearsShown)}
-            unit="Jahre"
-            label="Erfahrung"
-            text={`Seit ${business.founded} persönlich in ${business.city} für Sie da.`}
-            index={1}
-          />
-          <Strength
-            value="Alle"
-            unit="Marken"
-            label="Original-Ersatzteile"
-            text="Exakt nach der E-Nr. auf dem Typenschild bestimmt."
-            index={2}
-          />
-          <Strength
-            value="1"
-            unit="Ansprechpartner"
-            label={business.owner}
-            text="Ehrliche Beratung, ohne versteckte Kosten."
-            index={3}
-          />
-        </ul>
+      {/* Desktop: eine Zeile */}
+      <ul className="container-page hidden lg:grid grid-cols-4">
+        {items.map((item, i) => (
+          <li key={item.key} className={`py-6 ${i > 0 ? "border-l border-white/15 pl-8" : ""} pr-6`}>
+            <StrengthItem item={item} />
+          </li>
+        ))}
+      </ul>
+
+      {/* Handy & Tablet: Laufband (Liste doppelt, damit es nahtlos läuft) */}
+      <div
+        className={`lg:hidden py-3.5 ${reduceMotion ? "overflow-x-auto" : ""}`}
+      >
+        <div
+          className={`flex w-max ${reduceMotion ? "" : "animate-brand-ticker"}`}
+          style={reduceMotion ? undefined : { animationDuration: "26s" }}
+        >
+          {[0, 1].map((copy) => (
+            <ul
+              key={copy}
+              aria-hidden={copy === 1 ? true : undefined}
+              className="flex shrink-0 items-center"
+            >
+              {items.map((item) => (
+                <li key={item.key} className="flex items-center pl-6 pr-6 border-r border-white/15">
+                  <StrengthItem item={item} compact tabbable={copy === 0} />
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
       </div>
     </section>
   );
 }
 
-function Strength({
-  value,
-  unit,
-  label,
-  text,
-  href,
-  index,
+function StrengthItem({
+  item,
+  compact = false,
+  tabbable = true,
 }: {
-  value: string;
-  unit: React.ReactNode;
-  label: string;
-  text: string;
-  href?: string;
-  index: number;
+  item: Item;
+  compact?: boolean;
+  tabbable?: boolean;
 }) {
-  // Haarlinien: auf dem Handy ein 2×2-Raster, ab Desktop vier Spalten
-  const borders = [
-    "border-b lg:border-b-0",
-    "border-b border-l lg:border-b-0",
-    "lg:border-l",
-    "border-l",
-  ][index];
-
-  const body = (
-    <>
-      <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-        <span
-          className="type-display tabular-nums text-[44px] sm:text-[56px] lg:text-[64px] leading-none text-white"
-          translate="no"
-        >
-          {value}
-        </span>
-        <span className="text-[15px] sm:text-[17px] font-semibold text-white/85">{unit}</span>
-      </span>
+  const content = (
+    <span className={`flex items-center ${compact ? "gap-2.5 whitespace-nowrap" : "gap-3.5"}`}>
       <span
-        translate={index === 3 ? "no" : undefined}
-        className={`mt-4 block text-[16px] sm:text-[17px] font-semibold text-white ${index === 3 ? "notranslate" : ""}`}
+        translate="no"
+        className={`type-display tabular-nums leading-none text-white ${
+          compact ? "text-[26px]" : "text-[40px]"
+        }`}
       >
-        {label}
+        {item.value}
       </span>
-      <span className="mt-1.5 block max-w-[30ch] text-[14.5px] sm:text-[15px] leading-relaxed text-white/70">
-        {text}
+      <span className="flex flex-col gap-1">
+        {item.extra}
+        <span className={`font-semibold leading-snug text-white/85 ${compact ? "text-[14px]" : "text-[15px]"}`}>
+          {item.label}
+        </span>
       </span>
-    </>
+    </span>
   );
 
-  const cell = `flex flex-col border-white/15 py-8 sm:py-12 lg:py-14 ${
-    index % 2 === 1 ? "pl-5 sm:pl-8" : "pr-5 sm:pr-8"
-  } lg:px-8 lg:first:pl-0 lg:last:pr-0 ${borders}`;
-
-  return href ? (
-    <li className={cell}>
-      <a
-        href={href}
-        className="group flex flex-col rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-      >
-        {body}
-        <span className="mt-4 text-[14.5px] font-semibold text-white underline decoration-white/40 underline-offset-4 group-hover:decoration-white">
-          Bewertungen lesen
-        </span>
-      </a>
-    </li>
+  return item.href ? (
+    <a
+      href={item.href}
+      tabIndex={tabbable ? undefined : -1}
+      className="rounded-[6px] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+    >
+      {content}
+    </a>
   ) : (
-    <li className={cell}>{body}</li>
+    content
   );
 }
 
 /** Fünf Sterne, anteilig gefüllt (4,8 → der letzte zu 80 %). */
 function Stars({ rating }: { rating: number }) {
   return (
-    <span className="inline-flex items-center gap-0.5" role="img" aria-label={`${rating.toLocaleString("de-DE")} von 5 Sternen`}>
+    <span
+      className="inline-flex items-center gap-0.5"
+      role="img"
+      aria-label={`${rating.toLocaleString("de-DE")} von 5 Sternen`}
+    >
       {[0, 1, 2, 3, 4].map((i) => {
         const fill = Math.max(0, Math.min(1, rating - i));
         return (
-          <span key={i} className="relative inline-block h-[18px] w-[18px] sm:h-5 sm:w-5" aria-hidden="true">
+          <span key={i} className="relative inline-block h-3.5 w-3.5" aria-hidden="true">
             <StarShape className="absolute inset-0 h-full w-full text-white/25" />
             <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
-              <StarShape className="h-[18px] w-[18px] sm:h-5 sm:w-5 text-[#f6c544]" />
+              <StarShape className="h-3.5 w-3.5 text-[#f6c544]" />
             </span>
           </span>
         );

@@ -278,7 +278,7 @@ export default function HomepageClient() {
               initial={reduceMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.15, ease }}
-              className="mt-2.5 w-full"
+              className="mt-2.5 hidden w-full sm:block"
             >
               <RatingPlate
                 rating={ratingFormatted}
@@ -445,7 +445,9 @@ export default function HomepageClient() {
                 hinter „Typ“ bzw. „E-Nr.“ und „FD“.
               </figcaption>
             </figure>
-            <TypePlateHelper onTransfer={({ brand, topic }) => openForm({ type: "check_parts", brand, topic })} />
+            <div className="hidden lg:block">
+              <TypePlateHelper onTransfer={({ brand, topic }) => openForm({ type: "check_parts", brand, topic })} />
+            </div>
           </div>
         </div>
       </section>
@@ -567,7 +569,7 @@ export default function HomepageClient() {
               </Suspense>
             </div>
 
-            <aside className="lg:col-span-4 min-w-0 w-full lg:sticky lg:top-[96px]">
+            <aside className="hidden lg:block lg:col-span-4 min-w-0 w-full lg:sticky lg:top-[96px]">
               <div className="panel">
                 <div className="flex items-center gap-3">
                   <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full ring-1 ring-rule dark:ring-white/10">
@@ -759,7 +761,7 @@ function OfferTile({
         sizes={isFeature ? "(min-width: 1024px) 680px, 100vw" : "(min-width: 1024px) 220px, (min-width: 640px) 40vw, 100vw"}
         alt={offer.alt}
         position={offer.focus}
-        aspect={isFeature ? "aspect-[3/2] lg:aspect-[16/11]" : "aspect-[3/2] sm:aspect-auto sm:w-[42%] sm:min-h-[220px] shrink-0"}
+        aspect={isFeature ? "aspect-[16/10] lg:aspect-[16/11]" : "hidden sm:block sm:aspect-auto sm:w-[42%] sm:min-h-[220px] shrink-0"}
         imgClassName="transition-transform duration-500 ease-out group-hover:scale-[1.02]"
       />
       <div className={`flex flex-1 flex-col ${isFeature ? "p-6 sm:p-8 lg:p-10" : "p-6 lg:p-7"}`}>
