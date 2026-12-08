@@ -227,6 +227,25 @@
     transform: translate3d(0, 1px, 0);
   }
 
+  /* Startseiten-Hero: tiefes Kobalt mit einem ruhigen Lichtfeld hinter dem Porträt */
+  .hero-stage {
+    background-color: #0a1f4d;
+    background-image:
+      radial-gradient(60% 70% at 82% 38%, rgba(143, 176, 240, 0.20) 0%, rgba(143, 176, 240, 0) 70%),
+      linear-gradient(180deg, #0e2a66 0%, #0a1f4d 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .dark .hero-stage {
+    background-color: #081733;
+    background-image:
+      radial-gradient(60% 70% at 82% 38%, rgba(143, 176, 240, 0.12) 0%, rgba(143, 176, 240, 0) 70%),
+      linear-gradient(180deg, #0b1d44 0%, #071430 100%);
+  }
+  .hero-btn-solid {
+    @apply bg-white text-kobalt font-semibold hover:bg-[#e8eefb];
+    box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.5);
+  }
+
   /* Textlink mit präziser Unterstreichung */
   .link-quiet {
     @apply text-accent dark:text-accent-light;
