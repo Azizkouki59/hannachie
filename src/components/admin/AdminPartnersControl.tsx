@@ -538,27 +538,39 @@ export default function AdminPartnersControl({ token, onToast }: Props) {
                       type="button"
                       onClick={() => openEdit(p)}
                       aria-label={`${p.name} bearbeiten`}
-                      className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted hover:bg-surface dark:hover:bg-slate-800 cursor-pointer"
+                      className="inline-flex h-9 items-center gap-1 rounded-full border border-primary/[0.1] dark:border-white/15 px-3 text-xs font-semibold text-primary dark:text-white hover:bg-surface dark:hover:bg-slate-800 cursor-pointer"
                     >
-                      <Pencil size={15} />
+                      <Pencil size={13} />
+                      <span className="hidden sm:inline">Bearbeiten</span>
                     </button>
                     {confirmDeleteId === p.id ? (
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void removePartner(p)}
-                        className="h-9 rounded-full bg-red-600 px-3 text-xs font-semibold text-white cursor-pointer"
-                      >
-                        Löschen?
-                      </button>
+                      <div className="inline-flex h-9 items-center gap-1 rounded-full border border-red-200 dark:border-red-500/35 bg-red-50 dark:bg-red-950/30 px-2.5 text-xs">
+                        <span className="font-semibold text-red-700 dark:text-red-300">Löschen?</span>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void removePartner(p)}
+                          className="rounded-full bg-red-600 px-2.5 py-0.5 font-semibold text-white cursor-pointer"
+                        >
+                          Ja
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="px-1.5 text-ink-muted cursor-pointer"
+                        >
+                          Nein
+                        </button>
+                      </div>
                     ) : (
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(p.id)}
                         aria-label={`${p.name} löschen`}
-                        className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                        className="inline-flex h-9 items-center gap-1 rounded-full border border-red-200/80 dark:border-red-500/25 px-3 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
                       >
-                        <Trash2 size={15} />
+                        <Trash2 size={13} />
+                        <span>Löschen</span>
                       </button>
                     )}
                   </div>

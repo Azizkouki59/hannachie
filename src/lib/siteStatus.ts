@@ -14,6 +14,7 @@ export type WeeklyHours = Array<DayHours | null>;
 
 export interface SiteSectionToggles {
   showBrands: boolean;
+  showAppliancesShowcase: boolean;
   showPartsShowcase: boolean;
   showPartners: boolean;
   showReviews: boolean;
@@ -74,6 +75,7 @@ export const DEFAULT_SITE_CONTENT: SiteContentConfig = {
   contactEmail: "",
   sections: {
     showBrands: true,
+    showAppliancesShowcase: true,
     showPartsShowcase: true,
     showPartners: true,
     showReviews: true,
@@ -262,6 +264,7 @@ export function normalizeSiteContent(raw: unknown): SiteContentConfig {
     contactEmail: cleanLine(obj.contactEmail, 120),
     sections: {
       showBrands: sec.showBrands !== false,
+      showAppliancesShowcase: sec.showAppliancesShowcase !== false,
       showPartsShowcase: sec.showPartsShowcase !== false,
       showPartners: sec.showPartners !== false,
       showReviews: sec.showReviews !== false,

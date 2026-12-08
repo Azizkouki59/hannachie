@@ -409,6 +409,38 @@ export default function AdminPage() {
     showToast("Vorgang gelöscht");
   };
 
+  const handleClearCompletedTickets = async () => {
+    const completedIds = ticketsRef.current
+      .filter((t) => normalizeWorkflowStatus(t.status) === "completed")
+      .map((t) => t.id);
+    if (completedIds.length === 0) return;
+
+    let deletedCount = 0;
+    const deletedSet = new Set<string>();
+    for (const id of completedIds) {
+      try {
+        const res = await fetch(`/api/admin/tickets/${encodeURIComponent(id)}`, {
+          method: "DELETE",
+          credentials: "include",
+          headers: buildAdminHeaders(token, false),
+        });
+        if (res.ok) {
+          deletedCount++;
+          deletedSet.add(id);
+          knownIdsRef.current?.delete(id);
+        }
+      } catch {
+        // Keep failed item
+      }
+    }
+    if (deletedSet.size > 0) {
+      setTickets((prev) => prev.filter((t) => !deletedSet.has(t.id)));
+      showToast(`${deletedCount} erledigte Vorgänge gelöscht`);
+    } else {
+      showToast("Erledigte Vorgänge konnten nicht gelöscht werden");
+    }
+  };
+
   const catalogQuickOptions = useMemo<CatalogQuickOption[]>(() => {
     const appOpts = publicAppliances.map((a) => ({
       id: a.id,
@@ -945,6 +977,7 @@ export default function AdminPage() {
               onUpdateTicket={(id, patch, msg, upsert) => void updateTicket(id, patch, msg, upsert)}
               onSavePriceAndNote={handleSavePriceAndNote}
               onDeleteTicket={(id) => void handleDeleteTicket(id)}
+              onClearCompletedTickets={() => void handleClearCompletedTickets()}
               onOpenNewOrder={openNewOrderModal}
               onOpenEditOrder={openEditOrderModal}
               onOpenCompletion={openCompletionModal}

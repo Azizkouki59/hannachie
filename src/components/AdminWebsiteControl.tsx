@@ -12,7 +12,10 @@ import {
   Megaphone,
   Moon,
   Plane,
+  Plus,
   RotateCcw,
+  Trash2,
+  X,
   Zap,
 } from "lucide-react";
 import {
@@ -146,7 +149,7 @@ export default function AdminWebsiteControl({ token, onToast }: Props) {
   const [annUntil, setAnnUntil] = useState("");
   const [hours, setHours] = useState<WeeklyHours>(DEFAULT_HOURS);
   const [contentDraft, setContentDraft] = useState<SiteContentConfig>(DEFAULT_SITE_CONTENT);
-  const [brandsInput, setBrandsInput] = useState("");
+  const [newBrandInput, setNewBrandInput] = useState("");
 
   const applyLoaded = (status: SiteStatus) => {
     const s = normalizeSiteStatus(status);
@@ -160,7 +163,6 @@ export default function AdminWebsiteControl({ token, onToast }: Props) {
     setAnnUntil(s.announcement.until);
     setHours(s.hours);
     setContentDraft(s.content);
-    setBrandsInput(s.content.brands.join(", "));
   };
 
   const load = () => {
@@ -321,12 +323,42 @@ export default function AdminWebsiteControl({ token, onToast }: Props) {
     { label: "3 Std.", value: addMinutesToNow(180) },
   ].filter((c, i, arr) => arr.findIndex((x) => x.value === c.value) === i && timeToMinutes(c.value) > berlinParts().minutes);
 
-  const parsedBrands = brandsInput
-    .split(",")
-    .map((b) => b.trim().slice(0, BRAND_MAX))
-    .filter((b) => b.length >= 2)
-    .slice(0, MAX_BRANDS);
-  const normalizedContentDraft = normalizeSiteContent({ ...contentDraft, brands: parsedBrands });
+  const activeBrandsList =
+    contentDraft.brands.length > 0
+      ? contentDraft.brands
+      : contentDraft.sections.showBrands
+      ? DEFAULT_BRANDS
+      : [];
+
+  const handleAddBrand = () => {
+    const clean = newBrandInput.trim().slice(0, BRAND_MAX);
+    if (clean.length < 2) {
+      onToast("Bitte mindestens 2 Zeichen für den Markennamen eingeben.", "info");
+      return;
+    }
+    if (activeBrandsList.some((b) => b.toLowerCase() === clean.toLowerCase())) {
+      setNewBrandInput("");
+      return;
+    }
+    const nextBrands = [...activeBrandsList, clean].slice(0, MAX_BRANDS);
+    setContentDraft((c) => ({
+      ...c,
+      brands: nextBrands,
+      sections: { ...c.sections, showBrands: true },
+    }));
+    setNewBrandInput("");
+  };
+
+  const handleRemoveBrand = (brandToRemove: string) => {
+    const nextBrands = activeBrandsList.filter((b) => b !== brandToRemove);
+    setContentDraft((c) => ({
+      ...c,
+      brands: nextBrands,
+      sections: { ...c.sections, showBrands: nextBrands.length > 0 },
+    }));
+  };
+
+  const normalizedContentDraft = normalizeSiteContent(contentDraft);
   const contentBlocked = findBlockedWording(
     `${normalizedContentDraft.heroTitle} ${normalizedContentDraft.heroSubtitle} ${normalizedContentDraft.quoteText} ${normalizedContentDraft.brands.join(" ")}`
   );
@@ -379,7 +411,18 @@ export default function AdminWebsiteControl({ token, onToast }: Props) {
           >
             <div className="space-y-4">
               <label className="block sm:max-w-md">
-                <span className="mb-1 block text-xs font-semibold text-ink-muted">Telefonnummer auf Website (optional)</span>
+                <span className="mb-1 flex items-center justify-between text-xs font-semibold text-ink-muted">
+                  <span>Telefonnummer auf Website (optional)</span>
+                  {contentDraft.contactPhone && (
+                    <button
+                      type="button"
+                      onClick={() => setContentDraft((c) => ({ ...c, contactPhone: "" }))}
+                      className="text-accent hover:underline cursor-pointer"
+                    >
+                      Zurücksetzen
+                    </button>
+                  )}
+                </span>
                 <input
                   type="tel"
                   maxLength={32}
@@ -393,7 +436,18 @@ export default function AdminWebsiteControl({ token, onToast }: Props) {
               <label className="block">
                 <span className="mb-1 flex justify-between text-xs font-semibold text-ink-muted">
                   <span>Startseite Hauptüberschrift (optional)</span>
-                  <span className="tabular-nums">{contentDraft.heroTitle.length}/{HERO_TITLE_MAX}</span>
+                  <span className="flex items-center gap-2 tabular-nums">
+                    {contentDraft.heroTitle && (
+                      <button
+                        type="button"
+                        onClick={() => setContentDraft((c) => ({ ...c, heroTitle: "" }))}
+                        className="text-accent hover:underline cursor-pointer"
+                      >
+                        Zurücksetzen
+                      </button>
+                    )}
+                    <span>{contentDraft.heroTitle.length}/{HERO_TITLE_MAX}</span>
+                  </span>
                 </span>
                 <input
                   type="text"
@@ -408,7 +462,18 @@ export default function AdminWebsiteControl({ token, onToast }: Props) {
               <label className="block">
                 <span className="mb-1 flex justify-between text-xs font-semibold text-ink-muted">
                   <span>Startseite Untertitel (optional)</span>
-                  <span className="tabular-nums">{contentDraft.heroSubtitle.length}/{HERO_SUBTITLE_MAX}</span>
+                  <span className="flex items-center gap-2 tabular-nums">
+                    {contentDraft.heroSubtitle && (
+                      <button
+                        type="button"
+                        onClick={() => setContentDraft((c) => ({ ...c, heroSubtitle: "" }))}
+                        className="text-accent hover:underline cursor-pointer"
+                      >
+                        Zurücksetzen
+                      </button>
+                    )}
+                    <span>{contentDraft.heroSubtitle.length}/{HERO_SUBTITLE_MAX}</span>
+                  </span>
                 </span>
                 <textarea
                   rows={2}
@@ -423,7 +488,18 @@ export default function AdminWebsiteControl({ token, onToast }: Props) {
               <label className="block">
                 <span className="mb-1 flex justify-between text-xs font-semibold text-ink-muted">
                   <span>Zitat von Kamal Hannachi (optional)</span>
-                  <span className="tabular-nums">{contentDraft.quoteText.length}/{QUOTE_TEXT_MAX}</span>
+                  <span className="flex items-center gap-2 tabular-nums">
+                    {contentDraft.quoteText && (
+                      <button
+                        type="button"
+                        onClick={() => setContentDraft((c) => ({ ...c, quoteText: "" }))}
+                        className="text-accent hover:underline cursor-pointer"
+                      >
+                        Zurücksetzen
+                      </button>
+                    )}
+                    <span>{contentDraft.quoteText.length}/{QUOTE_TEXT_MAX}</span>
+                  </span>
                 </span>
                 <input
                   type="text"
@@ -435,24 +511,101 @@ export default function AdminWebsiteControl({ token, onToast }: Props) {
                 />
               </label>
 
-              <label className="block">
-                <span className="mb-1 block text-xs font-semibold text-ink-muted">
-                  Marken-Leiste auf Startseite (mit Komma trennen, leer = Standard)
-                </span>
-                <input
-                  type="text"
-                  value={brandsInput}
-                  onChange={(e) => setBrandsInput(e.target.value)}
-                  placeholder={`Standard: ${DEFAULT_BRANDS.slice(0, 6).join(", ")} …`}
-                  className={inputCls}
-                />
-              </label>
+              <div className="pt-2 border-t border-primary/[0.08] dark:border-white/10 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-ink-muted">
+                    Marken auf der Startseite ({activeBrandsList.length})
+                  </span>
+                  <div className="flex items-center gap-2 text-xs">
+                    {activeBrandsList.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setContentDraft((c) => ({
+                            ...c,
+                            brands: [],
+                            sections: { ...c.sections, showBrands: false },
+                          }))
+                        }
+                        className="font-semibold text-red-600 dark:text-red-400 hover:underline cursor-pointer"
+                      >
+                        Alle löschen
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setContentDraft((c) => ({
+                          ...c,
+                          brands: [],
+                          sections: { ...c.sections, showBrands: true },
+                        }))
+                      }
+                      className="font-semibold text-accent hover:underline cursor-pointer"
+                    >
+                      Standard-Marken
+                    </button>
+                  </div>
+                </div>
+
+                {activeBrandsList.length > 0 ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {activeBrandsList.map((brand) => (
+                      <span
+                        key={brand}
+                        className="inline-flex items-center gap-1 rounded-full border border-primary/[0.12] dark:border-white/15 bg-surface dark:bg-slate-950 pl-3 pr-1.5 py-1 text-xs font-semibold text-primary dark:text-white"
+                      >
+                        <span>{brand}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveBrand(brand)}
+                          aria-label={`${brand} löschen`}
+                          title={`${brand} löschen`}
+                          className="h-5 w-5 inline-flex items-center justify-center rounded-full text-ink-muted hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer"
+                        >
+                          <X size={12} />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-ink-muted">Keine Marken ausgewählt (Leiste ausgeblendet).</p>
+                )}
+
+                {activeBrandsList.length < MAX_BRANDS && (
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      maxLength={BRAND_MAX}
+                      value={newBrandInput}
+                      onChange={(e) => setNewBrandInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          handleAddBrand();
+                        }
+                      }}
+                      placeholder="Neue Marke hinzufügen, z. B. Smeg"
+                      className={inputCls}
+                    />
+                    <button
+                      type="button"
+                      onClick={handleAddBrand}
+                      className="inline-flex min-h-[46px] shrink-0 items-center gap-1.5 rounded-xl border border-primary/[0.12] dark:border-white/15 bg-white dark:bg-slate-900 px-4 text-xs sm:text-sm font-semibold text-primary dark:text-white hover:border-accent cursor-pointer"
+                    >
+                      <Plus size={15} aria-hidden="true" />
+                      Hinzufügen
+                    </button>
+                  </div>
+                )}
+              </div>
 
               <div className="pt-2 border-t border-primary/[0.08] dark:border-white/10">
                 <p className="mb-2.5 text-xs font-semibold text-ink-muted">Sichtbare Bereiche auf der Startseite</p>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {[
                     { key: "showBrands" as const, label: "Marken-Leiste" },
+                    { key: "showAppliancesShowcase" as const, label: "Markengeräte auf Lager" },
                     { key: "showPartsShowcase" as const, label: "Ersatzteile auf Lager" },
                     { key: "showPartners" as const, label: "Unsere Partner" },
                     { key: "showReviews" as const, label: "Google-Bewertungen" },
@@ -505,7 +658,7 @@ export default function AdminWebsiteControl({ token, onToast }: Props) {
                   disabled={busy}
                   onClick={() => {
                     setContentDraft(DEFAULT_SITE_CONTENT);
-                    setBrandsInput("");
+                    setNewBrandInput("");
                     void save({ content: DEFAULT_SITE_CONTENT }, "content-reset", "Standardtexte wiederhergestellt");
                   }}
                   className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-primary/[0.12] dark:border-white/12 bg-white dark:bg-slate-900 px-5 text-sm font-semibold text-primary dark:text-white hover:border-accent/40 cursor-pointer"
@@ -528,9 +681,19 @@ export default function AdminWebsiteControl({ token, onToast }: Props) {
           </span>
         </div>
         {planned && (
-          <p className="-mt-2 mb-4 flex items-center gap-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 px-3.5 py-2.5 text-xs font-semibold text-amber-800 dark:text-amber-300">
-            <Plane size={14} aria-hidden="true" /> Geplant: {planned.label}. Wird oben auf der Website angekündigt und startet automatisch.
-          </p>
+          <div className="-mt-2 mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 px-3.5 py-2.5 text-xs font-semibold text-amber-800 dark:text-amber-300">
+            <span className="flex items-center gap-2">
+              <Plane size={14} aria-hidden="true" /> Geplant: {planned.label}. Wird oben auf der Website angekündigt und startet automatisch.
+            </span>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => pickMode("auto")}
+              className="rounded-full bg-white/80 dark:bg-slate-900 px-3 py-1 text-red-600 dark:text-red-400 hover:bg-white cursor-pointer"
+            >
+              Urlaub löschen
+            </button>
+          </div>
         )}
 
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5" role="radiogroup" aria-label="Status wählen">
@@ -625,14 +788,15 @@ export default function AdminWebsiteControl({ token, onToast }: Props) {
                 {saving === "vacation" ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <CheckCircle2 size={16} aria-hidden="true" />}
                 {vacFrom && vacFrom > today ? "Urlaub planen" : "Urlaub jetzt starten"}
               </button>
-              {activeMode === "vacation" && (
+              {(activeMode === "vacation" || Boolean(planned)) && (
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => pickMode("auto")}
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-primary/[0.12] dark:border-white/12 bg-white dark:bg-slate-900 px-5 text-sm font-bold text-primary dark:text-white hover:border-accent/40 transition-colors cursor-pointer"
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-red-200 dark:border-red-500/30 bg-white dark:bg-slate-900 px-5 text-sm font-bold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
                 >
-                  Urlaub beenden
+                  <Trash2 size={14} aria-hidden="true" />
+                  Urlaub löschen
                 </button>
               )}
             </div>
@@ -726,24 +890,46 @@ export default function AdminWebsiteControl({ token, onToast }: Props) {
             „{annBlocked}“ ist nicht erlaubt (keine Werbung für Reparatur/Handwerk). Bitte z. B. „Ersatzteile“, „Beratung“ oder „Markengeräte“ schreiben.
           </p>
         )}
-        <button
-          type="button"
-          disabled={busy || !dirtyAnnouncement || Boolean(annBlocked) || (annEnabled && !annText.trim())}
-          onClick={() => {
-            const enabled = annEnabled && annText.trim().length > 0;
-            void save(
-              { announcement: { enabled, text: annText.trim(), until: annUntil } },
-              "announcement",
-              enabled
-                ? `Hinweis ist jetzt auf der Website sichtbar${annUntil ? ` (bis ${formatGermanDate(annUntil)})` : ""}`
-                : "Hinweis ausgeblendet"
-            );
-          }}
-          className={`mt-4 ${primaryBtn}`}
-        >
-          {saving === "announcement" ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <CheckCircle2 size={16} aria-hidden="true" />}
-          Hinweis speichern
-        </button>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={busy || !dirtyAnnouncement || Boolean(annBlocked) || (annEnabled && !annText.trim())}
+            onClick={() => {
+              const enabled = annEnabled && annText.trim().length > 0;
+              void save(
+                { announcement: { enabled, text: annText.trim(), until: annUntil } },
+                "announcement",
+                enabled
+                  ? `Hinweis ist jetzt auf der Website sichtbar${annUntil ? ` (bis ${formatGermanDate(annUntil)})` : ""}`
+                  : "Hinweis ausgeblendet"
+              );
+            }}
+            className={primaryBtn}
+          >
+            {saving === "announcement" ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <CheckCircle2 size={16} aria-hidden="true" />}
+            Hinweis speichern
+          </button>
+          {(current.announcement.enabled || current.announcement.text || annText.trim()) && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setAnnEnabled(false);
+                setAnnText("");
+                setAnnUntil("");
+                void save(
+                  { announcement: { enabled: false, text: "", until: "" } },
+                  "announcement-clear",
+                  "Hinweis gelöscht"
+                );
+              }}
+              className="inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-red-200 dark:border-red-500/30 bg-white dark:bg-slate-900 px-5 text-sm font-bold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+            >
+              <Trash2 size={15} aria-hidden="true" />
+              Hinweis löschen
+            </button>
+          )}
+        </div>
       </Card>
 
       {/* Opening hours */}

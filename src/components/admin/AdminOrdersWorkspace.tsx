@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import {
-  ArrowRight,
   BadgeCheck,
   Calendar,
   Check,
@@ -78,6 +77,7 @@ interface Props {
   ) => void;
   onSavePriceAndNote: (ticket: AdminRepairTicket, forceToast?: boolean) => void;
   onDeleteTicket: (id: string) => void;
+  onClearCompletedTickets: () => void;
   onOpenNewOrder: () => void;
   onOpenEditOrder: (ticket: AdminRepairTicket) => void;
   onOpenCompletion: (ticket: AdminRepairTicket, preferredOutcome?: TicketCompletionOutcome) => void;
@@ -122,6 +122,7 @@ export default function AdminOrdersWorkspace({
   onUpdateTicket,
   onSavePriceAndNote,
   onDeleteTicket,
+  onClearCompletedTickets,
   onOpenNewOrder,
   onOpenEditOrder,
   onOpenCompletion,
@@ -132,6 +133,7 @@ export default function AdminOrdersWorkspace({
   const [openWaMenuId, setOpenWaMenuId] = useState<string | null>(null);
   const [expandedEditIds, setExpandedEditIds] = useState<Record<string, boolean>>({});
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [confirmClearCompleted, setConfirmClearCompleted] = useState(false);
 
   const filterCards: Array<{
     key: WorkflowAdminStatus;
@@ -237,6 +239,41 @@ export default function AdminOrdersWorkspace({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {stats.completed > 0 && (
+              confirmClearCompleted ? (
+                <div className="min-h-[40px] inline-flex items-center gap-1.5 rounded-full border border-red-200 dark:border-red-500/35 bg-red-50 dark:bg-red-500/15 px-3 py-1 text-xs">
+                  <span className="font-semibold text-red-700 dark:text-red-300">
+                    {stats.completed} erledigte löschen?
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setConfirmClearCompleted(false);
+                      onClearCompletedTickets();
+                    }}
+                    className="min-h-[28px] px-2.5 rounded-full bg-red-600 text-white font-semibold cursor-pointer"
+                  >
+                    Ja
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClearCompleted(false)}
+                    className="min-h-[28px] px-2 text-ink-muted cursor-pointer"
+                  >
+                    Nein
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmClearCompleted(true)}
+                  className="min-h-[40px] px-3.5 py-1.5 rounded-full border border-red-200 dark:border-red-500/30 bg-white dark:bg-slate-900 hover:bg-red-50 dark:hover:bg-red-950/30 text-xs font-semibold text-red-600 dark:text-red-400 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Erledigte löschen</span>
+                </button>
+              )
+            )}
             {statusFilter !== "all" && (
               <button
                 type="button"
@@ -517,157 +554,128 @@ export default function AdminOrdersWorkspace({
                   )}
                 </div>
 
-                {/* Contextual Pipeline Next-Step Strip */}
-                <div className="py-2.5 border-b border-primary/[0.06] dark:border-white/8 flex flex-wrap items-center gap-2 text-xs">
-                  <span className="font-semibold text-ink-muted">Nächster Schritt:</span>
-
-                  {wfStatus === "new" && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onUpdateTicket(ticket.id, { status: "parts_ordered" }, "Als bestellt markiert", ticket)
-                        }
-                        className="min-h-[32px] px-3 rounded-full bg-violet-50 dark:bg-violet-950/50 border border-violet-200 dark:border-violet-700/50 text-violet-800 dark:text-violet-200 font-semibold inline-flex items-center gap-1 hover:bg-violet-100 cursor-pointer"
-                      >
-                        <ArrowRight className="w-3 h-3" /> Bestellt
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onUpdateTicket(ticket.id, { status: "in_progress" }, "Als bereit markiert", ticket)
-                        }
-                        className="min-h-[32px] px-3 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-700/50 text-amber-800 dark:text-amber-200 font-semibold inline-flex items-center gap-1 hover:bg-amber-100 cursor-pointer"
-                      >
-                        <ArrowRight className="w-3 h-3" /> Direkt Bereit
-                      </button>
-                      {ticket.model && partsShop.enabled && Boolean(partsShop.url) && (
-                        <button
-                          type="button"
-                          onClick={() => handlePartnerShopLookup(ticket.model)}
-                          className="min-h-[32px] px-3 rounded-full border border-primary/[0.12] dark:border-white/15 bg-surface dark:bg-slate-950 text-primary dark:text-white font-semibold inline-flex items-center gap-1.5 hover:border-accent cursor-pointer"
-                        >
-                          <span>E-Nr. im Partner-Shop</span>
-                          <ExternalLink className="w-3 h-3 text-accent" />
-                        </button>
-                      )}
-                      {!ticket.model && hasPhone && (
-                        <a
-                          href={buildAdminWhatsAppReplyUrl(resolvedForTotals, "question")}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="min-h-[32px] px-3 rounded-full border border-primary/[0.12] dark:border-white/15 bg-surface dark:bg-slate-950 text-primary dark:text-white font-semibold inline-flex items-center gap-1 hover:border-emerald-500"
-                        >
-                          <MessageCircle className="w-3 h-3 text-emerald-600" /> Typenschild fragen
-                        </a>
-                      )}
-                    </>
-                  )}
-
-                  {wfStatus === "parts_ordered" && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onUpdateTicket(ticket.id, { status: "in_progress" }, "Status: Bereit zur Abholung", ticket)
-                        }
-                        className="min-h-[32px] px-3 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-700/50 text-amber-800 dark:text-amber-200 font-semibold inline-flex items-center gap-1 hover:bg-amber-100 cursor-pointer"
-                      >
-                        <ArrowRight className="w-3 h-3" /> Teil ist da (Bereit)
-                      </button>
-                      {ticket.model && partsShop.enabled && Boolean(partsShop.url) && (
-                        <button
-                          type="button"
-                          onClick={() => handlePartnerShopLookup(ticket.model)}
-                          className="min-h-[32px] px-3 rounded-full border border-primary/[0.12] dark:border-white/15 bg-surface dark:bg-slate-950 text-primary dark:text-white font-semibold inline-flex items-center gap-1.5 hover:border-accent cursor-pointer"
-                        >
-                          <span>Partner-Shop</span>
-                          <ExternalLink className="w-3 h-3 text-accent" />
-                        </button>
-                      )}
-                      {hasPhone && (
-                        <a
-                          href={buildAdminWhatsAppReplyUrl(resolvedForTotals, "part_ordered")}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="min-h-[32px] px-3 rounded-full border border-emerald-200 dark:border-emerald-700/50 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 font-semibold inline-flex items-center gap-1"
-                        >
-                          <MessageCircle className="w-3 h-3" /> Info: Teil bestellt
-                        </a>
-                      )}
-                    </>
-                  )}
-
-                  {wfStatus === "in_progress" && (
-                    <>
-                      {!ticket.scheduledDate && (
-                        <>
+                {/* Quick Contextual Extras (without duplicating status pills) */}
+                {(wfStatus === "completed" ||
+                  (wfStatus === "in_progress" && (!ticket.scheduledDate || hasPhone)) ||
+                  ((wfStatus === "new" || wfStatus === "parts_ordered") &&
+                    ((ticket.model && partsShop.enabled && Boolean(partsShop.url)) ||
+                      (wfStatus === "new" && !ticket.model && hasPhone) ||
+                      (wfStatus === "parts_ordered" && hasPhone)))) && (
+                  <div className="py-2.5 border-b border-primary/[0.06] dark:border-white/8 flex flex-wrap items-center gap-2 text-xs">
+                    {wfStatus === "new" && (
+                      <>
+                        {ticket.model && partsShop.enabled && Boolean(partsShop.url) && (
                           <button
                             type="button"
-                            onClick={() =>
-                              onUpdateTicket(ticket.id, { scheduledDate: getTodayIsoDate(0) }, "Termin: Heute")
-                            }
-                            className="min-h-[32px] px-3 rounded-full border border-primary/[0.12] dark:border-white/15 bg-surface dark:bg-slate-950 text-primary dark:text-white font-semibold hover:border-accent cursor-pointer"
+                            onClick={() => handlePartnerShopLookup(ticket.model)}
+                            className="min-h-[32px] px-3 rounded-full border border-primary/[0.12] dark:border-white/15 bg-surface dark:bg-slate-950 text-primary dark:text-white font-semibold inline-flex items-center gap-1.5 hover:border-accent cursor-pointer"
                           >
-                            Termin: Heute
+                            <span>E-Nr. im Partner-Shop</span>
+                            <ExternalLink className="w-3 h-3 text-accent" />
                           </button>
+                        )}
+                        {!ticket.model && hasPhone && (
+                          <a
+                            href={buildAdminWhatsAppReplyUrl(resolvedForTotals, "question")}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="min-h-[32px] px-3 rounded-full border border-primary/[0.12] dark:border-white/15 bg-surface dark:bg-slate-950 text-primary dark:text-white font-semibold inline-flex items-center gap-1 hover:border-emerald-500"
+                          >
+                            <MessageCircle className="w-3 h-3 text-emerald-600" /> Typenschild fragen
+                          </a>
+                        )}
+                      </>
+                    )}
+
+                    {wfStatus === "parts_ordered" && (
+                      <>
+                        {ticket.model && partsShop.enabled && Boolean(partsShop.url) && (
                           <button
                             type="button"
-                            onClick={() =>
-                              onUpdateTicket(ticket.id, { scheduledDate: getTodayIsoDate(1) }, "Termin: Morgen")
-                            }
-                            className="min-h-[32px] px-3 rounded-full border border-primary/[0.12] dark:border-white/15 bg-surface dark:bg-slate-950 text-primary dark:text-white font-semibold hover:border-accent cursor-pointer"
+                            onClick={() => handlePartnerShopLookup(ticket.model)}
+                            className="min-h-[32px] px-3 rounded-full border border-primary/[0.12] dark:border-white/15 bg-surface dark:bg-slate-950 text-primary dark:text-white font-semibold inline-flex items-center gap-1.5 hover:border-accent cursor-pointer"
                           >
-                            Morgen
+                            <span>Partner-Shop</span>
+                            <ExternalLink className="w-3 h-3 text-accent" />
                           </button>
-                        </>
-                      )}
-                      {hasPhone && (
-                        <a
-                          href={buildAdminWhatsAppReplyUrl(
-                            resolvedForTotals,
-                            ticket.scheduledDate ? "appointment" : "part_arrived"
-                          )}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="min-h-[32px] px-3 rounded-full border border-emerald-200 dark:border-emerald-700/50 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 font-semibold inline-flex items-center gap-1"
-                        >
-                          <MessageCircle className="w-3 h-3" />
-                          {ticket.scheduledDate ? "Termin bestätigen" : "Abholbereit senden"}
-                        </a>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => onOpenCompletion(ticket)}
-                        className="min-h-[32px] px-3 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold inline-flex items-center gap-1 cursor-pointer"
-                      >
-                        <Check className="w-3 h-3" /> Abschließen
-                      </button>
-                    </>
-                  )}
+                        )}
+                        {hasPhone && (
+                          <a
+                            href={buildAdminWhatsAppReplyUrl(resolvedForTotals, "part_ordered")}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="min-h-[32px] px-3 rounded-full border border-emerald-200 dark:border-emerald-700/50 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 font-semibold inline-flex items-center gap-1"
+                          >
+                            <MessageCircle className="w-3 h-3" /> Info: Teil bestellt
+                          </a>
+                        )}
+                      </>
+                    )}
 
-                  {wfStatus === "completed" && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => onOpenReceipt(ticket)}
-                        className="min-h-[32px] px-3 rounded-full border border-primary/[0.12] dark:border-white/15 bg-surface dark:bg-slate-950 text-primary dark:text-white font-semibold inline-flex items-center gap-1 hover:border-accent cursor-pointer"
-                      >
-                        <FileText className="w-3 h-3 text-accent" /> Kauf- &amp; Garantiebeleg
-                      </button>
-                      {hasPhone && (
-                        <a
-                          href={buildAdminWhatsAppReplyUrl(resolvedForTotals, "review_request")}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="min-h-[32px] px-3 rounded-full border border-amber-200 dark:border-amber-700/50 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 font-semibold inline-flex items-center gap-1"
+                    {wfStatus === "in_progress" && (
+                      <>
+                        {!ticket.scheduledDate && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onUpdateTicket(ticket.id, { scheduledDate: getTodayIsoDate(0) }, "Termin: Heute")
+                              }
+                              className="min-h-[32px] px-3 rounded-full border border-primary/[0.12] dark:border-white/15 bg-surface dark:bg-slate-950 text-primary dark:text-white font-semibold hover:border-accent cursor-pointer"
+                            >
+                              Termin: Heute
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onUpdateTicket(ticket.id, { scheduledDate: getTodayIsoDate(1) }, "Termin: Morgen")
+                              }
+                              className="min-h-[32px] px-3 rounded-full border border-primary/[0.12] dark:border-white/15 bg-surface dark:bg-slate-950 text-primary dark:text-white font-semibold hover:border-accent cursor-pointer"
+                            >
+                              Morgen
+                            </button>
+                          </>
+                        )}
+                        {hasPhone && (
+                          <a
+                            href={buildAdminWhatsAppReplyUrl(
+                              resolvedForTotals,
+                              ticket.scheduledDate ? "appointment" : "part_arrived"
+                            )}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="min-h-[32px] px-3 rounded-full border border-emerald-200 dark:border-emerald-700/50 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 font-semibold inline-flex items-center gap-1"
+                          >
+                            <MessageCircle className="w-3 h-3" />
+                            {ticket.scheduledDate ? "Termin bestätigen" : "Abholbereit senden"}
+                          </a>
+                        )}
+                      </>
+                    )}
+
+                    {wfStatus === "completed" && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => onOpenReceipt(ticket)}
+                          className="min-h-[32px] px-3 rounded-full border border-primary/[0.12] dark:border-white/15 bg-surface dark:bg-slate-950 text-primary dark:text-white font-semibold inline-flex items-center gap-1 hover:border-accent cursor-pointer"
                         >
-                          <Star className="w-3 h-3" /> Google-Bewertung
-                        </a>
-                      )}
-                    </>
-                  )}
-                </div>
+                          <FileText className="w-3 h-3 text-accent" /> Kauf- &amp; Garantiebeleg
+                        </button>
+                        {hasPhone && (
+                          <a
+                            href={buildAdminWhatsAppReplyUrl(resolvedForTotals, "review_request")}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="min-h-[32px] px-3 rounded-full border border-amber-200 dark:border-amber-700/50 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 font-semibold inline-flex items-center gap-1"
+                          >
+                            <Star className="w-3 h-3" /> Google-Bewertung
+                          </a>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
 
                 {/* Single Clean Inline Drawer (Termin, Preis, Notiz + Aktionen) */}
                 {isEditOpen && (
@@ -844,39 +852,6 @@ export default function AdminOrdersWorkspace({
                         <ShoppingBag className="w-3.5 h-3.5 text-accent" />
                         {isCompleted ? "Abschluss ändern" : "Als verkauft abschließen"}
                       </button>
-
-                      <div className="sm:ml-auto">
-                        {confirmDeleteId === ticket.id ? (
-                          <div className="min-h-[36px] inline-flex items-center gap-1.5 bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 rounded-full px-3 py-1">
-                            <span className="text-xs font-semibold text-red-700 dark:text-red-300">Löschen?</span>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setConfirmDeleteId(null);
-                                onDeleteTicket(ticket.id);
-                              }}
-                              className="min-h-[26px] px-2.5 rounded-full bg-red-600 text-white text-xs font-semibold cursor-pointer"
-                            >
-                              Ja
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDeleteId(null)}
-                              className="min-h-[26px] px-2 text-xs text-ink-muted cursor-pointer"
-                            >
-                              Nein
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDeleteId(ticket.id)}
-                            className="min-h-[36px] px-3 rounded-full text-ink-muted hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 text-xs font-medium inline-flex items-center gap-1 cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" /> Löschen
-                          </button>
-                        )}
-                      </div>
                     </div>
                   </div>
                 )}
@@ -976,21 +951,56 @@ export default function AdminOrdersWorkspace({
                     <span>Beleg</span>
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setExpandedEditIds((prev) => ({ ...prev, [ticket.id]: !prev[ticket.id] }))
-                    }
-                    aria-expanded={isEditOpen}
-                    className={`sm:ml-auto min-h-[40px] px-4 py-2 rounded-full border text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
-                      isEditOpen || isDirty
-                        ? "border-accent bg-accent text-white"
-                        : "border-primary/[0.12] dark:border-white/12 bg-surface dark:bg-slate-950 text-ink-muted hover:text-primary dark:hover:text-white"
-                    }`}
-                  >
-                    <span>{isEditOpen ? "Fertig" : "Bearbeiten"}</span>
-                    {isEditOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                  </button>
+                  <div className="sm:ml-auto flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedEditIds((prev) => ({ ...prev, [ticket.id]: !prev[ticket.id] }))
+                      }
+                      aria-expanded={isEditOpen}
+                      className={`min-h-[40px] px-4 py-2 rounded-full border text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+                        isEditOpen || isDirty
+                          ? "border-accent bg-accent text-white"
+                          : "border-primary/[0.12] dark:border-white/12 bg-surface dark:bg-slate-950 text-ink-muted hover:text-primary dark:hover:text-white"
+                      }`}
+                    >
+                      <span>{isEditOpen ? "Fertig" : "Bearbeiten"}</span>
+                      {isEditOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                    </button>
+
+                    {confirmDeleteId === ticket.id ? (
+                      <div className="min-h-[40px] inline-flex items-center gap-1.5 bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 rounded-full px-3 py-1">
+                        <span className="text-xs font-semibold text-red-700 dark:text-red-300">Löschen?</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setConfirmDeleteId(null);
+                            onDeleteTicket(ticket.id);
+                          }}
+                          className="min-h-[28px] px-2.5 rounded-full bg-red-600 text-white text-xs font-semibold cursor-pointer"
+                        >
+                          Ja
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="min-h-[28px] px-2 text-xs text-ink-muted cursor-pointer"
+                        >
+                          Nein
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(ticket.id)}
+                        aria-label={`Vorgang ${ticket.id} löschen`}
+                        className="min-h-[40px] px-3.5 py-2 rounded-full border border-red-200/80 dark:border-red-500/25 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4 shrink-0" />
+                        <span>Löschen</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
               </article>
             );

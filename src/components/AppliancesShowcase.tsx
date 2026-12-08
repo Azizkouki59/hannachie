@@ -11,7 +11,7 @@ import { business } from "@/data/site";
 import { buildWhatsAppDirectUrl } from "@/utils/whatsapp";
 import { triggerHapticFeedback } from "@/lib/haptics";
 import { usePublicAppliances } from "@/lib/usePartners";
-import { useEffectiveContact } from "@/lib/useSiteStatus";
+import { useEffectiveContact, useSiteContent } from "@/lib/useSiteStatus";
 import { useQuickRequest } from "@/components/QuickRequestSheet";
 import ApplianceLogo from "@/components/ApplianceLogo";
 
@@ -21,6 +21,7 @@ import ApplianceLogo from "@/components/ApplianceLogo";
  */
 export default function AppliancesShowcase() {
   const appliances = usePublicAppliances();
+  const content = useSiteContent();
   const contact = useEffectiveContact();
   const { openQuickRequest } = useQuickRequest();
   const [category, setCategory] = useState("");
@@ -34,7 +35,7 @@ export default function AppliancesShowcase() {
     return [...counts.entries()].sort((a, b) => b[1] - a[1]);
   }, [appliances]);
 
-  if (appliances.length === 0) return null;
+  if (!content.sections.showAppliancesShowcase || appliances.length === 0) return null;
 
   const visible = category
     ? appliances.filter((a) => (a.category || "Sonstiges") === category)
