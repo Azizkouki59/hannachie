@@ -7,6 +7,7 @@ import { QuickRequestProvider } from "@/components/QuickRequestSheet";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ConsentProvider } from "@/lib/consent";
 import CookieConsentBanner from "@/components/CookieConsentBanner";
+import TopInfoBand from "@/components/TopInfoBand";
 import MobileBottomDock from "@/components/MobileBottomDock";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { business, services } from "@/data/site";
@@ -450,6 +451,7 @@ export default function App() {
               )}
               {!isAdminRoute && <ServiceNoticeBanner notice={business.serviceNotice} />}
               {!isAdminRoute && <Navbar />}
+              {!isAdminRoute && <TopInfoBand cleanPath={cleanPath} />}
               <main id="main" className="flex-1 overflow-x-hidden relative">
                 <ErrorBoundary resetKey={cleanPath}>
                   {isAdminRoute ? (

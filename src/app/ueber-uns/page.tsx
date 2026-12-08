@@ -114,7 +114,7 @@ export default function UeberUns() {
             </a>
           </div>
 
-          <figure className="relative mx-auto mt-10 sm:mt-12 w-full max-w-[880px]">
+          <figure className="relative mx-auto mt-12 sm:mt-16 w-full max-w-[880px]">
             <div className="relative aspect-[4/5] sm:aspect-[3/2] w-full overflow-hidden rounded-[14px] border border-rule dark:border-white/10 bg-surface-muted dark:bg-slate-900">
               <Image
                 src={herrHannachiImage}
@@ -133,7 +133,7 @@ export default function UeberUns() {
             </figcaption>
           </figure>
 
-          <dl className="mx-auto mt-10 sm:mt-12 pb-12 sm:pb-16 pt-8 border-t border-rule dark:border-white/10 grid max-w-3xl grid-cols-3 gap-3 sm:gap-6">
+          <dl className="mx-auto mt-12 sm:mt-16 pb-12 sm:pb-16 pt-8 border-t border-rule dark:border-white/10 grid max-w-3xl grid-cols-3 gap-3 sm:gap-6">
             {facts.map((f) => (
               <div key={f.label}>
                 <dt className="sr-only">{f.label}</dt>
@@ -215,7 +215,7 @@ export default function UeberUns() {
           <h2 className="type-heading type-h2 text-center text-ink dark:text-white">
             Worauf Sie sich verlassen können
           </h2>
-          <div className="mt-10 sm:mt-12 grid gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-12 sm:mt-16 grid gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {CORE_PRINCIPLES.map((item) => (
               <article
                 key={item.num}

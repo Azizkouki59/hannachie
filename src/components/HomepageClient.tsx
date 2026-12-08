@@ -164,7 +164,7 @@ export default function HomepageClient() {
     <>
       {/* ═══ 1 · HERO ═══════════════════════════════════════════════════════ */}
       <section className="relative overflow-x-clip bg-white dark:bg-slate-950">
-        <div className="container-page grid gap-7 pt-5 pb-10 sm:gap-8 sm:pt-8 sm:pb-12 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pt-10 lg:pb-14">
+        <div className="container-page grid gap-10 pt-8 pb-14 sm:gap-12 sm:pt-14 sm:pb-20 lg:grid-cols-12 lg:items-center lg:gap-16 lg:pt-20 lg:pb-28">
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -175,7 +175,7 @@ export default function HomepageClient() {
               {content.heroTitle || "Ersatzteile und Hausgeräte aller Fabrikate."}
             </h1>
 
-            <p className="type-lead mt-4 max-w-[42ch] text-ink-muted dark:text-slate-300">
+            <p className="type-lead mt-6 max-w-[40ch] text-ink-muted dark:text-slate-300">
               {content.heroSubtitle || (
                 <>
                   Seit {business.founded} in{" "}
@@ -189,7 +189,7 @@ export default function HomepageClient() {
               )}
             </p>
 
-            <div className="mt-6 grid grid-cols-1 min-[440px]:grid-cols-2 sm:flex sm:flex-wrap gap-3">
+            <div className="mt-9 grid grid-cols-1 min-[440px]:grid-cols-2 sm:flex sm:flex-wrap gap-3.5">
               <a
                 href={contact.phoneHref}
                 onClick={() => triggerHapticFeedback(35)}
@@ -216,7 +216,7 @@ export default function HomepageClient() {
               </a>
             </div>
 
-            <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-ink-muted dark:text-slate-400">
+            <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-ink-muted dark:text-slate-400">
               <span>oder</span>
               <button
                 type="button"
@@ -284,7 +284,7 @@ export default function HomepageClient() {
         aria-labelledby="brands-heading"
         className="border-y border-rule dark:border-white/10 bg-surface dark:bg-slate-900/40"
       >
-        <div className="container-page grid gap-5 py-7 sm:py-8 lg:grid-cols-12 lg:items-center lg:gap-8">
+        <div className="container-page grid gap-6 py-10 sm:py-14 lg:grid-cols-12 lg:items-center lg:gap-8">
           <h2
             id="brands-heading"
             className="lg:col-span-4 text-center lg:text-left text-[15px] font-medium leading-snug text-ink-muted dark:text-slate-300"
@@ -332,7 +332,7 @@ export default function HomepageClient() {
             </p>
           </div>
 
-          <div className="mt-7 sm:mt-10 grid gap-5 md:grid-cols-3">
+          <div className="mt-12 sm:mt-16 grid gap-6 lg:gap-8 md:grid-cols-3">
             {OFFERS.map((offer) => (
               <OfferTile key={offer.title} offer={offer} onSelect={openForm} />
             ))}
@@ -346,7 +346,7 @@ export default function HomepageClient() {
         aria-labelledby="parts-shop-heading"
         className="scroll-mt-[60px] bg-primary text-white dark:bg-[#0b0f14]"
       >
-        <div className="container-page section grid gap-8 sm:gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
+        <div className="container-page section grid gap-12 sm:gap-14 lg:grid-cols-12 lg:items-start lg:gap-20">
           <div className="lg:col-span-6">
             <h2
               id="parts-shop-heading"
@@ -434,7 +434,7 @@ export default function HomepageClient() {
         aria-labelledby="trust-heading"
         className="section bg-surface dark:bg-slate-900/40"
       >
-        <div className="container-page grid gap-8 lg:grid-cols-12 lg:gap-12">
+        <div className="container-page grid gap-10 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
             <h2
               id="trust-heading"
@@ -513,7 +513,7 @@ export default function HomepageClient() {
         className="section scroll-mt-[60px] border-t border-rule dark:border-white/10 bg-surface dark:bg-slate-900/40"
       >
         <div className="container-page">
-          <div className="grid gap-4 lg:grid-cols-12 lg:items-end mb-7 sm:mb-10">
+          <div className="grid gap-4 lg:grid-cols-12 lg:items-end mb-10 sm:mb-14">
             <h2
               id="request-heading"
               className="type-heading type-h2 lg:col-span-7 text-ink dark:text-white"

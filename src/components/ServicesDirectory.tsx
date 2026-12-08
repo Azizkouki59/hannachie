@@ -88,7 +88,7 @@ export default function ServicesDirectory() {
           </p>
         </div>
 
-        <ul className="mt-10 sm:mt-12 grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+        <ul className="mt-12 sm:mt-16 grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           {devices.map((device) => (
             <li key={device.name}>
               <button

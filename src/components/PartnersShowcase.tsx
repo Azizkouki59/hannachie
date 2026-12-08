@@ -40,7 +40,7 @@ export default function PartnersShowcase() {
           </p>
         </div>
 
-        <ul className={`mt-8 sm:mt-10 grid gap-5 ${gridCols}`} aria-live="polite">
+        <ul className={`mt-10 sm:mt-14 grid gap-5 ${gridCols}`} aria-live="polite">
           {partners.map((partner) => {
             const img = partnerImageUrl(partner);
             const cleanTel = partner.phone ? partner.phone.replace(/[^\d+]/g, "") : "";

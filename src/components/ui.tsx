@@ -194,7 +194,7 @@ export function PageHeader({
   const prefersReduced = useReducedMotion();
   return (
     <section className="relative overflow-hidden bg-white dark:bg-slate-950 text-primary dark:text-slate-100">
-      <div className="container-page relative z-10 pt-10 pb-8 sm:pt-14 sm:pb-12 text-center">
+      <div className="container-page relative z-10 pt-14 pb-12 sm:pt-20 sm:pb-16 lg:pt-24 lg:pb-20 text-center">
         {readTime && (
           <motion.div
             initial={prefersReduced ? false : { opacity: 0, y: 10 }}
@@ -216,12 +216,12 @@ export function PageHeader({
             initial={prefersReduced ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.48, delay: 0.11, ease: [0.22, 1, 0.36, 1] }}
-            className="type-lead mx-auto mt-4 sm:mt-5 max-w-2xl text-ink-muted dark:text-slate-300"
+            className="type-lead mx-auto mt-5 sm:mt-6 max-w-2xl text-ink-muted dark:text-slate-300"
           >
             {intro}
           </motion.p>
         )}
-        {children && <div className="mt-7 sm:mt-8">{children}</div>}
+        {children && <div className="mt-9 sm:mt-10">{children}</div>}
       </div>
     </section>
   );

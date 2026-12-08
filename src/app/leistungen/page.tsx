@@ -96,7 +96,7 @@ export default function LeistungenPage() {
             </p>
           </div>
 
-          <div className="mt-10 sm:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div className="mt-12 sm:mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
             {services.map((s) => (
               <article
                 key={s.slug}
@@ -172,7 +172,7 @@ export default function LeistungenPage() {
           <h2 className="type-heading type-h2 text-center text-primary dark:text-slate-100">
             So läuft es bei mir ab
           </h2>
-          <ol className="mt-10 sm:mt-12 grid gap-8 md:grid-cols-3 md:gap-8 text-center">
+          <ol className="mt-12 sm:mt-16 grid gap-8 md:grid-cols-3 md:gap-8 text-center">
             {serviceSteps.map((item) => (
               <li key={item.step} className="rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 p-6 shadow-card">
                 <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-accent text-[18px] font-semibold text-white tabular-nums">
@@ -198,7 +198,7 @@ export default function LeistungenPage() {
           </h2>
           <ul
             translate="no"
-            className="notranslate mx-auto mt-8 sm:mt-10 grid max-w-3xl grid-cols-2 min-[400px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-x-4 gap-y-3 text-[18px] sm:text-[20px] font-semibold tracking-[-0.015em] text-ink/75 dark:text-slate-300"
+            className="notranslate mx-auto mt-10 sm:mt-14 grid max-w-3xl grid-cols-2 min-[400px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-x-4 gap-y-3 text-[18px] sm:text-[20px] font-semibold tracking-[-0.015em] text-ink/75 dark:text-slate-300"
           >
             {supportedManufacturers.map((m) => (
               <li key={m} className="py-1">{m}</li>
