@@ -7,6 +7,7 @@ export type AdminTicketStatus =
   | "cancelled";
 
 export type SimpleAdminStatus = "new" | "in_progress" | "completed";
+export type WorkflowAdminStatus = "new" | "parts_ordered" | "in_progress" | "completed";
 
 export type AdminTimeSlot =
   | "Nach Vereinbarung"
@@ -100,6 +101,19 @@ export function normalizeSimpleStatus(status: AdminTicketStatus | string): Simpl
   return "new";
 }
 
+export function normalizeWorkflowStatus(status: AdminTicketStatus | string): WorkflowAdminStatus {
+  if (status === "completed" || status === "cancelled") {
+    return "completed";
+  }
+  if (status === "parts_ordered") {
+    return "parts_ordered";
+  }
+  if (status === "in_progress" || status === "scheduled") {
+    return "in_progress";
+  }
+  return "new";
+}
+
 export function normalizePhoneKey(phone: string): string {
   const digits = String(phone || "").replace(/\D/g, "");
   if (!digits) return "";
@@ -188,9 +202,41 @@ export function stripMockTickets(tickets: AdminRepairTicket[]): AdminRepairTicke
     .filter((t) => t && typeof t.id === "string" && !isMockTicket(t))
     .map((t) => ({
       ...t,
-      status: normalizeSimpleStatus(t.status),
+      status: normalizeWorkflowStatus(t.status),
     }));
 }
+
+export const WORKFLOW_STATUS_OPTIONS: Array<{
+  value: WorkflowAdminStatus;
+  label: string;
+  shortLabel: string;
+  description: string;
+}> = [
+  {
+    value: "new",
+    label: "Neu",
+    shortLabel: "Neu",
+    description: "Neue Anfrage, noch offen",
+  },
+  {
+    value: "parts_ordered",
+    label: "Bestellt",
+    shortLabel: "Bestellt",
+    description: "Ersatzteil oder Gerät ist bestellt",
+  },
+  {
+    value: "in_progress",
+    label: "Bereit",
+    shortLabel: "Bereit",
+    description: "Abholbereit oder Termin vereinbart",
+  },
+  {
+    value: "completed",
+    label: "Erledigt",
+    shortLabel: "Erledigt",
+    description: "Verkauft, übergeben oder abgeschlossen",
+  },
+];
 
 export const SIMPLE_STATUS_OPTIONS: Array<{
   value: SimpleAdminStatus;

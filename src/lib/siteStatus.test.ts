@@ -136,3 +136,34 @@ test("old stored data without the new fields still works", () => {
   assert.equal(s.announcement.enabled, true);
   assert.equal(s.untilTime, "");
 });
+
+test("site content overrides validate wording, phone, email, and section toggles", () => {
+  assert.equal(
+    sanitizeSiteStatus({ content: { heroTitle: "Schnelle Reparatur vor Ort" } }, wed10).ok,
+    false
+  );
+  assert.equal(
+    sanitizeSiteStatus({ content: { contactPhone: "123" } }, wed10).ok,
+    false
+  );
+  assert.equal(
+    sanitizeSiteStatus({ content: { contactEmail: "ungueltig" } }, wed10).ok,
+    false
+  );
+
+  const ok = sanitizeSiteStatus(
+    {
+      content: {
+        heroTitle: "Ersatzteile & Markengeräte in Osnabrück",
+        brands: ["Miele", "Bosch", "miele"],
+        contactPhone: "0170 3493494",
+        contactEmail: "contact@hannachi.de",
+        sections: { showBrands: true, showPartsShowcase: true, showPartners: false, showReviews: true },
+      },
+    },
+    wed10
+  );
+  assert.ok(ok.ok);
+  assert.deepEqual(ok.status.content.brands, ["Miele", "Bosch"]);
+  assert.equal(ok.status.content.sections.showPartners, false);
+});

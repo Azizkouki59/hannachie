@@ -13,6 +13,7 @@ import {
 import { business } from "@/data/site";
 import { buildWhatsAppDirectUrl } from "@/utils/whatsapp";
 import { triggerHapticFeedback } from "@/lib/haptics";
+import { usePartsShop } from "@/lib/usePartners";
 
 /**
  * Typenschild-Schnellhilfe: Marke, E-Nr. und FD eintippen,
@@ -31,6 +32,9 @@ export default function TypePlateHelper({
   const [showError, setShowError] = useState(false);
   const [copiedToShop, setCopiedToShop] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
+  const partsShop = usePartsShop();
+  const shopUrl = partsShop.url || business.partsShopUrl;
+  const shopPartner = partsShop.name || business.partsShopPartner;
 
   useEffect(() => {
     return () => {
@@ -178,43 +182,45 @@ export default function TypePlateHelper({
         </button>
       </div>
 
-      <div className="mt-4 pt-4 border-t border-rule dark:border-white/10">
-        <a
-          href={business.partsShopUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => {
-            triggerHapticFeedback(35);
-            const cleanENr = normalizeENr(eNr);
-            if (plausible && cleanENr && typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-              navigator.clipboard.writeText(cleanENr).then(
-                () => {
-                  setCopiedToShop(true);
-                  if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
-                  copyTimerRef.current = window.setTimeout(() => setCopiedToShop(false), 4000);
-                },
-                () => undefined
-              );
-            }
-          }}
-          data-testid="typeplate-parts-shop-link"
-          aria-label={`Selbst im Ersatzteil-Shop von Partner ${business.partsShopPartner} suchen (öffnet in neuem Tab)`}
-          className="btn-ghost w-full text-[15px]"
-        >
-          <ShoppingCart size={16} className="text-accent dark:text-accent-light shrink-0" aria-hidden="true" />
-          <span className="truncate">
-            {copiedToShop
-              ? "E-Nr. kopiert – im Shop einfügen"
-              : plausible
-                ? `Mit E-Nr. ${normalizeENr(eNr)} zum Shop`
-                : "Selbst im Ersatzteil-Shop suchen"}
-          </span>
-          <ExternalLink size={14} className="opacity-70 shrink-0" aria-hidden="true" />
-        </a>
-        <p className="mt-2 text-center text-[12px] leading-snug text-ink-muted dark:text-slate-400">
-          Partner-Shop <span translate="no" className="notranslate">{business.partsShopPartner}</span> · Preise inkl. MwSt., zzgl. Versand.
-        </p>
-      </div>
+      {partsShop.enabled && (
+        <div className="mt-4 pt-4 border-t border-rule dark:border-white/10">
+          <a
+            href={shopUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => {
+              triggerHapticFeedback(35);
+              const cleanENr = normalizeENr(eNr);
+              if (plausible && cleanENr && typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+                navigator.clipboard.writeText(cleanENr).then(
+                  () => {
+                    setCopiedToShop(true);
+                    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+                    copyTimerRef.current = window.setTimeout(() => setCopiedToShop(false), 4000);
+                  },
+                  () => undefined
+                );
+              }
+            }}
+            data-testid="typeplate-parts-shop-link"
+            aria-label={`Selbst im Ersatzteil-Shop von Partner ${shopPartner} suchen (öffnet in neuem Tab)`}
+            className="btn-ghost w-full text-[15px]"
+          >
+            <ShoppingCart size={16} className="text-accent dark:text-accent-light shrink-0" aria-hidden="true" />
+            <span className="truncate">
+              {copiedToShop
+                ? "E-Nr. kopiert – im Shop einfügen"
+                : plausible
+                  ? `Mit E-Nr. ${normalizeENr(eNr)} zum Shop`
+                  : "Selbst im Ersatzteil-Shop suchen"}
+            </span>
+            <ExternalLink size={14} className="opacity-70 shrink-0" aria-hidden="true" />
+          </a>
+          <p className="mt-2 text-center text-[12px] leading-snug text-ink-muted dark:text-slate-400">
+            Partner-Shop <span translate="no" className="notranslate">{shopPartner}</span> · Preise inkl. MwSt., zzgl. Versand.
+          </p>
+        </div>
+      )}
     </form>
   );
 }

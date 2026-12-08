@@ -12,6 +12,23 @@ export interface DayHours {
 /** Index 0 = Sunday … 6 = Saturday (same as Date#getDay). */
 export type WeeklyHours = Array<DayHours | null>;
 
+export interface SiteSectionToggles {
+  showBrands: boolean;
+  showPartsShowcase: boolean;
+  showPartners: boolean;
+  showReviews: boolean;
+}
+
+export interface SiteContentConfig {
+  heroTitle: string;
+  heroSubtitle: string;
+  quoteText: string;
+  brands: string[];
+  contactPhone: string;
+  contactEmail: string;
+  sections: SiteSectionToggles;
+}
+
 export interface SiteStatus {
   mode: LiveMode;
   /** Berlin calendar day (YYYY-MM-DD) the mode was set on. "available"/"away"/"closed" only count for that day. */
@@ -28,8 +45,46 @@ export interface SiteStatus {
   announcement: { enabled: boolean; text: string; until: string };
   /** Regular opening hours, editable in the admin. */
   hours: WeeklyHours;
+  /** Direct editable homepage/contact content & section visibility toggles. */
+  content: SiteContentConfig;
   updatedAt: string;
 }
+
+export const DEFAULT_BRANDS: string[] = [
+  "Miele",
+  "Bosch",
+  "Siemens",
+  "AEG",
+  "Bauknecht",
+  "Liebherr",
+  "Neff",
+  "Constructa",
+  "Gaggenau",
+  "Gorenje",
+  "Beko",
+  "Samsung",
+];
+
+export const DEFAULT_SITE_CONTENT: SiteContentConfig = {
+  heroTitle: "",
+  heroSubtitle: "",
+  quoteText: "",
+  brands: [],
+  contactPhone: "",
+  contactEmail: "",
+  sections: {
+    showBrands: true,
+    showPartsShowcase: true,
+    showPartners: true,
+    showReviews: true,
+  },
+};
+
+export const HERO_TITLE_MAX = 90;
+export const HERO_SUBTITLE_MAX = 240;
+export const QUOTE_TEXT_MAX = 180;
+export const MAX_BRANDS = 24;
+export const BRAND_MAX = 32;
 
 export const DEFAULT_HOURS: WeeklyHours = [
   null,
@@ -50,6 +105,7 @@ export const DEFAULT_SITE_STATUS: SiteStatus = {
   note: "",
   announcement: { enabled: false, text: "", until: "" },
   hours: DEFAULT_HOURS,
+  content: DEFAULT_SITE_CONTENT,
   updatedAt: "",
 };
 
@@ -68,12 +124,17 @@ const BLOCKED_WORDING = [
   /techniker/i,
 ];
 
+// Also avoid certified-testing wording in free-form admin website texts.
+const CERTIFICATION_CLAIM_RE = /\bgepr(?:ü|ue)ft(?:e|er|es|en)?\b/i;
+
 export function findBlockedWording(text: string): string | null {
   for (const re of BLOCKED_WORDING) {
     // Return the whole word ("Reparaturservice"), not just the matched stem.
     const m = text.match(new RegExp(`[\\p{L}-]*${re.source}[\\p{L}-]*`, "iu"));
     if (m) return m[0];
   }
+  const cert = text.match(CERTIFICATION_CLAIM_RE);
+  if (cert) return cert[0];
   return null;
 }
 
@@ -173,6 +234,41 @@ export function formatHoursSummary(hours: WeeklyHours | null | undefined): strin
   return `${parts.join(" · ")} Uhr`;
 }
 
+function sanitizeBrandsList(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of value) {
+    const clean = cleanLine(item, BRAND_MAX);
+    if (!clean || clean.length < 2) continue;
+    const key = clean.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(clean);
+    if (out.length >= MAX_BRANDS) break;
+  }
+  return out;
+}
+
+export function normalizeSiteContent(raw: unknown): SiteContentConfig {
+  const obj = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const sec = obj.sections && typeof obj.sections === "object" ? (obj.sections as Record<string, unknown>) : {};
+  return {
+    heroTitle: cleanLine(obj.heroTitle, HERO_TITLE_MAX),
+    heroSubtitle: cleanLine(obj.heroSubtitle, HERO_SUBTITLE_MAX),
+    quoteText: cleanLine(obj.quoteText, QUOTE_TEXT_MAX),
+    brands: sanitizeBrandsList(obj.brands),
+    contactPhone: cleanLine(obj.contactPhone, 32),
+    contactEmail: cleanLine(obj.contactEmail, 120),
+    sections: {
+      showBrands: sec.showBrands !== false,
+      showPartsShowcase: sec.showPartsShowcase !== false,
+      showPartners: sec.showPartners !== false,
+      showReviews: sec.showReviews !== false,
+    },
+  };
+}
+
 function addDays(isoDay: string, days: number): string {
   const d = new Date(`${isoDay}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);
@@ -222,6 +318,7 @@ export function normalizeSiteStatus(raw: unknown, now: Date = new Date()): SiteS
       until: annExpired ? "" : annUntil,
     },
     hours: sanitizeHours(obj.hours),
+    content: normalizeSiteContent(obj.content),
     updatedAt: typeof obj.updatedAt === "string" ? obj.updatedAt.slice(0, 40) : "",
   };
 }
@@ -242,7 +339,14 @@ export function sanitizeSiteStatus(
     ? (obj.announcement as Record<string, unknown>)
     : {};
 
-  for (const text of [s.note, s.announcement.text]) {
+  for (const text of [
+    s.note,
+    s.announcement.text,
+    s.content.heroTitle,
+    s.content.heroSubtitle,
+    s.content.quoteText,
+    s.content.brands.join(" "),
+  ]) {
     const hit = findBlockedWording(text);
     if (hit) {
       return {
@@ -250,6 +354,19 @@ export function sanitizeSiteStatus(
         error: `„${hit}“ darf nicht beworben werden. Bitte z. B. „Ersatzteile“, „Beratung“ oder „Markengeräte“ verwenden.`,
       };
     }
+  }
+  if (
+    s.content.contactPhone &&
+    (!/^[+\d\s()./-]{6,32}$/.test(s.content.contactPhone) ||
+      s.content.contactPhone.replace(/\D/g, "").length < 6)
+  ) {
+    return { ok: false, error: "Bitte eine gültige Telefonnummer eingeben (mind. 6 Ziffern)." };
+  }
+  if (
+    s.content.contactEmail &&
+    !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.content.contactEmail)
+  ) {
+    return { ok: false, error: "Bitte eine gültige E-Mail-Adresse eingeben." };
   }
   if (requestedMode === "vacation") {
     if (!requestedVacationUntil || requestedVacationUntil < today) {

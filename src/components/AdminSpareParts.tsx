@@ -26,6 +26,7 @@ import {
   type SparePart,
 } from "@/lib/spareParts";
 import { compressImageFileForUpload } from "@/lib/imageUpload";
+import { publishSparePartsUpdated } from "@/lib/usePartners";
 
 interface Props {
   token: string | null;
@@ -175,6 +176,7 @@ export default function AdminSpareParts({ token, onToast }: Props) {
       if (editing === "new") {
         const d = await request("POST", "/api/admin/spare-parts", payload);
         if (d.part) setParts((prev) => [d.part as SparePart, ...prev]);
+        publishSparePartsUpdated();
         onToast(
           Number(draft.quantity) > 0 ? "Ersatzteil ist jetzt auf der Website." : "Ersatzteil gespeichert (ausgeblendet).",
           "success"
@@ -182,6 +184,7 @@ export default function AdminSpareParts({ token, onToast }: Props) {
       } else if (editing) {
         const d = await request("PATCH", `/api/admin/spare-parts/${editing.id}`, payload);
         if (d.part) setParts((prev) => prev.map((p) => (p.id === editing.id ? (d.part as SparePart) : p)));
+        publishSparePartsUpdated();
         onToast("Änderungen gespeichert.", "success");
       }
       closeEditor();
@@ -198,6 +201,7 @@ export default function AdminSpareParts({ token, onToast }: Props) {
     try {
       const d = await request("PATCH", `/api/admin/spare-parts/${p.id}`, { quantity });
       if (d.part) setParts((prev) => prev.map((x) => (x.id === p.id ? (d.part as SparePart) : x)));
+      publishSparePartsUpdated();
       if (quantity === 0) onToast("Ausverkauft – auf der Website ausgeblendet.", "info");
     } catch (e) {
       onToast((e as Error).message, "error");
@@ -211,6 +215,7 @@ export default function AdminSpareParts({ token, onToast }: Props) {
     try {
       await request("DELETE", `/api/admin/spare-parts/${p.id}`);
       setParts((prev) => prev.filter((x) => x.id !== p.id));
+      publishSparePartsUpdated();
       onToast("Ersatzteil gelöscht.", "success");
     } catch (e) {
       onToast((e as Error).message, "error");

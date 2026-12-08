@@ -5,33 +5,45 @@ import {
   Car,
   CheckCircle2,
   Clock,
-  RotateCcw,
   ExternalLink,
+  Handshake,
+  LayoutGrid,
   Loader2,
   Megaphone,
   Moon,
   Plane,
+  RotateCcw,
   Zap,
 } from "lucide-react";
 import {
   ANNOUNCEMENT_MAX,
+  BRAND_MAX,
+  DEFAULT_BRANDS,
   DEFAULT_HOURS,
+  DEFAULT_SITE_CONTENT,
   DEFAULT_SITE_STATUS,
+  HERO_SUBTITLE_MAX,
+  HERO_TITLE_MAX,
+  MAX_BRANDS,
   NOTE_MAX,
+  QUOTE_TEXT_MAX,
   WEEK_ORDER,
   berlinParts,
   findBlockedWording,
   formatGermanDate,
   formatHoursSummary,
+  normalizeSiteContent,
   normalizeSiteStatus,
   resolveLiveStatus,
   timeToMinutes,
   upcomingVacation,
   type LiveMode,
+  type SiteContentConfig,
   type SiteStatus,
   type WeeklyHours,
 } from "@/lib/siteStatus";
 import { publishSiteStatus } from "@/lib/useSiteStatus";
+import AdminPartnersControl from "@/components/admin/AdminPartnersControl";
 
 interface Props {
   token: string | null;
@@ -116,6 +128,7 @@ function hoursEqual(a: WeeklyHours, b: WeeklyHours): boolean {
 }
 
 export default function AdminWebsiteControl({ token, onToast }: Props) {
+  const [subTab, setSubTab] = useState<"status" | "partners" | "content">("status");
   const [saved, setSaved] = useState<SiteStatus>(DEFAULT_SITE_STATUS);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -132,6 +145,8 @@ export default function AdminWebsiteControl({ token, onToast }: Props) {
   const [annEnabled, setAnnEnabled] = useState(false);
   const [annUntil, setAnnUntil] = useState("");
   const [hours, setHours] = useState<WeeklyHours>(DEFAULT_HOURS);
+  const [contentDraft, setContentDraft] = useState<SiteContentConfig>(DEFAULT_SITE_CONTENT);
+  const [brandsInput, setBrandsInput] = useState("");
 
   const applyLoaded = (status: SiteStatus) => {
     const s = normalizeSiteStatus(status);
@@ -144,6 +159,8 @@ export default function AdminWebsiteControl({ token, onToast }: Props) {
     setAnnEnabled(s.announcement.enabled);
     setAnnUntil(s.announcement.until);
     setHours(s.hours);
+    setContentDraft(s.content);
+    setBrandsInput(s.content.brands.join(", "));
   };
 
   const load = () => {
@@ -176,7 +193,15 @@ export default function AdminWebsiteControl({ token, onToast }: Props) {
   /** Sends the saved status plus only the given changes. */
   const save = async (patch: Partial<SiteStatus>, key: string, message: string): Promise<boolean> => {
     const next: SiteStatus = { ...normalizeSiteStatus(saved), ...patch };
-    if (findBlockedWording(`${next.note} ${next.announcement.text}`)) {
+    const textToCheck = [
+      next.note,
+      next.announcement.text,
+      next.content.heroTitle,
+      next.content.heroSubtitle,
+      next.content.quoteText,
+      next.content.brands.join(" "),
+    ].join(" ");
+    if (findBlockedWording(textToCheck)) {
       onToast("Bitte keine Reparatur-/Handwerks-Begriffe verwenden.", "error");
       return false;
     }
@@ -296,8 +321,216 @@ export default function AdminWebsiteControl({ token, onToast }: Props) {
     { label: "3 Std.", value: addMinutesToNow(180) },
   ].filter((c, i, arr) => arr.findIndex((x) => x.value === c.value) === i && timeToMinutes(c.value) > berlinParts().minutes);
 
+  const parsedBrands = brandsInput
+    .split(",")
+    .map((b) => b.trim().slice(0, BRAND_MAX))
+    .filter((b) => b.length >= 2)
+    .slice(0, MAX_BRANDS);
+  const normalizedContentDraft = normalizeSiteContent({ ...contentDraft, brands: parsedBrands });
+  const contentBlocked = findBlockedWording(
+    `${normalizedContentDraft.heroTitle} ${normalizedContentDraft.heroSubtitle} ${normalizedContentDraft.quoteText} ${normalizedContentDraft.brands.join(" ")}`
+  );
+  const dirtyContent = JSON.stringify(normalizedContentDraft) !== JSON.stringify(current.content);
+
   return (
     <div className="space-y-5 pb-24 md:pb-0">
+      <div className="inline-grid grid-cols-3 gap-1 rounded-full border border-primary/[0.08] dark:border-white/10 bg-white dark:bg-slate-900 p-1 shadow-[0_2px_10px_rgba(11,28,61,0.03)]">
+        <button
+          type="button"
+          onClick={() => setSubTab("status")}
+          className={`min-h-[40px] rounded-full px-3 sm:px-4 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+            subTab === "status" ? "bg-accent text-white shadow-xs" : "text-ink-muted hover:text-primary dark:hover:text-white"
+          }`}
+        >
+          <Zap size={14} aria-hidden="true" />
+          <span>Status &amp; Zeiten</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab("partners")}
+          data-testid="website-tab-partners-btn"
+          className={`min-h-[40px] rounded-full px-3 sm:px-4 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+            subTab === "partners" ? "bg-accent text-white shadow-xs" : "text-ink-muted hover:text-primary dark:hover:text-white"
+          }`}
+        >
+          <Handshake size={14} aria-hidden="true" />
+          <span>Partner</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab("content")}
+          className={`min-h-[40px] rounded-full px-3 sm:px-4 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+            subTab === "content" ? "bg-accent text-white shadow-xs" : "text-ink-muted hover:text-primary dark:hover:text-white"
+          }`}
+        >
+          <LayoutGrid size={14} aria-hidden="true" />
+          <span>Texte &amp; Kontakt</span>
+        </button>
+      </div>
+
+      {subTab === "partners" ? (
+        <AdminPartnersControl token={token} onToast={onToast} />
+      ) : subTab === "content" ? (
+        <div className="space-y-5">
+          <Card
+            title="Startseite, Kontakt & Bereiche"
+            subtitle="Änderungen erscheinen direkt auf der Website. Leere Felder verwenden den Standardtext."
+            icon={LayoutGrid}
+          >
+            <div className="space-y-4">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block">
+                  <span className="mb-1 block text-xs font-semibold text-ink-muted">Telefonnummer auf Website (optional)</span>
+                  <input
+                    type="tel"
+                    maxLength={32}
+                    value={contentDraft.contactPhone}
+                    onChange={(e) => setContentDraft((c) => ({ ...c, contactPhone: e.target.value }))}
+                    placeholder="Standard: 0170 3493494"
+                    className={inputCls}
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-1 block text-xs font-semibold text-ink-muted">E-Mail auf Website (optional)</span>
+                  <input
+                    type="email"
+                    maxLength={120}
+                    value={contentDraft.contactEmail}
+                    onChange={(e) => setContentDraft((c) => ({ ...c, contactEmail: e.target.value }))}
+                    placeholder="Standard: contact@hannachi.de"
+                    className={inputCls}
+                  />
+                </label>
+              </div>
+
+              <label className="block">
+                <span className="mb-1 flex justify-between text-xs font-semibold text-ink-muted">
+                  <span>Startseite Hauptüberschrift (optional)</span>
+                  <span className="tabular-nums">{contentDraft.heroTitle.length}/{HERO_TITLE_MAX}</span>
+                </span>
+                <input
+                  type="text"
+                  maxLength={HERO_TITLE_MAX}
+                  value={contentDraft.heroTitle}
+                  onChange={(e) => setContentDraft((c) => ({ ...c, heroTitle: e.target.value }))}
+                  placeholder="Standard: Ersatzteile und Hausgeräte aller Fabrikate."
+                  className={inputCls}
+                />
+              </label>
+
+              <label className="block">
+                <span className="mb-1 flex justify-between text-xs font-semibold text-ink-muted">
+                  <span>Startseite Untertitel (optional)</span>
+                  <span className="tabular-nums">{contentDraft.heroSubtitle.length}/{HERO_SUBTITLE_MAX}</span>
+                </span>
+                <textarea
+                  rows={2}
+                  maxLength={HERO_SUBTITLE_MAX}
+                  value={contentDraft.heroSubtitle}
+                  onChange={(e) => setContentDraft((c) => ({ ...c, heroSubtitle: e.target.value }))}
+                  placeholder="Standard: Seit 1990 in Osnabrück: Original-Ersatzteile nach Typenschild..."
+                  className="w-full rounded-xl border border-primary/[0.12] dark:border-white/12 bg-surface dark:bg-slate-950 px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:border-accent"
+                />
+              </label>
+
+              <label className="block">
+                <span className="mb-1 flex justify-between text-xs font-semibold text-ink-muted">
+                  <span>Zitat von Kamal Hannachi (optional)</span>
+                  <span className="tabular-nums">{contentDraft.quoteText.length}/{QUOTE_TEXT_MAX}</span>
+                </span>
+                <input
+                  type="text"
+                  maxLength={QUOTE_TEXT_MAX}
+                  value={contentDraft.quoteText}
+                  onChange={(e) => setContentDraft((c) => ({ ...c, quoteText: e.target.value }))}
+                  placeholder="Standard: Wir verkaufen Ihnen nur das, was Sie auch wirklich brauchen."
+                  className={inputCls}
+                />
+              </label>
+
+              <label className="block">
+                <span className="mb-1 block text-xs font-semibold text-ink-muted">
+                  Marken-Leiste auf Startseite (mit Komma trennen, leer = Standard)
+                </span>
+                <input
+                  type="text"
+                  value={brandsInput}
+                  onChange={(e) => setBrandsInput(e.target.value)}
+                  placeholder={`Standard: ${DEFAULT_BRANDS.slice(0, 6).join(", ")} …`}
+                  className={inputCls}
+                />
+              </label>
+
+              <div className="pt-2 border-t border-primary/[0.08] dark:border-white/10">
+                <p className="mb-2.5 text-xs font-semibold text-ink-muted">Sichtbare Bereiche auf der Startseite</p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {[
+                    { key: "showBrands" as const, label: "Marken-Leiste" },
+                    { key: "showPartsShowcase" as const, label: "Ersatzteile auf Lager" },
+                    { key: "showPartners" as const, label: "Unsere Partner" },
+                    { key: "showReviews" as const, label: "Google-Bewertungen" },
+                  ].map((item) => (
+                    <label
+                      key={item.key}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-950/60 px-3.5 py-2.5 cursor-pointer"
+                    >
+                      <span className="text-sm font-semibold text-primary dark:text-white">{item.label}</span>
+                      <input
+                        type="checkbox"
+                        checked={contentDraft.sections[item.key]}
+                        onChange={(e) =>
+                          setContentDraft((c) => ({
+                            ...c,
+                            sections: { ...c.sections, [item.key]: e.target.checked },
+                          }))
+                        }
+                        className="h-4.5 w-4.5 accent-accent cursor-pointer"
+                      />
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {contentBlocked && (
+                <p role="alert" className="rounded-xl bg-red-50 dark:bg-red-950/40 px-3.5 py-2.5 text-xs font-semibold text-red-700 dark:text-red-300">
+                  „{contentBlocked}“ ist rechtlich nicht erlaubt. Bitte neutral formulieren.
+                </p>
+              )}
+
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={busy || !dirtyContent || Boolean(contentBlocked)}
+                  onClick={() =>
+                    void save(
+                      { content: normalizedContentDraft },
+                      "content",
+                      "Website-Inhalte gespeichert"
+                    )
+                  }
+                  className={primaryBtn}
+                >
+                  {saving === "content" ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />}
+                  Änderungen speichern
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setContentDraft(DEFAULT_SITE_CONTENT);
+                    setBrandsInput("");
+                    void save({ content: DEFAULT_SITE_CONTENT }, "content-reset", "Standardtexte wiederhergestellt");
+                  }}
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-primary/[0.12] dark:border-white/12 bg-white dark:bg-slate-900 px-5 text-sm font-semibold text-primary dark:text-white hover:border-accent/40 cursor-pointer"
+                >
+                  <RotateCcw size={14} /> Alles auf Standard
+                </button>
+              </div>
+            </div>
+          </Card>
+        </div>
+      ) : (
+      <>
       {/* Live status */}
       <Card title="Live-Status auf der Website" subtitle="Ein Tipp, und die Website zeigt es sofort an: Hinweis-Leiste oben, Kontaktseite und Fußzeile." icon={Zap}>
         <div className={`mb-4 flex flex-col gap-1 rounded-2xl border px-4 py-3 text-sm font-semibold sm:flex-row sm:items-center sm:gap-2 ${TONE_STYLES[live.tone]}`} role="status" aria-live="polite">
@@ -621,6 +854,8 @@ export default function AdminWebsiteControl({ token, onToast }: Props) {
           <ExternalLink size={15} className="text-accent dark:text-accent-light" aria-hidden="true" /> Kontaktseite ansehen
         </a>
       </div>
+      </>
+      )}
     </div>
   );
 }

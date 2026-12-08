@@ -20,9 +20,13 @@ import { usePreloadHeroImages } from "@/lib/usePreloadHeroImages";
 import { useGoogleLivePlace } from "@/lib/googlePlaceLive";
 import { triggerHapticFeedback } from "@/lib/haptics";
 import AvailabilityBadge from "@/components/AvailabilityBadge";
+import AppliancesShowcase from "@/components/AppliancesShowcase";
 import SparePartsShowcase from "@/components/SparePartsShowcase";
+import PartnersShowcase from "@/components/PartnersShowcase";
 import CardPhoto from "@/components/CardPhoto";
 import TypePlateHelper from "@/components/TypePlateHelper";
+import { usePartsShop } from "@/lib/usePartners";
+import { useEffectiveContact, useSiteContent } from "@/lib/useSiteStatus";
 import appliancesPhoto from "@/assets/images/markengeraete_showroom_atelier_1795860742361.jpg";
 
 const GoogleReviewsSection = lazy(() =>
@@ -115,6 +119,12 @@ const PLATE_STEPS = [
 
 export default function HomepageClient() {
   const { place, ratingFormatted } = useGoogleLivePlace();
+  const content = useSiteContent();
+  const contact = useEffectiveContact(place.phoneDisplay, place.phoneHref);
+  const partsShop = usePartsShop();
+  const shopUrl = partsShop.url || business.partsShopUrl;
+  const shopPartner = partsShop.name || business.partsShopPartner;
+  const brands = content.brands.length > 0 ? content.brands : BRANDS;
   usePreloadHeroImages();
   const reduceMotion = useReducedMotion();
 
@@ -162,29 +172,33 @@ export default function HomepageClient() {
             className="lg:col-span-7 lg:pr-4 flex flex-col justify-center"
           >
             <h1 className="type-display type-h1 text-ink dark:text-white">
-              Ersatzteile und Hausgeräte aller Fabrikate.
+              {content.heroTitle || "Ersatzteile und Hausgeräte aller Fabrikate."}
             </h1>
 
             <p className="type-lead mt-4 max-w-[42ch] text-ink-muted dark:text-slate-300">
-              Seit {business.founded} in{" "}
-              <span translate="no" className="notranslate">{business.city}</span>: Original-Ersatzteile
-              nach Typenschild, ausgewählte Markengeräte und ehrliche Beratung, persönlich bei{" "}
-              <span translate="no" className="notranslate text-ink dark:text-white">
-                {business.owner}
-              </span>
-              .
+              {content.heroSubtitle || (
+                <>
+                  Seit {business.founded} in{" "}
+                  <span translate="no" className="notranslate">{business.city}</span>: Original-Ersatzteile
+                  nach Typenschild, ausgewählte Markengeräte und ehrliche Beratung, persönlich bei{" "}
+                  <span translate="no" className="notranslate text-ink dark:text-white">
+                    {business.owner}
+                  </span>
+                  .
+                </>
+              )}
             </p>
 
             <div className="mt-6 grid grid-cols-1 min-[440px]:grid-cols-2 sm:flex sm:flex-wrap gap-3">
               <a
-                href={place.phoneHref}
+                href={contact.phoneHref}
                 onClick={() => triggerHapticFeedback(35)}
                 data-testid="hero-call-btn"
                 className="btn-primary min-h-[52px] px-6 text-[17px]"
               >
                 <Phone size={18} aria-hidden="true" />
                 <span dir="ltr" translate="no" className="notranslate tabular-nums">
-                  {place.phoneDisplay}
+                  {contact.phoneDisplay}
                 </span>
               </a>
               <a
@@ -212,19 +226,23 @@ export default function HomepageClient() {
               >
                 Anfrage schreiben
               </button>
-              <span aria-hidden="true">·</span>
-              <a
-                href={business.partsShopUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-testid="hero-parts-shop-btn"
-                title={`Ersatzteil-Shop · Partner: ${business.partsShopPartner} (öffnet extern)`}
-                aria-label={`Ersatzteil-Shop – Partner-Shop von ${business.partsShopPartner} (öffnet in neuem Tab)`}
-                className="link-quiet inline-flex items-center gap-1"
-              >
-                Ersatzteil-Shop
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </a>
+              {partsShop.enabled && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <a
+                    href={shopUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-testid="hero-parts-shop-btn"
+                    title={`Ersatzteil-Shop · Partner: ${shopPartner} (öffnet extern)`}
+                    aria-label={`Ersatzteil-Shop – Partner-Shop von ${shopPartner} (öffnet in neuem Tab)`}
+                    className="link-quiet inline-flex items-center gap-1"
+                  >
+                    Ersatzteil-Shop
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </a>
+                </>
+              )}
             </p>
 
             <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-rule pt-4 text-center sm:mt-7 sm:gap-6 sm:pt-5 sm:text-left dark:border-white/10">
@@ -291,8 +309,8 @@ export default function HomepageClient() {
               <RatingPlate
                 rating={ratingFormatted}
                 reviews={place.userRatingCount}
-                phone={place.phoneDisplay}
-                phoneHref={place.phoneHref}
+                phone={contact.phoneDisplay}
+                phoneHref={contact.phoneHref}
               />
             </motion.div>
           </div>
@@ -300,6 +318,7 @@ export default function HomepageClient() {
       </section>
 
       {/* ═══ 2 · MARKEN ═════════════════════════════════════════════════════ */}
+      {content.sections.showBrands && (
       <section
         aria-labelledby="brands-heading"
         className="border-y border-rule dark:border-white/10 bg-surface dark:bg-slate-900/40"
@@ -313,7 +332,7 @@ export default function HomepageClient() {
             Teile und Beratung für alle gängigen Marken
           </h2>
           <ul className="lg:col-span-8 grid grid-cols-3 sm:grid-cols-4 gap-x-3 sm:gap-x-6 gap-y-2.5 sm:gap-y-3 items-center">
-            {BRANDS.map((brand) => (
+            {brands.map((brand) => (
               <li key={brand} className="flex justify-center lg:justify-start">
                 <button
                   type="button"
@@ -330,6 +349,7 @@ export default function HomepageClient() {
           </ul>
         </div>
       </section>
+      )}
 
       {/* ═══ 3 · ANGEBOT ════════════════════════════════════════════════════ */}
       <section
@@ -397,31 +417,33 @@ export default function HomepageClient() {
               ))}
             </ol>
 
-            <div className="mt-7 rounded-[14px] border border-white/15 bg-white/[0.05] p-5 sm:p-6">
-              <div className="flex flex-col min-[440px]:flex-row gap-3">
-                <a
-                  href={business.partsShopUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => triggerHapticFeedback(35)}
-                  data-testid="parts-shop-cta"
-                  aria-label={`Zum Ersatzteil-Shop von Partner ${business.partsShopPartner} (öffnet in neuem Tab)`}
-                  className="btn-ghost-light w-full sm:w-auto"
-                >
-                  <ShoppingCart size={18} aria-hidden="true" />
-                  Zum Ersatzteil-Shop
-                  <ExternalLink size={14} className="opacity-75" aria-hidden="true" />
-                </a>
+            {partsShop.enabled && (
+              <div className="mt-7 rounded-[14px] border border-white/15 bg-white/[0.05] p-5 sm:p-6">
+                <div className="flex flex-col min-[440px]:flex-row gap-3">
+                  <a
+                    href={shopUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => triggerHapticFeedback(35)}
+                    data-testid="parts-shop-cta"
+                    aria-label={`Zum Ersatzteil-Shop von Partner ${shopPartner} (öffnet in neuem Tab)`}
+                    className="btn-ghost-light w-full sm:w-auto"
+                  >
+                    <ShoppingCart size={18} aria-hidden="true" />
+                    Zum Ersatzteil-Shop
+                    <ExternalLink size={14} className="opacity-75" aria-hidden="true" />
+                  </a>
+                </div>
+                <p className="mt-4 max-w-[58ch] text-[13px] leading-relaxed text-white/75">
+                  Der{" "}
+                  <span translate="no" className="notranslate font-semibold text-white">
+                    Partner-Shop von {shopPartner}
+                  </span>{" "}
+                  öffnet extern in einem neuen Tab:{" "}
+                  {partsShop.note || "rund 2 Millionen Ersatz- und Zubehörteile aller Hersteller. Preise inkl. MwSt., zzgl. Versand."}
+                </p>
               </div>
-              <p className="mt-4 max-w-[58ch] text-[13px] leading-relaxed text-white/75">
-                Der{" "}
-                <span translate="no" className="notranslate font-semibold text-white">
-                  Partner-Shop von {business.partsShopPartner}
-                </span>{" "}
-                öffnet extern in einem neuen Tab: rund 2&nbsp;Millionen Ersatz- und Zubehörteile
-                aller Hersteller. Preise inkl. MwSt., zzgl.&nbsp;Versand.
-              </p>
-            </div>
+            )}
           </div>
 
           <div className="lg:col-span-6 flex flex-col gap-6">
@@ -515,7 +537,7 @@ export default function HomepageClient() {
                 className="lg:col-span-11 text-[22px] sm:text-[28px] lg:text-[30px] font-medium leading-[1.3] text-ink dark:text-white"
                 style={{ fontStretch: "104%", letterSpacing: "-0.015em" }}
               >
-                „Wir verkaufen Ihnen nur das, was Sie auch wirklich brauchen.“
+                „{content.quoteText || "Wir verkaufen Ihnen nur das, was Sie auch wirklich brauchen."}“
               </blockquote>
               <figcaption className="lg:col-span-12 flex items-center gap-3 text-[15px] text-ink-muted dark:text-slate-400">
                 <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full ring-1 ring-rule dark:ring-white/15">
@@ -541,10 +563,17 @@ export default function HomepageClient() {
         </div>
       </section>
 
+      {/* Ausgewählte Markengeräte auf Lager (aus dem Admin) */}
+      <AppliancesShowcase />
+
       {/* Ersatzteile auf Lager (aus dem Admin) – nur sichtbar, wenn etwas vorrätig ist */}
       <SparePartsShowcase />
 
+      {/* Partner & Kooperationen (aus dem Admin) – nur sichtbar, wenn aktive Partner hinterlegt sind */}
+      <PartnersShowcase />
+
       {/* ═══ 6 · BEWERTUNGEN ════════════════════════════════════════════════ */}
+      {content.sections.showReviews && (
       <Suspense
         fallback={
           <section id="kundenstimmen" aria-busy="true" className="section bg-white dark:bg-slate-950">
@@ -556,6 +585,7 @@ export default function HomepageClient() {
       >
         <GoogleReviewsSection />
       </Suspense>
+      )}
 
       {/* ═══ 7 · ANFRAGE ════════════════════════════════════════════════════ */}
       <section
@@ -629,13 +659,13 @@ export default function HomepageClient() {
 
                 <div className="mt-6 grid gap-2.5">
                   <a
-                    href={place.phoneHref}
+                    href={contact.phoneHref}
                     onClick={() => triggerHapticFeedback(35)}
                     className="btn-primary w-full"
                   >
                     <Phone size={16} aria-hidden="true" />
                     <span dir="ltr" translate="no" className="notranslate tabular-nums">
-                      {place.phoneDisplay}
+                      {contact.phoneDisplay}
                     </span>
                   </a>
                   <a

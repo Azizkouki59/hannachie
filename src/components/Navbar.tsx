@@ -28,6 +28,8 @@ import { useQuickRequest } from "@/components/QuickRequestSheet";
 import { useTheme } from "@/components/ThemeProvider";
 import { useGoogleLivePlace } from "@/lib/googlePlaceLive";
 import { triggerHapticFeedback } from "@/lib/haptics";
+import { usePartsShop } from "@/lib/usePartners";
+import { useEffectiveContact } from "@/lib/useSiteStatus";
 
 const desktopNav = [
   { href: "/", label: "Startseite" },
@@ -49,6 +51,10 @@ const mobileNav = [
 export default function Navbar() {
   const pathname = usePathname();
   const { place } = useGoogleLivePlace();
+  const contact = useEffectiveContact(place.phoneDisplay, place.phoneHref);
+  const partsShop = usePartsShop();
+  const shopUrl = partsShop.url || business.partsShopUrl;
+  const shopPartner = partsShop.name || business.partsShopPartner;
   const [open, setOpen] = useState(false);
   const [contactWidgetOpen, setContactWidgetOpen] = useState(false);
   const [isPinned, setIsPinned] = useState(false);
@@ -141,9 +147,9 @@ export default function Navbar() {
       <div
         className="relative z-30 h-[70px] sm:h-[76px] lg:h-[80px] border-b border-rule dark:border-white/[0.1] bg-white/[0.98] dark:bg-slate-950/[0.98] lg:bg-white/92 lg:dark:bg-slate-950/90 lg:backdrop-blur-xl lg:backdrop-saturate-150"
       >
-        <div className="container-page relative flex h-full items-center justify-between gap-3 sm:gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center lg:gap-4 xl:gap-6 2xl:gap-8">
+        <div className="container-page relative flex h-full items-center justify-between gap-3 sm:gap-5 lg:gap-6 xl:gap-8">
           {/* Zone 1: Prominent Royal-Blue Italic Serif "Hannachi" Wordmark + Accent Line + Sublabel */}
-          <div className="flex flex-1 min-w-0 max-w-full h-full items-center lg:flex-initial lg:justify-self-start">
+          <div className="flex flex-1 min-w-0 max-w-full h-full items-center lg:flex-none">
             <Link
               href="/"
               onClick={() => triggerHapticFeedback(35)}
@@ -174,7 +180,7 @@ export default function Navbar() {
           </div>
 
           {/* Zone 2: Single-Line Navigation Links + Partner Teile-Shop */}
-          <nav aria-label="Hauptnavigation" className="hidden lg:flex lg:justify-self-center h-full items-center gap-3.5 xl:gap-5 2xl:gap-6">
+          <nav aria-label="Hauptnavigation" className="hidden lg:flex h-full items-center gap-3.5 xl:gap-4 2xl:gap-5">
             {desktopNav.map((n) => {
               const active = isActive(n.href);
               return (
@@ -198,24 +204,26 @@ export default function Navbar() {
                 </Link>
               );
             })}
-            <a
-              href={business.partsShopUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => triggerHapticFeedback(35)}
-              data-testid="navbar-parts-shop-link"
-              title={`Ersatzteil-Shop · Partner: ${business.partsShopPartner} (öffnet extern)`}
-              aria-label={`Teile-Shop – Partner-Shop von ${business.partsShopPartner} (öffnet in neuem Tab)`}
-              className="inline-flex h-full items-center gap-1.5 text-[14px] xl:text-[15px] font-semibold text-accent dark:text-accent-light hover:text-accent-hover dark:hover:text-white whitespace-nowrap shrink-0 transition-colors duration-150"
-            >
-              <ShoppingCart size={14} aria-hidden="true" className="shrink-0" />
-              <span>Teile-Shop</span>
-              <ExternalLink size={12} aria-hidden="true" className="shrink-0 opacity-75" />
-            </a>
+            {partsShop.enabled && (
+              <a
+                href={shopUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => triggerHapticFeedback(35)}
+                data-testid="navbar-parts-shop-link"
+                title={`Ersatzteil-Shop · Partner: ${shopPartner} (öffnet extern)`}
+                aria-label={`Teile-Shop – Partner-Shop von ${shopPartner} (öffnet in neuem Tab)`}
+                className="inline-flex h-full items-center gap-1.5 text-[14px] xl:text-[15px] font-semibold text-accent dark:text-accent-light hover:text-accent-hover dark:hover:text-white whitespace-nowrap shrink-0 transition-colors duration-150"
+              >
+                <ShoppingCart size={14} aria-hidden="true" className="shrink-0" />
+                <span>Teile-Shop</span>
+                <ExternalLink size={12} aria-hidden="true" className="shrink-0 opacity-75" />
+              </a>
+            )}
           </nav>
 
           {/* Zone 3: Minimal Theme Toggle + Desktop CTA + Clean "☰ Menü" Button */}
-          <div className="relative z-10 flex items-center gap-1.5 sm:gap-2 xl:gap-2.5 shrink-0 lg:justify-self-end">
+          <div className="relative z-10 flex items-center gap-1.5 sm:gap-2 xl:gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -235,12 +243,12 @@ export default function Navbar() {
             </button>
 
             <a
-              href={place.phoneHref}
+              href={contact.phoneHref}
               onClick={() => triggerHapticFeedback(35)}
               className="hidden xl:inline-flex h-10 items-center gap-1.5 px-2 text-[14px] 2xl:text-[15px] font-medium text-ink dark:text-white hover:text-accent dark:hover:text-accent-light transition-colors whitespace-nowrap"
             >
               <Phone size={14} aria-hidden="true" />
-              <span dir="ltr" translate="no" className="notranslate tabular-nums">{place.phoneDisplay}</span>
+              <span dir="ltr" translate="no" className="notranslate tabular-nums">{contact.phoneDisplay}</span>
             </a>
 
             <button
@@ -342,13 +350,13 @@ export default function Navbar() {
 
               <div className="mt-3 pt-3 border-t border-rule dark:border-white/10 grid grid-cols-2 gap-2.5">
                 <a
-                  href={place.phoneHref}
+                  href={contact.phoneHref}
                   onClick={() => triggerHapticFeedback(35)}
                   className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[8px] border border-rule dark:border-white/15 bg-surface dark:bg-slate-900 px-3 py-2 text-[14px] font-semibold text-ink dark:text-white hover:border-accent/50 transition-colors min-w-0"
                 >
                   <Phone size={15} className="text-accent dark:text-accent-light shrink-0" aria-hidden="true" />
                   <span dir="ltr" translate="no" className="notranslate tabular-nums truncate">
-                    {place.phoneDisplay}
+                    {contact.phoneDisplay}
                   </span>
                 </a>
                 <button
@@ -364,31 +372,33 @@ export default function Navbar() {
                 </button>
               </div>
 
-              <a
-                href={business.partsShopUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => {
-                  triggerHapticFeedback(35);
-                  setOpen(false);
-                }}
-                data-testid="mobile-nav-parts-shop-link"
-                aria-label={`Ersatzteil-Shop – Partner-Shop von ${business.partsShopPartner} (öffnet in neuem Tab)`}
-                className="mt-2.5 flex min-h-[50px] items-center justify-between gap-3 rounded-[8px] border border-accent/25 dark:border-accent-light/25 bg-accent/[0.06] dark:bg-accent/15 px-3.5 py-2 transition-colors hover:border-accent/50"
-              >
-                <span className="flex items-center gap-3 min-w-0">
-                  <ShoppingCart size={17} className="text-accent dark:text-accent-light shrink-0" aria-hidden="true" />
-                  <span className="min-w-0">
-                    <span className="block text-[15px] font-semibold leading-tight text-ink dark:text-white">
-                      Ersatzteil-Shop
-                    </span>
-                    <span className="block truncate text-[12px] leading-tight text-ink-muted dark:text-slate-300">
-                      Partner: <span translate="no" className="notranslate">{business.partsShopPartner}</span>
+              {partsShop.enabled && (
+                <a
+                  href={shopUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => {
+                    triggerHapticFeedback(35);
+                    setOpen(false);
+                  }}
+                  data-testid="mobile-nav-parts-shop-link"
+                  aria-label={`Ersatzteil-Shop – Partner-Shop von ${shopPartner} (öffnet in neuem Tab)`}
+                  className="mt-2.5 flex min-h-[50px] items-center justify-between gap-3 rounded-[8px] border border-accent/25 dark:border-accent-light/25 bg-accent/[0.06] dark:bg-accent/15 px-3.5 py-2 transition-colors hover:border-accent/50"
+                >
+                  <span className="flex items-center gap-3 min-w-0">
+                    <ShoppingCart size={17} className="text-accent dark:text-accent-light shrink-0" aria-hidden="true" />
+                    <span className="min-w-0">
+                      <span className="block text-[15px] font-semibold leading-tight text-ink dark:text-white">
+                        Ersatzteil-Shop
+                      </span>
+                      <span className="block truncate text-[12px] leading-tight text-ink-muted dark:text-slate-300">
+                        Partner: <span translate="no" className="notranslate">{shopPartner}</span>
+                      </span>
                     </span>
                   </span>
-                </span>
-                <ExternalLink size={15} className="text-accent dark:text-accent-light shrink-0" aria-hidden="true" />
-              </a>
+                  <ExternalLink size={15} className="text-accent dark:text-accent-light shrink-0" aria-hidden="true" />
+                </a>
+              )}
             </nav>
           </motion.div>
         )}

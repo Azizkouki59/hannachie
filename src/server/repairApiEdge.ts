@@ -27,6 +27,10 @@ import {
 import { DEFAULT_SITE_STATUS, normalizeSiteStatus, sanitizeSiteStatus, type SiteStatus } from "../lib/siteStatus.ts";
 import { parseStoredParts } from "../lib/spareParts.ts";
 import { handleSparePartsRequest, isSparePartsPath, type SparePartsStore } from "./sparePartsApi.ts";
+import { DEFAULT_PARTNERS_CONFIG, normalizePartnersConfig, type PartnersConfig } from "../lib/partners.ts";
+import { handlePartnersRequest, isPartnersPath, type PartnersStore } from "./partnersApi.ts";
+import { parseStoredAppliances } from "../lib/appliances.ts";
+import { handleAppliancesRequest, isAppliancesPath, type AppliancesStore } from "./appliancesApi.ts";
 import { sendInquiryMails, type InquiryMailEnv } from "./inquiryMail.ts";
 
 // ── Optional Cloudflare KV Binding Interface ─────────────────────────────────
@@ -692,35 +696,99 @@ async function handleGooglePlace(request: Request, env: EdgeApiEnv): Promise<Res
 }
 
 // ── Main Edge API Router ─────────────────────────────────────────────────────
-// ── Ersatzteile (admin "Teile" tab → public site) ────────────────────────────
+// ── Ersatzteile & Partner (admin → public site) ────────────────────────────
 const PARTS_KEY = "hannachi:spare_parts";
 const PART_IMAGE_PREFIX = "hannachi:spare_part_img:";
+const PARTNERS_KEY = "hannachi:partners";
+const PARTNER_IMAGE_PREFIX = "hannachi:partner_img:";
+const APPLIANCES_KEY = "hannachi:appliances";
+const APPLIANCE_IMAGE_PREFIX = "hannachi:appliance_img:";
 
-function createEdgePartsStore(kv: EdgeKvNamespace | undefined): SparePartsStore {
+function createEdgeCatalogKv<T>(
+  kv: EdgeKvNamespace | undefined,
+  listKey: string,
+  imagePrefix: string,
+  parseFn: (raw: unknown) => T[]
+) {
   return {
     writable: Boolean(kv),
-    async getParts() {
+    async getAll(): Promise<T[]> {
       if (!kv) return [];
       try {
-        return parseStoredParts(await kv.get(PARTS_KEY, "json"));
+        return parseFn(await kv.get(listKey, "json"));
       } catch {
         return [];
       }
     },
-    async putParts(parts) {
-      await kv?.put(PARTS_KEY, JSON.stringify(parts));
+    async putAll(items: T[]) {
+      await kv?.put(listKey, JSON.stringify(items));
     },
-    async getImage(id) {
+    async getImage(id: string) {
       if (!kv) return null;
-      const v = await kv.get(PART_IMAGE_PREFIX + id, "text");
+      const v = await kv.get(imagePrefix + id, "text");
       return typeof v === "string" ? v : null;
     },
-    async putImage(id, dataUrl) {
-      await kv?.put(PART_IMAGE_PREFIX + id, dataUrl);
+    async putImage(id: string, dataUrl: string) {
+      await kv?.put(imagePrefix + id, dataUrl);
     },
-    async deleteImage(id) {
-      await kv?.delete(PART_IMAGE_PREFIX + id);
+    async deleteImage(id: string) {
+      await kv?.delete(imagePrefix + id);
     },
+  };
+}
+
+function createEdgePartsStore(kv: EdgeKvNamespace | undefined): SparePartsStore {
+  const s = createEdgeCatalogKv(kv, PARTS_KEY, PART_IMAGE_PREFIX, parseStoredParts);
+  return {
+    writable: s.writable,
+    getParts: s.getAll,
+    putParts: s.putAll,
+    getImage: s.getImage,
+    putImage: s.putImage,
+    deleteImage: s.deleteImage,
+  };
+}
+
+function createEdgePartnersStore(kv: EdgeKvNamespace | undefined): PartnersStore {
+  return {
+    writable: Boolean(kv),
+    async getConfig(): Promise<PartnersConfig> {
+      if (!kv) return { ...DEFAULT_PARTNERS_CONFIG, partsShop: { ...DEFAULT_PARTNERS_CONFIG.partsShop }, partners: [] };
+      try {
+        const raw = await kv.get(PARTNERS_KEY, "json");
+        return raw
+          ? normalizePartnersConfig(raw)
+          : { ...DEFAULT_PARTNERS_CONFIG, partsShop: { ...DEFAULT_PARTNERS_CONFIG.partsShop }, partners: [] };
+      } catch {
+        return { ...DEFAULT_PARTNERS_CONFIG, partsShop: { ...DEFAULT_PARTNERS_CONFIG.partsShop }, partners: [] };
+      }
+    },
+    async putConfig(config) {
+      await kv?.put(PARTNERS_KEY, JSON.stringify(config));
+    },
+    async getImage(id: string) {
+      if (!kv) return null;
+      const v = await kv.get(PARTNER_IMAGE_PREFIX + id, "text");
+      return typeof v === "string" ? v : null;
+    },
+    async putImage(id: string, dataUrl: string) {
+      await kv?.put(PARTNER_IMAGE_PREFIX + id, dataUrl);
+    },
+    async deleteImage(id: string) {
+      await kv?.delete(PARTNER_IMAGE_PREFIX + id);
+    },
+  };
+}
+
+function createEdgeAppliancesStore(kv: EdgeKvNamespace | undefined): AppliancesStore {
+  const s = createEdgeCatalogKv(kv, APPLIANCES_KEY, APPLIANCE_IMAGE_PREFIX, parseStoredAppliances);
+  return {
+    writable: s.writable,
+    getAppliances: s.getAll,
+    putAppliances: s.putAll,
+    getImage: s.getImage,
+    putImage: s.putImage,
+    deleteImage: s.deleteImage,
   };
 }
 
@@ -784,7 +852,7 @@ export async function handleApiRequest(
     if (!(await isAuthorizedAdminRequest(request, env))) {
       return jsonResponse({ ok: false, error: "Nicht autorisiert." }, 401);
     }
-    const body = await parseJsonObjectBody(request, 8_000);
+    const body = await parseJsonObjectBody(request, 24_000);
     if (!body.ok) return body.response;
     const result = sanitizeSiteStatus(body.data);
     if (!result.ok) return jsonResponse({ ok: false, error: result.error }, 400);
@@ -795,22 +863,40 @@ export async function handleApiRequest(
     return jsonResponse({ ok: true, status: result.status }, 200);
   }
 
-  if (isSparePartsPath(pathname)) {
+  if (isSparePartsPath(pathname) || isPartnersPath(pathname) || isAppliancesPath(pathname)) {
     let parseError: Response | null = null;
-    const result = await handleSparePartsRequest({
-      method,
-      pathname,
-      store: createEdgePartsStore(env.HANNACHI_KV),
-      isAdmin: () => isAuthorizedAdminRequest(request, env),
-      readBody: async () => {
-        const body = await parseJsonObjectBody(request, 1_000_000);
-        if (!body.ok) {
-          parseError = body.response;
-          return null;
-        }
-        return body.data;
-      },
-    });
+    const readBody = async () => {
+      const body = await parseJsonObjectBody(request, 1_000_000);
+      if (!body.ok) {
+        parseError = body.response;
+        return null;
+      }
+      return body.data;
+    };
+    const isAdmin = () => isAuthorizedAdminRequest(request, env);
+    const result = isSparePartsPath(pathname)
+      ? await handleSparePartsRequest({
+          method,
+          pathname,
+          store: createEdgePartsStore(env.HANNACHI_KV),
+          isAdmin,
+          readBody,
+        })
+      : isPartnersPath(pathname)
+        ? await handlePartnersRequest({
+            method,
+            pathname,
+            store: createEdgePartnersStore(env.HANNACHI_KV),
+            isAdmin,
+            readBody,
+          })
+        : await handleAppliancesRequest({
+            method,
+            pathname,
+            store: createEdgeAppliancesStore(env.HANNACHI_KV),
+            isAdmin,
+            readBody,
+          });
     if (parseError) return parseError;
     if (result?.kind === "binary") {
       return new Response(result.bytes, {
@@ -1246,7 +1332,9 @@ export async function handleApiRequest(
       ...(ticketMpId ? { marketplaceItemId: ticketMpId } : {}),
       ...(ticketMpTitle ? { marketplaceItemTitle: ticketMpTitle } : {}),
       status:
-        raw.status === "in_progress" || raw.status === "completed"
+        raw.status === "parts_ordered" ||
+        raw.status === "in_progress" ||
+        raw.status === "completed"
           ? raw.status
           : "new",
       scheduledDate: sanitizeSingleLine(raw.scheduledDate, 20) || "",

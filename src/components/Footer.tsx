@@ -11,11 +11,12 @@ import {
 } from "lucide-react";
 import { business, services, nav } from "@/data/site";
 import { useConsent } from "@/lib/consent";
-import { useHoursSummary } from "@/lib/useSiteStatus";
+import { useEffectiveContact, useHoursSummary } from "@/lib/useSiteStatus";
 import AvailabilityBadge from "@/components/AvailabilityBadge";
 
 export default function Footer() {
   const hoursSummary = useHoursSummary();
+  const contact = useEffectiveContact();
   const { openConsentManager } = useConsent();
 
   return (
@@ -169,12 +170,12 @@ export default function Footer() {
               <p className="flex items-center gap-2">
                 <Phone size={15} className="shrink-0 text-white/60" />
                 <a
-                  href={business.phoneHref}
+                  href={contact.phoneHref}
                   dir="ltr"
                   translate="no"
                   className="notranslate inline-flex min-h-[44px] sm:min-h-0 items-center hover:text-white transition-colors font-medium text-white tabular-nums"
                 >
-                  {business.phoneDisplay}
+                  {contact.phoneDisplay}
                 </a>
               </p>
               <p className="flex items-center gap-2">

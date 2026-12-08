@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import RepairForm from "@/components/RepairForm";
 import AvailabilityBadge from "@/components/AvailabilityBadge";
-import { useHoursSummary } from "@/lib/useSiteStatus";
+import { useEffectiveContact, useHoursSummary } from "@/lib/useSiteStatus";
 import GoogleMapsEmbed, { type ContactMapViewMode } from "@/components/GoogleMapsEmbed";
 import { PageHeader } from "@/components/ui";
 import { business } from "@/data/site";
@@ -64,6 +64,7 @@ export default function Kontakt({
   searchParams: { geraet?: string; symptom?: string; mode?: string };
 }) {
   const { place } = useGoogleLivePlace();
+  const contact = useEffectiveContact(place.phoneDisplay, place.phoneHref);
   const hoursSummary = useHoursSummary();
   const urlMapMode = parseMapModeParam(searchParams?.mode);
 
@@ -130,13 +131,13 @@ export default function Kontakt({
                 </a>
 
                 <a
-                  href={place.phoneHref}
+                  href={contact.phoneHref}
                   onClick={() => triggerHapticFeedback(35)}
                   className="btn-ghost w-full tabular-nums"
                 >
                   <Phone size={15} className="shrink-0" aria-hidden="true" />
                   <span dir="ltr" translate="no" className="notranslate">
-                    {place.phoneDisplay}
+                    {contact.phoneDisplay}
                   </span>
                 </a>
 

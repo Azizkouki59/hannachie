@@ -76,7 +76,7 @@ test("external partner spare-parts shop links and PAngV/UWG disclosures are cons
     "src/components/SparePartsShowcase.tsx",
   ]) {
     const src = read(component);
-    assert.match(src, /href=\{business\.partsShopUrl\}/, component);
+    assert.match(src, /href=\{(?:business\.partsShopUrl|shopUrl)\}/, component);
     assert.match(src, /rel="noopener noreferrer"/, component);
     assert.match(src, /business\.partsShopPartner/, component);
   }

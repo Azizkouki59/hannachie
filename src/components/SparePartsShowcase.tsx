@@ -1,37 +1,30 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ExternalLink, MessageCircle, Package, Phone, ShoppingCart } from "lucide-react";
 import {
   PART_CONDITIONS,
   formatPriceCents,
   partAvailability,
   partImageUrl,
-  type SparePart,
 } from "@/lib/spareParts";
 import { business } from "@/data/site";
 import { buildWhatsAppDirectUrl } from "@/utils/whatsapp";
 import { triggerHapticFeedback } from "@/lib/haptics";
+import { usePartsShop, usePublicSpareParts } from "@/lib/usePartners";
+import { useEffectiveContact, useSiteContent } from "@/lib/useSiteStatus";
 
 /**
- * Ersatzteile, die im Admin eingetragen wurden und auf Lager sind.
- * Rendert nichts, solange keine Teile verfügbar sind.
+ * Ersatzteile & Markengeräte, die im Admin eingetragen wurden und auf Lager sind.
+ * Rendert nichts, solange keine Artikel verfügbar sind oder im Admin ausgeblendet wurde.
  */
 export default function SparePartsShowcase() {
-  const [parts, setParts] = useState<SparePart[]>([]);
+  const parts = usePublicSpareParts();
+  const content = useSiteContent();
+  const contact = useEffectiveContact();
+  const partsShop = usePartsShop();
+  const shopUrl = partsShop.url || business.partsShopUrl;
+  const shopPartner = partsShop.name || business.partsShopPartner;
   const [device, setDevice] = useState<string>("");
-
-  useEffect(() => {
-    let alive = true;
-    fetch("/api/spare-parts", { cache: "no-store", headers: { Accept: "application/json" } })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: { ok?: boolean; parts?: SparePart[] } | null) => {
-        if (alive && data?.ok && Array.isArray(data.parts)) setParts(data.parts);
-      })
-      .catch(() => undefined);
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   // Filter chips only for device groups that actually have parts in stock.
   const devices = useMemo(() => {
@@ -42,9 +35,19 @@ export default function SparePartsShowcase() {
     }
     return [...counts.entries()].sort((a, b) => b[1] - a[1]);
   }, [parts]);
-  const visible = device ? parts.filter((p) => (p.device || "Sonstiges") === device) : parts;
 
-  if (parts.length === 0) return null;
+  if (!content.sections.showPartsShowcase || parts.length === 0) return null;
+
+  const hasAppliances = parts.some((p) => p.kind === "appliance");
+  const hasParts = parts.some((p) => p.kind !== "appliance");
+  const headingText =
+    hasAppliances && hasParts
+      ? "Ersatzteile & Geräte auf Lager"
+      : hasAppliances
+        ? "Markengeräte auf Lager"
+        : "Ersatzteile auf Lager";
+
+  const visible = device ? parts.filter((p) => (p.device || "Sonstiges") === device) : parts;
 
   return (
     <section
@@ -60,7 +63,7 @@ export default function SparePartsShowcase() {
               id="parts-available-heading"
               className="type-heading type-h2 mt-2 text-ink dark:text-white"
             >
-              Ersatzteile auf Lager
+              {headingText}
             </h2>
           </div>
           <p className="type-body lg:col-span-5 max-w-[44ch] text-ink-muted dark:text-slate-400">
@@ -137,7 +140,14 @@ export default function SparePartsShowcase() {
                   </span>
                 </div>
                 <div className="flex flex-1 flex-col p-6">
-                  {meta && <p className="text-[13px] text-ink-muted dark:text-slate-400">{meta}</p>}
+                  <div className="flex items-center justify-between gap-2">
+                    {meta ? <p className="text-[13px] text-ink-muted dark:text-slate-400">{meta}</p> : <span />}
+                    {p.kind === "appliance" && (
+                      <span className="rounded-[6px] bg-accent/10 px-2 py-0.5 text-[11px] font-semibold text-accent dark:text-accent-light">
+                        Markengerät
+                      </span>
+                    )}
+                  </div>
                   <h3 className="mt-1 text-[18px] font-semibold leading-snug text-ink dark:text-white">
                     {p.title}
                   </h3>
@@ -174,8 +184,8 @@ export default function SparePartsShowcase() {
                       Anfragen
                     </a>
                     <a
-                      href={business.phoneHref}
-                      aria-label={`Anrufen: ${business.phoneDisplay}`}
+                      href={contact.phoneHref}
+                      aria-label={`Anrufen: ${contact.phoneDisplay}`}
                       className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-[8px] border border-rule dark:border-white/15 text-ink dark:text-white hover:border-accent transition-colors"
                     >
                       <Phone size={16} aria-hidden="true" />
@@ -191,33 +201,35 @@ export default function SparePartsShowcase() {
           <span translate="no" className="notranslate">{business.city}</span> nach Terminvereinbarung.
         </p>
 
-        <div className="mt-6 flex flex-col gap-4 rounded-[14px] border border-rule dark:border-white/10 bg-surface dark:bg-slate-900 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-          <div className="min-w-0">
-            <h3 className="text-[17px] font-semibold text-ink dark:text-white">
-              Passendes Teil hier nicht auf Lager?
-            </h3>
-            <p className="mt-1 text-[14px] leading-relaxed text-ink-muted dark:text-slate-400">
-              Im Partner-Shop von{" "}
-              <span translate="no" className="notranslate font-medium text-ink dark:text-slate-200">
-                {business.partsShopPartner}
-              </span>{" "}
-              finden Sie rund 2&nbsp;Millionen Ersatzteile aller Hersteller. Preise inkl. MwSt., zzgl.&nbsp;Versand.
-            </p>
+        {partsShop.enabled && (
+          <div className="mt-6 flex flex-col gap-4 rounded-[14px] border border-rule dark:border-white/10 bg-surface dark:bg-slate-900 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div className="min-w-0">
+              <h3 className="text-[17px] font-semibold text-ink dark:text-white">
+                Passendes Teil hier nicht auf Lager?
+              </h3>
+              <p className="mt-1 text-[14px] leading-relaxed text-ink-muted dark:text-slate-400">
+                Im Partner-Shop von{" "}
+                <span translate="no" className="notranslate font-medium text-ink dark:text-slate-200">
+                  {shopPartner}
+                </span>{" "}
+                {partsShop.note || "finden Sie rund 2 Millionen Ersatzteile aller Hersteller. Preise inkl. MwSt., zzgl. Versand."}
+              </p>
+            </div>
+            <a
+              href={shopUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => triggerHapticFeedback(35)}
+              data-testid="showcase-parts-shop-cta"
+              aria-label={`Zum Ersatzteil-Shop von Partner ${shopPartner} (öffnet in neuem Tab)`}
+              className="btn-primary shrink-0 px-5 text-[15px]"
+            >
+              <ShoppingCart size={16} aria-hidden="true" />
+              <span>Zum Ersatzteil-Shop</span>
+              <ExternalLink size={14} className="opacity-80" aria-hidden="true" />
+            </a>
           </div>
-          <a
-            href={business.partsShopUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => triggerHapticFeedback(35)}
-            data-testid="showcase-parts-shop-cta"
-            aria-label={`Zum Ersatzteil-Shop von Partner ${business.partsShopPartner} (öffnet in neuem Tab)`}
-            className="btn-primary shrink-0 px-5 text-[15px]"
-          >
-            <ShoppingCart size={16} aria-hidden="true" />
-            <span>Zum Ersatzteil-Shop</span>
-            <ExternalLink size={14} className="opacity-80" aria-hidden="true" />
-          </a>
-        </div>
+        )}
       </div>
     </section>
   );

@@ -11,6 +11,10 @@ import { fetchGooglePlace } from "./src/server/googlePlace.ts";
 import { DEFAULT_SITE_STATUS, normalizeSiteStatus, sanitizeSiteStatus, type SiteStatus } from "./src/lib/siteStatus.ts";
 import { parseStoredParts, type SparePart } from "./src/lib/spareParts.ts";
 import { handleSparePartsRequest, type SparePartsStore } from "./src/server/sparePartsApi.ts";
+import { DEFAULT_PARTNERS_CONFIG, normalizePartnersConfig, type PartnersConfig } from "./src/lib/partners.ts";
+import { handlePartnersRequest, type PartnersStore } from "./src/server/partnersApi.ts";
+import { parseStoredAppliances } from "./src/lib/appliances.ts";
+import { handleAppliancesRequest, type AppliancesStore } from "./src/server/appliancesApi.ts";
 import { sendInquiryMails } from "./src/server/inquiryMail.ts";
 import {
   isSafeGoogleMapsUrl,
@@ -696,43 +700,138 @@ async function createApp() {
     res.status(200).json({ ok: true, status: result.status });
   });
 
-  // ── Ersatzteile (admin "Teile" tab → public site) ─────────────────────────
-  const PARTS_FILE = path.join(DATA_DIR, "spare-parts.json");
-  const PART_IMAGES_DIR = path.join(DATA_DIR, "spare-part-images");
-  const partImagePath = (id: string) => path.join(PART_IMAGES_DIR, `${id.replace(/[^a-z0-9-]/g, "")}.txt`);
-  let partsCache: SparePart[] | null = null;
+  // ── Ersatzteile & Partner (admin → public site) ──────────────────────────
+  function createJsonImageStore<T>(
+    listFile: string,
+    imgDir: string,
+    parseFn: (raw: unknown) => T[]
+  ) {
+    const imgPath = (id: string) => path.join(imgDir, `${id.replace(/[^a-z0-9-]/g, "")}.txt`);
+    let cache: T[] | null = null;
+    return {
+      writable: true,
+      async getAll() {
+        if (cache) return cache;
+        try {
+          cache = fs.existsSync(listFile)
+            ? parseFn(JSON.parse(fs.readFileSync(listFile, "utf8")))
+            : [];
+        } catch {
+          cache = [];
+        }
+        return cache;
+      },
+      async putAll(items: T[]) {
+        writeJsonAtomicSync(listFile, items);
+        cache = items;
+      },
+      async getImage(id: string) {
+        try {
+          return fs.readFileSync(imgPath(id), "utf8");
+        } catch {
+          return null;
+        }
+      },
+      async putImage(id: string, dataUrl: string) {
+        fs.mkdirSync(imgDir, { recursive: true });
+        fs.writeFileSync(imgPath(id), dataUrl, "utf8");
+      },
+      async deleteImage(id: string) {
+        fs.rmSync(imgPath(id), { force: true });
+      },
+    };
+  }
+
+  const rawPartsStore = createJsonImageStore(
+    path.join(DATA_DIR, "spare-parts.json"),
+    path.join(DATA_DIR, "spare-part-images"),
+    parseStoredParts
+  );
   const partsStore: SparePartsStore = {
     writable: true,
-    async getParts() {
-      if (partsCache) return partsCache;
+    getParts: rawPartsStore.getAll,
+    putParts: rawPartsStore.putAll,
+    getImage: rawPartsStore.getImage,
+    putImage: rawPartsStore.putImage,
+    deleteImage: rawPartsStore.deleteImage,
+  };
+
+  const PARTNERS_FILE = path.join(DATA_DIR, "partners.json");
+  const PARTNER_IMAGES_DIR = path.join(DATA_DIR, "partner-images");
+  const partnerImagePath = (id: string) =>
+    path.join(PARTNER_IMAGES_DIR, `${id.replace(/[^a-z0-9-]/g, "")}.txt`);
+  let partnersCache: PartnersConfig | null = null;
+  const partnersStore: PartnersStore = {
+    writable: true,
+    async getConfig() {
+      if (partnersCache) return partnersCache;
       try {
-        partsCache = fs.existsSync(PARTS_FILE)
-          ? parseStoredParts(JSON.parse(fs.readFileSync(PARTS_FILE, "utf8")))
-          : [];
+        partnersCache = fs.existsSync(PARTNERS_FILE)
+          ? normalizePartnersConfig(JSON.parse(fs.readFileSync(PARTNERS_FILE, "utf8")))
+          : { ...DEFAULT_PARTNERS_CONFIG, partsShop: { ...DEFAULT_PARTNERS_CONFIG.partsShop }, partners: [] };
       } catch {
-        partsCache = [];
+        partnersCache = { ...DEFAULT_PARTNERS_CONFIG, partsShop: { ...DEFAULT_PARTNERS_CONFIG.partsShop }, partners: [] };
       }
-      return partsCache;
+      return partnersCache;
     },
-    async putParts(parts) {
-      writeJsonAtomicSync(PARTS_FILE, parts);
-      partsCache = parts;
+    async putConfig(config) {
+      writeJsonAtomicSync(PARTNERS_FILE, config);
+      partnersCache = config;
     },
     async getImage(id) {
       try {
-        return fs.readFileSync(partImagePath(id), "utf8");
+        return fs.readFileSync(partnerImagePath(id), "utf8");
       } catch {
         return null;
       }
     },
     async putImage(id, dataUrl) {
-      fs.mkdirSync(PART_IMAGES_DIR, { recursive: true });
-      fs.writeFileSync(partImagePath(id), dataUrl, "utf8");
+      fs.mkdirSync(PARTNER_IMAGES_DIR, { recursive: true });
+      fs.writeFileSync(partnerImagePath(id), dataUrl, "utf8");
     },
     async deleteImage(id) {
-      fs.rmSync(partImagePath(id), { force: true });
+      fs.rmSync(partnerImagePath(id), { force: true });
     },
   };
+
+  const rawAppliancesStore = createJsonImageStore(
+    path.join(DATA_DIR, "appliances.json"),
+    path.join(DATA_DIR, "appliance-images"),
+    parseStoredAppliances
+  );
+  const appliancesStore: AppliancesStore = {
+    writable: true,
+    getAppliances: rawAppliancesStore.getAll,
+    putAppliances: rawAppliancesStore.putAll,
+    getImage: rawAppliancesStore.getImage,
+    putImage: rawAppliancesStore.putImage,
+    deleteImage: rawAppliancesStore.deleteImage,
+  };
+
+  function sendCatalogResult(
+    res: Response,
+    result:
+      | { kind: "json"; status: number; body: unknown; cache?: string }
+      | { kind: "binary"; status: number; mime: string; bytes: Uint8Array<ArrayBuffer>; cache: string }
+      | null
+  ) {
+    if (!result) {
+      res.status(404).json({ ok: false, error: "Nicht gefunden." });
+      return;
+    }
+    res.setHeader("Cache-Control", result.cache ?? "no-store");
+    if (result.kind === "binary") {
+      res.setHeader("Content-Type", result.mime);
+      res.status(result.status).end(Buffer.from(result.bytes));
+      return;
+    }
+    res.status(result.status).json(result.body);
+  }
+
+  const readJsonBody = async (req: Request) =>
+    req.body && typeof req.body === "object" && !Array.isArray(req.body)
+      ? (req.body as Record<string, unknown>)
+      : null;
 
   app.all(["/api/spare-parts", "/api/spare-parts/*", "/api/admin/spare-parts", "/api/admin/spare-parts/*"], async (req: Request, res: Response) => {
     try {
@@ -741,24 +840,41 @@ async function createApp() {
         pathname: req.path,
         store: partsStore,
         isAdmin: () => isAuthorizedAdminRequest(req),
-        readBody: async () =>
-          req.body && typeof req.body === "object" && !Array.isArray(req.body)
-            ? (req.body as Record<string, unknown>)
-            : null,
+        readBody: () => readJsonBody(req),
       });
-      if (!result) {
-        res.status(404).json({ ok: false, error: "Nicht gefunden." });
-        return;
-      }
-      res.setHeader("Cache-Control", result.cache ?? "no-store");
-      if (result.kind === "binary") {
-        res.setHeader("Content-Type", result.mime);
-        res.status(result.status).end(Buffer.from(result.bytes));
-        return;
-      }
-      res.status(result.status).json(result.body);
+      sendCatalogResult(res, result);
     } catch {
       res.status(500).json({ ok: false, error: "Ersatzteile konnten nicht gespeichert werden." });
+    }
+  });
+
+  app.all(["/api/partners", "/api/partners/*", "/api/admin/partners", "/api/admin/partners/*"], async (req: Request, res: Response) => {
+    try {
+      const result = await handlePartnersRequest({
+        method: req.method.toUpperCase(),
+        pathname: req.path,
+        store: partnersStore,
+        isAdmin: () => isAuthorizedAdminRequest(req),
+        readBody: () => readJsonBody(req),
+      });
+      sendCatalogResult(res, result);
+    } catch {
+      res.status(500).json({ ok: false, error: "Partner konnten nicht gespeichert werden." });
+    }
+  });
+
+  app.all(["/api/appliances", "/api/appliances/*", "/api/admin/appliances", "/api/admin/appliances/*"], async (req: Request, res: Response) => {
+    try {
+      const result = await handleAppliancesRequest({
+        method: req.method.toUpperCase(),
+        pathname: req.path,
+        store: appliancesStore,
+        isAdmin: () => isAuthorizedAdminRequest(req),
+        readBody: () => readJsonBody(req),
+      });
+      sendCatalogResult(res, result);
+    } catch {
+      res.status(500).json({ ok: false, error: "Markengeräte konnten nicht gespeichert werden." });
     }
   });
 
@@ -1839,7 +1955,9 @@ async function createApp() {
       ...(ticketMpId ? { marketplaceItemId: ticketMpId } : {}),
       ...(ticketMpTitle ? { marketplaceItemTitle: ticketMpTitle } : {}),
       status:
-        raw.status === "in_progress" || raw.status === "completed"
+        raw.status === "parts_ordered" ||
+        raw.status === "in_progress" ||
+        raw.status === "completed"
           ? raw.status
           : "new",
       scheduledDate: sanitizeSingleLine(raw.scheduledDate, 20) || "",

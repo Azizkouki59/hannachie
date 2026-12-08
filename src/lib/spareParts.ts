@@ -5,6 +5,7 @@
 import { findBlockedWording } from "./siteStatus.ts";
 
 export type PartCondition = "neu" | "original" | "gebraucht";
+export type CatalogItemKind = "part" | "appliance";
 
 export const PART_CONDITIONS: { id: PartCondition; label: string }[] = [
   { id: "original", label: "Original-Ersatzteil (neu)" },
@@ -24,6 +25,8 @@ export const PART_DEVICES = [
 
 export interface SparePart {
   id: string;
+  /** Optional item category: "part" (default) or "appliance" (Markengerät). */
+  kind?: CatalogItemKind;
   title: string;
   brand: string;
   /** Hersteller-/Originalnummer, optional. */
@@ -126,6 +129,10 @@ export function sanitizePartFields(raw: unknown, base?: SparePart): PartFieldsRe
   const device = cleanLine(pick("device"), 40);
   const description = cleanText(pick("description"), DESCRIPTION_MAX);
 
+  const kindRaw = pick("kind");
+  const kind: CatalogItemKind | undefined =
+    kindRaw === "appliance" ? "appliance" : kindRaw === "part" ? "part" : base?.kind;
+
   const conditionRaw = pick("condition");
   const condition: PartCondition =
     typeof conditionRaw === "string" && CONDITIONS.has(conditionRaw as PartCondition)
@@ -163,7 +170,17 @@ export function sanitizePartFields(raw: unknown, base?: SparePart): PartFieldsRe
 
   return {
     ok: true,
-    fields: { title, brand, partNumber, device, condition, priceCents, quantity, description },
+    fields: {
+      ...(kind ? { kind } : {}),
+      title,
+      brand,
+      partNumber,
+      device,
+      condition,
+      priceCents,
+      quantity,
+      description,
+    },
   };
 }
 

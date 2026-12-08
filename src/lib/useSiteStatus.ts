@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
+import { business } from "@/data/site";
 import {
   DEFAULT_HOURS,
+  DEFAULT_SITE_CONTENT,
   activeAnnouncement,
   formatHoursSummary,
+  normalizeSiteContent,
   resolveLiveStatus,
   upcomingVacation,
   type ResolvedLiveStatus,
+  type SiteContentConfig,
   type SiteStatus,
 } from "@/lib/siteStatus";
 
@@ -147,4 +151,31 @@ export function useSiteNotices(): { announcement: string | null; upcomingVacatio
     announcement: activeAnnouncement(status, now),
     upcomingVacation: upcomingVacation(status, now)?.label ?? null,
   };
+}
+
+/** Direct homepage & contact content overrides configured in the admin. */
+export function useSiteContent(): SiteContentConfig {
+  const status = useSiteStatus();
+  return status?.content ? normalizeSiteContent(status.content) : DEFAULT_SITE_CONTENT;
+}
+
+function toTelHref(phoneText: string, fallbackHref: string): string {
+  const digits = phoneText.replace(/[^\d+]/g, "");
+  if (!digits || digits.length < 6) return fallbackHref;
+  if (digits.startsWith("+")) return `tel:${digits}`;
+  if (digits.startsWith("0")) return `tel:+49${digits.slice(1)}`;
+  return `tel:${digits}`;
+}
+
+/** Resolves effective public phone & email (admin overrides take priority over fallbacks). */
+export function useEffectiveContact(
+  fallbackPhone: string = business.phoneDisplay,
+  fallbackPhoneHref: string = business.phoneHref,
+  fallbackEmail: string = business.email
+): { phoneDisplay: string; phoneHref: string; email: string } {
+  const content = useSiteContent();
+  const phoneDisplay = content.contactPhone || fallbackPhone;
+  const phoneHref = content.contactPhone ? toTelHref(content.contactPhone, fallbackPhoneHref) : fallbackPhoneHref;
+  const email = content.contactEmail || fallbackEmail;
+  return { phoneDisplay, phoneHref, email };
 }
