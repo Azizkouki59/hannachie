@@ -2,14 +2,12 @@ import { Suspense, lazy, type ComponentType, useEffect, useRef, useState } from 
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import ServiceNoticeBanner from "@/components/ServiceNoticeBanner";
-import TopInfoBand from "@/components/TopInfoBand";
 import Footer from "@/components/Footer";
 import { QuickRequestProvider } from "@/components/QuickRequestSheet";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ConsentProvider } from "@/lib/consent";
 import CookieConsentBanner from "@/components/CookieConsentBanner";
 import MobileBottomDock from "@/components/MobileBottomDock";
-import SideContactWidget from "@/components/SideContactWidget";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { business, services } from "@/data/site";
 import {
@@ -17,7 +15,7 @@ import {
   useGoogleLivePlace,
 } from "@/lib/googlePlaceLive";
 import { UserPlaceProvider } from "@/lib/userPlace";
-import { useHoursSummary, useSiteStatus } from "@/lib/useSiteStatus";
+import { useSiteStatus } from "@/lib/useSiteStatus";
 import { DEFAULT_HOURS } from "@/lib/siteStatus";
 import {
   getRouteBreadcrumbs,
@@ -271,7 +269,6 @@ function AppLiveWidgets({
   cleanPath: string;
 }) {
   const { place } = useGoogleLivePlace();
-  const hoursSummary = useHoursSummary();
   return (
     <>
       {!isAdminRoute && (
@@ -279,15 +276,6 @@ function AppLiveWidgets({
           <MobileBottomDock
             phoneHref={place.phoneHref}
             whatsappHref={business.whatsappHref}
-          />
-          <SideContactWidget
-            phone={place.phoneDisplay}
-            phoneHref={place.phoneHref}
-            whatsappHref={business.whatsappHref}
-            mapsUrl={place.googleMapsUri}
-            address={`${business.street}, ${business.zip} ${business.city}`}
-            hours={`${hoursSummary} · Termine nach Vereinbarung`}
-            serviceNotice={business.serviceNotice}
           />
         </>
       )}
@@ -462,7 +450,6 @@ export default function App() {
               )}
               {!isAdminRoute && <ServiceNoticeBanner notice={business.serviceNotice} />}
               {!isAdminRoute && <Navbar />}
-              {!isAdminRoute && <TopInfoBand cleanPath={cleanPath} />}
               <main id="main" className="flex-1 overflow-x-hidden relative">
                 <ErrorBoundary resetKey={cleanPath}>
                   {isAdminRoute ? (

@@ -226,47 +226,8 @@ export default function HomepageClient() {
               >
                 Anfrage schreiben
               </button>
-              {partsShop.enabled && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <a
-                    href={shopUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-testid="hero-parts-shop-btn"
-                    title={`Ersatzteil-Shop · Partner: ${shopPartner} (öffnet extern)`}
-                    aria-label={`Ersatzteil-Shop – Partner-Shop von ${shopPartner} (öffnet in neuem Tab)`}
-                    className="link-quiet inline-flex items-center gap-1"
-                  >
-                    Ersatzteil-Shop
-                    <ArrowUpRight size={14} aria-hidden="true" />
-                  </a>
-                </>
-              )}
             </p>
 
-            <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-rule pt-4 text-center sm:mt-7 sm:gap-6 sm:pt-5 sm:text-left dark:border-white/10">
-              <div>
-                <dt className="text-[12px] font-medium text-ink-faint dark:text-slate-400">Erfahrung</dt>
-                <dd className="mt-0.5 text-[14px] sm:text-[17px] font-semibold text-ink dark:text-white tabular-nums">
-                  Seit {business.founded}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[12px] font-medium text-ink-faint dark:text-slate-400">Ersatzteile</dt>
-                <dd className="mt-0.5 text-[14px] sm:text-[17px] font-semibold text-ink dark:text-white">
-                  Alle Marken
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[12px] font-medium text-ink-faint dark:text-slate-400">Bewertung</dt>
-                <dd className="mt-0.5 text-[14px] sm:text-[17px] font-semibold text-ink dark:text-white tabular-nums">
-                  <a href="#kundenstimmen" className="hover:text-accent dark:hover:text-accent-light transition-colors">
-                    {ratingFormatted} ★ ({place.userRatingCount})
-                  </a>
-                </dd>
-              </div>
-            </dl>
           </motion.div>
 
           {/* Porträt mit Erreichbarkeit darüber & bündigem Typenschild darunter */}
@@ -488,53 +449,11 @@ export default function HomepageClient() {
             </p>
           </div>
 
-          <dl className="lg:col-span-7 grid sm:grid-cols-2 border-t border-rule dark:border-white/10">
-            {[
-              {
-                term: `${yearsOfExperience} Jahre Erfahrung`,
-                desc: `Seit ${business.founded} finden wir für fast jedes Hausgerät die passende Lösung.`,
-              },
-              {
-                term: "Keine versteckten Kosten",
-                desc: "Sie wissen vorher, woran Sie sind. Wir verkaufen nur, was Sie wirklich brauchen.",
-              },
-              {
-                term: `${ratingFormatted} von 5 Sternen`,
-                desc: `Aus ${place.userRatingCount} Bewertungen auf Google.`,
-                href: "#kundenstimmen",
-              },
-              {
-                term: "Alle Fabrikate",
-                desc: "Miele, Bosch, Siemens, AEG, Bauknecht und viele weitere Hersteller.",
-              },
-            ].map((f, i) => (
-              <div
-                key={f.term}
-                className={`border-b border-rule dark:border-white/10 py-5 ${
-                  i % 2 === 0 ? "sm:pr-8" : "sm:pl-8 sm:border-l"
-                }`}
-              >
-                <dt
-                  className="text-[21px] font-semibold text-ink dark:text-white"
-                  style={{ fontStretch: "106%", letterSpacing: "-0.015em" }}
-                >
-                  {f.href ? (
-                    <a href={f.href} className="hover:text-accent dark:hover:text-accent-light">
-                      {f.term}
-                    </a>
-                  ) : (
-                    f.term
-                  )}
-                </dt>
-                <dd className="mt-1.5 text-[15px] sm:text-[16px] text-ink-muted dark:text-slate-400">{f.desc}</dd>
-              </div>
-            ))}
-          </dl>
 
-          <figure className="lg:col-span-12 mt-2 rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-card">
+          <figure className="lg:col-span-7 lg:self-center rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-card">
             <div className="grid gap-5 border-l-[3px] border-accent pl-4 sm:pl-6 lg:grid-cols-12">
               <blockquote
-                className="lg:col-span-11 text-[22px] sm:text-[28px] lg:text-[30px] font-medium leading-[1.3] text-ink dark:text-white"
+                className="lg:col-span-12 text-[22px] sm:text-[28px] lg:text-[30px] font-medium leading-[1.3] text-ink dark:text-white"
                 style={{ fontStretch: "104%", letterSpacing: "-0.015em" }}
               >
                 „{content.quoteText || "Wir verkaufen Ihnen nur das, was Sie auch wirklich brauchen."}“
