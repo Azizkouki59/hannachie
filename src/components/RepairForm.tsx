@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Copy,
   Loader2,
+  Mail,
   MessageCircle,
   Phone,
   X,
@@ -87,6 +88,19 @@ function launchWhatsAppDirectly(url: string) {
   }
 }
 
+function buildMailtoUrl(subject: string, body: string): string {
+  return `mailto:${business.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+function launchMailDirectly(url: string) {
+  if (typeof window === "undefined" || !url) return;
+  try {
+    window.location.href = url;
+  } catch {
+    // The fallback button on the confirmation card handles manual opening
+  }
+}
+
 const inputBase =
   "w-full min-h-[48px] rounded-[8px] border bg-white dark:bg-slate-950/90 px-4 py-3 text-base sm:text-[15px] text-ink dark:text-slate-100 placeholder:text-ink-faint outline-none transition-colors focus:ring-4";
 const inputOk =
@@ -145,6 +159,8 @@ export default function RepairForm({
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [submitErrorMsg, setSubmitErrorMsg] = useState<string | null>(null);
   const [whatsappUrl, setWhatsappUrl] = useState("");
+  const [mailtoUrl, setMailtoUrl] = useState("");
+  const [sentVia, setSentVia] = useState<"whatsapp" | "email">("whatsapp");
   const [messageText, setMessageText] = useState("");
   const [copied, setCopied] = useState(false);
 
@@ -198,6 +214,10 @@ export default function RepairForm({
 
   async function handleSubmit(ev: React.FormEvent) {
     ev.preventDefault();
+    sendRequest("whatsapp");
+  }
+
+  function sendRequest(channel: "whatsapp" | "email") {
     if (status === "submitting") return;
 
     const validationErrors = validateForm();
@@ -246,16 +266,27 @@ export default function RepairForm({
       return;
     }
 
-    // Open WhatsApp inside the submit gesture so browsers allow it
-    hapticSuccess();
-    launchWhatsAppDirectly(immediateHandoff.whatsappUrl);
+    const mailto = buildMailtoUrl(
+      `Anfrage ${immediateHandoff.referenceId}: ${name.trim()}`,
+      immediateHandoff.messageText
+    );
 
+    // Open WhatsApp or the mail app inside the click so browsers allow it
+    hapticSuccess();
+    if (channel === "email") {
+      launchMailDirectly(mailto);
+    } else {
+      launchWhatsAppDirectly(immediateHandoff.whatsappUrl);
+    }
+
+    setSentVia(channel);
+    setMailtoUrl(mailto);
     setWhatsappUrl(immediateHandoff.whatsappUrl);
     setMessageText(immediateHandoff.messageText);
     clearRepairDraft();
     setStatus("success");
 
-    // Store the inquiry in the background without blocking WhatsApp
+    // Store the inquiry in the background without blocking WhatsApp or e-mail
     void submitRepairRequest(submissionPayload, honeypot, immediateHandoff.referenceId).catch(() => {
       // WhatsApp was already opened with the full message
     });
@@ -284,6 +315,8 @@ export default function RepairForm({
     setErrors({});
     setSubmitErrorMsg(null);
     setWhatsappUrl("");
+    setMailtoUrl("");
+    setSentVia("whatsapp");
     setMessageText("");
     setCopied(false);
     setStatus("idle");
@@ -300,14 +333,37 @@ export default function RepairForm({
             <CheckCircle2 size={22} aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h3 className="text-lg sm:text-xl font-semibold text-ink dark:text-white">
-              <span translate="no" className="notranslate">WhatsApp</span> wird geöffnet
-            </h3>
-            <p className="mt-1 text-[14px] text-ink-muted dark:text-slate-400 leading-relaxed">
-              Vielen Dank, {name.trim().split(" ")[0]}! Falls sich{" "}
-              <span translate="no" className="notranslate">WhatsApp</span> nicht automatisch
-              geöffnet hat, tippen Sie auf den Button unten.
-            </p>
+            {sentVia === "email" ? (
+              <>
+                <h3 className="text-lg sm:text-xl font-semibold text-ink dark:text-white">
+                  Ihre E-Mail ist vorbereitet
+                </h3>
+                <p className="mt-1 text-[14px] text-ink-muted dark:text-slate-400 leading-relaxed">
+                  Vielen Dank, {name.trim().split(" ")[0]}! Bitte senden Sie die E-Mail in Ihrem
+                  E-Mail-Programm ab. Falls es sich nicht geöffnet hat, tippen Sie auf den Button
+                  unten oder schreiben Sie an{" "}
+                  <a
+                    href={`mailto:${business.email}`}
+                    translate="no"
+                    className="notranslate font-medium text-accent dark:text-accent-light underline underline-offset-2"
+                  >
+                    {business.email}
+                  </a>
+                  .
+                </p>
+              </>
+            ) : (
+              <>
+                <h3 className="text-lg sm:text-xl font-semibold text-ink dark:text-white">
+                  <span translate="no" className="notranslate">WhatsApp</span> wird geöffnet
+                </h3>
+                <p className="mt-1 text-[14px] text-ink-muted dark:text-slate-400 leading-relaxed">
+                  Vielen Dank, {name.trim().split(" ")[0]}! Falls sich{" "}
+                  <span translate="no" className="notranslate">WhatsApp</span> nicht automatisch
+                  geöffnet hat, tippen Sie auf den Button unten.
+                </p>
+              </>
+            )}
           </div>
         </div>
 
@@ -318,18 +374,29 @@ export default function RepairForm({
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <a
-            href={whatsappUrl || business.whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => triggerHapticFeedback(40)}
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[8px] bg-accent hover:bg-accent-hover px-4 py-3 text-[17px] text-white transition-colors"
-          >
-            <MessageCircle size={17} className="shrink-0" aria-hidden="true" />
-            <span>
-              <span translate="no" className="notranslate">WhatsApp</span> öffnen
-            </span>
-          </a>
+          {sentVia === "email" ? (
+            <a
+              href={mailtoUrl || `mailto:${business.email}`}
+              onClick={() => triggerHapticFeedback(40)}
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[8px] bg-accent hover:bg-accent-hover px-4 py-3 text-[17px] text-white transition-colors"
+            >
+              <Mail size={17} className="shrink-0" aria-hidden="true" />
+              <span>E-Mail öffnen</span>
+            </a>
+          ) : (
+            <a
+              href={whatsappUrl || business.whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => triggerHapticFeedback(40)}
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[8px] bg-accent hover:bg-accent-hover px-4 py-3 text-[17px] text-white transition-colors"
+            >
+              <MessageCircle size={17} className="shrink-0" aria-hidden="true" />
+              <span>
+                <span translate="no" className="notranslate">WhatsApp</span> öffnen
+              </span>
+            </a>
+          )}
 
           <button
             type="button"
@@ -534,7 +601,7 @@ export default function RepairForm({
               <Link href="/datenschutz#whatsapp" className="text-accent dark:text-accent-light hover:underline">
                 <span translate="no" className="notranslate">WhatsApp</span>
               </Link>{" "}
-              zu.
+              bzw. an Ihr E-Mail-Programm zu.
             </span>
           </label>
           <FieldError message={errors.privacy} />
@@ -572,9 +639,20 @@ export default function RepairForm({
               </span>
             )}
           </motion.button>
+          <button
+            type="button"
+            onClick={() => sendRequest("email")}
+            disabled={isSubmitting}
+            data-testid="request-email-btn"
+            className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-[8px] border border-accent/40 bg-white dark:bg-transparent px-5 py-3 text-[17px] text-accent dark:text-accent-light dark:border-white/25 hover:border-accent hover:bg-accent/[0.04] transition-colors disabled:opacity-60 cursor-pointer"
+          >
+            <Mail size={18} className="shrink-0" aria-hidden="true" />
+            <span>Per E-Mail senden</span>
+          </button>
           <p className="text-center text-[12px] text-ink-faint">
-            Öffnet <span translate="no" className="notranslate">WhatsApp</span> mit Ihrer fertigen
-            Nachricht an <span translate="no" className="notranslate">{business.owner}</span>.
+            Öffnet <span translate="no" className="notranslate">WhatsApp</span> oder Ihr
+            E-Mail-Programm mit der fertigen Nachricht an{" "}
+            <span translate="no" className="notranslate">{business.owner}</span>.
           </p>
         </div>
       </fieldset>
