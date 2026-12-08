@@ -31,13 +31,11 @@ export default function Footer() {
           <div className="sm:col-span-2 lg:col-span-4 border-b border-white/10 pb-6 sm:border-b-0 sm:pb-0">
             <div className="flex flex-col items-start gap-2">
               <div className="inline-flex flex-col items-stretch">
-                <p
-                  translate="no"
-                  style={{ fontFamily: '"Georgia", "Times New Roman", Times, serif' }}
-                  className="notranslate italic text-2xl sm:text-3xl font-bold tracking-[-0.015em] text-white leading-none"
-                >
-                  {business.name}
-                </p>
+                <span
+                  role="img"
+                  aria-label={business.name}
+                  className="brand-wordmark block h-[36px] sm:h-[42px] bg-white"
+                />
               </div>
               <p className="text-xs font-medium tracking-wide text-white/70">
                 {business.tagline}

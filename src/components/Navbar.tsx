@@ -148,7 +148,7 @@ export default function Navbar() {
         className="relative z-30 h-[70px] sm:h-[76px] lg:h-[80px] border-b border-rule dark:border-white/[0.1] bg-white/[0.98] dark:bg-slate-950/[0.98] lg:bg-white/92 lg:dark:bg-slate-950/90 lg:backdrop-blur-xl lg:backdrop-saturate-150"
       >
         <div className="container-page relative flex h-full items-center justify-between gap-3 sm:gap-5 lg:gap-6 xl:gap-8">
-          {/* Zone 1: Prominent Royal-Blue Italic Serif "Hannachi" Wordmark + Accent Line + Sublabel */}
+          {/* Zone 1: Hannachi-Schriftzug (Original-Logo) + Accent Line + Accent Line + Sublabel */}
           <div className="flex flex-1 min-w-0 max-w-full h-full items-center lg:flex-none">
             <Link
               href="/"
@@ -156,13 +156,10 @@ export default function Navbar() {
               className="group relative inline-flex flex-col items-stretch whitespace-nowrap py-1 focus-visible:outline-offset-4 rounded-xl"
             >
               <span
-                dir="ltr"
-                translate="no"
-                style={{ fontFamily: '"Georgia", "Times New Roman", Times, serif' }}
-                className="notranslate select-none italic font-bold tracking-[-0.02em] text-[28px] min-[360px]:text-[31px] min-[400px]:text-[34px] sm:text-[36px] lg:text-[33px] xl:text-[38px] 2xl:text-[41px] leading-[0.92] pr-[3px] -mr-[3px] bg-gradient-to-r from-[#0e2d72] via-[#1846a3] to-[#2563eb] bg-clip-text text-transparent drop-shadow-[0_1px_1px_rgba(24,70,163,0.16)] dark:from-white dark:via-sky-100 dark:to-accent-light dark:drop-shadow-[0_2px_10px_rgba(56,189,248,0.25)] transition-opacity duration-150 group-hover:opacity-85"
-              >
-                Hannachi
-              </span>
+                role="img"
+                aria-label="Hannachi"
+                className="brand-wordmark block h-[38px] min-[400px]:h-[42px] sm:h-[46px] lg:h-[42px] xl:h-[46px] bg-gradient-to-r from-[#0e2d72] via-[#1846a3] to-[#1d4fd8] dark:from-white dark:via-sky-100 dark:to-accent-light transition-opacity duration-150 group-hover:opacity-85"
+              />
               <span
                 aria-hidden="true"
                 className="mt-[3px] h-[2.5px] w-full rounded-full bg-gradient-to-r from-[#1846a3] via-[#2563eb] to-[#38bdf8] dark:from-[#38bdf8] dark:via-[#60a5fa] dark:to-white/90"
