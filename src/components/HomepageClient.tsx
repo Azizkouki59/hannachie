@@ -24,6 +24,7 @@ import AppliancesShowcase from "@/components/AppliancesShowcase";
 import SparePartsShowcase from "@/components/SparePartsShowcase";
 import PartnersShowcase from "@/components/PartnersShowcase";
 import CardPhoto from "@/components/CardPhoto";
+import StrengthsBand from "@/components/StrengthsBand";
 import TypePlateHelper from "@/components/TypePlateHelper";
 import { usePartsShop } from "@/lib/usePartners";
 import { useEffectiveContact, useSiteContent } from "@/lib/useSiteStatus";
@@ -289,6 +290,9 @@ export default function HomepageClient() {
           </div>
         </div>
       </section>
+
+      {/* ═══ STÄRKEN: Bewertung, Erfahrung, Fabrikate, Ansprechpartner ═══ */}
+      <StrengthsBand />
 
       {/* ═══ 2 · MARKEN ═════════════════════════════════════════════════════ */}
       {content.sections.showBrands && (
