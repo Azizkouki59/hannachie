@@ -236,6 +236,12 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
     };
   }, [isOpen, openCount]);
 
+  // The sheet's y is bound to the numeric `dragY` motion value, so the
+  // off-screen start/end must be in pixels too: a "100%" string never
+  // animates back to 0 and leaves the sheet stuck below the screen.
+  const sheetOffscreenY =
+    typeof window !== "undefined" ? Math.max(window.innerHeight, 600) : 900;
+
   const modalPortalContent = (
     <AnimatePresence>
       {isOpen && (
@@ -278,7 +284,7 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
               prefersReducedMotion
                 ? { opacity: 0 }
                 : isMobileSheet
-                ? { y: "100%", opacity: 0.9 }
+                ? { y: sheetOffscreenY, opacity: 0.9 }
                 : { y: 14, opacity: 0, scale: 0.955 }
             }
             animate={
@@ -290,7 +296,7 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
               prefersReducedMotion
                 ? { opacity: 0 }
                 : isMobileSheet
-                ? { y: "100%", opacity: 0.6 }
+                ? { y: sheetOffscreenY, opacity: 0.6 }
                 : { y: 10, opacity: 0, scale: 0.96 }
             }
             transition={
