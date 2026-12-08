@@ -40,6 +40,8 @@ export interface OrderFormState {
   scheduledSlot: AdminTimeSlot;
   totalGross: string;
   technicianNotes: string;
+  marketplaceItemId: string;
+  marketplaceItemTitle: string;
 }
 
 export const EMPTY_ORDER_FORM: OrderFormState = {
@@ -59,7 +61,19 @@ export const EMPTY_ORDER_FORM: OrderFormState = {
   scheduledSlot: "Nach Vereinbarung",
   totalGross: "",
   technicianNotes: "",
+  marketplaceItemId: "",
+  marketplaceItemTitle: "",
 };
+
+export interface CatalogQuickOption {
+  id: string;
+  label: string;
+  title: string;
+  device: string;
+  brand: string;
+  model: string;
+  priceStr: string;
+}
 
 const QUICK_DEVICE_CHIPS = [
   { label: "Waschmaschine", value: "Waschmaschine" },
@@ -78,12 +92,15 @@ export interface CompletionModalState {
   finalGrossInput: string;
   warrantyMonths: number;
   confirmedBy: string;
+  updateWebsiteStock: boolean;
+  openReceiptAfter: boolean;
 }
 
 export function OrderFormModal({
   isOpen,
   form,
   error,
+  catalogItems = [],
   onChange,
   onClose,
   onSubmit,
@@ -91,6 +108,7 @@ export function OrderFormModal({
   isOpen: boolean;
   form: OrderFormState;
   error: string | null;
+  catalogItems?: CatalogQuickOption[];
   onChange: (next: OrderFormState) => void;
   onClose: () => void;
   onSubmit: (e: React.FormEvent) => void;
@@ -131,6 +149,42 @@ export function OrderFormModal({
                 className="rounded-xl border border-red-500/35 bg-red-500/10 px-3.5 py-2.5 text-xs font-semibold text-red-700 dark:text-red-300"
               >
                 {error}
+              </div>
+            )}
+
+            {!form.editingTicketId && catalogItems.length > 0 && (
+              <div>
+                <label className="block text-xs font-semibold text-ink mb-1">
+                  Aus Website-Bestand verknüpfen (optional)
+                </label>
+                <select
+                  value={form.marketplaceItemId}
+                  onChange={(e) => {
+                    const picked = catalogItems.find((item) => item.id === e.target.value);
+                    if (!picked) {
+                      onChange({ ...form, marketplaceItemId: "", marketplaceItemTitle: "" });
+                      return;
+                    }
+                    onChange({
+                      ...form,
+                      marketplaceItemId: picked.id,
+                      marketplaceItemTitle: picked.title,
+                      device: picked.device || form.device,
+                      brand: picked.brand || form.brand,
+                      model: picked.model || form.model,
+                      totalGross: picked.priceStr || form.totalGross,
+                      problem: form.problem || `Kauf / Reservierung: ${picked.title}`,
+                    });
+                  }}
+                  className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-surface dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-sm text-ink"
+                >
+                  <option value="">– Frei eingeben –</option>
+                  {catalogItems.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
               </div>
             )}
 
@@ -555,6 +609,35 @@ export function CompletionModal({
                   className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-background dark:bg-slate-950 border border-primary/15 dark:border-white/15 text-sm text-ink"
                 />
               </div>
+            </div>
+
+            <div className="space-y-2 pt-1">
+              {(state.ticket.marketplaceItemId?.startsWith("g-") ||
+                state.ticket.marketplaceItemId?.startsWith("p-")) && (
+                <label className="flex items-center justify-between gap-3 rounded-xl border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-950 px-3.5 py-2.5 text-xs font-semibold text-primary dark:text-white cursor-pointer">
+                  <span>
+                    {state.ticket.marketplaceItemId.startsWith("g-")
+                      ? "Markengerät auf der Website als „Verkauft“ ausblenden"
+                      : "Ersatzteil-Bestand auf der Website um 1 reduzieren"}
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={state.updateWebsiteStock}
+                    onChange={(e) => onChange({ ...state, updateWebsiteStock: e.target.checked })}
+                    className="h-4 w-4 accent-accent cursor-pointer"
+                  />
+                </label>
+              )}
+
+              <label className="flex items-center justify-between gap-3 rounded-xl border border-primary/[0.08] dark:border-white/10 bg-surface dark:bg-slate-950 px-3.5 py-2.5 text-xs font-semibold text-primary dark:text-white cursor-pointer">
+                <span>Nach dem Speichern direkt Beleg öffnen</span>
+                <input
+                  type="checkbox"
+                  checked={state.openReceiptAfter}
+                  onChange={(e) => onChange({ ...state, openReceiptAfter: e.target.checked })}
+                  className="h-4 w-4 accent-accent cursor-pointer"
+                />
+              </label>
             </div>
           </div>
 

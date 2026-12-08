@@ -112,6 +112,8 @@ export default function RepairForm({
   defaultSymptom = "",
   defaultBrand = "",
   defaultMode = "repair",
+  defaultMarketplaceItemId = "",
+  defaultMarketplaceItemTitle = "",
   selectionSeq = 0,
   compact = false,
 }: {
@@ -120,6 +122,8 @@ export default function RepairForm({
   defaultBrand?: string;
   defaultMode?: InquiryMode;
   defaultRequestType?: RequestTypeId;
+  defaultMarketplaceItemId?: string;
+  defaultMarketplaceItemTitle?: string;
   selectionSeq?: number;
   compact?: boolean;
 }) {
@@ -217,7 +221,7 @@ export default function RepairForm({
       visitType: "workshop",
       device: topic.trim(),
       customDevice: "",
-      brand: "",
+      brand: defaultBrand.trim(),
       model: "",
       problem: problem.trim(),
       urgency: "normal",
@@ -231,6 +235,8 @@ export default function RepairForm({
       phone: phone.trim(),
       email: email.trim(),
       preferredChannel: "whatsapp",
+      ...(defaultMarketplaceItemId ? { marketplaceItemId: defaultMarketplaceItemId } : {}),
+      ...(defaultMarketplaceItemTitle ? { marketplaceItemTitle: defaultMarketplaceItemTitle } : {}),
     };
 
     const immediateHandoff = prepareImmediateWhatsAppHandoff(submissionPayload);

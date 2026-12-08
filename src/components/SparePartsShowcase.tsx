@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { ExternalLink, MessageCircle, Package, Phone, ShoppingCart } from "lucide-react";
+import { CalendarCheck, ExternalLink, MessageCircle, Package, Phone, ShoppingCart } from "lucide-react";
 import {
   PART_CONDITIONS,
   formatPriceCents,
@@ -12,6 +12,7 @@ import { buildWhatsAppDirectUrl } from "@/utils/whatsapp";
 import { triggerHapticFeedback } from "@/lib/haptics";
 import { usePartsShop, usePublicSpareParts } from "@/lib/usePartners";
 import { useEffectiveContact, useSiteContent } from "@/lib/useSiteStatus";
+import { useQuickRequest } from "@/components/QuickRequestSheet";
 
 /**
  * Ersatzteile & Markengeräte, die im Admin eingetragen wurden und auf Lager sind.
@@ -21,6 +22,7 @@ export default function SparePartsShowcase() {
   const parts = usePublicSpareParts();
   const content = useSiteContent();
   const contact = useEffectiveContact();
+  const { openQuickRequest } = useQuickRequest();
   const partsShop = usePartsShop();
   const shopUrl = partsShop.url || business.partsShopUrl;
   const shopPartner = partsShop.name || business.partsShopPartner;
@@ -173,15 +175,33 @@ export default function SparePartsShowcase() {
                     </div>
                   </div>
                   <div className="mt-4 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHapticFeedback(35);
+                        openQuickRequest(
+                          p.device || "Ersatzteil",
+                          `Ersatzteil-Anfrage / Reservierung: „${p.title}“${p.partNumber ? ` (Nr. ${p.partNumber})` : ""}${p.priceCents !== null ? ` – ${formatPriceCents(p.priceCents)}` : ""}`,
+                          p.brand || "",
+                          "repair",
+                          { id: p.id, title: p.title }
+                        );
+                      }}
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-[8px] bg-accent hover:bg-accent-hover px-3.5 text-[14.5px] font-medium text-white transition-colors cursor-pointer"
+                    >
+                      <CalendarCheck size={16} aria-hidden="true" />
+                      Reservieren
+                    </button>
                     <a
                       href={buildWhatsAppDirectUrl(message)}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => triggerHapticFeedback(35)}
-                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-[8px] bg-accent hover:bg-accent-hover px-4 text-[15px] font-medium text-white transition-colors"
+                      aria-label={`Per WhatsApp zu ${p.title} schreiben`}
+                      title="Direkt per WhatsApp fragen"
+                      className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-[8px] border border-rule dark:border-white/15 text-emerald-700 dark:text-emerald-400 hover:border-emerald-500 transition-colors"
                     >
-                      <MessageCircle size={16} aria-hidden="true" />
-                      Anfragen
+                      <MessageCircle size={17} aria-hidden="true" />
                     </a>
                     <a
                       href={contact.phoneHref}

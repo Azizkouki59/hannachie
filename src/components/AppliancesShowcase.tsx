@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { MessageCircle, Phone, ShieldCheck } from "lucide-react";
+import { CalendarCheck, MessageCircle, Phone, ShieldCheck } from "lucide-react";
 import {
   APPLIANCE_CONDITIONS,
   APPLIANCE_STATUS_META,
@@ -12,6 +12,7 @@ import { buildWhatsAppDirectUrl } from "@/utils/whatsapp";
 import { triggerHapticFeedback } from "@/lib/haptics";
 import { usePublicAppliances } from "@/lib/usePartners";
 import { useEffectiveContact } from "@/lib/useSiteStatus";
+import { useQuickRequest } from "@/components/QuickRequestSheet";
 import ApplianceLogo from "@/components/ApplianceLogo";
 
 /**
@@ -21,6 +22,7 @@ import ApplianceLogo from "@/components/ApplianceLogo";
 export default function AppliancesShowcase() {
   const appliances = usePublicAppliances();
   const contact = useEffectiveContact();
+  const { openQuickRequest } = useQuickRequest();
   const [category, setCategory] = useState("");
 
   const categories = useMemo(() => {
@@ -178,15 +180,33 @@ export default function AppliancesShowcase() {
                   </div>
 
                   <div className="mt-4 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHapticFeedback(35);
+                        openQuickRequest(
+                          a.category || a.title,
+                          `Reservierung / Kaufanfrage für „${a.title}“${a.modelNumber ? ` (${a.modelNumber})` : ""}${a.priceCents !== null ? ` – ${formatPriceCents(a.priceCents)}` : ""}`,
+                          a.brand || "",
+                          "repair",
+                          { id: a.id, title: a.title }
+                        );
+                      }}
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-[8px] bg-accent hover:bg-accent-hover px-3.5 text-[14.5px] font-medium text-white transition-colors cursor-pointer"
+                    >
+                      <CalendarCheck size={16} aria-hidden="true" />
+                      Reservieren
+                    </button>
                     <a
                       href={buildWhatsAppDirectUrl(message)}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => triggerHapticFeedback(35)}
-                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-[8px] bg-accent hover:bg-accent-hover px-4 text-[15px] font-medium text-white transition-colors"
+                      aria-label={`Per WhatsApp zu ${a.title} schreiben`}
+                      title="Direkt per WhatsApp fragen"
+                      className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-[8px] border border-rule dark:border-white/15 text-emerald-700 dark:text-emerald-400 hover:border-emerald-500 transition-colors"
                     >
-                      <MessageCircle size={16} aria-hidden="true" />
-                      Anfragen
+                      <MessageCircle size={17} aria-hidden="true" />
                     </a>
                     <a
                       href={contact.phoneHref}

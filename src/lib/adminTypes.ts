@@ -417,3 +417,104 @@ export function formatEuro(amount: number): string {
 export function createInitialSeedTickets(): AdminRepairTicket[] {
   return [];
 }
+
+export type PipelineSortMode = "priority" | "newest" | "scheduled";
+
+export interface PipelineStats {
+  all: number;
+  open: number;
+  new: number;
+  parts_ordered: number;
+  in_progress: number;
+  completed: number;
+  todayScheduled: number;
+  completedGrossTotal: number;
+  openGrossTotal: number;
+}
+
+export function computePipelineStats(
+  tickets: AdminRepairTicket[],
+  todayIso: string = getTodayIsoDate(0)
+): PipelineStats {
+  let newCount = 0;
+  let orderedCount = 0;
+  let readyCount = 0;
+  let completedCount = 0;
+  let todayScheduled = 0;
+  let completedGrossTotal = 0;
+  let openGrossTotal = 0;
+
+  for (const t of tickets) {
+    const wf = normalizeWorkflowStatus(t.status);
+    const gross = calculateTicketTotals(t.invoiceItems || []).grossTotal;
+    if (wf === "new") {
+      newCount++;
+      openGrossTotal += gross;
+    } else if (wf === "parts_ordered") {
+      orderedCount++;
+      openGrossTotal += gross;
+    } else if (wf === "in_progress") {
+      readyCount++;
+      openGrossTotal += gross;
+    } else {
+      completedCount++;
+      completedGrossTotal += gross;
+    }
+    if (wf !== "completed" && t.scheduledDate === todayIso) {
+      todayScheduled++;
+    }
+  }
+
+  return {
+    all: tickets.length,
+    open: newCount + orderedCount + readyCount,
+    new: newCount,
+    parts_ordered: orderedCount,
+    in_progress: readyCount,
+    completed: completedCount,
+    todayScheduled,
+    completedGrossTotal: Math.round(completedGrossTotal * 100) / 100,
+    openGrossTotal: Math.round(openGrossTotal * 100) / 100,
+  };
+}
+
+export function sortPipelineTickets(
+  tickets: AdminRepairTicket[],
+  mode: PipelineSortMode = "priority",
+  todayIso: string = getTodayIsoDate(0)
+): AdminRepairTicket[] {
+  const copy = [...tickets];
+  if (mode === "newest") {
+    return copy.sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0));
+  }
+  if (mode === "scheduled") {
+    return copy.sort((a, b) => {
+      const aDone = normalizeWorkflowStatus(a.status) === "completed" ? 1 : 0;
+      const bDone = normalizeWorkflowStatus(b.status) === "completed" ? 1 : 0;
+      if (aDone !== bDone) return aDone - bDone;
+      const da = a.scheduledDate || "9999-99-99";
+      const db = b.scheduledDate || "9999-99-99";
+      if (da !== db) return da.localeCompare(db);
+      return (a.scheduledSlot || "").localeCompare(b.scheduledSlot || "");
+    });
+  }
+
+  // "priority": open before completed, urgent first, today's appointments prioritized, newest createdAt
+  return copy.sort((a, b) => {
+    const aDone = normalizeWorkflowStatus(a.status) === "completed" ? 1 : 0;
+    const bDone = normalizeWorkflowStatus(b.status) === "completed" ? 1 : 0;
+    if (aDone !== bDone) return aDone - bDone;
+
+    if (aDone === 0) {
+      const wa = ADMIN_URGENCY_META[a.urgency]?.priorityWeight ?? 1;
+      const wb = ADMIN_URGENCY_META[b.urgency]?.priorityWeight ?? 1;
+      if (wb !== wa) return wb - wa;
+
+      const aToday = a.scheduledDate === todayIso ? 0 : 1;
+      const bToday = b.scheduledDate === todayIso ? 0 : 1;
+      if (aToday !== bToday) return aToday - bToday;
+    }
+
+    return (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0);
+  });
+}

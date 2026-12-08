@@ -35,13 +35,19 @@ import type { InquiryMode } from "@/lib/repairRequest";
 import { hapticDismiss, triggerHapticFeedback } from "@/lib/haptics";
 import { business } from "@/data/site";
 
+export interface QuickRequestMarketplaceItem {
+  id: string;
+  title: string;
+}
+
 type QuickRequestContextType = {
   isOpen: boolean;
   openQuickRequest: (
     device?: string,
     symptom?: string,
     brand?: string,
-    mode?: InquiryMode
+    mode?: InquiryMode,
+    marketplaceItem?: QuickRequestMarketplaceItem
   ) => void;
   closeQuickRequest: () => void;
 };
@@ -65,6 +71,7 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
   const [symptom, setSymptom] = useState("");
   const [brand, setBrand] = useState("");
   const [mode, setMode] = useState<InquiryMode>("repair");
+  const [marketplaceItem, setMarketplaceItem] = useState<QuickRequestMarketplaceItem | null>(null);
   const [mounted, setMounted] = useState(false);
   const [isMobileSheet, setIsMobileSheet] = useState(false);
   const [isDraggingSheet, setIsDraggingSheet] = useState(false);
@@ -128,7 +135,8 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
       dev?: string,
       sym?: string,
       br?: string,
-      inquiryMode?: InquiryMode
+      inquiryMode?: InquiryMode,
+      item?: QuickRequestMarketplaceItem
     ) => {
       // Normalize inputs and safely ignore accidental SyntheticEvent objects if passed as onClick={openQuickRequest}
       const normalizedDevice =
@@ -144,6 +152,7 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
       setSymptom(normalizedSymptom);
       setBrand(normalizedBrand);
       setMode(normalizedMode);
+      setMarketplaceItem(item?.id ? { id: item.id, title: item.title } : null);
       dragY.set(0);
       setIsDraggingSheet(false);
       setOpenCount((prev) => prev + 1);
@@ -386,6 +395,8 @@ export function QuickRequestProvider({ children }: { children: React.ReactNode }
                   defaultSymptom={symptom}
                   defaultBrand={brand}
                   defaultMode={mode}
+                  defaultMarketplaceItemId={marketplaceItem?.id}
+                  defaultMarketplaceItemTitle={marketplaceItem?.title}
                   compact
                 />
               </Suspense>

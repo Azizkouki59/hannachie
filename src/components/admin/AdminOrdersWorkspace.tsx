@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import {
+  ArrowRight,
   BadgeCheck,
   Calendar,
   Check,
@@ -8,6 +9,7 @@ import {
   ChevronUp,
   Clock,
   Copy,
+  ExternalLink,
   FileText,
   History,
   Mail,
@@ -19,6 +21,7 @@ import {
   Save,
   Search,
   ShoppingBag,
+  Star,
   Trash2,
   X,
 } from "lucide-react";
@@ -35,6 +38,8 @@ import {
   normalizeWorkflowStatus,
   type AdminRepairTicket,
   type AdminTimeSlot,
+  type PipelineSortMode,
+  type PipelineStats,
   type TicketCompletionOutcome,
   type WorkflowAdminStatus,
 } from "@/lib/adminTypes";
@@ -45,6 +50,7 @@ import {
 } from "@/lib/adminClient";
 import { formatWaiting } from "@/lib/formatWaiting";
 import { isSafeGoogleMapsUrl } from "@/utils/sanitize";
+import type { PartsShopPartnerConfig } from "@/lib/partners";
 
 export interface TicketDraftFields {
   grossPriceInput: string;
@@ -54,18 +60,14 @@ export interface TicketDraftFields {
 interface Props {
   tickets: AdminRepairTicket[];
   filteredTickets: AdminRepairTicket[];
-  counts: {
-    all: number;
-    new: number;
-    parts_ordered: number;
-    in_progress: number;
-    completed: number;
-    todayScheduled: number;
-  };
+  stats: PipelineStats;
   statusFilter: WorkflowAdminStatus | "all";
   onChangeStatusFilter: (next: WorkflowAdminStatus | "all") => void;
+  sortMode: PipelineSortMode;
+  onChangeSortMode: (next: PipelineSortMode) => void;
   searchQuery: string;
   onChangeSearchQuery: (q: string) => void;
+  partsShop: PartsShopPartnerConfig;
   draftsById: Record<string, TicketDraftFields>;
   onChangeDraft: (ticketId: string, next: TicketDraftFields) => void;
   isTicketDraftDirty: (ticket: AdminRepairTicket) => boolean;
@@ -112,11 +114,14 @@ function safeCleanZip(zip?: string | null): string {
 export default function AdminOrdersWorkspace({
   tickets,
   filteredTickets,
-  counts,
+  stats,
   statusFilter,
   onChangeStatusFilter,
+  sortMode,
+  onChangeSortMode,
   searchQuery,
   onChangeSearchQuery,
+  partsShop,
   draftsById,
   onChangeDraft,
   isTicketDraftDirty,
@@ -148,7 +153,7 @@ export default function AdminOrdersWorkspace({
     {
       key: "new",
       label: "Neu",
-      count: counts.new,
+      count: stats.new,
       activeCls: "bg-accent/[0.08] dark:bg-accent/20 border-accent/45",
       idleBorder: "hover:border-accent/40",
       textCls: "text-accent dark:text-accent-light",
@@ -156,7 +161,7 @@ export default function AdminOrdersWorkspace({
     {
       key: "parts_ordered",
       label: "Bestellt",
-      count: counts.parts_ordered,
+      count: stats.parts_ordered,
       activeCls: "bg-violet-50/90 dark:bg-violet-500/15 border-violet-300 dark:border-violet-400/50",
       idleBorder: "hover:border-violet-300/70",
       textCls: "text-violet-800 dark:text-violet-300",
@@ -164,7 +169,7 @@ export default function AdminOrdersWorkspace({
     {
       key: "in_progress",
       label: "Bereit",
-      count: counts.in_progress,
+      count: stats.in_progress,
       activeCls: "bg-amber-50/80 dark:bg-amber-500/15 border-amber-300 dark:border-amber-400/50",
       idleBorder: "hover:border-amber-300/70",
       textCls: "text-amber-800 dark:text-amber-300",
@@ -172,12 +177,21 @@ export default function AdminOrdersWorkspace({
     {
       key: "completed",
       label: "Erledigt",
-      count: counts.completed,
+      count: stats.completed,
       activeCls: "bg-emerald-50/80 dark:bg-emerald-500/15 border-emerald-300 dark:border-emerald-400/50",
       idleBorder: "hover:border-emerald-300/70",
       textCls: "text-emerald-800 dark:text-emerald-300",
     },
   ];
+
+  const handlePartnerShopLookup = (model: string) => {
+    if (model) {
+      onCopyText(model, "E-Nr. kopiert (im Shop einfügen)");
+    }
+    if (partsShop.url && typeof window !== "undefined") {
+      window.open(partsShop.url, "_blank", "noopener,noreferrer");
+    }
+  };
 
   return (
     <div className="space-y-4">
@@ -207,8 +221,8 @@ export default function AdminOrdersWorkspace({
         })}
       </section>
 
-      {/* Simple Search + Today Shortcut */}
-      <section className="bg-white dark:bg-slate-900 border border-primary/[0.08] dark:border-white/10 rounded-[22px] p-3.5 sm:p-4 shadow-[0_2px_10px_rgba(11,28,61,0.03)]">
+      {/* Search, Pipeline Sort & Summary */}
+      <section className="bg-white dark:bg-slate-900 border border-primary/[0.08] dark:border-white/10 rounded-[22px] p-3.5 sm:p-4 space-y-2.5 shadow-[0_2px_10px_rgba(11,28,61,0.03)]">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-ink-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -231,29 +245,71 @@ export default function AdminOrdersWorkspace({
             )}
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            {counts.todayScheduled > 0 && (
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {stats.todayScheduled > 0 && (
               <button
                 type="button"
                 onClick={onGoToSchedule}
-                className="min-h-[44px] px-4 py-2 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-700/50 text-emerald-800 dark:text-emerald-300 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                className="min-h-[40px] px-3.5 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-700/50 text-emerald-800 dark:text-emerald-300 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 <Calendar className="w-3.5 h-3.5" />
-                <span>Heute: {counts.todayScheduled} Termin{counts.todayScheduled === 1 ? "" : "e"}</span>
+                <span>Heute: {stats.todayScheduled} Termin{stats.todayScheduled === 1 ? "" : "e"}</span>
               </button>
             )}
             {statusFilter !== "all" && (
               <button
                 type="button"
                 onClick={() => onChangeStatusFilter("all")}
-                className="min-h-[44px] px-4 py-2 rounded-full bg-accent hover:bg-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer tabular-nums"
+                className="min-h-[40px] px-3.5 py-1.5 rounded-full bg-accent hover:bg-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer tabular-nums"
               >
                 <X className="w-3.5 h-3.5" />
-                <span>Alle ({counts.all})</span>
+                <span>Alle ({stats.all})</span>
               </button>
             )}
           </div>
         </div>
+
+        {/* Sort Pills & Pipeline Totals */}
+        {tickets.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-primary/[0.06] dark:border-white/8 text-xs">
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Sortierung">
+              {(
+                [
+                  { id: "priority", label: "Offene zuerst" },
+                  { id: "newest", label: "Neueste" },
+                  { id: "scheduled", label: "Nach Termin" },
+                ] as const
+              ).map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => onChangeSortMode(s.id)}
+                  className={`min-h-[30px] rounded-full px-3 py-1 font-semibold transition-colors cursor-pointer ${
+                    sortMode === s.id
+                      ? "bg-primary text-white dark:bg-white dark:text-primary"
+                      : "bg-surface dark:bg-slate-950 text-ink-muted hover:text-primary dark:hover:text-white"
+                  }`}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-muted tabular-nums">
+              <span>
+                Offen: <strong className="text-primary dark:text-white">{stats.open}</strong>
+              </span>
+              {stats.completedGrossTotal > 0 && (
+                <span>
+                  Abgeschlossen:{" "}
+                  <strong className="font-mono text-emerald-700 dark:text-emerald-400">
+                    {formatEuro(stats.completedGrossTotal)}
+                  </strong>
+                </span>
+              )}
+            </div>
+          </div>
+        )}
       </section>
 
       {/* Order Cards */}
@@ -399,9 +455,9 @@ export default function AdminOrdersWorkspace({
                     </div>
 
                     {linkedTitle && (
-                      <div className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-accent dark:text-accent-light">
+                      <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-accent/10 dark:bg-accent/20 px-2.5 py-0.5 text-xs font-semibold text-accent dark:text-accent-light">
                         <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
-                        <span className="truncate">Artikel: {linkedTitle}</span>
+                        <span className="truncate">Bestand: {linkedTitle}</span>
                       </div>
                     )}
                   </div>
@@ -487,6 +543,158 @@ export default function AdminOrdersWorkspace({
                         </span>
                       )}
                     </div>
+                  )}
+                </div>
+
+                {/* Contextual Pipeline Next-Step Strip */}
+                <div className="py-2.5 border-b border-primary/[0.06] dark:border-white/8 flex flex-wrap items-center gap-2 text-xs">
+                  <span className="font-semibold text-ink-muted">Nächster Schritt:</span>
+
+                  {wfStatus === "new" && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onUpdateTicket(ticket.id, { status: "parts_ordered" }, "Als bestellt markiert", ticket)
+                        }
+                        className="min-h-[32px] px-3 rounded-full bg-violet-50 dark:bg-violet-950/50 border border-violet-200 dark:border-violet-700/50 text-violet-800 dark:text-violet-200 font-semibold inline-flex items-center gap-1 hover:bg-violet-100 cursor-pointer"
+                      >
+                        <ArrowRight className="w-3 h-3" /> Bestellt
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onUpdateTicket(ticket.id, { status: "in_progress" }, "Als bereit markiert", ticket)
+                        }
+                        className="min-h-[32px] px-3 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-700/50 text-amber-800 dark:text-amber-200 font-semibold inline-flex items-center gap-1 hover:bg-amber-100 cursor-pointer"
+                      >
+                        <ArrowRight className="w-3 h-3" /> Direkt Bereit
+                      </button>
+                      {ticket.model && partsShop.enabled && (
+                        <button
+                          type="button"
+                          onClick={() => handlePartnerShopLookup(ticket.model)}
+                          className="min-h-[32px] px-3 rounded-full border border-primary/[0.12] dark:border-white/15 bg-surface dark:bg-slate-950 text-primary dark:text-white font-semibold inline-flex items-center gap-1.5 hover:border-accent cursor-pointer"
+                        >
+                          <span>E-Nr. im Partner-Shop</span>
+                          <ExternalLink className="w-3 h-3 text-accent" />
+                        </button>
+                      )}
+                      {!ticket.model && hasPhone && (
+                        <a
+                          href={buildAdminWhatsAppReplyUrl(resolvedForTotals, "question")}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="min-h-[32px] px-3 rounded-full border border-primary/[0.12] dark:border-white/15 bg-surface dark:bg-slate-950 text-primary dark:text-white font-semibold inline-flex items-center gap-1 hover:border-emerald-500"
+                        >
+                          <MessageCircle className="w-3 h-3 text-emerald-600" /> Typenschild fragen
+                        </a>
+                      )}
+                    </>
+                  )}
+
+                  {wfStatus === "parts_ordered" && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onUpdateTicket(ticket.id, { status: "in_progress" }, "Status: Bereit zur Abholung", ticket)
+                        }
+                        className="min-h-[32px] px-3 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-700/50 text-amber-800 dark:text-amber-200 font-semibold inline-flex items-center gap-1 hover:bg-amber-100 cursor-pointer"
+                      >
+                        <ArrowRight className="w-3 h-3" /> Teil ist da (Bereit)
+                      </button>
+                      {ticket.model && partsShop.enabled && (
+                        <button
+                          type="button"
+                          onClick={() => handlePartnerShopLookup(ticket.model)}
+                          className="min-h-[32px] px-3 rounded-full border border-primary/[0.12] dark:border-white/15 bg-surface dark:bg-slate-950 text-primary dark:text-white font-semibold inline-flex items-center gap-1.5 hover:border-accent cursor-pointer"
+                        >
+                          <span>Partner-Shop</span>
+                          <ExternalLink className="w-3 h-3 text-accent" />
+                        </button>
+                      )}
+                      {hasPhone && (
+                        <a
+                          href={buildAdminWhatsAppReplyUrl(resolvedForTotals, "part_ordered")}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="min-h-[32px] px-3 rounded-full border border-emerald-200 dark:border-emerald-700/50 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 font-semibold inline-flex items-center gap-1"
+                        >
+                          <MessageCircle className="w-3 h-3" /> Info: Teil bestellt
+                        </a>
+                      )}
+                    </>
+                  )}
+
+                  {wfStatus === "in_progress" && (
+                    <>
+                      {!ticket.scheduledDate && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onUpdateTicket(ticket.id, { scheduledDate: getTodayIsoDate(0) }, "Termin: Heute")
+                            }
+                            className="min-h-[32px] px-3 rounded-full border border-primary/[0.12] dark:border-white/15 bg-surface dark:bg-slate-950 text-primary dark:text-white font-semibold hover:border-accent cursor-pointer"
+                          >
+                            Termin: Heute
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onUpdateTicket(ticket.id, { scheduledDate: getTodayIsoDate(1) }, "Termin: Morgen")
+                            }
+                            className="min-h-[32px] px-3 rounded-full border border-primary/[0.12] dark:border-white/15 bg-surface dark:bg-slate-950 text-primary dark:text-white font-semibold hover:border-accent cursor-pointer"
+                          >
+                            Morgen
+                          </button>
+                        </>
+                      )}
+                      {hasPhone && (
+                        <a
+                          href={buildAdminWhatsAppReplyUrl(
+                            resolvedForTotals,
+                            ticket.scheduledDate ? "appointment" : "part_arrived"
+                          )}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="min-h-[32px] px-3 rounded-full border border-emerald-200 dark:border-emerald-700/50 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 font-semibold inline-flex items-center gap-1"
+                        >
+                          <MessageCircle className="w-3 h-3" />
+                          {ticket.scheduledDate ? "Termin bestätigen" : "Abholbereit senden"}
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => onOpenCompletion(ticket)}
+                        className="min-h-[32px] px-3 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Check className="w-3 h-3" /> Abschließen
+                      </button>
+                    </>
+                  )}
+
+                  {wfStatus === "completed" && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => onOpenReceipt(ticket)}
+                        className="min-h-[32px] px-3 rounded-full border border-primary/[0.12] dark:border-white/15 bg-surface dark:bg-slate-950 text-primary dark:text-white font-semibold inline-flex items-center gap-1 hover:border-accent cursor-pointer"
+                      >
+                        <FileText className="w-3 h-3 text-accent" /> Kauf- &amp; Garantiebeleg
+                      </button>
+                      {hasPhone && (
+                        <a
+                          href={buildAdminWhatsAppReplyUrl(resolvedForTotals, "review_request")}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="min-h-[32px] px-3 rounded-full border border-amber-200 dark:border-amber-700/50 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 font-semibold inline-flex items-center gap-1"
+                        >
+                          <Star className="w-3 h-3" /> Google-Bewertung
+                        </a>
+                      )}
+                    </>
                   )}
                 </div>
 
