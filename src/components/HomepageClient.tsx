@@ -11,6 +11,8 @@ import {
   ShoppingCart,
   ExternalLink,
   ArrowUpRight,
+  BadgeCheck,
+  Camera,
 } from "lucide-react";
 import { business, yearsOfExperience } from "@/data/site";
 import type { RequestTypeId } from "@/components/RepairForm";
@@ -227,26 +229,34 @@ export default function HomepageClient() {
                 rel="noopener noreferrer"
                 onClick={() => triggerHapticFeedback(50)}
                 data-testid="hero-direct-whatsapp-btn"
-                className="btn-ghost-light min-h-[56px] px-7 text-[17px]"
+                className="btn hero-btn-whatsapp min-h-[56px] px-7 text-[17px]"
               >
-                <MessageCircle size={18} className="text-emerald-300" aria-hidden="true" />
+                <MessageCircle size={18} aria-hidden="true" />
                 <span>
                   <span translate="no" className="notranslate">WhatsApp</span> schreiben
                 </span>
               </a>
             </div>
 
-            <p className="mt-5 text-[15px] text-white/65">
-              Lieber schriftlich?{" "}
-              <button
-                type="button"
-                onClick={() => openForm({})}
-                data-testid="hero-direct-form-btn"
-                className="cursor-pointer font-medium text-white underline decoration-1 underline-offset-4 decoration-white/40 hover:decoration-white"
-              >
-                Anfrage schreiben
-              </button>
-            </p>
+            <div className="hero-tip mt-6 flex max-w-[52ch] items-start gap-3.5 rounded-[10px] px-4 py-3.5 sm:px-5">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold text-kobalt-deep">
+                <Camera size={18} aria-hidden="true" />
+              </span>
+              <p className="text-[15px] leading-snug text-white/80">
+                <span className="font-semibold text-white">Schneller zum richtigen Teil:</span>{" "}
+                Foto vom Typenschild per{" "}
+                <span translate="no" className="notranslate">WhatsApp</span> schicken, oder{" "}
+                <button
+                  type="button"
+                  onClick={() => openForm({})}
+                  data-testid="hero-direct-form-btn"
+                  className="cursor-pointer font-medium text-gold underline decoration-1 underline-offset-4 decoration-gold/50 hover:decoration-gold"
+                >
+                  Anfrage schreiben
+                </button>
+                .
+              </p>
+            </div>
           </motion.div>
 
           {/* Porträt mit Firmendaten direkt darunter, als eine Karte */}
@@ -658,28 +668,34 @@ function HeroFacts({
   phoneHref: string;
 }) {
   return (
-    <div className="border-t border-white/10 px-5 py-5 sm:px-6" role="group" aria-label="Firmendaten">
-      <div className="flex items-start justify-between gap-4">
+    <div className="relative px-5 py-5 sm:px-6" role="group" aria-label="Firmendaten">
+      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-gold via-[#f8d987] to-gold" />
+      <div className="flex flex-col gap-4 min-[400px]:flex-row min-[400px]:items-start min-[400px]:justify-between">
         <div className="min-w-0">
-          <p translate="no" className="notranslate text-[19px] font-semibold leading-tight text-white">
-            {business.owner}
+          <p className="flex items-center gap-1.5 text-[19px] font-semibold leading-tight text-white">
+            <span translate="no" className="notranslate">{business.owner}</span>
+            <BadgeCheck size={20} className="shrink-0 fill-sky-400 text-kobalt-deep" aria-label="Inhaber persönlich" />
           </p>
           <p className="mt-1 text-[14px] text-white/65">
-            Inhaber, seit {business.founded} in{" "}
+            Inhaber in{" "}
             <span translate="no" className="notranslate">{business.city}</span>
+          </p>
+          <p className="mt-3 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-gold/40 bg-gold/10 px-2.5 py-1 text-[12.5px] font-semibold text-gold">
+            <BadgeCheck size={14} aria-hidden="true" />
+            Inhabergeführt seit {business.founded}
           </p>
         </div>
         <a
           href="#kundenstimmen"
-          className="shrink-0 rounded-[6px] text-right outline-offset-4 hover:opacity-90"
+          className="shrink-0 rounded-[6px] outline-offset-4 hover:opacity-90 min-[400px]:text-right"
           aria-label={`Google-Bewertung ${rating} von 5, ${reviews} Bewertungen ansehen`}
         >
-          <span className="flex items-center justify-end gap-1.5">
+          <span className="flex items-center gap-1.5 min-[400px]:justify-end">
             <HeroStars value={ratingValue} />
             <span className="text-[19px] font-semibold leading-none tabular-nums text-white">{rating}</span>
           </span>
           <span className="mt-1.5 block text-[13px] text-white/65 underline decoration-white/30 underline-offset-2">
-            {reviews} Google-Bewertungen
+            {reviews} echte Google-Bewertungen
           </span>
         </a>
       </div>
