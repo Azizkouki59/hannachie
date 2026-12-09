@@ -1,0 +1,27 @@
+name: IndexNow
+
+# Nach jedem Push auf main: warten, bis Cloudflare die neue Version ausgeliefert
+# hat, dann alle Seiten per IndexNow melden (Bing, ChatGPT-Suche, Copilot, Yandex …).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Auf Deploy warten (Schlüsseldatei online)
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS "https://hannachi.de/a25fac8ba6f841f19ecef683f5001142.txt" | grep -q "a25fac8ba6f841f19ecef683f5001142"; then exit 0; fi
+            sleep 30
+          done
+          echo "Schlüsseldatei nach 15 Minuten nicht online"; exit 1
+      - name: Noch 2 Minuten warten, bis alle Seiten neu sind
+        run: sleep 120
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx --yes tsx@4 scripts/indexnow.ts
