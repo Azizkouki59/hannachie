@@ -11,23 +11,13 @@
 
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { getRouteSeo, getRouteBreadcrumbs, HOMEPAGE_FAQ_ITEMS } from "@/lib/seo";
+import { execSync } from "node:child_process";
+import { getRouteSeo, HOMEPAGE_FAQ_ITEMS } from "@/lib/seo";
 import { business, services, yearsOfExperience } from "@/data/site";
+import { BRANDS, SERVICE_AREA, buildStructuredData, serializeJsonLd } from "@/lib/structuredData";
 
 const DIST = join(process.cwd(), "dist");
 const template = readFileSync(join(DIST, "index.html"), "utf8");
-
-/** Orte, die auch in den strukturierten Daten (App.tsx, areaServed) stehen. */
-export const SERVICE_AREA = [
-  "Osnabrück",
-  "Georgsmarienhütte",
-  "Wallenhorst",
-  "Belm",
-  "Hasbergen",
-  "Bissendorf",
-  "Melle",
-  "Landkreis Osnabrück",
-];
 
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -72,7 +62,7 @@ const serviceList = () =>
     .map((s) => `<li><strong>${a(`/leistungen/${s.slug}`, s.title)}</strong>: ${esc(s.short)}</li>`)
     .join("")}</ul>`;
 
-type Page = { path: string; body: () => string; jsonLd?: () => object[] };
+type Page = { path: string; body: () => string };
 
 const pages: Page[] = [
   {
@@ -83,23 +73,12 @@ ${p(`Seit ${business.founded} in ${business.city}: Original-Ersatzteile nach Typ
 ${p(`Hannachi ist ein inhabergeführter Fachhandel für Elektrohaushaltsgeräte und Ersatzteile in ${business.street}, ${business.zip} ${business.city}. ${areaText}`)}
 <h2>Geräte &amp; Ersatzteile</h2>
 ${serviceList()}
-${p("Marken: Miele, Bosch, Siemens, AEG, Bauknecht, Liebherr, Neff, Constructa, Jura, DeLonghi und weitere Fabrikate.")}
+${p(`Marken: ${BRANDS.join(", ")} und weitere Fabrikate.`)}
 <h2>So finden Sie das passende Teil</h2>
 ${p("Fotografieren Sie das Typenschild Ihres Geräts und schicken Sie das Foto per WhatsApp oder über das Anfrageformular. Anhand der E-Nummer wird das passende Original-Ersatzteil herausgesucht.")}
 <h2>Häufige Fragen</h2>
 ${HOMEPAGE_FAQ_ITEMS.map((f) => `<h3>${esc(f.question)}</h3>${p(f.answer)}`).join("")}
 ${contactBlock()}`,
-    jsonLd: () => [
-      {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: HOMEPAGE_FAQ_ITEMS.map((f) => ({
-          "@type": "Question",
-          name: f.question,
-          acceptedAnswer: { "@type": "Answer", text: f.answer },
-        })),
-      },
-    ],
   },
   {
     path: "/leistungen",
@@ -181,7 +160,6 @@ function setTag(html: string, re: RegExp, replacement: string, what: string): st
 
 function render(page: Page): string {
   const seo = getRouteSeo(page.path);
-  const crumbs = getRouteBreadcrumbs(page.path);
   let html = template;
 
   html = setTag(html, /<title>[\s\S]*?<\/title>/, `<title>${esc(seo.title)}</title>`, "title");
@@ -195,25 +173,14 @@ function render(page: Page): string {
   html = setTag(html, /(<meta name="twitter:title" content=")[^"]*(")/, `$1${esc(seo.title)}$2`, "twitter:title");
   html = setTag(html, /(<meta name="twitter:description" content=")[^"]*(")/, `$1${esc(seo.description)}$2`, "twitter:description");
 
-  const ld: object[] = [...(page.jsonLd?.() ?? [])];
-  if (crumbs.length > 1) {
-    ld.push({
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: crumbs.map((c, i) => ({
-        "@type": "ListItem",
-        position: i + 1,
-        name: c.name,
-        item: `${business.url}${c.path === "/" ? "/" : c.path}`,
-      })),
-    });
-  }
-  if (ld.length) {
-    const tags = ld
-      .map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`)
-      .join("\n    ");
-    html = html.replace("</head>", `    ${tags}\n  </head>`);
-  }
+  // Vollständige strukturierte Daten (Firma, Webseite, Seite, Brotkrumen,
+  // Leistung bzw. FAQ) ersetzen den kurzen Platzhalter aus index.html.
+  html = setTag(
+    html,
+    /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+    `<script type="application/ld+json">${serializeJsonLd(buildStructuredData(page.path))}</script>`,
+    "ld+json"
+  );
 
   // Lade-Hinweis durch echten Seiteninhalt ersetzen. Die Klasse boot-fallback
   // behält das bisherige Verhalten: für Besucher erst nach 4 s sichtbar
@@ -238,3 +205,22 @@ for (const page of pages) {
   writeFileSync(out, render(page));
   console.log(`prerender: ${page.path} -> ${out.replace(DIST, "dist")}`);
 }
+
+// sitemap.xml aus denselben Seiten erzeugen (nur indexierbare), damit neue
+// Seiten nie fehlen. lastmod = Datum des letzten Commits (Fallback: heute).
+let lastmod = new Date().toISOString().slice(0, 10);
+try {
+  lastmod = execSync("git log -1 --format=%cs", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim() || lastmod;
+} catch {
+  /* kein git im Build – Datum von heute */
+}
+const sitemapUrls = pages
+  .map((page) => getRouteSeo(page.path))
+  .filter((seo) => seo.index)
+  .map((seo) => `  <url>\n    <loc>${seo.canonicalUrl}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`)
+  .join("\n");
+writeFileSync(
+  join(DIST, "sitemap.xml"),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls}\n</urlset>\n`
+);
+console.log("prerender: sitemap.xml aktualisiert");

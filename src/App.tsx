@@ -18,12 +18,8 @@ import {
 import { UserPlaceProvider } from "@/lib/userPlace";
 import { useSiteStatus } from "@/lib/useSiteStatus";
 import { DEFAULT_HOURS } from "@/lib/siteStatus";
-import {
-  getRouteBreadcrumbs,
-  getRouteSeo,
-  HOMEPAGE_FAQ_ITEMS,
-  syncDocumentSeo,
-} from "@/lib/seo";
+import { syncDocumentSeo } from "@/lib/seo";
+import { buildStructuredData, serializeJsonLd } from "@/lib/structuredData";
 import { useLocationState } from "@/shims/next-navigation";
 import { CardScrollRevealObserver } from "@/components/animations";
 
@@ -41,203 +37,26 @@ const Impressum = lazyWithRetry(() => import("@/app/impressum/page"));
 const Datenschutz = lazyWithRetry(() => import("@/app/datenschutz/page"));
 const AdminPage = lazyWithRetry(() => import("@/app/admin/page"));
 
-const SCHEMA_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
 function LiveBusinessJsonLd({ cleanPath }: { cleanPath: string }) {
   const { place } = useGoogleLivePlace();
   const siteStatus = useSiteStatus();
-  // Opening hours for search engines, grouped by identical times (follows the admin setting).
-  const openingHoursSpecification = (() => {
-    const groups = new Map<string, { opens: string; closes: string; days: string[] }>();
-    (siteStatus?.hours ?? DEFAULT_HOURS).forEach((d, i) => {
-      if (!d) return;
-      const key = `${d.open}-${d.close}`;
-      const g = groups.get(key) ?? { opens: d.open, closes: d.close, days: [] };
-      g.days.push(SCHEMA_DAYS[i]);
-      groups.set(key, g);
-    });
-    return [...groups.values()].map((g) => ({
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: g.days,
-      opens: g.opens,
-      closes: g.closes,
-    }));
-  })();
-  const routeSeo = getRouteSeo(cleanPath);
-  const breadcrumbs = getRouteBreadcrumbs(cleanPath);
-  const baseUrl = business.url;
-  const businessId = `${baseUrl}/#business`;
-  const websiteId = `${baseUrl}/#website`;
-  const webpageId = `${routeSeo.canonicalUrl}#webpage`;
-
-  const graph: Record<string, unknown>[] = [
+  const jsonLd = buildStructuredData(
+    cleanPath,
     {
-      "@type": ["LocalBusiness", "HomeGoodsStore"],
-      "@id": businessId,
-      name: `${business.name} ${business.tagline}`,
-      alternateName: "Hannachi Osnabrück",
-      description: `Ihr Fachhandel für Elektrohaushaltsgeräte in ${business.city} seit ${business.founded}: persönliche Beratung bei Kamal Hannachi, Original-Ersatzteile nach Typenschild und ausgewählte Markengeräte auf Anfrage.`,
-      url: baseUrl,
-      logo: `${baseUrl}/icon-512.png`,
-      image: `${baseUrl}/images/herr-hannachi.jpg`,
-      telephone: place.internationalPhoneNumber || "+491703493494",
-      email: business.email,
-      priceRange: "€€",
-      sameAs: [business.facebookUrl, place.googleMapsUri || business.mapsUrl],
-      founder: {
-        "@type": "Person",
-        name: business.owner,
-      },
-      foundingDate: String(business.founded),
-      areaServed: [
-        { "@type": "City", name: "Osnabrück" },
-        { "@type": "AdministrativeArea", name: "Landkreis Osnabrück" },
-        { "@type": "City", name: "Georgsmarienhütte" },
-        { "@type": "City", name: "Wallenhorst" },
-        { "@type": "City", name: "Belm" },
-        { "@type": "City", name: "Hasbergen" },
-        { "@type": "City", name: "Bissendorf" },
-        { "@type": "City", name: "Melle" },
-      ],
-      openingHoursSpecification,
-      knowsAbout: [
-        "Elektrohaushaltsgeräte",
-        "Original-Ersatzteile nach Typenschild",
-        "Fachberatung Haushaltsgeräte",
-        "Waschmaschinen",
-        "Geschirrspüler",
-        "Kühlschränke",
-        "Backöfen und Herde",
-        "Miele",
-        "Bosch",
-        "Siemens",
-        "AEG",
-        "Liebherr",
-        "Bauknecht",
-        "Neff",
-      ],
-      hasOfferCatalog: {
-        "@type": "OfferCatalog",
-        name: "Fachberatung, Original-Ersatzteile & Markengeräte",
-        itemListElement: [
-          {
-            "@type": "Offer",
-            itemOffered: {
-              "@type": "Service",
-              name: "Persönliche Beratung zu Hausgeräten",
-              description:
-                "Ehrliche Beratung direkt bei Inhaber Kamal Hannachi zu Waschmaschinen, Geschirrspülern, Kühlgeräten und Herden in Osnabrück.",
-            },
-          },
-          {
-            "@type": "Offer",
-            itemOffered: {
-              "@type": "Product",
-              name: "Original- und Qualitäts-Ersatzteile nach Typenschild",
-              description:
-                "Passende Ersatzteile wie Laugenpumpen, Türdichtungen, Heizelemente, Stoßdämpfer und Filter für alle gängigen Marken.",
-            },
-          },
-          {
-            "@type": "Offer",
-            itemOffered: {
-              "@type": "Product",
-              name: "Ausgewählte Markengeräte auf Anfrage",
-              description:
-                "Ausgewählte Markengeräte nach aktuellem Bestand, mit persönlicher Empfehlung und schriftlicher Verkäufergarantie.",
-            },
-          },
-        ],
-      },
-      contactPoint: {
-        "@type": "ContactPoint",
-        contactType: "customer service",
-        telephone: place.internationalPhoneNumber || "+491703493494",
-        email: business.email,
-        availableLanguage: ["German"],
-        areaServed: "DE",
-      },
-      hasMap: place.googleMapsUri || business.mapsUrl,
-      geo: {
-        "@type": "GeoCoordinates",
-        latitude: place.coordinates.lat,
-        longitude: place.coordinates.lng,
-      },
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: business.street,
-        postalCode: business.zip,
-        addressLocality: business.city,
-        addressRegion: "Niedersachsen",
-        addressCountry: "DE",
-      },
-      aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: place.rating.toFixed(1),
-        reviewCount: String(place.userRatingCount),
-        bestRating: "5",
-        worstRating: "1",
-      },
+      telephone: place.internationalPhoneNumber || "+49 170 3493494",
+      mapsUri: place.googleMapsUri || business.mapsUrl,
+      lat: place.coordinates.lat,
+      lng: place.coordinates.lng,
+      rating: place.rating,
+      ratingCount: place.userRatingCount,
     },
-    {
-      "@type": "WebSite",
-      "@id": websiteId,
-      url: baseUrl,
-      name: `${business.name} ${business.tagline}`,
-      inLanguage: "de-DE",
-      publisher: { "@id": businessId },
-    },
-    {
-      "@type": "WebPage",
-      "@id": webpageId,
-      url: routeSeo.canonicalUrl,
-      name: routeSeo.title,
-      description: routeSeo.description,
-      inLanguage: "de-DE",
-      isPartOf: { "@id": websiteId },
-      about: { "@id": businessId },
-    },
-  ];
-
-  if (breadcrumbs.length > 1) {
-    graph.push({
-      "@type": "BreadcrumbList",
-      "@id": `${routeSeo.canonicalUrl}#breadcrumb`,
-      itemListElement: breadcrumbs.map((crumb, idx) => ({
-        "@type": "ListItem",
-        position: idx + 1,
-        name: crumb.name,
-        item: `${baseUrl}${crumb.path === "/" ? "/" : crumb.path}`,
-      })),
-    });
-  }
-
-  if (cleanPath === "/") {
-    graph.push({
-      "@type": "FAQPage",
-      "@id": `${baseUrl}/#faq`,
-      mainEntity: HOMEPAGE_FAQ_ITEMS.map((item) => ({
-        "@type": "Question",
-        name: item.question,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: item.answer,
-        },
-      })),
-    });
-  }
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": graph,
-  };
+    siteStatus?.hours ?? DEFAULT_HOURS
+  );
 
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{
-        __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-      }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
     />
   );
 }
