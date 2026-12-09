@@ -370,7 +370,7 @@ export default function ServicePage({ params }: Props) {
                     </span>{" "}
                     ·{" "}
                     <Link
-                      href="/datenschutz#whatsapp"
+                      href="/datenschutz#anfrage"
                       className="underline underline-offset-2 hover:text-accent"
                     >
                       Datenschutz

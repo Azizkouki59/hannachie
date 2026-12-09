@@ -1512,15 +1512,12 @@ export async function submitRepairRequest(
     messageText,
   };
 
+  // Data minimisation: no copy of the inquiry stays in the browser; remove copies saved by older versions
   if (typeof window !== "undefined") {
     try {
-      const existing = getSavedInquiries();
-      window.localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify([record, ...existing].slice(0, 10))
-      );
+      window.localStorage.removeItem(STORAGE_KEY);
     } catch {
-      // Ignore storage quota issues
+      // Storage not available
     }
   }
 

@@ -148,7 +148,7 @@ export default function Kontakt({
                   </span>{" "}
                   ·{" "}
                   <Link
-                    href="/datenschutz#whatsapp"
+                    href="/datenschutz#anfrage"
                     className="underline underline-offset-2 hover:text-accent"
                   >
                     Datenschutz
@@ -226,7 +226,7 @@ export default function Kontakt({
                 </span>
               </h2>
               <p className="type-body mt-2 text-ink-muted dark:text-slate-400">
-                Name, Telefon, Problem – E-Mail optional. Fertig in 30 Sekunden.
+                Name, Telefon, Anliegen – E-Mail optional. Fertig in 30 Sekunden.
               </p>
             </div>
             <RepairForm

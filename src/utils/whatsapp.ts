@@ -207,7 +207,7 @@ export function formatQuickWhatsAppMessage({
   const bodyLines: string[] = [
     ...(deviceValue ? [`Gerät: ${deviceValue}`] : []),
     ...(cleanPart ? [`Bauteil: ${cleanPart}`] : []),
-    ...(cleanSymptom ? [`Problem: ${cleanSymptom}`] : []),
+    ...(cleanSymptom ? [`Anliegen / Fehlerbeschreibung: ${cleanSymptom}`] : []),
     ...(cleanDetail ? [`Anliegen: ${cleanDetail}`] : []),
   ];
 
@@ -352,7 +352,7 @@ export function formatHannachiWhatsAppMessage(input: WhatsAppMessageInput): stri
     ...(customerName ? [`Name: ${customerName}`] : []),
     ...(deviceLine ? [`Gerät: ${deviceLine}`] : []),
     ...(model ? [`Modell / E-Nr.: ${model}`] : []),
-    ...(cleanSymptom ? [`Problem: ${cleanSymptom}`] : []),
+    ...(cleanSymptom ? [`Anliegen / Fehlerbeschreibung: ${cleanSymptom}`] : []),
     ...(locationDisplay ? [`Standort: ${locationDisplay}`] : []),
     ...(locationDisplay && mapsLocationUrl ? [`Google Maps: ${mapsLocationUrl}`] : []),
     ...(email ? [`E-Mail: ${email}`] : []),

@@ -20,7 +20,7 @@ export default function AnfragePage({
     <>
       <PageHeader
         title="Einfach anfragen"
-        intro="Name, Telefon und Problem eingeben – direkt per WhatsApp senden."
+        intro="Name, Telefon und Ihr Anliegen eingeben – direkt per WhatsApp senden."
       />
 
       <section className="section border-t border-rule dark:border-white/10 bg-surface dark:bg-slate-950">

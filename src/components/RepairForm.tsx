@@ -118,7 +118,7 @@ function FieldError({ message }: { message?: string }) {
 }
 
 /**
- * Short request form: Name, Telefon, E-Mail (optional), Problem.
+ * Short request form: Name, Telefon, E-Mail (optional), Beschreibung Ihres Anliegens / Fehlerbeschreibung.
  * Sends a ready-made message to WhatsApp — no address, no map pin.
  */
 export default function RepairForm({
@@ -204,10 +204,10 @@ export default function RepairForm({
       next.email = "Bitte eine gültige E-Mail-Adresse eingeben.";
     }
     if (problem.trim().length < 3) {
-      next.problem = "Bitte das Problem kurz beschreiben.";
+      next.problem = "Bitte Ihr Anliegen bzw. den Fehler kurz beschreiben.";
     }
     if (!privacyAccepted) {
-      next.privacy = "Bitte kurz den Datenschutz bestätigen.";
+      next.privacy = "Bitte bestätigen Sie kurz die Datenschutzhinweise.";
     }
     return next;
   }
@@ -538,11 +538,11 @@ export default function RepairForm({
           </div>
         </div>
 
-        {/* Problem */}
+        {/* Beschreibung Ihres Anliegens / Fehlerbeschreibung */}
         <div>
           <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
             <label htmlFor={id("problem")} className="text-[14px] font-medium text-ink dark:text-white">
-              Problem
+              Beschreibung Ihres Anliegens / Fehlerbeschreibung
             </label>
             {topic && (
               <span className="inline-flex items-center gap-1 rounded-full bg-surface dark:bg-white/10 pl-3 pr-1 py-0.5 text-[13px] text-ink dark:text-white">
@@ -593,15 +593,13 @@ export default function RepairForm({
               className="mt-0.5 h-5 w-5 sm:h-4 sm:w-4 shrink-0 rounded accent-accent cursor-pointer"
             />
             <span>
-              Ich stimme der Verarbeitung meiner Angaben gemäß der{" "}
-              <Link href="/datenschutz" className="text-accent dark:text-accent-light hover:underline">
+              Ich habe die{" "}
+              <Link href="/datenschutz#anfrage" className="text-accent dark:text-accent-light hover:underline">
                 Datenschutzerklärung
               </Link>{" "}
-              und der Weiterleitung zu{" "}
-              <Link href="/datenschutz#whatsapp" className="text-accent dark:text-accent-light hover:underline">
-                <span translate="no" className="notranslate">WhatsApp</span>
-              </Link>{" "}
-              bzw. an Ihr E-Mail-Programm zu.
+              gelesen. Meine Angaben werden nur zur Bearbeitung meiner Anfrage verwendet und – je
+              nach meiner Wahl – über <span translate="no" className="notranslate">WhatsApp</span>{" "}
+              oder mein E-Mail-Programm gesendet.
             </span>
           </label>
           <FieldError message={errors.privacy} />

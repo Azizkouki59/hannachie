@@ -207,7 +207,7 @@ export function PageHeader({
           </motion.div>
         )}
         <div className="overflow-hidden pb-0.5">
-          <h1 className="type-display type-h1 mx-auto max-w-3xl">
+          <h1 className="type-display type-h1 mx-auto max-w-3xl hyphens-auto break-words">
             <RevealText trigger="mount" delay={0.04} segments={[{ text: title }]} />
           </h1>
         </div>
