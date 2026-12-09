@@ -7,7 +7,6 @@ import React, {
   useMemo,
   useRef,
   useState,
-  lazy,
   Suspense,
 } from "react";
 import { createPortal } from "react-dom";
@@ -21,10 +20,11 @@ import {
   type PanInfo,
 } from "framer-motion";
 import { MessageCircle, X, Phone } from "lucide-react";
+import { lazyWithRetry } from "@/lib/lazyWithRetry";
 // Loaded on demand (and warmed up when the browser is idle) so the form
 // does not weigh on the first paint of every page.
 const loadRepairForm = () => import("@/components/RepairForm");
-const RepairForm = lazy(loadRepairForm);
+const RepairForm = lazyWithRetry(loadRepairForm);
 if (typeof window !== "undefined") {
   const warm = () => void loadRepairForm();
   const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };

@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, lazy, useState } from "react";
+import { Suspense, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
@@ -28,15 +28,16 @@ import PartnersShowcase from "@/components/PartnersShowcase";
 import CardPhoto from "@/components/CardPhoto";
 import TypePlateHelper from "@/components/TypePlateHelper";
 import { usePartsShop } from "@/lib/usePartners";
+import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { useEffectiveContact, useSiteContent } from "@/lib/useSiteStatus";
 import appliancesPhoto from "@/assets/images/markengeraete_showroom_atelier_1795860742361.jpg";
 
-const GoogleReviewsSection = lazy(() =>
+const GoogleReviewsSection = lazyWithRetry(() =>
   import("@/components/GoogleReviewsSection").then((m) => ({
-    default: m.GoogleReviewsSection,
+    default: m?.GoogleReviewsSection,
   }))
 );
-const RepairForm = lazy(() => import("@/components/RepairForm"));
+const RepairForm = lazyWithRetry(() => import("@/components/RepairForm"));
 
 const BRANDS = [
   "Miele",

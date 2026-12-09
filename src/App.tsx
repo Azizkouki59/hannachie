@@ -1,4 +1,4 @@
-import { Suspense, lazy, type ComponentType, useEffect, useRef, useState } from "react";
+import { Suspense, type ComponentType, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import ServiceNoticeBanner from "@/components/ServiceNoticeBanner";
@@ -27,29 +27,9 @@ import {
 import { useLocationState } from "@/shims/next-navigation";
 import { CardScrollRevealObserver } from "@/components/animations";
 
+import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import Home from "@/app/page";
 import NotFound from "@/app/not-found";
-
-// Resilient lazy loader: retries transient dynamic import errors automatically
-// instead of throwing into ErrorBoundary during dev/deploy refreshes.
-function lazyWithRetry<P extends object>(
-  importer: () => Promise<{ default: ComponentType<P> }>
-) {
-  return lazy(async () => {
-    let lastError: unknown;
-    for (let attempt = 0; attempt < 3; attempt++) {
-      try {
-        return await importer();
-      } catch (err) {
-        lastError = err;
-        if (attempt < 2) {
-          await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)));
-        }
-      }
-    }
-    throw lastError;
-  });
-}
 
 const LeistungenPage = lazyWithRetry(() => import("@/app/leistungen/page"));
 const ServicePage = lazyWithRetry(() => import("@/app/leistungen/[slug]/page"));
