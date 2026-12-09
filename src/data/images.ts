@@ -42,14 +42,14 @@ export const herrHannachiImage = createImageAsset(
 );
 
 // Real photo of the former Hannachi shop front in Osnabrück (archive image,
-// cleaned up from the owner's own Google Maps upload).
+// owner's own photo with shop window sign and company van).
 export const ladenArchivImage = createImageAsset(
   "laden-osnabrueck",
-  1800,
-  1000,
+  1016,
+  753,
   "(min-width: 1024px) 46vw, 96vw",
-  "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAACwAQCdASoQAAkAA4BaJZwAAuDES7AAAP7YDapxwuUZMWA40GfRcA3R02wLF1hfz3FemFUQqkbwHblF130cvk/k6bkXM8gA7AAAAA==",
-  "1"
+  "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAQAgCdASoQAAwAA4BaJZwCw7YtVjA4MbgAAP7YVlNRr0h49NdHPO3ETHKi9FQKHtNhjvRUzyIFb7nid6Y91lorgbW/1WAnnuNo0p1CYHuAAA==",
+  "2"
 );
 
 export const washerModernImage = createImageAsset(
