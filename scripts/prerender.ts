@@ -13,7 +13,8 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { execSync } from "node:child_process";
 import { getRouteSeo, HOMEPAGE_FAQ_ITEMS } from "@/lib/seo";
-import { business, services, yearsOfExperience } from "@/data/site";
+import { business, services, sparePartsBrands, yearsOfExperience } from "@/data/site";
+import { googleReviews82 } from "@/data/googleReviews82";
 import { BRANDS, SERVICE_AREA, buildStructuredData, serializeJsonLd } from "@/lib/structuredData";
 
 const DIST = join(process.cwd(), "dist");
@@ -115,9 +116,8 @@ ${contactBlock()}`,
     body: () => `
 <h1>Kundenbewertungen</h1>
 ${p(`Das schreiben Kundinnen und Kunden aus ${business.city} und Umgebung bei Google über ${business.name}.`)}
-${services
-  .filter((s) => s.customerNote)
-  .map((s) => `<blockquote>${p(`„${s.customerNote!.quote}“`)}<footer>${esc(s.customerNote!.author)}</footer></blockquote>`)
+${googleReviews82
+  .map((r) => `<blockquote>${p(`„${r.text}“`)}<footer>${esc(r.author)} · ${"★".repeat(r.rating)} (Google Maps)</footer></blockquote>`)
   .join("")}
 ${p("Alle Bewertungen finden Sie auch bei Google Maps:")} ${a(business.mapsReviewsUrl, "Bewertungen bei Google Maps")}
 ${contactBlock()}`,
@@ -127,6 +127,17 @@ ${contactBlock()}`,
     body: () => `
 <h1>Seit ${yearsOfExperience} Jahren persönlich für Sie da</h1>
 ${p(`${business.owner} führt Hannachi Elektrohaushaltsgeräte & Ersatzteile seit ${business.founded} in ${business.city} – allein, persönlich und mit ehrlicher Beratung.`)}
+${p("Persönliche Beratung zu Hausgeräten und Original-Ersatzteilen aller Marken – ehrlich, direkt und ohne Umwege.")}
+<blockquote>${p("„Gute Beratung heißt für mich, ehrlich zu sagen, was sich wirklich lohnt.“")}<footer>${esc(business.owner)}</footer></blockquote>
+<h2>Worauf Sie sich verlassen können</h2>
+<h3>Direkt beim Inhaber</h3>
+${p(`Kein Callcenter und kein Weiterverbinden. Sie sprechen bei jeder Anfrage direkt mit ${business.owner}.`)}
+<h3>Ersatzteile für alle Marken</h3>
+${p(`Original- und Qualitätsteile nach der E-Nummer für ${sparePartsBrands.join(", ")} und viele weitere Hersteller.`)}
+<h3>Markengeräte auf Anfrage</h3>
+${p("Auf Anfrage habe ich auch ausgewählte Markengeräte da, natürlich mit schriftlicher Verkäufergarantie.")}
+<h3>Ehrlich und auf Augenhöhe</h3>
+${p("Ich sage Ihnen vorab offen, ob sich ein Ersatzteil lohnt – fair, verständlich und ohne Kleingedrucktes.")}
 ${p(business.nonMeisterNotice)}
 ${contactBlock()}`,
   },
@@ -214,13 +225,23 @@ try {
 } catch {
   /* kein git im Build – Datum von heute */
 }
+/** Fotos, die auf der jeweiligen Seite zu sehen sind (Google-Bildersuche). */
+const SITEMAP_IMAGES: Record<string, string[]> = {
+  "/": ["/images/herr-hannachi.jpg"],
+  "/ueber-uns": ["/images/herr-hannachi.jpg", "/images/laden-osnabrueck.jpg"],
+};
 const sitemapUrls = pages
   .map((page) => getRouteSeo(page.path))
   .filter((seo) => seo.index)
-  .map((seo) => `  <url>\n    <loc>${seo.canonicalUrl}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`)
+  .map((seo) => {
+    const imgs = (SITEMAP_IMAGES[seo.canonicalPath] ?? [])
+      .map((src) => `\n    <image:image><image:loc>${business.url}${src}</image:loc></image:image>`)
+      .join("");
+    return `  <url>\n    <loc>${seo.canonicalUrl}</loc>\n    <lastmod>${lastmod}</lastmod>${imgs}\n  </url>`;
+  })
   .join("\n");
 writeFileSync(
   join(DIST, "sitemap.xml"),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls}\n</urlset>\n`
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${sitemapUrls}\n</urlset>\n`
 );
 console.log("prerender: sitemap.xml aktualisiert");
