@@ -24,9 +24,9 @@ export type FaqItem = {
 const BASE_TITLE = "Hannachi Hausgeräte & Ersatzteile | Osnabrück seit 1990";
 const BASE_DESCRIPTION =
   "Ihr Fachhandel für Hausgeräte in Osnabrück seit 1990: persönliche Beratung bei Kamal Hannachi, Original-Ersatzteile nach Typenschild und ausgewählte Markengeräte auf Anfrage.";
-const OG_IMAGE_URL = `${business.url}/images/og-hannachi.jpg`;
+const OG_IMAGE_URL = `${business.url}/images/og-hannachi-2026.jpg`;
 const OG_IMAGE_ALT =
-  "Kamal Hannachi: Fachhandel für Elektrohaushaltsgeräte und Original-Ersatzteile in Osnabrück";
+  "Kamal Hannachi: Ersatzteile und Hausgeräte aller Fabrikate in Osnabrück";
 
 export const BASE_KEYWORDS = [
   "Hausgeräte Fachhandel Osnabrück",
