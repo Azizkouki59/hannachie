@@ -78,7 +78,7 @@ function LiveBusinessJsonLd({ cleanPath }: { cleanPath: string }) {
       alternateName: "Hannachi Osnabrück",
       description: `Ihr Fachhandel für Elektrohaushaltsgeräte in ${business.city} seit ${business.founded}: persönliche Beratung bei Kamal Hannachi, Original-Ersatzteile nach Typenschild und ausgewählte Markengeräte auf Anfrage.`,
       url: baseUrl,
-      logo: `${baseUrl}/assets/aistudio/hannachi-emblem-2048_263261a0.png`,
+      logo: `${baseUrl}/icon-512.png`,
       image: `${baseUrl}/images/herr-hannachi.jpg`,
       telephone: place.internationalPhoneNumber || "+491703493494",
       email: business.email,
