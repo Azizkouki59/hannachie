@@ -98,16 +98,8 @@
       type="font/woff2"
       crossorigin
     />
-    <link
-      rel="preload"
-      as="image"
-      type="image/avif"
-      href="/images/herr-hannachi.avif?v=pro2"
-      data-hero-banner-preload="/images/herr-hannachi.avif?v=pro2"
-      imagesrcset="/images/herr-hannachi-480w.avif?v=pro2 480w, /images/herr-hannachi-960w.avif?v=pro2 960w, /images/herr-hannachi-1600w.avif?v=pro2 1600w"
-      imagesizes="(max-width: 640px) 94vw, (max-width: 1023px) 92vw, (min-width: 1280px) 520px, 42vw"
-      fetchpriority="high"
-    />
+    <!-- Hero-Foto nur auf der Startseite vorladen (Hash steht in der CSP) -->
+    <script>if(location.pathname==="/"){var l=document.createElement("link");l.rel="preload";l.as="image";l.type="image/avif";l.href="/images/herr-hannachi.avif?v=pro2";l.setAttribute("data-hero-banner-preload","/images/herr-hannachi.avif?v=pro2");l.setAttribute("imagesrcset","/images/herr-hannachi-480w.avif?v=pro2 480w, /images/herr-hannachi-960w.avif?v=pro2 960w, /images/herr-hannachi-1600w.avif?v=pro2 1600w");l.setAttribute("imagesizes","(max-width: 640px) 94vw, (max-width: 1023px) 92vw, (min-width: 1280px) 520px, 42vw");l.setAttribute("fetchpriority","high");document.head.appendChild(l)}</script>
   </head>
   <body class="font-sans">
     <div id="root">

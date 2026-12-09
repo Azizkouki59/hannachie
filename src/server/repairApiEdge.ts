@@ -124,7 +124,7 @@ export const SECURITY_HEADERS: Record<string, string> = {
   "X-Frame-Options": "SAMEORIGIN",
   "Content-Security-Policy": [
     "default-src 'self'",
-    "script-src 'self' https://maps.googleapis.com https://maps.gstatic.com https://apis.google.com https://accounts.google.com",
+    "script-src 'self' 'sha256-CjOJ7mTCVgVnHZ/bUig3zMGxH97HmJNkb6Ym9ckH9iY=' https://maps.googleapis.com https://maps.gstatic.com https://apis.google.com https://accounts.google.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' data: https://fonts.gstatic.com",
     "img-src 'self' data: blob: https://hannachi.de https://maps.gstatic.com https://maps.googleapis.com https://*.ggpht.com https://*.googleusercontent.com",

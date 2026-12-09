@@ -495,7 +495,7 @@ export default function App() {
                               }
                         }
                       >
-                        <Suspense fallback={<div className="min-h-[70vh]" aria-busy="true" />}>
+                        <Suspense fallback={<div className="min-h-[100svh]" aria-busy="true" />}>
                           {renderRoute()}
                         </Suspense>
                       </motion.div>
