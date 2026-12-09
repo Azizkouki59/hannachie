@@ -4,6 +4,8 @@
   "compatibility_date": "2026-01-01",
   "compatibility_flags": ["nodejs_compat"],
   "main": "worker.ts",
+  // Baut vor jedem Deploy inkl. Prerender (eigene HTML-Datei pro Seite für Bots & KI).
+  "build": { "command": "npm run build" },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

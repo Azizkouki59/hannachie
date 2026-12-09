@@ -1,0 +1,240 @@
+// Nach `vite build`: erzeugt für jede öffentliche Seite eine eigene HTML-Datei
+// mit passendem <title>, Beschreibung, Canonical und echtem Seiteninhalt.
+//
+// Warum: Die Website ist eine React-App. Suchmaschinen-Bots und KI-Assistenten
+// (ChatGPT, Google AI, Perplexity, Bing …) führen oft kein JavaScript aus und
+// sahen bisher auf jeder Seite nur „Die Seite wird geladen …“ mit dem Titel
+// der Startseite. Jetzt steht der Inhalt direkt im HTML. Beim Laden ersetzt
+// React diesen Inhalt wie bisher (createRoot), für Besucher ändert sich nichts.
+//
+// Aufruf: tsx scripts/prerender.ts   (läuft automatisch in `npm run build`)
+
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { getRouteSeo, getRouteBreadcrumbs, HOMEPAGE_FAQ_ITEMS } from "@/lib/seo";
+import { business, services, yearsOfExperience } from "@/data/site";
+
+const DIST = join(process.cwd(), "dist");
+const template = readFileSync(join(DIST, "index.html"), "utf8");
+
+/** Orte, die auch in den strukturierten Daten (App.tsx, areaServed) stehen. */
+export const SERVICE_AREA = [
+  "Osnabrück",
+  "Georgsmarienhütte",
+  "Wallenhorst",
+  "Belm",
+  "Hasbergen",
+  "Bissendorf",
+  "Melle",
+  "Landkreis Osnabrück",
+];
+
+const esc = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+const a = (href: string, text: string) => `<a href="${esc(href)}">${esc(text)}</a>`;
+const p = (text: string) => `<p>${esc(text)}</p>`;
+const ul = (items: string[]) => `<ul>${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`;
+
+const areaText = `Kundinnen und Kunden kommen aus ${SERVICE_AREA.slice(0, -1).join(", ")} und dem gesamten ${SERVICE_AREA[SERVICE_AREA.length - 1]}.`;
+
+const contactBlock = () => `
+<section>
+  <h2>Kontakt</h2>
+  <address>
+    ${esc(business.name)} · Elektrohaushaltsgeräte &amp; Ersatzteile<br>
+    Inhaber: ${esc(business.owner)}<br>
+    ${esc(business.street)}, ${esc(business.zip)} ${esc(business.city)}<br>
+    Telefon und WhatsApp: <a href="${business.phoneHref}">${esc(business.phoneDisplay)}</a><br>
+    E-Mail: <a href="mailto:${esc(business.email)}">${esc(business.email)}</a>
+  </address>
+  ${p(`Öffnungszeiten: ${business.hours}.`)}
+  ${p(areaText)}
+</section>`;
+
+const siteNav = () => `
+<nav aria-label="Seiten">
+  <ul>
+    <li>${a("/", "Startseite")}</li>
+    <li>${a("/leistungen", "Geräte & Ersatzteile")}</li>
+    ${services.map((s) => `<li>${a(`/leistungen/${s.slug}`, s.title)}</li>`).join("")}
+    <li>${a("/kundenbewertungen", "Kundenbewertungen")}</li>
+    <li>${a("/ueber-uns", "Über uns")}</li>
+    <li>${a("/kontakt", "Kontakt")}</li>
+    <li>${a("/anfrage", "Anfrage senden")}</li>
+    <li>${a("/impressum", "Impressum")}</li>
+    <li>${a("/datenschutz", "Datenschutz")}</li>
+  </ul>
+</nav>`;
+
+const serviceList = () =>
+  `<ul>${services
+    .map((s) => `<li><strong>${a(`/leistungen/${s.slug}`, s.title)}</strong>: ${esc(s.short)}</li>`)
+    .join("")}</ul>`;
+
+type Page = { path: string; body: () => string; jsonLd?: () => object[] };
+
+const pages: Page[] = [
+  {
+    path: "/",
+    body: () => `
+<h1>Ersatzteile und Hausgeräte aller Fabrikate.</h1>
+${p(`Seit ${business.founded} in ${business.city}: Original-Ersatzteile nach Typenschild, ausgewählte Markengeräte und ehrliche Beratung, persönlich bei ${business.owner}.`)}
+${p(`Hannachi ist ein inhabergeführter Fachhandel für Elektrohaushaltsgeräte und Ersatzteile in ${business.street}, ${business.zip} ${business.city}. ${areaText}`)}
+<h2>Geräte &amp; Ersatzteile</h2>
+${serviceList()}
+${p("Marken: Miele, Bosch, Siemens, AEG, Bauknecht, Liebherr, Neff, Constructa, Jura, DeLonghi und weitere Fabrikate.")}
+<h2>So finden Sie das passende Teil</h2>
+${p("Fotografieren Sie das Typenschild Ihres Geräts und schicken Sie das Foto per WhatsApp oder über das Anfrageformular. Anhand der E-Nummer wird das passende Original-Ersatzteil herausgesucht.")}
+<h2>Häufige Fragen</h2>
+${HOMEPAGE_FAQ_ITEMS.map((f) => `<h3>${esc(f.question)}</h3>${p(f.answer)}`).join("")}
+${contactBlock()}`,
+    jsonLd: () => [
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: HOMEPAGE_FAQ_ITEMS.map((f) => ({
+          "@type": "Question",
+          name: f.question,
+          acceptedAnswer: { "@type": "Answer", text: f.answer },
+        })),
+      },
+    ],
+  },
+  {
+    path: "/leistungen",
+    body: () => `
+<h1>Geräte, Beratung &amp; Ersatzteile</h1>
+${p(`Seit ${yearsOfExperience} Jahren in ${business.city}: ehrliche Beratung zu Hausgeräten, Original-Ersatzteile nach Typenschild und ausgewählte Markengeräte auf Anfrage.`)}
+${serviceList()}
+${p(business.warrantyNotice)}
+${contactBlock()}`,
+  },
+  ...services.map<Page>((s) => ({
+    path: `/leistungen/${s.slug}`,
+    body: () => `
+<h1>${esc(s.title)}</h1>
+${p(s.intro)}
+<h2>Was ich für Sie tun kann</h2>
+${ul(s.symptoms)}
+<h2>So geht es</h2>
+${p(s.approach)}
+${s.customerNote ? `<blockquote>${p(`„${s.customerNote.quote}“`)}<footer>${esc(s.customerNote.author)}</footer></blockquote>` : ""}
+${p(`Ersatzteile und Geräte für Kundinnen und Kunden in ${business.city} und Umgebung.`)}
+${contactBlock()}`,
+  })),
+  {
+    path: "/anfrage",
+    body: () => `
+<h1>Einfach anfragen</h1>
+${p(`Schreiben Sie ${business.owner} direkt: persönliche Beratung, Original-Ersatzteile nach Typenschild und ausgewählte Markengeräte auf Anfrage.`)}
+${p("Am schnellsten geht es mit einem Foto vom Typenschild per WhatsApp. Das Anfrageformular auf dieser Seite benötigt JavaScript.")}
+${contactBlock()}`,
+  },
+  {
+    path: "/kundenbewertungen",
+    body: () => `
+<h1>Kundenbewertungen</h1>
+${p(`Das schreiben Kundinnen und Kunden aus ${business.city} und Umgebung bei Google über ${business.name}.`)}
+${services
+  .filter((s) => s.customerNote)
+  .map((s) => `<blockquote>${p(`„${s.customerNote!.quote}“`)}<footer>${esc(s.customerNote!.author)}</footer></blockquote>`)
+  .join("")}
+${p("Alle Bewertungen finden Sie auch bei Google Maps:")} ${a(business.mapsReviewsUrl, "Bewertungen bei Google Maps")}
+${contactBlock()}`,
+  },
+  {
+    path: "/ueber-uns",
+    body: () => `
+<h1>Seit ${yearsOfExperience} Jahren persönlich für Sie da</h1>
+${p(`${business.owner} führt Hannachi Elektrohaushaltsgeräte & Ersatzteile seit ${business.founded} in ${business.city} – allein, persönlich und mit ehrlicher Beratung.`)}
+${p(business.nonMeisterNotice)}
+${contactBlock()}`,
+  },
+  {
+    path: "/kontakt",
+    body: () => `
+<h1>Sprechen Sie uns an.</h1>
+${p("Direkt per WhatsApp oder Telefon erreichbar: persönliche Beratung, Original-Ersatzteile und ausgewählte Markengeräte. Termine nach Vereinbarung.")}
+${contactBlock()}
+${p("Route planen:")} ${a(business.mapsUrl, "Hannachi bei Google Maps")}`,
+  },
+  {
+    path: "/impressum",
+    body: () => `
+<h1>Impressum</h1>
+${contactBlock()}`,
+  },
+  {
+    path: "/datenschutz",
+    body: () => `
+<h1>Datenschutzerklärung</h1>
+${p("Die vollständige Datenschutzerklärung wird mit JavaScript angezeigt.")}
+${contactBlock()}`,
+  },
+];
+
+function setTag(html: string, re: RegExp, replacement: string, what: string): string {
+  if (!re.test(html)) throw new Error(`prerender: ${what} nicht im Template gefunden`);
+  return html.replace(re, replacement);
+}
+
+function render(page: Page): string {
+  const seo = getRouteSeo(page.path);
+  const crumbs = getRouteBreadcrumbs(page.path);
+  let html = template;
+
+  html = setTag(html, /<title>[\s\S]*?<\/title>/, `<title>${esc(seo.title)}</title>`, "title");
+  html = setTag(html, /(<meta name="description" content=")[^"]*(")/, `$1${esc(seo.description)}$2`, "description");
+  html = setTag(html, /(<meta name="robots" content=")[^"]*(")/, `$1${esc(seo.robots)}$2`, "robots");
+  html = setTag(html, /(<link rel="canonical" href=")[^"]*(")/, `$1${seo.canonicalUrl}$2`, "canonical");
+  html = html.replace(/(<link rel="alternate" hreflang="[^"]+" href=")[^"]*(")/g, `$1${seo.canonicalUrl}$2`);
+  html = setTag(html, /(<meta property="og:title" content=")[^"]*(")/, `$1${esc(seo.title)}$2`, "og:title");
+  html = setTag(html, /(<meta property="og:description" content=")[^"]*(")/, `$1${esc(seo.description)}$2`, "og:description");
+  html = setTag(html, /(<meta property="og:url" content=")[^"]*(")/, `$1${seo.canonicalUrl}$2`, "og:url");
+  html = setTag(html, /(<meta name="twitter:title" content=")[^"]*(")/, `$1${esc(seo.title)}$2`, "twitter:title");
+  html = setTag(html, /(<meta name="twitter:description" content=")[^"]*(")/, `$1${esc(seo.description)}$2`, "twitter:description");
+
+  const ld: object[] = [...(page.jsonLd?.() ?? [])];
+  if (crumbs.length > 1) {
+    ld.push({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: crumbs.map((c, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: c.name,
+        item: `${business.url}${c.path === "/" ? "/" : c.path}`,
+      })),
+    });
+  }
+  if (ld.length) {
+    const tags = ld
+      .map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`)
+      .join("\n    ");
+    html = html.replace("</head>", `    ${tags}\n  </head>`);
+  }
+
+  // Lade-Hinweis durch echten Seiteninhalt ersetzen. Die Klasse boot-fallback
+  // behält das bisherige Verhalten: für Besucher erst nach 4 s sichtbar
+  // (falls JavaScript nicht startet), React ersetzt den Inhalt beim Start.
+  const content = `<div class="boot-fallback prerendered">
+        <header><p class="boot-brand">${a("/", "Hannachi")}</p><p>Elektrohaushaltsgeräte &amp; Ersatzteile · ${esc(business.city)}</p></header>
+        <main>${page.body()}</main>
+        <footer>${siteNav()}</footer>
+      </div>`;
+  html = setTag(
+    html,
+    /<div class="boot-fallback" role="status">[\s\S]*?<\/div>\s*(?=<style>)/,
+    content + "\n      ",
+    "boot-fallback"
+  );
+  return html;
+}
+
+for (const page of pages) {
+  const out = page.path === "/" ? join(DIST, "index.html") : join(DIST, `${page.path.slice(1)}.html`);
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, render(page));
+  console.log(`prerender: ${page.path} -> ${out.replace(DIST, "dist")}`);
+}
