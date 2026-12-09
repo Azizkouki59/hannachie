@@ -420,8 +420,8 @@ export default function HomepageClient() {
                   <span translate="no" className="notranslate font-semibold text-white">
                     Partner-Shop von {shopPartner}
                   </span>{" "}
-                  öffnet extern in einem neuen Tab:{" "}
-                  {partsShop.note || "rund 2 Millionen Ersatz- und Zubehörteile aller Hersteller. Preise inkl. MwSt., zzgl. Versand."}
+                  öffnet extern in einem neuen Tab.{" "}
+                  {partsShop.note || "Rund 2 Millionen Ersatz- und Zubehörteile aller Hersteller. Preise inkl. MwSt., zzgl. Versand."}
                 </p>
               </div>
             )}

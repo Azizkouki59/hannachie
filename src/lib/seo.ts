@@ -51,19 +51,19 @@ export const HOMEPAGE_FAQ_ITEMS: FaqItem[] = [
       "Seit 1990 berät Kamal Hannachi in Osnabrück persönlich zu Waschmaschinen, Geschirrspülern, Kühl- und Gefriergeräten, Backöfen, Herden, Wäschetrocknern und Kaffeevollautomaten aller gängigen Marken, darunter Miele, Bosch, Siemens, AEG, Bauknecht, Liebherr, Neff, Constructa, Jura und DeLonghi.",
   },
   {
-    question: "Wie hilft mir der interaktive 3D-Ersatzteil-Explorer auf hannachi.de?",
+    question: "Wie hilft mir die Typenschild-Schnellhilfe auf hannachi.de?",
     answer:
-      "Im 3D-Modell können Sie sechs typische Haushaltsgeräte drehen, öffnen und einzelne Verschleißteile direkt antippen. So sehen Sie sofort, wie das gesuchte Bauteil heißt, und können es mit einem Klick in Ihre Anfrage übernehmen.",
+      "Tippen Sie Marke und E-Nr. Ihres Geräts ein. Die Nummer wird so formatiert, wie sie auf dem Typenschild steht, und Sie können sie direkt per WhatsApp senden, in Ihre Anfrage übernehmen oder selbst im Ersatzteil-Shop suchen.",
   },
   {
     question: "Bietet Hannachi auch ausgewählte Markengeräte mit Garantie an?",
     answer:
-      "Ja. Neben Original- und Qualitäts-Ersatzteilen hat Kamal Hannachi auf Anfrage auch ausgewählte Markengeräte nach aktuellem Bestand. Dazu gehören immer eine ehrliche persönliche Beratung und eine schriftliche Verkäufergarantie gemäß den Bedingungen im Impressum.",
+      "Ja. Neben Original- und Qualitäts-Ersatzteilen hat Kamal Hannachi auf Anfrage auch ausgewählte Markengeräte nach aktuellem Bestand. Dazu gehören immer eine ehrliche persönliche Beratung und eine schriftliche Verkäufergarantie; die Garantiebedingungen erhalten Sie mit dem Kaufbeleg.",
   },
   {
     question: "Wie erreiche ich Kamal Hannachi und wie laufen Termine in Osnabrück ab?",
     answer:
-      "Kamal Hannachi führt den Fachhandel persönlich allein und nimmt sich nach kurzer Terminabsprache gerne Zeit für Sie in Osnabrück und Umgebung (Mo. bis Sa., 08:00 bis 18:00 Uhr). Am schnellsten erreichen Sie ihn direkt per Telefon unter 0170 3493494 oder per WhatsApp.",
+      "Kamal Hannachi führt sein Geschäft allein und persönlich und nimmt sich nach kurzer Terminabsprache gerne Zeit für Sie in Osnabrück und Umgebung (Mo. bis Sa., 08:00 bis 18:00 Uhr). Am schnellsten erreichen Sie ihn direkt per Telefon unter 0170 3493494 oder per WhatsApp.",
   },
 ];
 
@@ -115,7 +115,7 @@ export function getRouteSeo(cleanPath: string): RouteSeoConfig {
   ) {
     return {
       title: "Geräte, Beratung & Ersatzteile | Hannachi Osnabrück",
-      description: `Seit über ${yearsOfExperience} Jahren in Osnabrück: ehrliche Beratung zu Hausgeräten, Original-Ersatzteile nach Typenschild und ausgewählte Markengeräte auf Anfrage.`,
+      description: `Seit ${yearsOfExperience} Jahren in Osnabrück: ehrliche Beratung zu Hausgeräten, Original-Ersatzteile nach Typenschild und ausgewählte Markengeräte auf Anfrage.`,
       robots: "index,follow,max-image-preview:large",
       index: true,
       follow: true,
@@ -197,7 +197,7 @@ export function getRouteSeo(cleanPath: string): RouteSeoConfig {
 
   if (normalizedPath === "/impressum") {
     return {
-      title: "Impressum & Rechtliche Hinweise (§ 5 DDG) | Hannachi",
+      title: "Impressum & rechtliche Hinweise (§ 5 DDG) | Hannachi",
       description:
         "Impressum gemäß § 5 DDG, gewerberechtliche Hinweise (§ 14 GewO) und Anschrift von Inhaber Kamal Hannachi in Osnabrück.",
       robots: "noindex,follow",

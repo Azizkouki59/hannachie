@@ -25,7 +25,7 @@ function loadHtmlImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new window.Image();
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error("Bild konnte nicht decodiert werden."));
+    img.onerror = () => reject(new Error("Bild konnte nicht dekodiert werden."));
     img.src = src;
   });
 }

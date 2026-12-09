@@ -147,7 +147,7 @@ const TROUBLESHOOTING_FAQS: TroubleshootingFaqItem[] = [
     id: "faq-dryer-container",
     category: "Waschmaschine & Trockner",
     device: "Wäschetrockner",
-    symptomPreset: "Trockner bricht ab / meldet Behälter voll obwohl Tank leer ist",
+    symptomPreset: "Trockner bricht ab / meldet „Behälter voll“, obwohl der Tank leer ist",
     question:
       "Wäschetrockner bricht ab und meldet „Behälter voll“, obwohl der Wassertank leer ist. Woran liegt das?",
     shortAnswer:

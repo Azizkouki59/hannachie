@@ -138,7 +138,7 @@ export const services: Service[] = [
       "Passender Geschirrspüler auf Anfrage",
     ],
     approach:
-      "Schicken Sie mir einfach ein Foto vom Typenschild oben in der Türfalz per WhatsApp, dann schaue ich direkt nach dem passenden Teil.",
+      "Schicken Sie mir einfach ein Foto vom Typenschild oben im Türfalz per WhatsApp, dann schaue ich direkt nach dem passenden Teil.",
     customerNote: {
       quote: 'Herr Hannachi konnte schon am Telefon schnell und kostenfrei einen hilfreichen Tipp zu unserem Geschirrspüler geben. So geht "Kundenbindung".',
       author: "Roman Osinsky (Google Maps)",
@@ -436,7 +436,7 @@ export const allSupportedAppliances: SupportedApplianceCategory[] = [
   {
     title: "Ersatzmodule & Verkäufergarantie",
     badge: "Module & Garantie",
-    description: "Original-Elektronikmodule nach Typenschild sowie direkte Hilfe bei Garantiefragen zu bei uns gekauften Geräten.",
+    description: "Original-Elektronikmodule nach Typenschild sowie direkte Hilfe bei Garantiefragen zu Geräten, die Sie bei uns gekauft haben.",
     items: [
       {
         name: "Steuerungs- & Leistungsmodule",

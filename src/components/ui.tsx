@@ -379,7 +379,7 @@ export function ReviewCard({ review, large = false }: { review: Review; large?: 
               </>
             ) : (
               <>
-                <span translate="no" className="notranslate">Google Maps</span>-Rezension
+                Rezension auf <span translate="no" className="notranslate">Google Maps</span>
               </>
             )}
           </span>

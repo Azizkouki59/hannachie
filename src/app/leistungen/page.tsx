@@ -52,7 +52,7 @@ export default function LeistungenPage() {
     <>
       <PageHeader
         title="Geräte, Beratung & Ersatzteile"
-        intro={`Für alle bekannten Marken, seit ${business.founded}, also seit über ${yearsOfExperience} Jahren persönlich in Osnabrück für Sie da.`}
+        intro={`Für alle bekannten Marken – seit ${business.founded}, also seit ${yearsOfExperience} Jahren, persönlich in Osnabrück für Sie da.`}
       >
         <div className="grid grid-cols-1 min-[480px]:grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto">
           <a

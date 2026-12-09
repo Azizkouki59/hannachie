@@ -19,7 +19,7 @@ export default function ContactCta() {
           Haben Sie eine Frage?
         </h2>
         <p className="type-lead mx-auto mt-4 max-w-[42ch] text-white/80">
-          Bei mir sprechen Sie direkt mit{" "}
+          Bei uns sprechen Sie direkt mit{" "}
           <span translate="no" className="notranslate text-white font-medium">
             {business.owner}
           </span>

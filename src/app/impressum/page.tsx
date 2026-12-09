@@ -91,7 +91,7 @@ export default function Impressum() {
                     translate="no"
                     className="notranslate tabular-nums underline decoration-white/35 underline-offset-4 hover:decoration-white"
                   >
-                    0170 / 349 349 4
+                    0170 3493494
                   </a>
                 </address>
 

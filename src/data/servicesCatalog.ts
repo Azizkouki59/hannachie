@@ -234,7 +234,7 @@ export const mainServiceCategories: ServiceCategory[] = [
         iconName: "Sparkles",
         faults: [
           "Ersatzteil per Foto vom Typenschild anfragen",
-          "Garantiefrage zu bei Hannachi gekauften Geräten",
+          "Garantiefrage zu einem bei Hannachi gekauften Gerät",
         ],
       },
     ],
@@ -246,7 +246,7 @@ export const electronicsWorkshopCategory: ServiceCategory = {
   title: "Ersatzmodule & Verkäufergarantie",
   shortTitle: "Module & Garantie",
   description:
-    "Original-Ersatzmodule nach Typenschild sowie direkte Abwicklung bei Garantiefragen zu bei Hannachi gekauften Geräten.",
+    "Original-Ersatzmodule nach Typenschild sowie direkte Abwicklung bei Garantiefragen zu Geräten, die Sie bei Hannachi gekauft haben.",
   devices: [
     {
       name: "Steuerungs- & Leistungsmodule",
@@ -255,7 +255,7 @@ export const electronicsWorkshopCategory: ServiceCategory = {
       faults: [
         "Original-Ersatzmodul nach Typenschild anfragen",
         "Relais & elektronische Ersatzbauteile",
-        "Garantiefrage zu bei Hannachi gekauften Geräten",
+        "Garantiefrage zu einem bei Hannachi gekauften Gerät",
       ],
     },
     {
@@ -273,7 +273,7 @@ export const electronicsWorkshopCategory: ServiceCategory = {
       iconName: "Layers",
       faults: [
         "Original-Bedieneinheit / Programmschalter anfragen",
-        "Garantiefrage zu bei Hannachi gekauften Geräten",
+        "Garantiefrage zu einem bei Hannachi gekauften Gerät",
       ],
     },
   ],

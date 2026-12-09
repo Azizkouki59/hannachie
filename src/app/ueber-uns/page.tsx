@@ -35,7 +35,7 @@ const CORE_PRINCIPLES = [
   {
     num: "04",
     title: "Ehrlich und auf Augenhöhe",
-    text: "Ich sage Ihnen vorab offen, ob sich ein Ersatzteil lohnt, fair, verständlich und ohne Kleingedrucktes.",
+    text: "Ich sage Ihnen vorab offen, ob sich ein Ersatzteil lohnt – fair, verständlich und ohne Kleingedrucktes.",
   },
 ] as const;
 
@@ -88,7 +88,7 @@ export default function UeberUns() {
             <span translate="no" className="notranslate">
               Osnabrück
             </span>{" "}
-            zu Hausgeräten und Original-Ersatzteilen aller Marken, ehrlich, direkt und ohne Umwege.
+            zu Hausgeräten und Original-Ersatzteilen aller Marken – ehrlich, direkt und ohne Umwege.
           </p>
           <div className="mt-7 grid grid-cols-1 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-3 max-w-md sm:max-w-none mx-auto">
             <a
@@ -177,8 +177,7 @@ export default function UeberUns() {
               <span translate="no" className="notranslate">{brands.join(", ")}</span> &amp;{" "}
               <span translate="no" className="notranslate">Liebherr</span> sowie ausgewählten
               Markengeräten inklusive{" "}
-              schriftlicher Verkäufergarantie
-              .
+              schriftlicher Verkäufergarantie.
             </p>
           </div>
 

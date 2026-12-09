@@ -32,7 +32,7 @@ const HOW_WE_WORK_STEPS: HowWeWorkStep[] = [
     stepTag: "Telefon · WhatsApp",
     title: "1. Kurz schreiben oder anrufen",
     description:
-      "Melden Sie sich einfach direkt bei Kamal Hannachi, persönlich, unkompliziert und ohne Umwege.",
+      "Melden Sie sich einfach direkt bei Kamal Hannachi – persönlich, unkompliziert und ohne Umwege.",
     highlight: `Über ${yearsOfExperience} Jahre Erfahrung`,
     ctaLabel: "Kurz anfragen",
     requestType: "check_parts",

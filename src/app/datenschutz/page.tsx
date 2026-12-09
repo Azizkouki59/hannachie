@@ -300,7 +300,7 @@ export default function Datenschutz() {
                 <NoTx>§ 25 Abs. 2 Nr. 2 TDDDG</NoTx>):
               </p>
               <ul className="list-disc space-y-1 pl-5">
-                <li>Hell-/Dunkel-Modus und Ihre Auswahl im Cookie-Hinweis,</li>
+                <li>Hell-/Dunkelmodus und Ihre Auswahl im Cookie-Hinweis,</li>
                 <li>
                   ein angefangener Formular-Entwurf (wird nach dem Absenden oder spätestens nach 7
                   Tagen gelöscht),

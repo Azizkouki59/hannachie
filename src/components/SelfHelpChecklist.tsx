@@ -52,7 +52,7 @@ const CHECKLIST_GROUPS: ApplianceChecklistGroup[] = [
         description:
           "Kleine Klappe unten rechts öffnen, Restwasser ablassen und Flusen, Münzen oder Haarspangen entfernen.",
         duration: "ca. 3 Min.",
-        hint: "Flaches Tuch oder Backblech darunter legen, damit kein Wasser auf den Boden läuft.",
+        hint: "Flaches Tuch oder Backblech darunterlegen, damit kein Wasser auf den Boden läuft.",
       },
       {
         id: "wm-water",
@@ -183,7 +183,7 @@ const CHECKLIST_GROUPS: ApplianceChecklistGroup[] = [
         id: "bo-lock",
         title: "Kindersicherung / Demo-Modus deaktivieren",
         description:
-          "Wenn das Kochfeld piept oder kein Heizen annimmt, prüfen, ob ein Schlüsselsymbol leuchtet.",
+          "Wenn das Kochfeld piept oder nicht heizt, prüfen, ob ein Schlüsselsymbol leuchtet.",
         duration: "ca. 2 Min.",
         hint: "Meist 3–5 Sekunden auf das Schloss- oder Minus-Symbol tippen, um zu entsperren.",
       },
