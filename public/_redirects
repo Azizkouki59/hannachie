@@ -3,3 +3,15 @@
 /geraete /leistungen 301
 /bewertungen /kundenbewertungen 301
 /kunden-bewertung /kundenbewertungen 301
+/index.html / 301
+/leistungen.html /leistungen 301
+/anfrage.html /anfrage 301
+/kundenbewertungen.html /kundenbewertungen 301
+/ueber-uns.html /ueber-uns 301
+/kontakt.html /kontakt 301
+/impressum.html /impressum 301
+/datenschutz.html /datenschutz 301
+/leistungen/waschmaschinen.html /leistungen/waschmaschinen 301
+/leistungen/geschirrspueler.html /leistungen/geschirrspueler 301
+/leistungen/kuehlschraenke.html /leistungen/kuehlschraenke 301
+/leistungen/backoefen.html /leistungen/backoefen 301

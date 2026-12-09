@@ -9,7 +9,8 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
+    // Fehlende Adressen entscheidet worker.ts (alte netcup-Seiten → 301 / 410).
+    "not_found_handling": "none",
     "run_worker_first": ["/api/*", "/assets/*"]
   },
   // Persistent storage for inquiries, admin sessions and the live website status

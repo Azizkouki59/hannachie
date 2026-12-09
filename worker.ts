@@ -5,6 +5,7 @@ import {
   type EdgeExecutionContext,
 } from "./src/server/repairApiEdge.ts";
 import { isMissingFileFallback } from "./src/server/assetFallback.ts";
+import { resolveLegacyPath } from "./src/server/legacyUrls.ts";
 
 interface AssetsFetcher {
   fetch(input: Request | string): Promise<Response>;
@@ -27,6 +28,29 @@ export default {
     }
 
     const assetResponse = await env.ASSETS.fetch(request);
+
+    // Keine Datei unter dieser Adresse (z. B. alte Seite der früheren Website
+    // bei netcup): App-Route → App ausliefern, bekanntes Thema → 301 auf die
+    // neue Seite, sonst 410 Gone. Besucher sehen bei 410 wie bisher die
+    // „Seite nicht gefunden“-Ansicht der App; Google löscht die alte Adresse.
+    if (assetResponse.status === 404 && !url.pathname.startsWith("/assets/")) {
+      const legacy = resolveLegacyPath(url.pathname);
+      if (legacy.type === "redirect") {
+        return new Response(null, {
+          status: 301,
+          headers: { Location: `${url.origin}${legacy.to}`, ...SECURITY_HEADERS },
+        });
+      }
+      const appShell = await env.ASSETS.fetch(new Request(`${url.origin}/`, request));
+      const headers = new Headers(appShell.headers);
+      for (const [key, value] of Object.entries(SECURITY_HEADERS)) headers.set(key, value);
+      headers.set("Cache-Control", "no-cache");
+      if (legacy.type === "spa") {
+        return new Response(appShell.body, { status: 200, headers });
+      }
+      headers.set("X-Robots-Tag", "noindex");
+      return new Response(appShell.body, { status: 410, statusText: "Gone", headers });
+    }
 
     // SPA fallback must only answer page navigations. A missing file
     // (e.g. /assets/index-<oldhash>.js after a redeploy) would otherwise get
