@@ -246,9 +246,20 @@ try {
   /* kein git im Build – Datum von heute */
 }
 /** Fotos, die auf der jeweiligen Seite zu sehen sind (Google-Bildersuche). */
+const SERVICE_PHOTOS: Record<string, string> = {
+  waschmaschinen: "/images/washer-modern.jpg",
+  geschirrspueler: "/images/dishwasher.jpg",
+  kuehlschraenke: "/images/fridge-modern.jpg",
+  backoefen: "/images/oven-kitchen.jpg",
+};
 const SITEMAP_IMAGES: Record<string, string[]> = {
-  "/": ["/images/herr-hannachi.jpg"],
+  "/": ["/images/herr-hannachi.jpg", "/images/og-hannachi-2026.jpg"],
+  "/leistungen": Object.values(SERVICE_PHOTOS),
+  ...Object.fromEntries(
+    Object.entries(SERVICE_PHOTOS).map(([slug, src]) => [`/leistungen/${slug}`, [src]])
+  ),
   "/ueber-uns": ["/images/herr-hannachi.jpg", "/images/laden-osnabrueck.jpg"],
+  "/kontakt": ["/images/laden-osnabrueck.jpg"],
 };
 const sitemapUrls = pages
   .map((page) => getRouteSeo(page.path))

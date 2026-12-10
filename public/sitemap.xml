@@ -1,43 +1,56 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://hannachi.de/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
+    <image:image><image:loc>https://hannachi.de/images/herr-hannachi.jpg</image:loc></image:image>
+    <image:image><image:loc>https://hannachi.de/images/og-hannachi-2026.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://hannachi.de/leistungen</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
+    <image:image><image:loc>https://hannachi.de/images/washer-modern.jpg</image:loc></image:image>
+    <image:image><image:loc>https://hannachi.de/images/dishwasher.jpg</image:loc></image:image>
+    <image:image><image:loc>https://hannachi.de/images/fridge-modern.jpg</image:loc></image:image>
+    <image:image><image:loc>https://hannachi.de/images/oven-kitchen.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://hannachi.de/leistungen/waschmaschinen</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
+    <image:image><image:loc>https://hannachi.de/images/washer-modern.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://hannachi.de/leistungen/geschirrspueler</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
+    <image:image><image:loc>https://hannachi.de/images/dishwasher.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://hannachi.de/leistungen/kuehlschraenke</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
+    <image:image><image:loc>https://hannachi.de/images/fridge-modern.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://hannachi.de/leistungen/backoefen</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
+    <image:image><image:loc>https://hannachi.de/images/oven-kitchen.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://hannachi.de/anfrage</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://hannachi.de/kundenbewertungen</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://hannachi.de/ueber-uns</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
+    <image:image><image:loc>https://hannachi.de/images/herr-hannachi.jpg</image:loc></image:image>
+    <image:image><image:loc>https://hannachi.de/images/laden-osnabrueck.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://hannachi.de/kontakt</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
+    <image:image><image:loc>https://hannachi.de/images/laden-osnabrueck.jpg</image:loc></image:image>
   </url>
 </urlset>
