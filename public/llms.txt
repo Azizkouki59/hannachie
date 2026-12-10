@@ -1,25 +1,31 @@
 # Hannachi – Elektrohaushaltsgeräte & Ersatzteile, Osnabrück
 
-> Inhabergeführter Fachhandel für Ersatzteile und Hausgeräte aller Fabrikate in Osnabrück, seit 1990. Inhaber: Kamal Hannachi. Original-Ersatzteile nach Typenschild (E-Nr.), ausgewählte Markengeräte auf Anfrage mit schriftlicher Verkäufergarantie und persönliche Beratung. Handelsgewerbe (§ 14 GewO), kein Handwerksbetrieb.
+> Inhabergeführter Fachhandel für Ersatzteile und Hausgeräte aller Fabrikate in Osnabrück (Niedersachsen), seit 1990. Inhaber: Kamal Hannachi. Original-Ersatzteile nach Typenschild (E-Nr.), ausgewählte Markengeräte auf Anfrage mit schriftlicher Verkäufergarantie und persönliche Beratung. Vor Ort in Osnabrück und Umgebung, Ersatzteil-Versand in ganz Deutschland. Handelsgewerbe (§ 14 GewO), kein Handwerksbetrieb.
 
-- Adresse: Iburger Straße 5 (im Hof), 49082 Osnabrück, Deutschland
+- Adresse: Iburger Straße 5, Im Hof, 49082 Osnabrück, Deutschland
 - Telefon und WhatsApp: 0170 3493494 (+49 170 3493494)
 - E-Mail: contact@hannachi.de
 - Öffnungszeiten: Montag bis Samstag, 08:00 bis 18:00 Uhr, Termine nach Vereinbarung
-- Einzugsgebiet: Osnabrück und Umgebung, u. a. Georgsmarienhütte, Wallenhorst, Belm, Hasbergen, Bissendorf, Melle und der Landkreis Osnabrück
+- Vor Ort: alle Stadtteile von Osnabrück und die Umgebung, u. a. Georgsmarienhütte, Wallenhorst, Belm, Hasbergen, Bissendorf, Melle, Bramsche, Bad Iburg, Hilter am Teutoburger Wald, Dissen am Teutoburger Wald, Bad Rothenfelde, Bad Laer, Glandorf, Hagen am Teutoburger Wald, Ostercappeln, Bohmte, Bad Essen, Bersenbrück, Quakenbrück, Ankum
+- Versand: Ersatzteile verschickt Hannachi in ganz Deutschland: Foto vom Typenschild per WhatsApp schicken, das passende Original-Teil wird anhand der E-Nummer herausgesucht und per Paket versendet.
 - Geräte: Waschmaschinen, Geschirrspüler, Kühl- und Gefriergeräte, Backöfen und Herde, Wäschetrockner, Kaffeevollautomaten
 - Marken: u. a. Miele, Bosch, Siemens, AEG, Bauknecht, Liebherr, Neff, Constructa, Jura, DeLonghi
 - So geht es: Foto vom Typenschild per WhatsApp schicken, das passende Original-Teil wird anhand der E-Nummer herausgesucht.
+- Bewertungen: über 80 Google-Bewertungen (https://www.google.com/maps/place/Hannachi+Elektrohaushaltsger%C3%A4te+Service/@52.2902275,8.0207428,17z/data=!4m8!3m7!1s0x47b9e5bf477f10fd:0x1f80e75886e37b1e!8m2!3d52.2902275!4d8.0207428!9m1!1b1!16s%2Fg%2F1tfhfj72)
 
 ## Seiten
 
 - [Startseite](https://hannachi.de/): Überblick, häufige Fragen, Kontakt
 - [Geräte & Ersatzteile](https://hannachi.de/leistungen): Angebot im Überblick
-- [Waschmaschinen](https://hannachi.de/leistungen/waschmaschinen): Pumpe, Türdichtung, Heizstab, Geräte auf Anfrage
-- [Geschirrspüler](https://hannachi.de/leistungen/geschirrspueler): Heizpumpe, Aquastop, Korbrollen, Geräte auf Anfrage
-- [Kühlschränke](https://hannachi.de/leistungen/kuehlschraenke): Türdichtung, Thermostat, Scharniere, Geräte auf Anfrage
-- [Backöfen & Herde](https://hannachi.de/leistungen/backoefen): Ringheizkörper, Schalter, Türdichtung, Geräte auf Anfrage
+- [Waschmaschinen](https://hannachi.de/leistungen/waschmaschinen): Pumpe, Türdichtung, Heizstab oder eine gute Waschmaschine auf Anfrage.
+- [Geschirrspüler](https://hannachi.de/leistungen/geschirrspueler): Heizpumpe, Aquastop, Korbrollen oder ein passendes Gerät für Ihre Küche.
+- [Kühlschränke](https://hannachi.de/leistungen/kuehlschraenke): Türdichtung, Thermostat, Scharniere oder ein zuverlässiges Kühlgerät.
+- [Backöfen & Herde](https://hannachi.de/leistungen/backoefen): Ringheizkörper, Schalter, Türdichtung oder ein neuer Herd auf Anfrage.
 - [Kundenbewertungen](https://hannachi.de/kundenbewertungen): Google-Bewertungen
 - [Über uns](https://hannachi.de/ueber-uns): Kamal Hannachi, seit 1990 in Osnabrück
 - [Kontakt](https://hannachi.de/kontakt): Telefon, WhatsApp, Anfahrt
 - [Anfrage senden](https://hannachi.de/anfrage): Anfrageformular
+
+## Optional
+
+- [Ausführliche Fassung für KI-Assistenten](https://hannachi.de/llms-full.txt)

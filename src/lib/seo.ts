@@ -23,7 +23,7 @@ export type FaqItem = {
 
 const BASE_TITLE = "Hannachi Hausgeräte & Ersatzteile | Osnabrück seit 1990";
 const BASE_DESCRIPTION =
-  "Hausgeräte-Fachhandel in Osnabrück seit 1990: persönliche Beratung bei Kamal Hannachi, Original-Ersatzteile nach Typenschild und Markengeräte auf Anfrage.";
+  "Hausgeräte-Fachhandel in Osnabrück seit 1990: Beratung bei Kamal Hannachi, Original-Ersatzteile nach Typenschild, Versand in ganz Deutschland.";
 const OG_IMAGE_URL = `${business.url}/images/og-hannachi-2026.jpg`;
 const OG_IMAGE_ALT =
   "Kamal Hannachi: Ersatzteile und Hausgeräte aller Fabrikate in Osnabrück";
@@ -37,6 +37,10 @@ export const BASE_KEYWORDS = [
   "Kamal Hannachi",
   "Hannachi Elektrohaushaltsgeräte & Ersatzteile Osnabrück",
   "49082 Osnabrück",
+  "Ersatzteile Hausgeräte Georgsmarienhütte Wallenhorst Belm Bramsche Melle",
+  "Ersatzteile Haushaltsgeräte Landkreis Osnabrück",
+  "Ersatzteile nach E-Nummer Versand deutschlandweit",
+  "Original-Ersatzteile Waschmaschine Geschirrspüler Kühlschrank Backofen Deutschland",
 ];
 
 export const HOMEPAGE_FAQ_ITEMS: FaqItem[] = [
@@ -59,6 +63,16 @@ export const HOMEPAGE_FAQ_ITEMS: FaqItem[] = [
     question: "Bietet Hannachi auch ausgewählte Markengeräte mit Garantie an?",
     answer:
       "Ja. Neben Original- und Qualitäts-Ersatzteilen hat Kamal Hannachi auf Anfrage auch ausgewählte Markengeräte nach aktuellem Bestand. Dazu gehören immer eine ehrliche persönliche Beratung und eine schriftliche Verkäufergarantie; die Garantiebedingungen erhalten Sie mit dem Kaufbeleg.",
+  },
+  {
+    question: "Verschickt Hannachi Ersatzteile auch außerhalb von Osnabrück?",
+    answer:
+      "Ja. Ersatzteile verschickt Kamal Hannachi in ganz Deutschland. Schicken Sie einfach ein Foto vom Typenschild per WhatsApp an 0170 3493494, das passende Original-Teil wird anhand der E-Nummer herausgesucht und per Paket an Sie versendet.",
+  },
+  {
+    question: "Welche Orte rund um Osnabrück betreut Hannachi persönlich?",
+    answer:
+      "Persönlich vor Ort ist Kamal Hannachi in allen Stadtteilen von Osnabrück und in der Umgebung, zum Beispiel in Georgsmarienhütte, Wallenhorst, Belm, Hasbergen, Bissendorf, Melle, Bramsche, Bad Iburg, Hilter, Dissen, Ostercappeln, Bohmte, Lotte und Westerkappeln. Termine nach Vereinbarung.",
   },
   {
     question: "Wie erreiche ich Kamal Hannachi und wie laufen Termine in Osnabrück ab?",
@@ -133,7 +147,7 @@ export function getRouteSeo(cleanPath: string): RouteSeoConfig {
       const canonicalPath = `/leistungen/${service.slug}`;
       return {
         title: `${service.title}: Beratung & Teile | Hannachi Osnabrück`,
-        description: `${service.short} Persönliche Beratung & Original-Ersatzteile in Osnabrück seit 1990.`,
+        description: `${service.short} Original-Ersatzteile aus Osnabrück seit 1990, Versand in ganz Deutschland.`,
         robots: "index,follow,max-image-preview:large",
         index: true,
         follow: true,

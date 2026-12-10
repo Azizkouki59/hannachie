@@ -15,7 +15,15 @@ import { execSync } from "node:child_process";
 import { getRouteSeo, HOMEPAGE_FAQ_ITEMS } from "@/lib/seo";
 import { business, services, sparePartsBrands, yearsOfExperience } from "@/data/site";
 import { googleReviews82 } from "@/data/googleReviews82";
-import { BRANDS, SERVICE_AREA, buildStructuredData, serializeJsonLd } from "@/lib/structuredData";
+import {
+  BRANDS,
+  NATIONWIDE_TEXT,
+  NEARBY_TOWNS,
+  OSNABRUECK_DISTRICTS,
+  SERVICE_AREA,
+  buildStructuredData,
+  serializeJsonLd,
+} from "@/lib/structuredData";
 
 const DIST = join(process.cwd(), "dist");
 const template = readFileSync(join(DIST, "index.html"), "utf8");
@@ -27,7 +35,9 @@ const a = (href: string, text: string) => `<a href="${esc(href)}">${esc(text)}</
 const p = (text: string) => `<p>${esc(text)}</p>`;
 const ul = (items: string[]) => `<ul>${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`;
 
-const areaText = `Kundinnen und Kunden kommen aus ${SERVICE_AREA.slice(0, -1).join(", ")} und dem gesamten ${SERVICE_AREA[SERVICE_AREA.length - 1]}.`;
+const areaText = `Kundinnen und Kunden kommen aus ${SERVICE_AREA.slice(0, -1).join(", ")} und dem gesamten ${SERVICE_AREA[SERVICE_AREA.length - 1]}. ${NATIONWIDE_TEXT}`;
+
+const regionText = `Persönlich vor Ort in allen Stadtteilen von ${business.city} (${OSNABRUECK_DISTRICTS.join(", ")}) und in der Umgebung: ${NEARBY_TOWNS.join(", ")}.`;
 
 const contactBlock = () => `
 <section>
@@ -41,6 +51,13 @@ const contactBlock = () => `
   </address>
   ${p(`Öffnungszeiten: ${business.hours}.`)}
   ${p(areaText)}
+</section>`;
+
+const regionBlock = () => `
+<section>
+  <h2>Einzugsgebiet: Osnabrück, Umgebung und ganz Deutschland</h2>
+  ${p(regionText)}
+  ${p(NATIONWIDE_TEXT)}
 </section>`;
 
 const siteNav = () => `
@@ -79,6 +96,7 @@ ${p(`Marken: ${BRANDS.join(", ")} und weitere Fabrikate.`)}
 ${p("Fotografieren Sie das Typenschild Ihres Geräts und schicken Sie das Foto per WhatsApp oder über das Anfrageformular. Anhand der E-Nummer wird das passende Original-Ersatzteil herausgesucht.")}
 <h2>Häufige Fragen</h2>
 ${HOMEPAGE_FAQ_ITEMS.map((f) => `<h3>${esc(f.question)}</h3>${p(f.answer)}`).join("")}
+${regionBlock()}
 ${contactBlock()}`,
   },
   {
@@ -100,7 +118,8 @@ ${ul(s.symptoms)}
 <h2>So geht es</h2>
 ${p(s.approach)}
 ${s.customerNote ? `<blockquote>${p(`„${s.customerNote.quote}“`)}<footer>${esc(s.customerNote.author)}</footer></blockquote>` : ""}
-${p(`Ersatzteile und Geräte für Kundinnen und Kunden in ${business.city} und Umgebung.`)}
+${p(`${s.title}-Ersatzteile und Geräte für Kundinnen und Kunden in ${business.city} und Umgebung. ${s.title}-Ersatzteile verschicken wir auch in ganz Deutschland.`)}
+${regionBlock()}
 ${contactBlock()}`,
   })),
   {
@@ -146,6 +165,7 @@ ${contactBlock()}`,
     body: () => `
 <h1>Sprechen Sie uns an.</h1>
 ${p("Direkt per WhatsApp oder Telefon erreichbar: persönliche Beratung, Original-Ersatzteile und ausgewählte Markengeräte. Termine nach Vereinbarung.")}
+${regionBlock()}
 ${contactBlock()}
 ${p("Route planen:")} ${a(business.mapsUrl, "Hannachi bei Google Maps")}`,
   },
@@ -245,3 +265,73 @@ writeFileSync(
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${sitemapUrls}\n</urlset>\n`
 );
 console.log("prerender: sitemap.xml aktualisiert");
+
+// llms.txt (kurz) und llms-full.txt (ausführlich) für KI-Assistenten wie
+// ChatGPT, Claude, Perplexity und Gemini – aus denselben Daten wie die Seiten.
+const md = (s: string) => s.replace(/\s+/g, " ").trim();
+const llmsHead = `# ${business.name} – Elektrohaushaltsgeräte & Ersatzteile, ${business.city}
+
+> Inhabergeführter Fachhandel für Ersatzteile und Hausgeräte aller Fabrikate in ${business.city} (Niedersachsen), seit ${business.founded}. Inhaber: ${business.owner}. Original-Ersatzteile nach Typenschild (E-Nr.), ausgewählte Markengeräte auf Anfrage mit schriftlicher Verkäufergarantie und persönliche Beratung. Vor Ort in Osnabrück und Umgebung, Ersatzteil-Versand in ganz Deutschland. Handelsgewerbe (§ 14 GewO), kein Handwerksbetrieb.
+
+- Adresse: ${business.street}, ${business.zip} ${business.city}, Deutschland
+- Telefon und WhatsApp: ${business.phoneDisplay} (+49 170 3493494)
+- E-Mail: ${business.email}
+- Öffnungszeiten: Montag bis Samstag, 08:00 bis 18:00 Uhr, Termine nach Vereinbarung
+- Vor Ort: alle Stadtteile von ${business.city} und die Umgebung, u. a. ${NEARBY_TOWNS.slice(0, 20).join(", ")}
+- Versand: ${NATIONWIDE_TEXT}
+- Geräte: Waschmaschinen, Geschirrspüler, Kühl- und Gefriergeräte, Backöfen und Herde, Wäschetrockner, Kaffeevollautomaten
+- Marken: u. a. ${BRANDS.join(", ")}
+- So geht es: Foto vom Typenschild per WhatsApp schicken, das passende Original-Teil wird anhand der E-Nummer herausgesucht.
+- Bewertungen: über 80 Google-Bewertungen (${business.mapsReviewsUrl})
+`;
+const llmsPages = `## Seiten
+
+- [Startseite](${business.url}/): Überblick, häufige Fragen, Kontakt
+- [Geräte & Ersatzteile](${business.url}/leistungen): Angebot im Überblick
+${services.map((s) => `- [${s.title}](${business.url}/leistungen/${s.slug}): ${md(s.short)}`).join("\n")}
+- [Kundenbewertungen](${business.url}/kundenbewertungen): Google-Bewertungen
+- [Über uns](${business.url}/ueber-uns): ${business.owner}, seit ${business.founded} in ${business.city}
+- [Kontakt](${business.url}/kontakt): Telefon, WhatsApp, Anfahrt
+- [Anfrage senden](${business.url}/anfrage): Anfrageformular
+
+## Optional
+
+- [Ausführliche Fassung für KI-Assistenten](${business.url}/llms-full.txt)
+`;
+writeFileSync(join(DIST, "llms.txt"), `${llmsHead}\n${llmsPages}`);
+
+const llmsFull = `${llmsHead}
+## Einzugsgebiet
+
+- Stadtteile von ${business.city}: ${OSNABRUECK_DISTRICTS.join(", ")}
+- Umgebung (Landkreis Osnabrück, Niedersachsen und NRW): ${NEARBY_TOWNS.join(", ")}
+- Ganz Deutschland: Ersatzteil-Versand per Paket nach Anfrage per WhatsApp, Telefon oder E-Mail.
+
+## Geräte & Ersatzteile
+
+${services
+  .map(
+    (s) => `### ${s.title}
+
+${md(s.intro)}
+
+${s.symptoms.map((x) => `- ${x}`).join("\n")}
+
+${md(s.approach)} Mehr: ${business.url}/leistungen/${s.slug}
+`
+  )
+  .join("\n")}
+## Häufige Fragen
+
+${HOMEPAGE_FAQ_ITEMS.map((f) => `### ${f.question}\n\n${md(f.answer)}\n`).join("\n")}
+## Kundenstimmen (Google Maps, unverändert)
+
+${googleReviews82
+  .filter((r) => r.rating === 5 && r.text.length > 40)
+  .slice(0, 15)
+  .map((r) => `- „${md(r.text)}“ – ${r.author}`)
+  .join("\n")}
+
+${llmsPages}`;
+writeFileSync(join(DIST, "llms-full.txt"), llmsFull);
+console.log("prerender: llms.txt und llms-full.txt aktualisiert");

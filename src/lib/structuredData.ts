@@ -20,6 +20,88 @@ export const SERVICE_AREA = [
   "Landkreis Osnabrück",
 ];
 
+/** Stadtteile von Osnabrück (nur für Bots: llms.txt, vorgerenderter Text). */
+export const OSNABRUECK_DISTRICTS = [
+  "Innenstadt",
+  "Westerberg",
+  "Weststadt",
+  "Wüste",
+  "Kalkhügel",
+  "Schölerberg",
+  "Sutthausen",
+  "Nahne",
+  "Fledder",
+  "Schinkel",
+  "Widukindland",
+  "Gartlage",
+  "Haste",
+  "Dodesheide",
+  "Sonnenhügel",
+  "Eversburg",
+  "Atter",
+  "Pye",
+  "Hellern",
+  "Voxtrup",
+  "Darum-Gretesch-Lüstringen",
+];
+
+/** Orte im Landkreis Osnabrück und in der Nachbarschaft (Niedersachsen & NRW). */
+export const NEARBY_TOWNS = [
+  "Georgsmarienhütte",
+  "Wallenhorst",
+  "Belm",
+  "Hasbergen",
+  "Bissendorf",
+  "Melle",
+  "Bramsche",
+  "Bad Iburg",
+  "Hilter am Teutoburger Wald",
+  "Dissen am Teutoburger Wald",
+  "Bad Rothenfelde",
+  "Bad Laer",
+  "Glandorf",
+  "Hagen am Teutoburger Wald",
+  "Ostercappeln",
+  "Bohmte",
+  "Bad Essen",
+  "Bersenbrück",
+  "Quakenbrück",
+  "Ankum",
+  "Fürstenau",
+  "Lotte",
+  "Westerkappeln",
+  "Tecklenburg",
+  "Lengerich",
+  "Ibbenbüren",
+  "Mettingen",
+  "Rheine",
+  "Münster",
+  "Bielefeld",
+  "Bünde",
+  "Herford",
+  "Minden",
+  "Vechta",
+  "Lingen",
+];
+
+/** Kurztext: Ersatzteile werden in ganz Deutschland verschickt. */
+export const NATIONWIDE_TEXT =
+  "Ersatzteile verschickt Hannachi in ganz Deutschland: Foto vom Typenschild per WhatsApp schicken, das passende Original-Teil wird anhand der E-Nummer herausgesucht und per Paket versendet.";
+
+/** Einzugsgebiet als schema.org-Orte: Region Osnabrück vor Ort, Deutschland per Versand. */
+function areaServedPlaces() {
+  const seen = new Set<string>();
+  const towns = [...SERVICE_AREA, ...NEARBY_TOWNS].filter((n) => !seen.has(n) && seen.add(n));
+  return [
+    ...towns.map((name) => ({
+      "@type": name.startsWith("Landkreis") ? "AdministrativeArea" : "City",
+      name,
+    })),
+    { "@type": "AdministrativeArea", name: "Niedersachsen" },
+    { "@type": "Country", name: "Deutschland", identifier: "DE" },
+  ];
+}
+
 export const BRANDS = [
   "Miele",
   "Bosch",
@@ -84,7 +166,7 @@ export function buildStructuredData(
     "@id": businessId,
     name: businessName,
     alternateName: ["Hannachi Osnabrück", "Hannachi Elektrohaushaltsgeräte"],
-    description: `Ihr Fachhandel für Elektrohaushaltsgeräte in ${business.city} seit ${business.founded}: persönliche Beratung bei ${business.owner}, Original-Ersatzteile nach Typenschild und ausgewählte Markengeräte auf Anfrage.`,
+    description: `Ihr Fachhandel für Elektrohaushaltsgeräte in ${business.city} seit ${business.founded}: persönliche Beratung bei ${business.owner}, Original-Ersatzteile nach Typenschild und ausgewählte Markengeräte auf Anfrage. Vor Ort in Osnabrück und Umgebung, Ersatzteil-Versand in ganz Deutschland.`,
     url: `${baseUrl}/`,
     logo: `${baseUrl}/icon-512.png`,
     image: [`${baseUrl}/images/herr-hannachi.jpg`, `${baseUrl}/images/og-hannachi-2026.jpg`],
@@ -96,15 +178,14 @@ export function buildStructuredData(
     hasMap: place.mapsUri,
     founder: { "@type": "Person", name: business.owner },
     foundingDate: String(business.founded),
-    areaServed: SERVICE_AREA.map((name) => ({
-      "@type": name.startsWith("Landkreis") ? "AdministrativeArea" : "City",
-      name,
-    })),
+    areaServed: areaServedPlaces(),
     openingHoursSpecification: openingHoursSpecification(hours),
     knowsAbout: [
       "Elektrohaushaltsgeräte",
       "Original-Ersatzteile nach Typenschild",
       "Fachberatung Haushaltsgeräte",
+      "Ersatzteilversand deutschlandweit",
+      "E-Nummer (E-Nr.) und PNC auf dem Typenschild",
       ...services.map((s) => s.title),
       "Wäschetrockner",
       "Kaffeevollautomaten",
@@ -205,7 +286,7 @@ export function buildStructuredData(
       description: service.intro,
       url: `${baseUrl}/leistungen/${service.slug}`,
       provider: { "@id": businessId },
-      areaServed: SERVICE_AREA.map((name) => ({ "@type": "Place", name })),
+      areaServed: areaServedPlaces(),
       brand: BRANDS.map((name) => ({ "@type": "Brand", name })),
     });
   }
