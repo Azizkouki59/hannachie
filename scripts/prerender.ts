@@ -133,7 +133,7 @@ ${p("Persönliche Beratung zu Hausgeräten und Original-Ersatzteilen aller Marke
 <h3>Direkt beim Inhaber</h3>
 ${p(`Kein Callcenter und kein Weiterverbinden. Sie sprechen bei jeder Anfrage direkt mit ${business.owner}.`)}
 <h3>Ersatzteile für alle Marken</h3>
-${p(`Original- und Qualitätsteile nach der E-Nummer für ${sparePartsBrands.join(", ")} und viele weitere Hersteller.`)}
+${p(`Original- und Qualitätsteile nach der E-Nummer für ${sparePartsBrands.slice(0, 5).map((b) => b.name).join(", ")} und viele weitere Hersteller.`)}
 <h3>Markengeräte auf Anfrage</h3>
 ${p("Auf Anfrage habe ich auch ausgewählte Markengeräte da, natürlich mit schriftlicher Verkäufergarantie.")}
 <h3>Ehrlich und auf Augenhöhe</h3>
