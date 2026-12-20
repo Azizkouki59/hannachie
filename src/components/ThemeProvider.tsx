@@ -1,5 +1,6 @@
 "use client";
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import { isHydrating } from "@/lib/hydration";
 
 export type ThemeMode = "light" | "dark";
 
@@ -40,13 +41,26 @@ function applyThemeToDocument(mode: ThemeMode) {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  // Beim Übernehmen der vorab gerenderten Startseite zuerst "light" rendern
+  // (wie das HTML); die dark-Klasse auf <html> hat das Inline-Skript in
+  // index.html schon vor dem ersten Paint gesetzt.
+  const hydratingRef = useRef(isHydrating());
   const [theme, setThemeState] = useState<ThemeMode>(() => {
+    if (hydratingRef.current) return "light";
     const initial = resolveInitialTheme();
     applyThemeToDocument(initial);
     return initial;
   });
 
   useEffect(() => {
+    if (hydratingRef.current) {
+      hydratingRef.current = false;
+      const stored = resolveInitialTheme();
+      if (stored !== theme) {
+        setThemeState(stored);
+        return;
+      }
+    }
     applyThemeToDocument(theme);
     try {
       window.localStorage.setItem(STORAGE_KEY, theme);

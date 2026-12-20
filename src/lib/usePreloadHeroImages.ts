@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { isHydrating } from "@/lib/hydration";
 import { herrHannachiImage, type StaticImageData } from "@/data/images";
 
 const DEFAULT_HERO_IMAGES: StaticImageData[] = [herrHannachiImage];
@@ -20,7 +21,7 @@ export function usePreloadHeroImages(
 ): { isHeroReady: boolean; isMobileViewport: boolean } {
   const [isHeroReady, setIsHeroReady] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    if (isHydrating() || typeof window === "undefined" || typeof window.matchMedia !== "function") {
       return false;
     }
     return window.matchMedia(MOBILE_VIEWPORT_QUERY).matches;

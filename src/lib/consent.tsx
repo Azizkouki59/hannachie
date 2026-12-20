@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { isHydrating } from "@/lib/hydration";
 import { safeJsonParse } from "@/utils/sanitize";
 
 export interface ConsentPreferences {
@@ -48,29 +49,37 @@ function isStoredConsentShape(
   );
 }
 
-export function ConsentProvider({ children }: { children: React.ReactNode }) {
-  const [preferences, setPreferences] = useState<ConsentPreferences>(() => {
-    if (typeof window === "undefined") return DEFAULT_PREFERENCES;
-    try {
-      const stored = window.localStorage.getItem(CONSENT_STORAGE_KEY);
-      const parsed = safeJsonParse(stored, isStoredConsentShape, null);
-      if (parsed) {
-        return {
-          essential: true,
-          externalMedia: parsed.externalMedia,
-          decided: true,
-          timestamp: typeof parsed.timestamp === "string" ? parsed.timestamp : null,
-          version: CONSENT_VERSION,
-        };
-      }
-    } catch {
-      // Ignore storage errors in restricted iframes
+function readStoredPreferences(): ConsentPreferences {
+  if (typeof window === "undefined") return DEFAULT_PREFERENCES;
+  try {
+    const stored = window.localStorage.getItem(CONSENT_STORAGE_KEY);
+    const parsed = safeJsonParse(stored, isStoredConsentShape, null);
+    if (parsed) {
+      return {
+        essential: true,
+        externalMedia: parsed.externalMedia,
+        decided: true,
+        timestamp: typeof parsed.timestamp === "string" ? parsed.timestamp : null,
+        version: CONSENT_VERSION,
+      };
     }
-    return DEFAULT_PREFERENCES;
-  });
+  } catch {
+    // Ignore storage errors in restricted iframes
+  }
+  return DEFAULT_PREFERENCES;
+}
 
+export function ConsentProvider({ children }: { children: React.ReactNode }) {
+  const [preferences, setPreferences] = useState<ConsentPreferences>(() =>
+    isHydrating() ? DEFAULT_PREFERENCES : readStoredPreferences()
+  );
   const [isBannerOpen, setIsBannerOpen] = useState(false);
   const [isCustomizing, setIsCustomizing] = useState(false);
+
+  // Nach dem Übernehmen der vorab gerenderten Seite gespeicherte Wahl laden.
+  useEffect(() => {
+    setPreferences((current) => (current.decided ? current : readStoredPreferences()));
+  }, []);
 
   useEffect(() => {
     if (!preferences.decided) {

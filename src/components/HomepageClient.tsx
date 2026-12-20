@@ -39,6 +39,11 @@ const GoogleReviewsSection = lazyWithRetry(() =>
 );
 const RepairForm = lazyWithRetry(() => import("@/components/RepairForm"));
 
+/** Nachgeladene Abschnitte der Startseite vorab laden (main.tsx, vor hydrateRoot). */
+export function preloadHomepageSections(): Promise<unknown> {
+  return Promise.all([GoogleReviewsSection.preload(), RepairForm.preload()]);
+}
+
 const BRANDS = [
   "Miele",
   "Bosch",
@@ -77,7 +82,7 @@ const OFFERS: Offer[] = [
     requestType: "check_parts",
     prefillTopic: "Ersatzteil nach Typenschild (E-Nr.) gesucht",
     photo: "/images/site/ersatzteile-1200.webp",
-    photoSet: "/images/site/ersatzteile-640.webp 640w, /images/site/ersatzteile-1200.webp 1200w",
+    photoSet: "/images/site/ersatzteile-640.webp 640w, /images/site/ersatzteile-800.webp 800w, /images/site/ersatzteile-1200.webp 1200w",
     alt: "Ersatzteile für Hausgeräte: Kugellager, Motor, Zulaufschlauch und Dichtung",
   },
   {
@@ -432,7 +437,7 @@ export default function HomepageClient() {
             <figure>
               <CardPhoto
                 src="/images/site/typenschild-1200.webp"
-                srcSet="/images/site/typenschild-640.webp 640w, /images/site/typenschild-1200.webp 1200w"
+                srcSet="/images/site/typenschild-640.webp 640w, /images/site/typenschild-800.webp 800w, /images/site/typenschild-1200.webp 1200w"
                 sizes="(min-width: 1024px) 560px, 100vw"
                 alt="Typenschild einer Waschmaschine mit Typ- und FD-Nummer"
                 aspect="aspect-[16/9]"
@@ -689,11 +694,11 @@ function HeroFacts({
         <a
           href="#kundenstimmen"
           className="shrink-0 rounded-[6px] outline-offset-4 hover:opacity-90 min-[400px]:text-right"
-          aria-label={`Google-Bewertung ${rating} von 5, ${reviews} Bewertungen ansehen`}
         >
           <span className="flex items-center gap-1.5 min-[400px]:justify-end">
             <HeroStars value={ratingValue} />
             <span className="text-[19px] font-semibold leading-none tabular-nums text-white">{rating}</span>
+            <span className="sr-only"> von 5 Sternen,</span>
           </span>
           <span className="mt-1.5 block text-[13px] text-white/65 underline decoration-white/30 underline-offset-2">
             {reviews} echte Google-Bewertungen

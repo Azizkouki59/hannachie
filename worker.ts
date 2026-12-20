@@ -41,7 +41,9 @@ export default {
           headers: { Location: `${url.origin}${legacy.to}`, ...SECURITY_HEADERS },
         });
       }
-      const appShell = await env.ASSETS.fetch(new Request(`${url.origin}/`, request));
+      // Leere App-Hülle, nicht index.html: die enthält die vorab gerenderte
+      // Startseite und würde hier kurz aufblitzen.
+      const appShell = await env.ASSETS.fetch(new Request(`${url.origin}/app-shell`, request));
       const headers = new Headers(appShell.headers);
       for (const [key, value] of Object.entries(SECURITY_HEADERS)) headers.set(key, value);
       headers.set("Cache-Control", "no-cache");

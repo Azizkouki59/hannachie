@@ -1,6 +1,9 @@
-import { createRoot } from "react-dom/client";
+import { startTransition, useEffect, type ReactNode } from "react";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import App from "./App.tsx";
 import RootErrorBoundary from "./components/RootErrorBoundary.tsx";
+import { setHydrating } from "./lib/hydration.ts";
+import { preloadHomepageSections } from "./components/HomepageClient.tsx";
 import "./index.css";
 
 if (typeof window !== "undefined") {
@@ -60,11 +63,48 @@ if (typeof window !== "undefined") {
   };
 }
 
+/** Beendet den Übernahme-Modus nach dem ersten Commit (siehe lib/hydration.ts). */
+function HydrationDone({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    setHydrating(false);
+  }, []);
+  return children;
+}
+
 const rootEl = document.getElementById("root");
 if (rootEl) {
-  createRoot(rootEl).render(
+  const app = (
     <RootErrorBoundary>
       <App />
     </RootErrorBoundary>
   );
+
+  // Vorab gerendertes HTML (nur Startseite, siehe scripts/prerender.ts) wird
+  // übernommen statt neu gebaut. Nur wenn es zur aufgerufenen Adresse passt:
+  // der Worker liefert für unbekannte Adressen die leere App-Hülle aus.
+  if (rootEl.dataset.ssr && rootEl.dataset.ssr === window.location.pathname) {
+    // Erst die nachgeladenen Abschnitte (Bewertungen, Formular) laden, damit
+    // React alles in einem Durchgang übernimmt. Die Seite ist bis dahin schon
+    // sichtbar; schlägt das Laden fehl, übernimmt React trotzdem.
+    void preloadHomepageSections()
+      .catch(() => undefined)
+      .then(() => {
+        setHydrating(true);
+        // Als Transition: React übernimmt die Seite in kleinen Häppchen und
+        // blockiert den Browser nicht am Stück (weniger Total Blocking Time).
+        startTransition(() => {
+          hydrateRoot(rootEl, <HydrationDone>{app}</HydrationDone>, {
+            onRecoverableError(error, info) {
+              console.warn("[hydration]", error, info?.componentStack);
+            },
+          });
+        });
+      });
+  } else {
+    createRoot(rootEl).render(app);
+  }
+
+  // Bot-Text (für Suchmaschinen/KI ohne JavaScript) außerhalb von #root
+  // entfernen, sobald die App läuft.
+  document.querySelectorAll("body > .boot-fallback").forEach((el) => el.remove());
 }

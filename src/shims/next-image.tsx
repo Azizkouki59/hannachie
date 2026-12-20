@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { isHydrating } from "@/lib/hydration";
 import { IMAGE_ASSETS_BY_PATH, type StaticImageData } from "@/data/images";
 
 export type { StaticImageData };
@@ -115,7 +116,7 @@ export default function Image({
   const [useFallbackSrc, setUseFallbackSrc] = useState(false);
 
   const [isMobileViewport, setIsMobileViewport] = useState(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    if (isHydrating() || typeof window === "undefined" || typeof window.matchMedia !== "function") {
       return false;
     }
     return window.matchMedia(MOBILE_MEDIA_QUERY).matches;
