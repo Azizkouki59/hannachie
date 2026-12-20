@@ -7,7 +7,7 @@
   "packageManager": "bun@1.4.4",
   "scripts": {
     "dev": "tsx server.ts",
-    "build": "vite build && tsx scripts/prerender.ts",
+    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && tsx scripts/prerender.ts",
     "start": "node server.ts",
     "preview": "NODE_ENV=production node server.ts",
     "deploy:cf": "npm run build && npx wrangler deploy && npm run indexnow",

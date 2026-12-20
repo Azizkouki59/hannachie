@@ -200,7 +200,8 @@ export default function Footer() {
         <div className="border-t border-white/10">
           <div className="container-page flex flex-col items-center text-center gap-3 py-5 sm:py-6 text-[13px] text-white/70 lg:flex-row lg:items-center lg:justify-between lg:text-left">
             <p className="leading-relaxed">
-              © {new Date().getFullYear()}{" "}
+              {/* Jahreszahl kann zum Jahreswechsel vom vorab gerenderten HTML abweichen. */}
+              <span suppressHydrationWarning>© {new Date().getFullYear()}</span>{" "}
               <span translate="no" className="notranslate">
                 {business.name}
               </span>{" "}

@@ -12,6 +12,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { execSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
 import { getRouteSeo, HOMEPAGE_FAQ_ITEMS } from "@/lib/seo";
 import { business, services, sparePartsBrands, yearsOfExperience } from "@/data/site";
 import { googleReviews82 } from "@/data/googleReviews82";
@@ -230,10 +231,37 @@ function render(page: Page): string {
   return html;
 }
 
+// Leere App-Hülle für Adressen ohne eigene Datei (worker.ts: alte Adressen,
+// 410, App-Routen wie /simulator). Ohne vorab gerenderten Inhalt.
+writeFileSync(join(DIST, "app-shell.html"), template);
+console.log("prerender: App-Hülle -> dist/app-shell.html");
+
+// Startseite: echtes React-HTML in #root (Browser übernimmt es per hydrateRoot,
+// siehe src/main.tsx). Der Bot-Text bleibt außerhalb von #root erhalten
+// (Suchmaschinen/KI ohne JavaScript) und wird beim App-Start entfernt.
+const SSR_ENTRY = join(process.cwd(), "dist-ssr", "entry-server.js");
+const { renderHome } = (await import(pathToFileURL(SSR_ENTRY).href)) as {
+  renderHome: () => Promise<string>;
+};
+const homeAppHtml = await renderHome();
+
+function withPrerenderedApp(html: string, appHtml: string): string {
+  const rootRe = /<div id="root">\s*<!--[\s\S]*?-->\s*(<div class="boot-fallback prerendered">[\s\S]*?<\/div>)\s*(<style>[\s\S]*?<\/style>)\s*<\/div>/;
+  const match = html.match(rootRe);
+  if (!match) throw new Error("prerender: #root mit Bot-Text nicht gefunden");
+  // Bot-Text: <h1> → <h2>, die einzige <h1> ist die der echten Seite.
+  const botBlock = match[1].replace(/<h1>/g, "<h2>").replace(/<\/h1>/g, "</h2>");
+  return html.replace(
+    rootRe,
+    () => `<div id="root" data-ssr="/">${appHtml}</div>\n    ${botBlock}\n    ${match[2]}`
+  );
+}
+
 for (const page of pages) {
   const out = page.path === "/" ? join(DIST, "index.html") : join(DIST, `${page.path.slice(1)}.html`);
   mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, render(page));
+  const html = page.path === "/" ? withPrerenderedApp(render(page), homeAppHtml) : render(page);
+  writeFileSync(out, html);
   console.log(`prerender: ${page.path} -> ${out.replace(DIST, "dist")}`);
 }
 

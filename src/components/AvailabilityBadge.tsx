@@ -13,7 +13,23 @@ export default function AvailabilityBadge({
   variant?: "inline" | "pill";
 }) {
   const status = useLiveStatus();
-  if (!status) return null;
+  if (!status) {
+    // Der Status hängt von der Uhrzeit ab und steht erst im Browser fest.
+    // Im Hero (pill) den Platz unsichtbar freihalten, damit der Inhalt
+    // darunter nicht verrutscht, wenn das Badge erscheint.
+    if (variant !== "pill") return null;
+    const surface =
+      tone === "dark"
+        ? "min-h-[40px] rounded-[8px] border border-white/15 bg-white/[0.06] px-3.5 py-1.5"
+        : "min-h-[40px] rounded-[8px] border border-rule px-3.5 py-1.5";
+    return (
+      <span aria-hidden="true" className={`invisible inline-flex items-center gap-2 font-semibold ${surface} ${className}`}>
+        <span className="h-2 w-2 shrink-0" />
+        <span className="h-[14px] w-[14px] shrink-0" />
+        <span>Morgen ab 08:00 Uhr erreichbar · WhatsApp jederzeit</span>
+      </span>
+    );
+  }
 
   const isOpen = status.tone === "open";
   const text =

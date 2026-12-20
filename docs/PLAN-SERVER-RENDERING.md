@@ -1,5 +1,25 @@
 # Plan: Startseite vorab rendern (schnellerer Seitenaufbau auf dem Handy)
 
+> **Status: umgesetzt (Dezember 2026).** Gemessen lokal, Lighthouse Mobil mit
+> echter Drosselung (`--throttling-method=devtools`), je 3 Läufe:
+>
+> | | Vorher | Nachher |
+> |---|---|---|
+> | Performance | 75–76 | 89–91 |
+> | LCP (Überschrift sichtbar) | 3,9–4,1 s | 2,3–2,5 s |
+> | Total Blocking Time | 160–190 ms | 220 ms |
+>
+> Die etwas höhere Blocking Time kommt vom Übernehmen (Hydration) der ~1.500
+> Elemente; per `startTransition` in kleine Häppchen aufgeteilt.
+> Verbleibende Layout-Verschiebung (CLS ≈ 0,04) stammt vom Nachladen der
+> Schrift (war vorher schon so).
+>
+> Wichtige Stellen: `src/entry-server.tsx`, `src/lib/hydration.ts`,
+> `src/main.tsx`, `scripts/prerender.ts` (`withPrerenderedApp`),
+> `dist/app-shell.html` für alle Adressen ohne eigene Datei (worker.ts, server.ts).
+> Die Abschnitte Bewertungen und Anfrageformular werden vor `hydrateRoot`
+> geladen (`preloadHomepageSections`), sonst baut React sie neu.
+
 ## Problem
 
 Die Startseite wird komplett im Browser gebaut. Das HTML enthält nur einen

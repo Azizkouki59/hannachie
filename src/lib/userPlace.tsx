@@ -4,9 +4,11 @@ import React, {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
 } from "react";
+import { isHydrating } from "@/lib/hydration";
 import { getBrowserPositionWithFallback } from "@/lib/geolocation";
 import type { VerifiedLocationInfo } from "@/lib/repairRequest";
 
@@ -99,8 +101,12 @@ const UserPlaceContext = createContext<UserPlaceContextValue>({
  */
 export function UserPlaceProvider({ children }: { children: React.ReactNode }) {
   const [detectedPlace, setDetectedPlaceState] = useState<VerifiedLocationInfo | null>(
-    () => readSessionPlace()
+    () => (isHydrating() ? null : readSessionPlace())
   );
+  // Nach dem Übernehmen der vorab gerenderten Seite den gespeicherten Ort laden.
+  useEffect(() => {
+    setDetectedPlaceState((current) => current ?? readSessionPlace());
+  }, []);
   const [isDetecting, setIsDetecting] = useState(false);
   const [lastError, setLastError] = useState<string | null>(null);
 

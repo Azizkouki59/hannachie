@@ -39,6 +39,11 @@ const GoogleReviewsSection = lazyWithRetry(() =>
 );
 const RepairForm = lazyWithRetry(() => import("@/components/RepairForm"));
 
+/** Nachgeladene Abschnitte der Startseite vorab laden (main.tsx, vor hydrateRoot). */
+export function preloadHomepageSections(): Promise<unknown> {
+  return Promise.all([GoogleReviewsSection.preload(), RepairForm.preload()]);
+}
+
 const BRANDS = [
   "Miele",
   "Bosch",
