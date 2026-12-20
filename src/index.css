@@ -244,7 +244,8 @@
       linear-gradient(180deg, #0b1d44 0%, #071430 100%);
   }
   .hero-btn-whatsapp {
-    @apply bg-[#1f8f4e] text-white font-semibold hover:bg-[#187a41];
+    /* #187a41: Weiß darauf erreicht 5,4:1 (WCAG AA, vorher 4,1:1). */
+    @apply bg-[#187a41] text-white font-semibold hover:bg-[#13663a];
     box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
   }
   .hero-tip {

@@ -571,10 +571,10 @@ function applySecurityHeaders(_req: Request, res: Response, next: NextFunction) 
   }
 
   const scriptSrc = isProd
-    ? "script-src 'self' 'sha256-CjOJ7mTCVgVnHZ/bUig3zMGxH97HmJNkb6Ym9ckH9iY=' https://maps.googleapis.com https://maps.gstatic.com https://apis.google.com https://accounts.google.com"
+    ? "script-src 'self' 'sha256-CjOJ7mTCVgVnHZ/bUig3zMGxH97HmJNkb6Ym9ckH9iY=' https://maps.googleapis.com https://maps.gstatic.com https://apis.google.com https://accounts.google.com https://static.cloudflareinsights.com"
     : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com https://maps.gstatic.com https://apis.google.com https://accounts.google.com";
   const connectSrc = isProd
-    ? "connect-src 'self' https://maps.googleapis.com https://places.googleapis.com https://*.googleapis.com https://maps.gstatic.com https://accounts.google.com"
+    ? "connect-src 'self' https://maps.googleapis.com https://places.googleapis.com https://*.googleapis.com https://maps.gstatic.com https://accounts.google.com https://cloudflareinsights.com"
     : "connect-src 'self' ws: wss: https://maps.googleapis.com https://places.googleapis.com https://*.googleapis.com https://maps.gstatic.com https://accounts.google.com";
 
   // Tailored CSP allowing self-hosted assets/fonts, interactive Google Maps JS API & vector workers

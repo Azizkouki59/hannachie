@@ -594,7 +594,7 @@ export default function RepairForm({
             />
             <span>
               Ich habe die{" "}
-              <Link href="/datenschutz#anfrage" className="text-accent dark:text-accent-light hover:underline">
+              <Link href="/datenschutz#anfrage" className="text-accent dark:text-accent-light underline underline-offset-2">
                 Datenschutzerklärung
               </Link>{" "}
               gelesen. Meine Angaben werden nur zur Bearbeitung meiner Anfrage verwendet und – je
