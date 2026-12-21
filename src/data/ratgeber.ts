@@ -289,6 +289,130 @@ const content: Record<string, RatgeberContent> = {
       },
     ],
   },
+  "bosch-waschmaschine-pumpt-nicht-ab": {
+    intro:
+      "Das Programm bleibt stehen und in der Trommel steht noch Wasser? Bevor Sie ein Ersatzteil bestellen, lohnt sich ein Blick auf ein paar einfache Ursachen. Und wenn doch ein Teil fehlt: Welches es ist, entscheidet die Nummer auf dem Typenschild, nicht die Vermutung.",
+    sections: [
+      {
+        heading: "Erst die einfachen Ursachen prüfen",
+        paragraphs: ["Sehr oft liegt es gar nicht an einem defekten Bauteil. Prüfen Sie zuerst:"],
+        list: [
+          "Das Flusensieb vorn unten hinter der kleinen Klappe: Münzen, Haarnadeln, Knöpfe oder Flusen blockieren hier häufig den Ablauf.",
+          "Den Ablaufschlauch hinter der Maschine: Ist er geknickt, eingeklemmt oder innen zugesetzt?",
+          "Den Abfluss bzw. Siphon, an dem der Schlauch hängt: Ist er verstopft, kann das Wasser nicht ablaufen.",
+          "Die Programmwahl: Bei Spülstopp oder ähnlichen Optionen bleibt das Wasser absichtlich in der Trommel.",
+        ],
+      },
+      {
+        heading: "Flusensieb sicher reinigen",
+        paragraphs: [
+          "Ziehen Sie zuerst den Netzstecker. Hat die Maschine heiß gewaschen, lassen Sie das Wasser abkühlen. Legen Sie Handtücher aus und stellen Sie ein flaches Gefäß bereit, denn es kann mehr Wasser kommen, als man erwartet.",
+          "Viele Bosch-Modelle haben hinter der Klappe einen kleinen Notentleerungsschlauch. Darüber lassen Sie das Wasser zuerst ab. Danach drehen Sie das Flusensieb langsam heraus, entfernen Fremdkörper und setzen es wieder fest ein. Dahinter sitzt das Flügelrad der Pumpe: Bei gezogenem Netzstecker sollte es sich frei drehen lassen, meist etwas ruckelig.",
+        ],
+      },
+      {
+        heading: "Auf den Fehlercode achten",
+        paragraphs: [
+          "Viele Bosch-Waschmaschinen zeigen bei einem Abpump-Problem einen Fehlercode an, häufig E18 oder F18. Was der Code bei Ihrem Modell genau bedeutet, steht in der Bedienungsanleitung. Notieren Sie ihn, er hilft bei der Suche nach dem richtigen Teil.",
+        ],
+      },
+      {
+        heading: "Welches Ersatzteil? Nicht nach Symptomen raten",
+        paragraphs: [
+          "Läuft das Wasser trotz sauberem Sieb und freiem Schlauch nicht ab, kommen verschiedene Teile in Frage, zum Beispiel:",
+        ],
+        list: [
+          "die Laugenpumpe (Ablaufpumpe),",
+          "der Pumpendeckel bzw. Flusensieb-Einsatz,",
+          "der Ablaufschlauch oder das Pumpengehäuse.",
+        ],
+      },
+      {
+        heading: "Die Nummer entscheidet",
+        paragraphs: [
+          "Ob wirklich ein Teil defekt ist und welches, lässt sich aus den Anzeichen allein nicht sicher sagen. Die Ursache kann auch in der Elektronik oder im Druckwächter liegen. Bestellen Sie deshalb nicht auf Verdacht.",
+          "Bei Bosch-Waschmaschinen sitzt das Typenschild meist am Rand der Türöffnung. Wichtig sind die E-Nr. (zum Beispiel WAN28160) und die FD-Nummer. Schicken Sie ein Foto davon per WhatsApp an 0170 3493494 und beschreiben Sie kurz, was passiert und welcher Fehlercode angezeigt wird. Dann bekommen Sie die Teile, die zu genau Ihrem Modell passen. In Osnabrück können Sie nach Absprache abholen, sonst kommt das Teil per Paket in ganz Deutschland zu Ihnen.",
+        ],
+      },
+      {
+        heading: "Sicherheit geht vor",
+        paragraphs: [
+          "Vor jedem Blick ins Gerät: Netzstecker ziehen und Wasserhahn zudrehen. Die Pumpe ist ein elektrisches Bauteil. Arbeiten an elektrischen Bauteilen gehören in die Hände einer Elektrofachkraft.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Passt auch eine Laugenpumpe von einem anderen Hersteller?",
+        answer:
+          "Für viele Modelle gibt es Qualitäts-Alternativen. Anschluss, Befestigung und Stecker müssen aber genau passen. Anhand der E-Nummer lässt sich klären, welche Pumpe für Ihr Gerät in Frage kommt.",
+      },
+      {
+        question: "Muss ich die Waschmaschine nach Osnabrück bringen?",
+        answer:
+          "Nein. Ein Foto vom Typenschild per WhatsApp genügt. Das passende Teil wird per Paket in ganz Deutschland verschickt oder kann in Osnabrück nach Absprache abgeholt werden.",
+      },
+    ],
+  },
+  "miele-tuerdichtung-geraetenummer": {
+    intro:
+      "Ob Waschmaschine, Geschirrspüler oder Kühlschrank: Miele-Türdichtungen sehen sich oft ähnlich, passen aber nur zu bestimmten Modellen und Baujahren. Mit den Nummern vom Typenschild finden Sie die richtige Dichtung, ohne zu raten.",
+    sections: [
+      {
+        heading: "Welche Nummern auf dem Miele-Typenschild zählen",
+        paragraphs: [
+          "Auf dem Typenschild eines Miele-Geräts stehen vor allem zwei wichtige Angaben: die Typ- bzw. Modellbezeichnung und die Fabrikationsnummer. Beide zusammen sind wichtig, denn innerhalb eines Modells kann sich die Ausführung je nach Baujahr ändern.",
+          "Am einfachsten ist ein scharfes Foto vom ganzen Schild. So geht keine Angabe verloren.",
+        ],
+      },
+      {
+        heading: "Wo das Typenschild sitzt",
+        paragraphs: ["Die genaue Position hängt vom Gerät ab. Meist finden Sie es hier:"],
+        list: [
+          "Waschmaschine: rund um die Türöffnung, sichtbar bei geöffneter Tür.",
+          "Geschirrspüler: seitlich an der Türkante, sichtbar bei geöffneter Tür.",
+          "Kühl- und Gefriergeräte: innen an der Seitenwand, oft in Höhe des Gemüsefachs.",
+          "Finden Sie es nicht, hilft die Bedienungsanleitung: Dort ist die Position meist abgebildet.",
+        ],
+      },
+      {
+        heading: "Welche Dichtung brauchen Sie?",
+        paragraphs: [
+          "Bei der Waschmaschine ist es die Türmanschette, der Gummibalg zwischen Tür und Trommel. Beim Geschirrspüler gibt es je nach Modell eine umlaufende Dichtung und eine eigene Dichtung unten an der Tür. Bei Kühl- und Gefriergeräten ist es die Magnetdichtung an der Tür. Bei manchen Geräten ist sie fest mit der Tür verbunden. Ob sie einzeln lieferbar ist, lässt sich anhand der Nummern klären.",
+        ],
+      },
+      {
+        heading: "Erst die Ursache klären",
+        paragraphs: [
+          "Wasser vor dem Gerät oder Eis im Gefrierfach muss nicht an der Dichtung liegen. Bei der Waschmaschine können auch Schläuche, Waschmittelfach oder Flusensieb-Klappe die Ursache sein, beim Kühlschrank eine nicht richtig schließende Tür. Schauen Sie sich die Dichtung genau an: Risse, Löcher, verhärtete oder verformte Stellen sind klare Hinweise.",
+        ],
+      },
+      {
+        heading: "So kommen Sie zur passenden Dichtung",
+        paragraphs: [
+          "Schicken Sie ein Foto vom Typenschild und, wenn möglich, ein Foto der alten Dichtung per WhatsApp an 0170 3493494. Sie bekommen Rückmeldung, welche Original-Dichtung zu Ihrem Gerät passt und ob sie verfügbar ist. In Osnabrück können Sie nach Absprache abholen, sonst kommt das Teil per Paket in ganz Deutschland zu Ihnen.",
+        ],
+      },
+      {
+        heading: "Sicherheit geht vor",
+        paragraphs: [
+          "Vor jedem Blick ins Gerät: Netzstecker ziehen und bei Waschmaschine oder Geschirrspüler den Wasserhahn zudrehen. Arbeiten an elektrischen Bauteilen gehören in die Hände einer Elektrofachkraft.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Reicht die Modellbezeichnung allein?",
+        answer:
+          "Oft nicht. Innerhalb eines Modells kann sich die Dichtung je nach Baujahr unterscheiden. Mit Modellbezeichnung und Fabrikationsnummer zusammen lässt sich das passende Teil sicher bestimmen.",
+      },
+      {
+        question: "Gibt es für Miele-Geräte auch Alternativen zum Original?",
+        answer:
+          "Für manche Modelle ja. Ob eine Alternative genau passt, hängt von Modell und Baujahr ab. Bei Dichtungen ist das Original-Teil meist die sichere Wahl.",
+      },
+    ],
+  },
 };
 
 export const ratgeberArticles: RatgeberArticle[] = ratgeberIndex.map((meta) => {
