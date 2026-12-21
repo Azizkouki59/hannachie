@@ -5,6 +5,7 @@
 import { business, services } from "@/data/site";
 import { getRouteBreadcrumbs, getRouteSeo, HOMEPAGE_FAQ_ITEMS } from "@/lib/seo";
 import { DEFAULT_HOURS, type WeeklyHours } from "@/lib/siteStatus";
+import { RATGEBER_PATH, findRatgeberMeta, ratgeberIndex } from "@/data/ratgeberIndex";
 
 const SCHEMA_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -288,6 +289,55 @@ export function buildStructuredData(
       provider: { "@id": businessId },
       areaServed: areaServedPlaces(),
       brand: BRANDS.map((name) => ({ "@type": "Brand", name })),
+    });
+  }
+
+  const normalizedPath = cleanPath.replace(/\/$/, "") || "/";
+  const author = { "@type": "Person", name: business.owner, worksFor: { "@id": businessId } };
+  const articleUrl = (slug: string) => `${baseUrl}${RATGEBER_PATH}/${slug}`;
+
+  if (normalizedPath === RATGEBER_PATH) {
+    webPage["@type"] = "CollectionPage";
+    webPage.mainEntity = { "@id": `${baseUrl}${RATGEBER_PATH}#blog` };
+    graph.push({
+      "@type": "Blog",
+      "@id": `${baseUrl}${RATGEBER_PATH}#blog`,
+      name: "Ratgeber: Ersatzteile & Hausgeräte",
+      url: `${baseUrl}${RATGEBER_PATH}`,
+      inLanguage: "de-DE",
+      publisher: { "@id": businessId },
+      blogPost: ratgeberIndex.map((a) => ({
+        "@type": "BlogPosting",
+        "@id": `${articleUrl(a.slug)}#article`,
+        headline: a.title,
+        url: articleUrl(a.slug),
+        datePublished: a.published,
+        dateModified: a.updated ?? a.published,
+      })),
+    });
+  }
+
+  const article = normalizedPath.startsWith(`${RATGEBER_PATH}/`)
+    ? findRatgeberMeta(normalizedPath.slice(RATGEBER_PATH.length + 1))
+    : undefined;
+  if (article) {
+    const url = articleUrl(article.slug);
+    webPage.primaryImageOfPage = { "@type": "ImageObject", url: `${baseUrl}${article.image.src}` };
+    webPage.mainEntity = { "@id": `${url}#article` };
+    graph.push({
+      "@type": "BlogPosting",
+      "@id": `${url}#article`,
+      headline: article.title,
+      description: article.description,
+      image: `${baseUrl}${article.image.src}`,
+      datePublished: article.published,
+      dateModified: article.updated ?? article.published,
+      inLanguage: "de-DE",
+      author,
+      publisher: { "@id": businessId },
+      mainEntityOfPage: { "@id": webpageId },
+      isPartOf: { "@id": `${baseUrl}${RATGEBER_PATH}#blog` },
+      url,
     });
   }
 

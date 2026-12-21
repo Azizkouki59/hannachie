@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { business, services, yearsOfExperience } from "@/data/site";
+import { RATGEBER_PATH, findRatgeberMeta } from "@/data/ratgeberIndex";
 
 export type RouteSeoConfig = {
   title: string;
@@ -157,6 +158,37 @@ export function getRouteSeo(cleanPath: string): RouteSeoConfig {
     }
   }
 
+  if (normalizedPath === RATGEBER_PATH) {
+    return {
+      title: "Ratgeber: Ersatzteile & Hausgeräte | Hannachi Osnabrück",
+      description:
+        "Tipps von Kamal Hannachi aus Osnabrück: Typenschild und E-Nummer finden, Türdichtungen und Kleinteile erkennen, Original oder Nachbau richtig wählen.",
+      robots: "index,follow,max-image-preview:large,max-snippet:-1",
+      index: true,
+      follow: true,
+      canonicalPath: RATGEBER_PATH,
+      canonicalUrl: toCanonicalUrl(RATGEBER_PATH),
+    };
+  }
+
+  if (normalizedPath.startsWith(`${RATGEBER_PATH}/`)) {
+    const article = findRatgeberMeta(
+      decodeURIComponent(normalizedPath.slice(RATGEBER_PATH.length + 1))
+    );
+    if (article) {
+      const canonicalPath = `${RATGEBER_PATH}/${article.slug}`;
+      return {
+        title: article.seoTitle,
+        description: article.description,
+        robots: "index,follow,max-image-preview:large,max-snippet:-1",
+        index: true,
+        follow: true,
+        canonicalPath,
+        canonicalUrl: toCanonicalUrl(canonicalPath),
+      };
+    }
+  }
+
   if (normalizedPath === "/anfrage") {
     return {
       title: "Persönliche Anfrage & Ersatzteile | Hannachi Osnabrück",
@@ -288,6 +320,23 @@ export function getRouteBreadcrumbs(cleanPath: string): BreadcrumbItem[] {
         homeCrumb,
         { name: "Geräte & Ersatzteile", path: "/leistungen" },
         { name: service.title, path: `/leistungen/${service.slug}` },
+      ];
+    }
+  }
+
+  if (normalizedPath === RATGEBER_PATH) {
+    return [homeCrumb, { name: "Ratgeber", path: RATGEBER_PATH }];
+  }
+
+  if (normalizedPath.startsWith(`${RATGEBER_PATH}/`)) {
+    const article = findRatgeberMeta(
+      decodeURIComponent(normalizedPath.slice(RATGEBER_PATH.length + 1))
+    );
+    if (article) {
+      return [
+        homeCrumb,
+        { name: "Ratgeber", path: RATGEBER_PATH },
+        { name: article.title, path: `${RATGEBER_PATH}/${article.slug}` },
       ];
     }
   }

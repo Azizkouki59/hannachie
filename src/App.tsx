@@ -24,6 +24,7 @@ import { useLocationState } from "@/shims/next-navigation";
 import { CardScrollRevealObserver } from "@/components/animations";
 
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
+import { RATGEBER_PATH, findRatgeberMeta } from "@/data/ratgeberIndex";
 import Home from "@/app/page";
 import NotFound from "@/app/not-found";
 
@@ -36,6 +37,8 @@ const Kontakt = lazyWithRetry(() => import("@/app/kontakt/page"));
 const Impressum = lazyWithRetry(() => import("@/app/impressum/page"));
 const Datenschutz = lazyWithRetry(() => import("@/app/datenschutz/page"));
 const AdminPage = lazyWithRetry(() => import("@/app/admin/page"));
+const RatgeberPage = lazyWithRetry(() => import("@/app/ratgeber/page"));
+const RatgeberArticlePage = lazyWithRetry(() => import("@/app/ratgeber/[slug]/page"));
 
 function LiveBusinessJsonLd({ cleanPath }: { cleanPath: string }) {
   const { place } = useGoogleLivePlace();
@@ -91,6 +94,8 @@ function getRouteOrder(path: string): number {
   if (path === "/simulator") return 2;
   if (path === "/anfrage") return 3;
   if (path === "/kundenbewertungen" || path === "/bewertungen" || path === "/kunden-bewertung") return 4;
+  if (path === "/ratgeber") return 4.5;
+  if (path.startsWith("/ratgeber/")) return 4.6;
   if (path === "/ueber-uns") return 5;
   if (path === "/kontakt") return 6;
   if (path === "/impressum") return 7;
@@ -203,6 +208,12 @@ export default function App() {
           return <NotFound />;
         }
         return <ServicePage params={{ slug }} />;
+      }
+      if (cleanPath === RATGEBER_PATH) return <RatgeberPage />;
+      if (cleanPath.startsWith(`${RATGEBER_PATH}/`)) {
+        const slug = decodeURIComponent(cleanPath.slice(RATGEBER_PATH.length + 1));
+        if (!findRatgeberMeta(slug)) return <NotFound />;
+        return <RatgeberArticlePage params={{ slug }} />;
       }
       if (cleanPath === "/simulator") return <Home />;
       if (cleanPath === "/anfrage") return <AnfragePage searchParams={searchParamsObj} />;
