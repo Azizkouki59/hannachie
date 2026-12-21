@@ -209,6 +209,7 @@ export const nav = [
   { href: "/", label: "Startseite" },
   { href: "/leistungen", label: "Geräte & Teile" },
   { href: "/kundenbewertungen", label: "Bewertungen" },
+  { href: "/ratgeber", label: "Ratgeber" },
   { href: "/ueber-uns", label: "Über uns" },
   { href: "/kontakt", label: "Kontakt" },
 ];

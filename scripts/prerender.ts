@@ -68,6 +68,7 @@ const siteNav = () => `
     <li>${a("/", "Startseite")}</li>
     <li>${a("/leistungen", "Geräte & Ersatzteile")}</li>
     ${services.map((s) => `<li>${a(`/leistungen/${s.slug}`, s.title)}</li>`).join("")}
+    <li>${a(RATGEBER_PATH, "Ratgeber")}</li>
     <li>${a("/kundenbewertungen", "Kundenbewertungen")}</li>
     <li>${a("/ueber-uns", "Über uns")}</li>
     <li>${a("/kontakt", "Kontakt")}</li>

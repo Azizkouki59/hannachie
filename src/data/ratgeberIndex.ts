@@ -89,6 +89,28 @@ export const ratgeberIndex: RatgeberMeta[] = [
     readMinutes: 3,
     image: { src: "/images/laden-osnabrueck-960w.webp", alt: "Hannachi Elektrohaushaltsgeräte & Ersatzteile in Osnabrück" },
   },
+  {
+    slug: "bosch-waschmaschine-pumpt-nicht-ab",
+    title: "Bosch Waschmaschine pumpt nicht ab: Welches Ersatzteil brauchen Sie?",
+    seoTitle: "Bosch Waschmaschine pumpt nicht ab? | Hannachi Osnabrück",
+    description:
+      "Wasser bleibt in der Trommel? Erst Flusensieb und Schlauch prüfen, dann per E-Nummer das passende Teil finden, zum Beispiel Laugenpumpe oder Pumpendeckel.",
+    published: "2026-12-21",
+    readMinutes: 4,
+    image: { src: "/images/washer-modern-960w.webp", alt: "Moderne Frontlader-Waschmaschine in einer Waschküche" },
+    relatedService: "waschmaschinen",
+  },
+  {
+    slug: "miele-tuerdichtung-geraetenummer",
+    title: "Miele Türdichtung anhand der Gerätenummer finden",
+    seoTitle: "Miele Türdichtung per Gerätenummer finden | Hannachi",
+    description:
+      "Miele Waschmaschine, Geschirrspüler oder Kühlschrank: Wo das Typenschild sitzt, welche Nummern zählen und wie Sie die passende Original-Türdichtung finden.",
+    published: "2026-12-21",
+    readMinutes: 4,
+    image: { src: "/images/washer-modern-960w.webp", alt: "Waschmaschine mit geöffneter Tür und sichtbarer Türdichtung" },
+    relatedService: "waschmaschinen",
+  },
 ];
 
 export function findRatgeberMeta(slug: string): RatgeberMeta | undefined {
