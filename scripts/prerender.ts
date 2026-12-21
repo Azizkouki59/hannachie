@@ -16,6 +16,7 @@ import { pathToFileURL } from "node:url";
 import { getRouteSeo, HOMEPAGE_FAQ_ITEMS } from "@/lib/seo";
 import { business, services, sparePartsBrands, yearsOfExperience } from "@/data/site";
 import { googleReviews82 } from "@/data/googleReviews82";
+import { RATGEBER_PATH, ratgeberArticles, type RatgeberArticle } from "@/data/ratgeber";
 import {
   BRANDS,
   NATIONWIDE_TEXT,
@@ -67,6 +68,7 @@ const siteNav = () => `
     <li>${a("/", "Startseite")}</li>
     <li>${a("/leistungen", "Geräte & Ersatzteile")}</li>
     ${services.map((s) => `<li>${a(`/leistungen/${s.slug}`, s.title)}</li>`).join("")}
+    <li>${a(RATGEBER_PATH, "Ratgeber")}</li>
     <li>${a("/kundenbewertungen", "Kundenbewertungen")}</li>
     <li>${a("/ueber-uns", "Über uns")}</li>
     <li>${a("/kontakt", "Kontakt")}</li>
@@ -82,6 +84,26 @@ const serviceList = () =>
     .join("")}</ul>`;
 
 type Page = { path: string; body: () => string };
+
+const articleUrl = (article: RatgeberArticle) => `${RATGEBER_PATH}/${article.slug}`;
+
+const articleBody = (article: RatgeberArticle) => {
+  const service = article.relatedService
+    ? services.find((s) => s.slug === article.relatedService)
+    : undefined;
+  return `
+<article>
+<h1>${esc(article.title)}</h1>
+<p><time datetime="${article.updated ?? article.published}">${esc(article.updated ?? article.published)}</time> · ${esc(business.owner)} · ${article.readMinutes} Min. Lesezeit</p>
+${p(article.intro)}
+${article.sections
+  .map((sec) => `<h2>${esc(sec.heading)}</h2>${sec.paragraphs.map(p).join("")}${sec.list ? ul(sec.list) : ""}`)
+  .join("\n")}
+${article.faq?.length ? `<h2>Häufige Fragen</h2>${article.faq.map((f) => `<h3>${esc(f.question)}</h3>${p(f.answer)}`).join("")}` : ""}
+</article>
+<p>${a(RATGEBER_PATH, "Alle Ratgeber-Artikel")}${service ? ` · ${a(`/leistungen/${service.slug}`, `${service.title}: Ersatzteile`)}` : ""}</p>
+${contactBlock()}`;
+};
 
 const pages: Page[] = [
   {
@@ -176,6 +198,17 @@ ${p("Route planen:")} ${a(business.mapsUrl, "Hannachi bei Google Maps")}`,
 <h1>Impressum</h1>
 ${contactBlock()}`,
   },
+  {
+    path: RATGEBER_PATH,
+    body: () => `
+<h1>Ratgeber</h1>
+${p("Tipps rund um Ersatzteile und Hausgeräte: Typenschild finden, Verschleißteile erkennen und das passende Teil bestellen.")}
+<ul>${ratgeberArticles
+  .map((art) => `<li><strong>${a(articleUrl(art), art.title)}</strong>: ${esc(art.description)}</li>`)
+  .join("")}</ul>
+${contactBlock()}`,
+  },
+  ...ratgeberArticles.map<Page>((art) => ({ path: articleUrl(art), body: () => articleBody(art) })),
   {
     path: "/datenschutz",
     body: () => `
@@ -288,6 +321,7 @@ const SITEMAP_IMAGES: Record<string, string[]> = {
   ),
   "/ueber-uns": ["/images/herr-hannachi.jpg", "/images/laden-osnabrueck.jpg"],
   "/kontakt": ["/images/laden-osnabrueck.jpg"],
+  ...Object.fromEntries(ratgeberArticles.map((art) => [articleUrl(art), [art.image.src]])),
 };
 const sitemapUrls = pages
   .map((page) => getRouteSeo(page.path))
@@ -328,6 +362,8 @@ const llmsPages = `## Seiten
 - [Startseite](${business.url}/): Überblick, häufige Fragen, Kontakt
 - [Geräte & Ersatzteile](${business.url}/leistungen): Angebot im Überblick
 ${services.map((s) => `- [${s.title}](${business.url}/leistungen/${s.slug}): ${md(s.short)}`).join("\n")}
+- [Ratgeber](${business.url}${RATGEBER_PATH}): Tipps zu Typenschild, Türdichtungen und Ersatzteilen
+${ratgeberArticles.map((art) => `  - [${art.title}](${business.url}${articleUrl(art)}): ${md(art.description)}`).join("\n")}
 - [Kundenbewertungen](${business.url}/kundenbewertungen): Google-Bewertungen
 - [Über uns](${business.url}/ueber-uns): ${business.owner}, seit ${business.founded} in ${business.city}
 - [Kontakt](${business.url}/kontakt): Telefon, WhatsApp, Anfahrt
@@ -357,6 +393,22 @@ ${md(s.intro)}
 ${s.symptoms.map((x) => `- ${x}`).join("\n")}
 
 ${md(s.approach)} Mehr: ${business.url}/leistungen/${s.slug}
+`
+  )
+  .join("\n")}
+## Ratgeber
+
+${ratgeberArticles
+  .map(
+    (art) => `### ${art.title}
+
+${md(art.intro)}
+
+${art.sections
+  .map((sec) => `#### ${sec.heading}\n\n${sec.paragraphs.map(md).join("\n\n")}${sec.list ? `\n\n${sec.list.map((x) => `- ${md(x)}`).join("\n")}` : ""}`)
+  .join("\n\n")}
+
+Mehr: ${business.url}${articleUrl(art)}
 `
   )
   .join("\n")}
