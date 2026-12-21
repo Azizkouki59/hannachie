@@ -102,7 +102,7 @@ export default function RatgeberArticlePage({ params }: Props) {
                     href={business.whatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-primary min-h-[48px] px-6 text-[16px]"
+                    className="btn-whatsapp min-h-[48px] px-6 text-[16px]"
                   >
                     <MessageCircle size={18} aria-hidden="true" />
                     Foto per <span translate="no" className="notranslate">WhatsApp</span> senden

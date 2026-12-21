@@ -31,7 +31,7 @@ export default function ContactCta() {
             href={business.whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-primary min-h-[48px] w-full sm:w-auto px-7 text-[16.5px]"
+            className="btn-whatsapp min-h-[48px] w-full sm:w-auto px-7 text-[16.5px]"
           >
             <MessageCircle size={18} className="shrink-0" aria-hidden="true" />
             <span>

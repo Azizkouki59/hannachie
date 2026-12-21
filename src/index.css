@@ -202,7 +202,7 @@
   @media (min-width: 640px) { .type-lead { font-size: 20px; line-height: 1.62; } }
 
   /* Buttons: rechteckig, präzise, 8px Radius */
-  .btn, .btn-primary, .btn-ghost, .btn-ghost-light, .btn-dark {
+  .btn, .btn-primary, .btn-whatsapp, .btn-ghost, .btn-ghost-light, .btn-dark {
     @apply inline-flex min-h-[52px] items-center justify-center gap-2.5 px-6 py-3 text-[16px] font-medium;
     border-radius: 8px;
     line-height: 1.25;
@@ -214,6 +214,12 @@
   }
   .btn-primary {
     @apply bg-accent text-white hover:bg-accent-hover;
+    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+  }
+  /* WhatsApp-Aktionen überall im selben Grün wie im Hero (#187a41: Weiß
+     darauf 5,4:1, WCAG AA). So erkennt man die Hauptaktion auf jeder Seite. */
+  .btn-whatsapp {
+    @apply bg-[#187a41] text-white hover:bg-[#13663a];
     box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.18);
   }
   .btn-ghost {

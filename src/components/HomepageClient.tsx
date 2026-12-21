@@ -272,7 +272,7 @@ export default function HomepageClient() {
             transition={{ duration: 0.8, delay: 0.1, ease }}
             className="lg:col-span-5 mx-auto w-full max-w-[440px] lg:mr-0 lg:max-w-[430px] overflow-hidden rounded-[10px] ring-1 ring-white/15 bg-[#0b1d46] shadow-[0_40px_80px_-40px_rgba(0,0,0,0.7)]"
           >
-            <figure className="relative aspect-[5/4] lg:aspect-square w-full bg-kobalt">
+            <figure className="relative aspect-[16/11] min-[420px]:aspect-[5/4] lg:aspect-square w-full bg-kobalt">
               <Image
                 src={herrHannachiImage}
                 alt="Kamal Hannachi, Inhaber, im Fachhandel für Elektrohaushaltsgeräte in Osnabrück"
@@ -701,7 +701,7 @@ function HeroFacts({
             <span className="sr-only"> von 5 Sternen,</span>
           </span>
           <span className="mt-1.5 block text-[13px] text-white/65 underline decoration-white/30 underline-offset-2">
-            {reviews} echte Google-Bewertungen
+            {reviews} Google-Bewertungen
           </span>
         </a>
       </div>

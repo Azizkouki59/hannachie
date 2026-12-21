@@ -210,7 +210,7 @@ export default function Navbar() {
                 data-testid="navbar-parts-shop-link"
                 title={`Ersatzteil-Shop · Partner: ${shopPartner} (öffnet extern)`}
                 aria-label={`Teile-Shop – Partner-Shop von ${shopPartner} (öffnet in neuem Tab)`}
-                className="inline-flex h-full items-center gap-1.5 text-[14px] xl:text-[15px] font-semibold text-accent dark:text-accent-light hover:text-accent-hover dark:hover:text-white whitespace-nowrap shrink-0 transition-colors duration-150"
+                className="inline-flex h-full items-center gap-1.5 text-[14px] xl:text-[15px] font-medium text-ink-muted dark:text-slate-300 hover:text-ink dark:hover:text-white whitespace-nowrap shrink-0 transition-colors duration-150"
               >
                 <ShoppingCart size={14} aria-hidden="true" className="shrink-0" />
                 <span>Teile-Shop</span>
