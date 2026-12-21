@@ -22,7 +22,6 @@ import {
   FileText,
   ShoppingCart,
   ExternalLink,
-  BookOpen,
 } from "lucide-react";
 import { business } from "@/data/site";
 import { useQuickRequest } from "@/components/QuickRequestSheet";
@@ -36,9 +35,6 @@ const desktopNav = [
   { href: "/", label: "Startseite" },
   { href: "/leistungen", label: "Geräte & Teile" },
   { href: "/kundenbewertungen", label: "Bewertungen" },
-  // Erst ab xl sichtbar: bei 1024 px wäre die Leiste sonst zu voll
-  // (Ratgeber steht dort im Footer und im Mobil-Menü).
-  { href: "/ratgeber", label: "Ratgeber", wideOnly: true },
   { href: "/ueber-uns", label: "Über uns" },
   { href: "/kontakt", label: "Kontakt" },
 ];
@@ -47,7 +43,6 @@ const mobileNav = [
   { href: "/", label: "Startseite", icon: Home },
   { href: "/leistungen", label: "Geräte & Teile", icon: PackageSearch },
   { href: "/kundenbewertungen", label: "Bewertungen", icon: Star },
-  { href: "/ratgeber", label: "Ratgeber", icon: BookOpen },
   { href: "/ueber-uns", label: "Über uns", icon: Sparkles },
   { href: "/kontakt", label: "Kontakt", icon: MapPin },
   { href: "/impressum", label: "Impressum", icon: FileText },
@@ -190,7 +185,7 @@ export default function Navbar() {
                   key={n.href}
                   href={n.href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative ${"wideOnly" in n && n.wideOnly ? "hidden xl:inline-flex" : "inline-flex"} h-full items-center text-[14px] xl:text-[15px] whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                  className={`relative inline-flex h-full items-center text-[14px] xl:text-[15px] whitespace-nowrap shrink-0 transition-colors duration-150 ${
                     active
                       ? "font-semibold text-ink dark:text-white"
                       : "font-medium text-ink-muted dark:text-slate-300 hover:text-ink dark:hover:text-white"

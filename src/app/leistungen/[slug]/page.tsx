@@ -21,7 +21,6 @@ import { serviceIcons } from "@/components/Illustrations";
 import { useQuickRequest } from "@/components/QuickRequestSheet";
 import { PageHeader, ReviewCard } from "@/components/ui";
 import { serviceImagesBySlug } from "@/data/images";
-import { RATGEBER_PATH, ratgeberIndex } from "@/data/ratgeberIndex";
 import { business, services, sparePartsCategories } from "@/data/site";
 import { triggerHapticFeedback } from "@/lib/haptics";
 import { buildRouteMetadata } from "@/lib/seo";
@@ -50,9 +49,6 @@ export default function ServicePage({ params }: Props) {
   const Icon = serviceIcons[service.slug];
   const servicePhoto = serviceImagesBySlug[service.slug];
   const others = services.filter((s) => s.slug !== service.slug);
-  const guides = ratgeberIndex.filter(
-    (a) => a.relatedService === service.slug || a.slug === "typenschild-e-nummer-finden"
-  );
   const matchingPartsGroup = sparePartsCategories.find(
     (cat) => cat.appliance === service.slug
   );
@@ -396,31 +392,6 @@ export default function ServicePage({ params }: Props) {
           </div>
         </div>
       </section>
-
-      {guides.length > 0 && (
-        <section className="pb-14 sm:pb-20 bg-white dark:bg-slate-950">
-          <div className="container-page">
-            <div className="mx-auto max-w-[720px]">
-              <h2 className="type-heading text-[26px] sm:text-[30px] text-primary dark:text-slate-100">
-                Ratgeber: {service.title}
-              </h2>
-              <ul className="mt-4 divide-y divide-rule dark:divide-white/10 border-y border-rule dark:border-white/10">
-                {guides.map((guide) => (
-                  <li key={guide.slug}>
-                    <Link
-                      href={`${RATGEBER_PATH}/${guide.slug}`}
-                      className="group flex min-h-[56px] items-center justify-between gap-3 py-3.5 text-[17px] text-primary dark:text-slate-200 hover:text-accent dark:hover:text-accent-light"
-                    >
-                      <span>{guide.title}</span>
-                      <ChevronRight size={17} aria-hidden="true" className="shrink-0 transition-transform group-hover:translate-x-0.5" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* Other Core Service Categories (Clean Icon Cards, No Photos) */}
       <section className="section bg-surface dark:bg-slate-900/50">
