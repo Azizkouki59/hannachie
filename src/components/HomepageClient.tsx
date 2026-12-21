@@ -701,7 +701,7 @@ function HeroFacts({
             <span className="sr-only"> von 5 Sternen,</span>
           </span>
           <span className="mt-1.5 block text-[13px] text-white/65 underline decoration-white/30 underline-offset-2">
-            {reviews} echte Google-Bewertungen
+            {reviews} Google-Bewertungen
           </span>
         </a>
       </div>

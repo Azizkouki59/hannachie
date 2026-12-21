@@ -46,7 +46,7 @@ test('no "geprüft" quality claims for appliances (no certified testing)', () =>
 
 test('no unverified "echte Bewertungen" claims', () => {
   for (const f of files) {
-    assert.doesNotMatch(read(f), /Echte (Stimmen|Kundenstimmen|Bewertungen)|echten Google-Bewertungen/, f);
+    assert.doesNotMatch(read(f), /[Ee]chten? (Stimmen|Kundenstimmen|Bewertungen|Google-Bewertungen)/, f);
   }
 });
 
