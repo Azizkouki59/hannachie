@@ -122,7 +122,7 @@ export default function Kontakt({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => triggerHapticFeedback(35)}
-                  className="btn-primary w-full"
+                  className="btn-whatsapp w-full"
                 >
                   <MessageCircle size={16} className="shrink-0" aria-hidden="true" />
                   <span>

@@ -96,7 +96,7 @@ export default function UeberUns() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => triggerHapticFeedback(35)}
-              className="btn-primary w-full sm:w-auto px-6"
+              className="btn-whatsapp w-full sm:w-auto px-6"
             >
               <MessageCircle size={18} className="shrink-0" aria-hidden="true" />
               <span>

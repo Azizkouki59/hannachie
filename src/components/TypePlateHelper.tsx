@@ -162,7 +162,7 @@ export default function TypePlateHelper({
           onClick={(e) => {
             if (guard(e)) triggerHapticFeedback(35);
           }}
-          className="btn-primary w-full px-3.5 text-[14.5px] xl:text-[15px]"
+          className="btn-whatsapp w-full px-3.5 text-[14.5px] xl:text-[15px]"
         >
           <MessageCircle size={16} className="shrink-0" aria-hidden="true" />
           <span>
