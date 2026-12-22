@@ -41,16 +41,16 @@ const CORE_PRINCIPLES = [
 
 const FEATURED_VOICES = [
   {
-    author: "Debeka Servicebüro",
+    author: "Mathias Schulte",
     context: "Google Maps",
     quote:
-      "Spontaner Termin, gute Beratung und volle Fachkenntnis. Dieser Mann ist das Geld wert!",
+      "Super ehrliche und faire Beratung und Arbeit! Ich würde jedes Mal dort wieder Hilfe holen.",
   },
   {
     author: "Roman Osinsky",
     context: "Google Maps",
     quote:
-      'Herr Hannachi konnte schon am Telefon schnell und kostenfrei einen hilfreichen Tipp zu unserem Geschirrspüler geben. So geht "Kundenbindung".',
+      'Herr Hannachi konnte schon am Telefon schnell und kostenfrei einen Tipp geben, wie wir unseren Geschirrspüler mit ein paar Handgriffen wieder zum Laufen bringen. So geht "Kundenbindung".',
   },
   {
     author: "Dominik Gawehn",
