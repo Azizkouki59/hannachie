@@ -56,3 +56,15 @@ Handle `webglcontextlost`: call `preventDefault()`, stop the loop, show the DOM 
 - No WebGL / context creation fails → DOM images keep `opacity: 1`. Nothing else changes.
 - `prefers-reduced-motion` → freeze `uTime`, force `uVelocity = 0`, keep hover as a simple crossfade.
 - Low-power: `powerPreference: 'high-performance'` only for hero 3D. Image FX should use the default (it saves battery on dual-GPU laptops).
+
+## 7. Curtains.js variant (when the DOM should own the planes)
+
+Curtains.js does the DOM→plane mapping itself (each `Plane` reads its element's rect). It trades control for speed of setup. It is lightly maintained, so pick OGL (section 1) for new long-lived work and Curtains for quick image-FX pages.
+
+- **Init without its own scroll listener:** `new Curtains({ container: 'canvas', pixelRatio: Math.min(1.5, devicePixelRatio), watchScroll: false, antialias: false })`. Then in the single Lenis/GSAP tick: `curtains.updateScrollValues(0, lenis.scroll)`. Two scroll sources (Curtains + Lenis) = one frame of drift.
+- **Planes:** `new Plane(curtains, el, { vertexShader, fragmentShader, widthSegments: 1, heightSegments: 1, uniforms: { time: { name: 'uTime', type: '1f', value: 0 }, velocity: { name: 'uVelocity', type: '1f', value: 0 } } })`. Child `<img data-sampler="uTexture">` becomes the texture. Use 20×20 segments only for vertex bends.
+- **Per-frame:** `plane.onRender(() => { plane.uniforms.velocity.value = smoothedVel; })`. Only cheap uniform writes in here.
+- **Layout changes** (fonts, accordions, images loading): `curtains.resize()` once, or `plane.updatePosition()` for one plane. Never per frame.
+- **Idle GPU:** `curtains.disableDrawing()` when nothing moves and `curtains.needRender()` on the next change. This brings an idle page to ~0 GPU.
+- **Teardown:** `plane.remove()` per plane, then `curtains.dispose()` on route leave.
+- **Fallback:** `curtains.onError(() => document.body.classList.add('no-webgl'))` → CSS keeps the DOM images visible.

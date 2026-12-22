@@ -96,3 +96,19 @@ R3F auto-disposes objects *it created* when they unmount (`dispose={null}` opts 
 - Anything created imperatively (`new THREE.WebGLRenderTarget`, `new THREE.Texture`, geometries made in `useMemo`).
 - On full canvas teardown (route change in an SPA that keeps the canvas mounted), traverse and dispose. The recursive `disposeDeep()` is in `references/scene-blueprints.md`.
 - Verify: `gl.info.memory.geometries` / `.textures` and `gl.info.render.calls` in a dev overlay (`r3f-perf`, or drei `<Stats />`). After 10 route round-trips the numbers must be flat.
+
+## 8. Spline integration (designer scenes in a dev pipeline)
+
+Two ways in; choose by whether the scene must share a renderer with your own R3F content.
+
+| Need | Package | Cost |
+|---|---|---|
+| Drop-in scene, designer owns interactions | `@splinetool/react-spline` (`/next` entry for an SSR placeholder) | Spline's own runtime + its own WebGL context |
+| Spline geometry/materials inside **your** `<Canvas>` | `@splinetool/r3f-spline`: `const { nodes, materials } = useSpline(url)` | One context; you own lights, post, loop |
+
+Rules:
+- **Never two WebGL contexts in view.** If the page already has an R3F canvas, use `useSpline` and render `<mesh geometry={nodes.Body.geometry} material={materials.Glass} />` inside it, so it gets your postprocessing, DPR clamp and `frameloop` control.
+- **Load late:** the runtime and `.splinecode` are heavy. Mount on intersection (`rootMargin: '200px'`) behind a poster image of the first frame (same aspect ratio, so CLS = 0). Never let it block LCP.
+- **Drive it from code, not timelines baked twice:** `onLoad={(app) => { appRef.current = app }}` then `app.findObjectByName('Knob')`, `app.emitEvent('mouseHover', 'Knob')`, `app.setVariable('progress', p)` from your ScrollTrigger `onUpdate`. One source of truth for scroll progress.
+- **Export discipline (ask the designer):** merge static meshes, bake lighting into textures, cap texture size at 1024–2048, remove hidden objects, and turn off Spline's own page-scroll events when GSAP/Lenis owns scroll.
+- **Mobile:** swap to the poster (or a short `<video>` loop) below a GPU tier / when `navigator.hardwareConcurrency ≤ 4`; Spline scenes are rarely tuned for mid-range Android.

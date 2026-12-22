@@ -72,3 +72,23 @@ export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 - Hit areas stay ≥ 44×44 px even when the visual is smaller (pseudo-element padding).
 - Magnetic and tilt effects must never move a control out from under a pointer that is mid-click: cap translation at ≤ 30% of the element size.
 - INP: handlers do no layout reads and no React state per move. Keep it under 50 ms per interaction.
+
+## 7. Adapting React Bits / Magic UI / Aceternity / Motion Primitives
+
+These libraries ship copy-paste source (often through a shadcn-style registry), so the code becomes yours and must meet your bar. Harden every pasted component:
+
+1. **Imports:** `framer-motion` → `motion/react`. Remove duplicate animation engines on the same element (a GSAP tween and a Motion `animate` on one `transform`).
+2. **Render loop:** delete any `useState` set from `mousemove`, `scroll` or rAF. Replace with `useMotionValue` + `style`, or CSS variables written on the narrowest element.
+3. **Hover vs touch:** wrap hover-only effects (spotlight, magnetic, tilt) in `(hover: hover) and (pointer: fine)`; give touch a press state only.
+4. **Reduced motion:** add `useReducedMotion()` or rely on `<MotionConfig reducedMotion="user">`; looping backgrounds (meteors, beams, particles) must stop, not slow down.
+5. **Off-screen:** canvas/particle backgrounds pause via IntersectionObserver and `document.visibilitychange`. Lazy-load any that import `three`/`ogl`.
+6. **Tokens:** replace hard-coded hex/rgba with theme tokens so dark mode and brand changes cascade. Remove `transition: all`.
+7. **A11y:** decorative layers get `aria-hidden` and `pointer-events: none`; text effects (scramble, typewriter) keep the real string in the DOM (`aria-label` or visually-hidden copy).
+
+## 8. Bento grid blueprint
+
+- **Grid:** `grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(11rem, auto); grid-auto-flow: dense; gap: clamp(0.75rem, 1.5vw, 1.25rem)`. Tiles span by importance (hero 4×2, feature 2×2, stat 2×1). Collapse to 2 columns under 768 px and 1 under 480 px; keep the reading order in the DOM (screen readers ignore visual spans).
+- **Tile internals use container queries** (`container-type: inline-size` on the tile, `@container (min-width: 28rem)` inside), so a tile re-lays itself out whatever span it gets.
+- **Spotlight border, one listener:** pointermove on the grid writes `--x/--y` on each tile *relative to that tile* (cache rects on pointerenter of the grid). Border = `background: radial-gradient(240px circle at var(--x) var(--y), rgb(255 255 255 / .25), transparent 60%) border-box` behind a 1px mask: `mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0)`.
+- **Entrance:** stagger by visual reading order, not DOM order, with GSAP `stagger: { grid: 'auto', from: 'start', amount: 0.5 }` or CSS `--i` per tile; 12–16 px rise, 600–800 ms `--ease-out-expo`.
+- **Hover depth (pointer-fine only):** inner media `scale: 1.04` over 600 ms; the copy layer translates −4 px; never scale the tile itself (it shifts neighbours' perceived edges).
