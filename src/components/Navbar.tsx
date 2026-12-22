@@ -230,7 +230,7 @@ export default function Navbar() {
               aria-label={isDark ? "Hellmodus aktivieren" : "Dunkelmodus aktivieren"}
               aria-pressed={isDark}
               title={isDark ? "Zum Hellmodus wechseln" : "Zum Dunkelmodus wechseln"}
-              className="inline-flex h-10 w-10 min-h-[40px] min-w-[40px] items-center justify-center rounded-[8px] border border-transparent hover:border-rule dark:hover:border-white/15 text-primary/75 dark:text-slate-300 transition-colors duration-150 hover:text-accent dark:hover:text-white hover:bg-primary/[0.04] dark:hover:bg-white/[0.08] shrink-0 cursor-pointer"
+              className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] border border-transparent hover:border-rule dark:hover:border-white/15 text-primary/75 dark:text-slate-300 transition-colors duration-150 hover:text-accent dark:hover:text-white hover:bg-primary/[0.04] dark:hover:bg-white/[0.08] shrink-0 cursor-pointer"
             >
               {isDark ? (
                 <Sun size={16} aria-hidden="true" />
@@ -259,7 +259,7 @@ export default function Navbar() {
 
             <button
               type="button"
-              className="inline-flex items-center justify-center gap-1.5 h-10 min-h-[40px] px-3 rounded-[8px] border border-rule dark:border-white/15 text-[14px] font-medium text-primary dark:text-white hover:bg-primary/[0.05] dark:hover:bg-white/[0.08] transition-colors duration-150 lg:hidden whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 h-11 min-h-[44px] px-3.5 rounded-[8px] border border-rule dark:border-white/15 text-[14px] font-medium text-primary dark:text-white hover:bg-primary/[0.05] dark:hover:bg-white/[0.08] transition-colors duration-150 lg:hidden whitespace-nowrap cursor-pointer"
               aria-expanded={open}
               aria-controls="mobile-nav-drawer"
               aria-label={open ? "Menü schließen" : "Menü öffnen"}

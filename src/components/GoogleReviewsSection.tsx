@@ -212,7 +212,7 @@ function VerifiedReviewCard({
             rel="noopener noreferrer"
             tabIndex={dupTabIndex}
             aria-label={`Rezension von ${review.author} auf Google Maps öffnen`}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-rule dark:border-white/10 bg-surface dark:bg-slate-800 text-ink-muted hover:border-accent hover:text-accent transition-colors"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-rule dark:border-white/10 bg-surface dark:bg-slate-800 text-ink-muted hover:border-accent hover:text-accent transition-colors"
           >
             <ExternalLink size={13} aria-hidden="true" />
           </a>
@@ -689,13 +689,17 @@ export function GoogleReviewsSection({
                         <p className="text-base sm:text-lg font-semibold text-primary dark:text-white tracking-tight">
                           <span translate="no" className="notranslate">Google</span>-Bewertungen
                         </p>
-                        <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
-                          ·
-                        </span>
-                        <span translate="no" className="notranslate inline-flex items-center gap-1 text-sm font-semibold text-primary dark:text-white tabular-nums">
-                          <Star size={14} className="fill-[#fbbc04] text-[#fbbc04]" aria-hidden="true" />
-                          <span>{ratingFormatted}</span>
-                        </span>
+                        {mode === "full" && (
+                          <>
+                            <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
+                              ·
+                            </span>
+                            <span translate="no" className="notranslate inline-flex items-center gap-1 text-sm font-semibold text-primary dark:text-white tabular-nums">
+                              <Star size={14} className="fill-[#fbbc04] text-[#fbbc04]" aria-hidden="true" />
+                              <span>{ratingFormatted}</span>
+                            </span>
+                          </>
+                        )}
                       </div>
                       <p className="mt-0.5 text-xs text-ink-muted">
                         {place.userRatingCount} Bewertungen auf{" "}
@@ -877,7 +881,7 @@ export function GoogleReviewsSection({
                               setTickerStep((s) => ({ delta: -1, seq: s.seq + 1 }));
                             }}
                             aria-label="Vorherige Bewertung"
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-primary/12 dark:border-white/12 bg-surface dark:bg-slate-800 text-primary dark:text-slate-200 hover:border-accent transition-colors cursor-pointer"
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-primary/12 dark:border-white/12 bg-surface dark:bg-slate-800 text-primary dark:text-slate-200 hover:border-accent transition-colors cursor-pointer"
                           >
                             <ChevronLeft size={15} />
                           </button>
@@ -888,7 +892,7 @@ export function GoogleReviewsSection({
                               setTickerStep((s) => ({ delta: 1, seq: s.seq + 1 }));
                             }}
                             aria-label="Nächste Bewertung"
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-primary/12 dark:border-white/12 bg-surface dark:bg-slate-800 text-primary dark:text-slate-200 hover:border-accent transition-colors cursor-pointer"
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-primary/12 dark:border-white/12 bg-surface dark:bg-slate-800 text-primary dark:text-slate-200 hover:border-accent transition-colors cursor-pointer"
                           >
                             <ChevronRight size={15} />
                           </button>
@@ -910,7 +914,7 @@ export function GoogleReviewsSection({
                             setPage((p) => (p > 0 ? p - 1 : totalCompactPages - 1));
                           }}
                           aria-label="Vorherige Bewertungen"
-                          className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] border border-rule dark:border-white/12 bg-surface dark:bg-slate-800 text-primary dark:text-slate-200 hover:border-accent transition-colors cursor-pointer"
+                          className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] border border-rule dark:border-white/12 bg-surface dark:bg-slate-800 text-primary dark:text-slate-200 hover:border-accent transition-colors cursor-pointer"
                         >
                           <ChevronLeft size={15} />
                         </button>
@@ -921,7 +925,7 @@ export function GoogleReviewsSection({
                             setPage((p) => (p + 1) % totalCompactPages);
                           }}
                           aria-label="Nächste Bewertungen"
-                          className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] border border-rule dark:border-white/12 bg-surface dark:bg-slate-800 text-primary dark:text-slate-200 hover:border-accent transition-colors cursor-pointer"
+                          className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] border border-rule dark:border-white/12 bg-surface dark:bg-slate-800 text-primary dark:text-slate-200 hover:border-accent transition-colors cursor-pointer"
                         >
                           <ChevronRight size={15} />
                         </button>

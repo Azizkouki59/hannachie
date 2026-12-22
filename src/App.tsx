@@ -22,6 +22,7 @@ import { syncDocumentSeo } from "@/lib/seo";
 import { buildStructuredData, serializeJsonLd } from "@/lib/structuredData";
 import { useLocationState } from "@/shims/next-navigation";
 import { CardScrollRevealObserver } from "@/components/animations";
+import RevealObserver from "@/components/RevealObserver";
 
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { RATGEBER_PATH, findRatgeberMeta } from "@/data/ratgeberIndex";
@@ -235,7 +236,7 @@ export default function App() {
         <ConsentProvider>
         <ThemeProvider>
           <QuickRequestProvider>
-            <div className="min-h-screen flex flex-col font-sans bg-surface text-primary dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
+            <div data-site={isAdminRoute ? "admin" : "public"} className="min-h-screen flex flex-col font-sans bg-surface text-primary dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
               <div className="relative flex min-h-screen flex-col">
               <a
                 href="#main"
@@ -260,8 +261,8 @@ export default function App() {
                 </div>
               )}
               {!isAdminRoute && <ServiceNoticeBanner notice={business.serviceNotice} />}
-              {!isAdminRoute && <Navbar />}
               {!isAdminRoute && <TopInfoBand cleanPath={cleanPath} />}
+              {!isAdminRoute && <Navbar />}
               <main id="main" className="flex-1 overflow-x-hidden relative">
                 <ErrorBoundary resetKey={cleanPath}>
                   {isAdminRoute ? (
@@ -317,6 +318,7 @@ export default function App() {
               <AppLiveWidgets isAdminRoute={isAdminRoute} cleanPath={cleanPath} />
               {!isAdminRoute && <CookieConsentBanner />}
               <CardScrollRevealObserver routeKey={cleanPath} />
+              <RevealObserver routeKey={cleanPath} />
               </div>
             </div>
           </QuickRequestProvider>

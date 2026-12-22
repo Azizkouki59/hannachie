@@ -12,6 +12,7 @@ import {
 import { business } from "@/data/site";
 import { useGoogleLivePlace } from "@/lib/googlePlaceLive";
 import { hapticTap, triggerHapticFeedback } from "@/lib/haptics";
+import { useConsent } from "@/lib/consent";
 import { useQuickRequest } from "@/components/QuickRequestSheet";
 
 export interface MobileBottomDockProps {
@@ -27,6 +28,9 @@ export default function MobileBottomDock({
   const prefersReducedMotion = useReducedMotion();
   const { place } = useGoogleLivePlace();
   const { isOpen: isQuickRequestOpen } = useQuickRequest();
+  // Solange der Datenschutz-Hinweis offen ist, steht er unten; die Leiste
+  // würde ihn sonst verdecken.
+  const { isBannerOpen } = useConsent();
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
 
   useEffect(() => {
@@ -75,7 +79,7 @@ export default function MobileBottomDock({
   const effectivePhoneHref = place.phoneHref || phoneHref;
   const effectivePhoneDisplay = place.phoneDisplay || business.phoneDisplay;
   const effectiveWhatsappHref = whatsappHref || business.whatsappHref;
-  const shouldHideDock = isKeyboardOpen || isQuickRequestOpen;
+  const shouldHideDock = isKeyboardOpen || isQuickRequestOpen || isBannerOpen;
 
   const cleanPath =
     pathname.length > 1 && pathname.endsWith("/")
