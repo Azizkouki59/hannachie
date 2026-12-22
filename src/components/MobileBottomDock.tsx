@@ -136,7 +136,7 @@ export default function MobileBottomDock({
           onClick={handleDirectContactTap}
           aria-label="Direkt per WhatsApp schreiben"
           data-testid="mobile-dock-whatsapp"
-          className="relative flex min-w-0 min-h-[50px] flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 rounded-[10px] px-0.5 sm:px-2.5 py-1 text-primary dark:text-slate-100 active:scale-[0.96] transition-all"
+          className="relative flex min-w-0 min-h-[50px] flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 rounded-[10px] px-0.5 sm:px-2.5 py-1 text-primary dark:text-slate-100 active:scale-[0.96] transition-[scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)]"
         >
           <span className="relative flex items-center justify-center">
             <MessageCircle
@@ -161,7 +161,7 @@ export default function MobileBottomDock({
           onClick={handleDirectContactTap}
           aria-label={`Direkt anrufen: ${effectivePhoneDisplay}`}
           data-testid="mobile-dock-call"
-          className="relative flex min-w-0 min-h-[50px] flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 rounded-[10px] px-0.5 sm:px-2.5 py-1 text-primary dark:text-slate-100 active:scale-[0.96] transition-all"
+          className="relative flex min-w-0 min-h-[50px] flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 rounded-[10px] px-0.5 sm:px-2.5 py-1 text-primary dark:text-slate-100 active:scale-[0.96] transition-[scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)]"
         >
           <span className="relative flex items-center justify-center">
             <Phone
@@ -185,7 +185,7 @@ export default function MobileBottomDock({
           onClick={handleNavTap}
           aria-current={isAnfrageActive ? "page" : undefined}
           data-testid="mobile-dock-anfragen"
-          className={`relative flex min-w-0 min-h-[50px] flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 rounded-[10px] px-0.5 sm:px-2.5 py-1 transition-colors active:scale-[0.96] ${
+          className={`relative flex min-w-0 min-h-[50px] flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 rounded-[10px] px-0.5 sm:px-2.5 py-1 transition-[color,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.96] ${
             isAnfrageActive ? "text-accent dark:text-accent-light" : "text-ink-muted dark:text-slate-400"
           }`}
         >

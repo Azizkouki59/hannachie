@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   motion,
   AnimatePresence,
@@ -271,7 +271,10 @@ export default function Navbar() {
                 setOpen((o) => !o);
               }}
             >
-              {open ? <X key="nav-icon-close" size={17} aria-hidden="true" /> : <Menu key="nav-icon-open" size={17} aria-hidden="true" />}
+              <span className="icon-swap" data-on={open ? "true" : "false"} aria-hidden="true">
+                <Menu size={17} className="icon-swap-off" />
+                <X size={17} className="icon-swap-on" />
+              </span>
               <span>{open ? "Schließen" : "Menü"}</span>
             </button>
           </div>
@@ -300,11 +303,11 @@ export default function Navbar() {
               className="container-page pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] max-w-2xl"
             >
               <ul className="space-y-1">
-                {mobileNav.map((item) => {
+                {mobileNav.map((item, index) => {
                   const active = isActive(item.href);
                   const Icon = item.icon;
                   return (
-                    <li key={item.href}>
+                    <li key={item.href} className="menu-item-in" style={{ "--i": index } as CSSProperties}>
                       <Link
                         href={item.href}
                         onClick={() => {
@@ -345,7 +348,10 @@ export default function Navbar() {
                 })}
               </ul>
 
-              <div className="mt-3 pt-3 border-t border-rule dark:border-white/10 grid grid-cols-2 gap-2.5">
+              <div
+                className="menu-item-in mt-3 pt-3 border-t border-rule dark:border-white/10 grid grid-cols-2 gap-2.5"
+                style={{ "--i": mobileNav.length } as CSSProperties}
+              >
                 <a
                   href={contact.phoneHref}
                   onClick={() => triggerHapticFeedback(35)}
@@ -379,8 +385,9 @@ export default function Navbar() {
                     setOpen(false);
                   }}
                   data-testid="mobile-nav-parts-shop-link"
+                  style={{ "--i": mobileNav.length + 1 } as CSSProperties}
                   aria-label={`Ersatzteil-Shop – Partner-Shop von ${shopPartner} (öffnet in neuem Tab)`}
-                  className="mt-2.5 flex min-h-[50px] items-center justify-between gap-3 rounded-[8px] border border-accent/25 dark:border-accent-light/25 bg-accent/[0.06] dark:bg-accent/15 px-3.5 py-2 transition-colors hover:border-accent/50"
+                  className="menu-item-in mt-2.5 flex min-h-[50px] items-center justify-between gap-3 rounded-[8px] border border-accent/25 dark:border-accent-light/25 bg-accent/[0.06] dark:bg-accent/15 px-3.5 py-2 transition-colors hover:border-accent/50"
                 >
                   <span className="flex items-center gap-3 min-w-0">
                     <ShoppingCart size={17} className="text-accent dark:text-accent-light shrink-0" aria-hidden="true" />

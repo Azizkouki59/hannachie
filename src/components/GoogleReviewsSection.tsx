@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
@@ -132,11 +132,14 @@ function VerifiedReviewCard({
   fallbackMapsUri,
   colorIdx,
   isDuplicate = false,
+  index,
 }: {
   review: GoogleReviewItem;
   fallbackMapsUri: string;
   colorIdx: number;
   isDuplicate?: boolean;
+  /** Reihenfolge für die gestaffelte Einblendung */
+  index?: number;
 }) {
   const [avatarError, setAvatarError] = useState(false);
   const [showOriginal, setShowOriginal] = useState(false);
@@ -159,6 +162,7 @@ function VerifiedReviewCard({
   return (
     <article
       aria-hidden={isDuplicate || undefined}
+      style={index === undefined ? undefined : ({ "--i": index } as CSSProperties)}
       className="card flex h-full flex-col justify-between rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 p-4 sm:p-5 transition-colors hover:border-accent/30"
     >
       <div>
@@ -975,11 +979,13 @@ export function GoogleReviewsSection({
                       animate={{ opacity: 1, y: 0 }}
                       exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
                       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                      data-reveal-group=""
                       className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
                     >
                       {displayedReviews.map((rev, idx) => (
                         <VerifiedReviewCard
                           key={rev.id}
+                          index={idx}
                           review={rev}
                           fallbackMapsUri={mapsReviewsUri}
                           colorIdx={idx + safePage * compactPerPage}

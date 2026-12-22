@@ -1082,7 +1082,7 @@ img {
 @media (prefers-reduced-motion: no-preference) {
   .btn:active, .btn-primary:active, .btn-whatsapp:active, .btn-ghost:active,
   .btn-ghost-light:active, .btn-dark:active, .tap-press:active {
-    transform: scale(0.97);
+    transform: scale(0.96);
   }
 }
 
@@ -1270,4 +1270,115 @@ img {
     opacity: 1 !important;
     transform: none !important;
   }
+}
+
+/* ------------------------------------------------------------------
+   Handy-Feinschliff: Scroll-Fortschritt, Hero-Parallax, Überschriften,
+   Menü-Kaskade und Icon-Wechsel. Nur transform/opacity/filter.
+   ------------------------------------------------------------------ */
+
+/* Icon-Wechsel (Menü ↔ Schließen): beide Icons bleiben im DOM */
+.icon-swap {
+  display: inline-grid;
+  place-items: center;
+}
+.icon-swap > * {
+  grid-area: 1 / 1;
+  transition-property: opacity, scale, filter;
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+.icon-swap > .icon-swap-on,
+.icon-swap[data-on="true"] > .icon-swap-off {
+  opacity: 0;
+  scale: 0.25;
+  filter: blur(4px);
+}
+.icon-swap[data-on="true"] > .icon-swap-on {
+  opacity: 1;
+  scale: 1;
+  filter: none;
+}
+
+/* Lesefortschritt als feine Goldlinie ganz oben (nur wo der Browser
+   scrollgebundene Animationen kann, sonst unsichtbar) */
+.scroll-progress {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Überschriften: steigen auf und werden scharf */
+  [data-reveal-style="heading"][data-reveal="pending"] {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+    filter: blur(6px);
+  }
+  [data-reveal-style="heading"][data-reveal="visible"] {
+    filter: none;
+    transition:
+      opacity 0.6s var(--ease-out-quart),
+      transform 0.8s var(--ease-out-expo),
+      filter 0.6s var(--ease-out-quart);
+  }
+
+  /* Menü-Einträge fallen nacheinander ein */
+  .menu-item-in {
+    animation: menu-item-in 0.42s var(--ease-out-expo) both;
+    animation-delay: calc(40ms + var(--i, 0) * 32ms);
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .scroll-progress {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 60;
+      height: 2px;
+      pointer-events: none;
+      transform-origin: 0 50%;
+      background: linear-gradient(90deg, var(--color-gold), #ffd978);
+      animation: scroll-progress-grow linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    /* Hero: Text gleitet beim Wegscrollen leicht nach oben und tritt zurück,
+       das Foto zoomt sanft hinein (Tiefe ohne JavaScript) */
+    .hero-scroll-text {
+      animation: hero-text-out linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+    .hero-scroll-figure {
+      animation: hero-figure-zoom linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+@keyframes menu-item-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+  }
+}
+@keyframes scroll-progress-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes hero-text-out {
+  to {
+    opacity: 0.25;
+    translate: 0 -48px;
+  }
+}
+@keyframes hero-figure-zoom {
+  to { scale: 1.12; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-swap > * { transition: none; }
+}
+@media print {
+  .scroll-progress { display: none !important; }
 }
