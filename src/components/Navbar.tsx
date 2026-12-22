@@ -126,7 +126,7 @@ export default function Navbar() {
       {isPinned && (
         <div aria-hidden="true" className="h-[70px] sm:h-[76px] lg:h-[80px] w-full shrink-0" />
       )}
-      <header className={isPinned ? "fixed top-0 inset-x-0 z-50" : "sticky top-0 z-50"}>
+      <header className={`vt-site-header ${isPinned ? "fixed top-0 inset-x-0 z-50" : "sticky top-0 z-50"}`}>
         {/* Backdrop anchored beneath top bar & drawer */}
         <AnimatePresence>
           {open && (

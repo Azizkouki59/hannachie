@@ -1,5 +1,4 @@
-import { Suspense, type ComponentType, useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { Suspense, type ComponentType, useEffect, useState } from "react";
 import Navbar from "@/components/Navbar";
 import ServiceNoticeBanner from "@/components/ServiceNoticeBanner";
 import Footer from "@/components/Footer";
@@ -20,9 +19,10 @@ import { useSiteStatus } from "@/lib/useSiteStatus";
 import { DEFAULT_HOURS } from "@/lib/siteStatus";
 import { syncDocumentSeo } from "@/lib/seo";
 import { buildStructuredData, serializeJsonLd } from "@/lib/structuredData";
-import { useLocationState } from "@/shims/next-navigation";
+import { setRoutePreloader, useLocationState } from "@/shims/next-navigation";
 import { CardScrollRevealObserver } from "@/components/animations";
 import RevealObserver from "@/components/RevealObserver";
+import PointerSpotlight from "@/components/PointerSpotlight";
 
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { RATGEBER_PATH, findRatgeberMeta } from "@/data/ratgeberIndex";
@@ -88,60 +88,29 @@ function AppLiveWidgets({
   );
 }
 
-function getRouteOrder(path: string): number {
-  if (path === "/") return 0;
-  if (path === "/leistungen" || path === "/geraete") return 1;
-  if (path.startsWith("/leistungen/")) return 1.5;
-  if (path === "/simulator") return 2;
-  if (path === "/anfrage") return 3;
-  if (path === "/kundenbewertungen" || path === "/bewertungen" || path === "/kunden-bewertung") return 4;
-  if (path === "/ratgeber") return 4.5;
-  if (path.startsWith("/ratgeber/")) return 4.6;
-  if (path === "/ueber-uns") return 5;
-  if (path === "/kontakt") return 6;
-  if (path === "/impressum") return 7;
-  if (path === "/datenschutz") return 8;
-  if (path === "/admin") return 8.5;
-  return 9;
+/** Code der Zielseite vor dem Seitenwechsel laden (View Transitions). */
+function preloadRouteChunk(pathname: string): Promise<unknown> | undefined {
+  const path = pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+  if (["/leistungen", "/geraete", "/marktplatz", "/angebote"].includes(path)) return LeistungenPage.preload();
+  if (path.startsWith("/leistungen/")) return ServicePage.preload();
+  if (path === RATGEBER_PATH) return RatgeberPage.preload();
+  if (path.startsWith(`${RATGEBER_PATH}/`)) return RatgeberArticlePage.preload();
+  if (path === "/anfrage") return AnfragePage.preload();
+  if (path === "/ueber-uns") return UeberUns.preload();
+  if (["/kundenbewertungen", "/bewertungen", "/kunden-bewertung"].includes(path)) return Kundenbewertungen.preload();
+  if (path === "/kontakt") return Kontakt.preload();
+  if (path === "/impressum") return Impressum.preload();
+  if (path === "/datenschutz") return Datenschutz.preload();
+  return undefined;
 }
 
-const antigravityEase = [0.22, 1, 0.36, 1] as const;
-
-const pageSlideVariants = {
-  enter: {
-    y: 4,
-    opacity: 0,
-  },
-  center: {
-    y: 0,
-    opacity: 1,
-    transitionEnd: {
-      transform: "none",
-    },
-  },
-  exit: {
-    opacity: 0,
-    transition: { duration: 0.06, ease: "easeIn" as const },
-  },
-};
+setRoutePreloader(preloadRouteChunk);
 
 export default function App() {
   const { pathname, search, hash } = useLocationState();
-  const prefersReducedMotion = useReducedMotion();
   const cleanPath =
     pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
   const isAdminRoute = cleanPath === "/admin";
-
-  // Track previous route order cleanly via ref without render-phase state mutations
-  const prevPathRef = useRef<string>(cleanPath);
-  const directionRef = useRef<number>(1);
-  if (prevPathRef.current !== cleanPath) {
-    const prevOrder = getRouteOrder(prevPathRef.current);
-    const nextOrder = getRouteOrder(cleanPath);
-    directionRef.current = nextOrder >= prevOrder ? 1 : -1;
-    prevPathRef.current = cleanPath;
-  }
-  const direction = directionRef.current;
 
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
 
@@ -264,7 +233,7 @@ export default function App() {
               {!isAdminRoute && <div className="scroll-progress" aria-hidden="true" />}
               {!isAdminRoute && <TopInfoBand cleanPath={cleanPath} />}
               {!isAdminRoute && <Navbar />}
-              <main id="main" className="flex-1 overflow-x-clip relative">
+              <main id="main" tabIndex={-1} className="flex-1 overflow-x-clip relative outline-none">
                 <ErrorBoundary resetKey={cleanPath}>
                   {isAdminRoute ? (
                     <Suspense
@@ -282,36 +251,11 @@ export default function App() {
                       <AdminPage />
                     </Suspense>
                   ) : (
-                    <AnimatePresence
-                      mode="wait"
-                      custom={direction}
-                      initial={false}
-                      onExitComplete={() => {
-                        if (!hash) {
-                          window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-                        }
-                      }}
-                    >
-                      <motion.div
-                        key={cleanPath}
-                        variants={prefersReducedMotion ? undefined : pageSlideVariants}
-                        initial={prefersReducedMotion ? { opacity: 0 } : "enter"}
-                        animate={prefersReducedMotion ? { opacity: 1 } : "center"}
-                        exit={prefersReducedMotion ? { opacity: 0 } : "exit"}
-                        transition={
-                          prefersReducedMotion
-                            ? { duration: 0.06 }
-                            : {
-                                duration: 0.16,
-                                ease: antigravityEase,
-                              }
-                        }
-                      >
-                        <Suspense fallback={<div className="min-h-[100svh]" aria-busy="true" />}>
-                          {renderRoute()}
-                        </Suspense>
-                      </motion.div>
-                    </AnimatePresence>
+                    <div key={cleanPath}>
+                      <Suspense fallback={<div className="min-h-[100svh]" aria-busy="true" />}>
+                        {renderRoute()}
+                      </Suspense>
+                    </div>
                   )}
                 </ErrorBoundary>
               </main>
@@ -320,6 +264,7 @@ export default function App() {
               {!isAdminRoute && <CookieConsentBanner />}
               <CardScrollRevealObserver routeKey={cleanPath} />
               <RevealObserver routeKey={cleanPath} />
+              {!isAdminRoute && <PointerSpotlight />}
               </div>
             </div>
           </QuickRequestProvider>

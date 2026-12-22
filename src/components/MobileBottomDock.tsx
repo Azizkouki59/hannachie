@@ -120,7 +120,7 @@ export default function MobileBottomDock({
           : { type: "spring", stiffness: 360, damping: 32, mass: 0.78 }
       }
       aria-hidden={shouldHideDock}
-      className="fixed inset-x-0 bottom-0 z-40 lg:hidden pointer-events-none px-2 min-[375px]:px-2.5 sm:px-4 pb-[max(0.375rem,env(safe-area-inset-bottom))]"
+      className="vt-dock fixed inset-x-0 bottom-0 z-40 lg:hidden pointer-events-none px-2 min-[375px]:px-2.5 sm:px-4 pb-[max(0.375rem,env(safe-area-inset-bottom))]"
     >
       {/* Calm, Always-Labeled Native App Touch Dock */}
       <div

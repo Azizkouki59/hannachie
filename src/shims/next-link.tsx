@@ -1,5 +1,5 @@
 import React from "react";
-import { navigateTo } from "./next-navigation";
+import { navigateTo, preloadRoute } from "./next-navigation";
 import { isSafeInternalHref } from "@/utils/sanitize";
 
 export interface LinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
@@ -7,7 +7,20 @@ export interface LinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement>
   children?: React.ReactNode;
 }
 
-export default function Link({ href, onClick, children, ...rest }: LinkProps) {
+export default function Link({
+  href,
+  onClick,
+  onPointerEnter,
+  onFocus,
+  onTouchStart,
+  children,
+  ...rest
+}: LinkProps) {
+  // Zielseite vorladen, sobald sich ein Klick abzeichnet: der Seitenwechsel
+  // startet dann ohne Wartezeit.
+  const warm = () => {
+    if (isSafeInternalHref(href)) preloadRoute(href);
+  };
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (onClick) onClick(e);
     if (
@@ -29,7 +42,23 @@ export default function Link({ href, onClick, children, ...rest }: LinkProps) {
   };
 
   return (
-    <a href={href} onClick={handleClick} {...rest}>
+    <a
+      href={href}
+      onClick={handleClick}
+      onPointerEnter={(e) => {
+        onPointerEnter?.(e);
+        warm();
+      }}
+      onFocus={(e) => {
+        onFocus?.(e);
+        warm();
+      }}
+      onTouchStart={(e) => {
+        onTouchStart?.(e);
+        warm();
+      }}
+      {...rest}
+    >
       {children}
     </a>
   );
