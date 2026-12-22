@@ -59,7 +59,7 @@ export default function TypePlateHelper({
   };
 
   const field =
-    "block w-full min-h-[48px] rounded-[8px] border border-rule bg-white px-3.5 text-[16px] text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25 dark:border-white/15 dark:bg-slate-950 dark:text-white";
+    "block w-full min-h-[48px] rounded-[8px] border border-field bg-white px-3.5 text-[16px] text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25 dark:border-white/30 dark:bg-slate-950 dark:text-white";
   const label = "mb-1.5 block text-[14px] font-medium text-ink dark:text-slate-200";
 
   return (

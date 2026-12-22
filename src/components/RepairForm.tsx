@@ -102,9 +102,9 @@ function launchMailDirectly(url: string) {
 }
 
 const inputBase =
-  "w-full min-h-[48px] rounded-[8px] border bg-white dark:bg-slate-950/90 px-4 py-3 text-base sm:text-[15px] text-ink dark:text-slate-100 placeholder:text-ink-faint outline-none transition-colors focus:ring-4";
+  "w-full min-h-[48px] rounded-[8px] border bg-white dark:bg-slate-950/90 px-4 py-3 text-base text-ink dark:text-slate-100 placeholder:text-ink-faint outline-none transition-colors focus:ring-4";
 const inputOk =
-  "border-black/[0.12] dark:border-white/15 focus:border-accent focus:ring-accent/15";
+  "border-field dark:border-white/30 focus:border-accent focus:ring-accent/15";
 const inputErr = "border-red-500 focus:border-red-500 focus:ring-red-500/15";
 
 function FieldError({ message }: { message?: string }) {
@@ -578,7 +578,7 @@ export default function RepairForm({
         <div>
           <label
             htmlFor={id("privacy")}
-            className="flex items-start gap-3 py-1 text-[13px] leading-relaxed text-ink-muted dark:text-slate-400 cursor-pointer"
+            className="flex items-start gap-3 py-1 text-[14px] leading-relaxed text-ink-muted dark:text-slate-400 cursor-pointer"
           >
             <input
               id={id("privacy")}
@@ -590,7 +590,7 @@ export default function RepairForm({
                 if (e.target.checked) clearFieldError("privacy");
               }}
               aria-invalid={Boolean(errors.privacy)}
-              className="mt-0.5 h-5 w-5 sm:h-4 sm:w-4 shrink-0 rounded accent-accent cursor-pointer"
+              className="mt-0.5 h-6 w-6 shrink-0 rounded accent-accent cursor-pointer"
             />
             <span>
               Ich habe die{" "}

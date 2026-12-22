@@ -1,8 +1,8 @@
 "use client";
-import { Suspense, useState } from "react";
+import { Fragment, Suspense, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import {
   Phone,
   MessageCircle,
@@ -178,8 +178,6 @@ export default function HomepageClient() {
     scrollAndFocusForm();
   };
 
-  const ease = [0.22, 1, 0.36, 1] as const;
-
   return (
     <>
       {/* ═══ 1 · HERO ═══════════════════════════════════════════════════════
@@ -190,22 +188,15 @@ export default function HomepageClient() {
         className="hero-stage relative isolate overflow-x-clip text-white"
       >
         <div className="container-page grid gap-10 sm:gap-12 pt-7 pb-14 sm:pt-14 sm:pb-20 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pt-20 lg:pb-24">
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease }}
-            className="lg:col-span-7 lg:pr-6"
-          >
-            <AvailabilityBadge tone="dark" variant="pill" className="text-[12.5px] leading-snug sm:text-[14px]" />
-
+          <div className="lg:col-span-7 lg:pr-6">
             <h1
               id="hero-heading"
-              className="type-display mt-6 sm:mt-7 text-[37px] min-[400px]:text-[41px] sm:text-[62px] lg:text-[74px] text-white"
+              className="type-display text-[37px] min-[400px]:text-[41px] sm:text-[62px] lg:text-[74px] text-white"
             >
-              {content.heroTitle || "Ersatzteile und Hausgeräte aller Fabrikate."}
+              <HeroWords text={content.heroTitle || "Ersatzteile und Hausgeräte aller Fabrikate."} />
             </h1>
 
-            <p className="mt-5 sm:mt-6 max-w-[44ch] text-[17px] leading-[1.6] sm:text-[20px] text-white/75">
+            <p style={{ "--d": "120ms" } as CSSProperties} className="hero-rise-in mt-5 sm:mt-6 max-w-[44ch] text-[17px] leading-[1.6] sm:text-[20px] text-white/75">
               {content.heroSubtitle || (
                 <>
                   Seit {business.founded} in{" "}
@@ -217,7 +208,7 @@ export default function HomepageClient() {
               )}
             </p>
 
-            <div className="mt-7 sm:mt-9 grid grid-cols-1 min-[440px]:grid-cols-2 sm:flex sm:flex-wrap gap-3">
+            <div style={{ "--d": "340ms" } as CSSProperties} className="hero-in mt-7 sm:mt-9 grid grid-cols-1 min-[440px]:grid-cols-2 sm:flex sm:flex-wrap gap-3">
               <a
                 href={contact.phoneHref}
                 onClick={() => triggerHapticFeedback(35)}
@@ -244,7 +235,7 @@ export default function HomepageClient() {
               </a>
             </div>
 
-            <div className="hero-tip mt-6 flex max-w-[52ch] items-start gap-3.5 rounded-[10px] px-4 py-3.5 sm:px-5">
+            <div style={{ "--d": "460ms" } as CSSProperties} className="hero-in hero-tip mt-6 flex max-w-[52ch] items-start gap-3.5 rounded-[10px] px-4 py-3.5 sm:px-5">
               <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold text-kobalt-deep">
                 <Camera size={18} aria-hidden="true" />
               </span>
@@ -256,21 +247,18 @@ export default function HomepageClient() {
                   type="button"
                   onClick={() => openForm({})}
                   data-testid="hero-direct-form-btn"
-                  className="cursor-pointer font-medium text-gold underline decoration-1 underline-offset-4 decoration-gold/50 hover:decoration-gold"
+                  className="-my-3 inline-block cursor-pointer py-3 font-medium text-gold underline decoration-1 underline-offset-4 decoration-gold/50 hover:decoration-gold"
                 >
                   Anfrage schreiben
                 </button>
                 .
               </p>
             </div>
-          </motion.div>
+          </div>
 
           {/* Porträt mit Firmendaten direkt darunter, als eine Karte */}
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.1, ease }}
-            className="lg:col-span-5 mx-auto w-full max-w-[440px] lg:mr-0 lg:max-w-[430px] overflow-hidden rounded-[10px] ring-1 ring-white/15 bg-[#0b1d46] shadow-[0_40px_80px_-40px_rgba(0,0,0,0.7)]"
+          <div
+            className="hero-card-in lg:col-span-5 mx-auto w-full max-w-[440px] lg:mr-0 lg:max-w-[430px] overflow-hidden rounded-[10px] ring-1 ring-white/15 bg-[#0b1d46] shadow-[0_40px_80px_-40px_rgba(0,0,0,0.7)]"
           >
             <figure className="relative aspect-[16/11] min-[420px]:aspect-[5/4] lg:aspect-square w-full bg-kobalt">
               <Image
@@ -294,7 +282,7 @@ export default function HomepageClient() {
               phone={contact.phoneDisplay}
               phoneHref={contact.phoneHref}
             />
-          </motion.div>
+          </div>
         </div>
       </section>
 
@@ -312,14 +300,14 @@ export default function HomepageClient() {
           >
             Teile und Beratung für alle gängigen Marken
           </h2>
-          <ul className="lg:col-span-8 grid grid-cols-3 sm:grid-cols-4 gap-x-3 sm:gap-x-6 gap-y-2.5 sm:gap-y-3 items-center">
-            {brands.map((brand) => (
-              <li key={brand} className="flex justify-center lg:justify-start">
+          <ul data-reveal-group="" className="lg:col-span-8 grid grid-cols-3 sm:grid-cols-4 gap-x-3 sm:gap-x-6 gap-y-2.5 sm:gap-y-3 items-center">
+            {brands.map((brand, i) => (
+              <li key={brand} style={{ "--i": i } as CSSProperties} className="flex justify-center lg:justify-start">
                 <button
                   type="button"
                   onClick={() => openForm({ brand })}
                   title={`Anfrage zu ${brand} starten`}
-                  className="notranslate cursor-pointer py-1 text-[17px] min-[390px]:text-[18px] sm:text-[20px] lg:text-[21px] font-semibold text-ink/80 dark:text-white/80 transition-colors hover:text-accent dark:hover:text-accent-light whitespace-nowrap"
+                  className="tap-press notranslate cursor-pointer min-h-[44px] py-1 text-[17px] min-[390px]:text-[18px] sm:text-[20px] lg:text-[21px] font-semibold text-ink/80 dark:text-white/80 transition-colors hover:text-accent dark:hover:text-accent-light whitespace-nowrap"
                   style={{ fontStretch: "106%", letterSpacing: "-0.015em" }}
                   translate="no"
                 >
@@ -355,11 +343,11 @@ export default function HomepageClient() {
           {/* Ersatzteile sind das Kerngeschäft: groß links, die zwei weiteren Angebote rechts gestapelt */}
           <div className="mt-12 sm:mt-16 grid gap-6 lg:gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <OfferTile offer={OFFERS[0]} onSelect={openForm} variant="feature" />
+              <OfferTile offer={OFFERS[0]} onSelect={openForm} variant="feature" index={0} />
             </div>
             <div className="lg:col-span-5 grid gap-6 lg:gap-8">
-              {OFFERS.slice(1).map((offer) => (
-                <OfferTile key={offer.title} offer={offer} onSelect={openForm} variant="compact" />
+              {OFFERS.slice(1).map((offer, i) => (
+                <OfferTile key={offer.title} offer={offer} onSelect={openForm} variant="compact" index={i + 1} />
               ))}
             </div>
           </div>
@@ -387,9 +375,14 @@ export default function HomepageClient() {
 
             <ol className="mt-7 border-t border-white/15">
               {PLATE_STEPS.map((step, i) => (
-                <li key={step.title} className="grid grid-cols-[2.5rem_1fr] gap-4 border-b border-white/15 py-5">
+                <li
+                  key={step.title}
+                  data-reveal=""
+                  style={{ "--i": i } as CSSProperties}
+                  className="plate-step grid grid-cols-[2.5rem_1fr] gap-4 border-b border-white/15 py-5"
+                >
                   <span
-                    className="type-plate text-[26px] font-semibold leading-none text-white/50"
+                    className="plate-step-num inline-block origin-left type-plate text-[26px] font-semibold leading-none text-white/50"
                     aria-hidden="true"
                   >
                     {i + 1}
@@ -405,7 +398,7 @@ export default function HomepageClient() {
             </ol>
 
             {partsShop.enabled && (
-              <div className="mt-7 rounded-[14px] border border-white/15 bg-white/[0.05] p-5 sm:p-6">
+              <div className="mt-7 rounded-[14px] border border-white/15 bg-white/[0.05] p-5 sm:p-6 lg:hidden">
                 <div className="flex flex-col min-[440px]:flex-row gap-3">
                   <a
                     href={shopUrl}
@@ -435,6 +428,7 @@ export default function HomepageClient() {
 
           <div className="lg:col-span-6 flex flex-col gap-6">
             <figure>
+              <div data-reveal="" className="relative overflow-hidden rounded-[14px]">
               <CardPhoto
                 src="/images/site/typenschild-1200.webp"
                 srcSet="/images/site/typenschild-640.webp 640w, /images/site/typenschild-800.webp 800w, /images/site/typenschild-1200.webp 1200w"
@@ -444,6 +438,18 @@ export default function HomepageClient() {
                 position="50% 45%"
                 className="rounded-[14px] border border-white/10 bg-white/5"
               />
+                {/* Markiert die Zeile „Typ / FD“ auf dem Beispielschild */}
+                <span
+                  aria-hidden="true"
+                  className="plate-mark pointer-events-none absolute left-[50%] top-[22.5%] h-[14.5%] w-[28%] rounded-[6px] border-2 border-gold"
+                />
+                <span
+                  aria-hidden="true"
+                  className="plate-mark-tag pointer-events-none absolute left-[50%] top-[22.5%] -translate-y-[calc(100%+6px)] rounded-[4px] bg-gold px-2 py-0.5 text-[12px] font-bold text-kobalt-deep shadow"
+                >
+                  E-Nr. / Typ
+                </span>
+              </div>
               <figcaption className="type-meta mt-3 text-white/70">
                 Beispiel: Typenschild im Türrahmen einer Waschmaschine. Gesucht sind die Angaben
                 hinter „Typ“ bzw. „E-Nr.“ und „FD“.
@@ -475,6 +481,24 @@ export default function HomepageClient() {
               {yearsOfExperience} Jahren sind wir in der Region Ihr Ansprechpartner. Mit dem passenden
               Original-Ersatzteil und ehrlicher Beratung läuft Ihr Gerät oft schnell wieder.
             </p>
+            <div className="mt-7 flex flex-col min-[440px]:flex-row gap-3">
+              <a
+                href={business.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => triggerHapticFeedback(50)}
+                data-testid="trust-whatsapp-btn"
+                className="btn-whatsapp btn-whatsapp-hover"
+              >
+                <span className="whatsapp-hover-icon"><MessageCircle size={18} aria-hidden="true" /></span>
+                <span>
+                  Foto per <span translate="no" className="notranslate">WhatsApp</span>
+                </span>
+              </a>
+              <button type="button" onClick={() => openForm({})} className="btn-ghost cursor-pointer">
+                Anfrage schreiben
+              </button>
+            </div>
           </div>
 
 
@@ -573,7 +597,7 @@ export default function HomepageClient() {
               </Suspense>
             </div>
 
-            <aside className="hidden lg:block lg:col-span-4 min-w-0 w-full lg:sticky lg:top-[96px]">
+            <div className="hidden lg:block lg:col-span-4 min-w-0 w-full lg:sticky lg:top-[96px]">
               <div className="panel">
                 <div className="flex items-center gap-3">
                   <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full ring-1 ring-rule dark:ring-white/10">
@@ -651,7 +675,7 @@ export default function HomepageClient() {
                   </div>
                 </dl>
               </div>
-            </aside>
+            </div>
           </div>
         </div>
       </section>
@@ -718,7 +742,7 @@ function HeroFacts({
               href={phoneHref}
               dir="ltr"
               translate="no"
-              className="notranslate font-medium tabular-nums text-white underline decoration-white/30 underline-offset-2 hover:decoration-white"
+              className="notranslate -my-3 inline-block py-3 font-medium tabular-nums text-white underline decoration-white/30 underline-offset-2 hover:decoration-white"
             >
               {phone}
             </a>
@@ -735,7 +759,7 @@ function HeroStars({ value }: { value: number }) {
       {[0, 1, 2, 3, 4].map((i) => {
         const fill = Math.max(0, Math.min(1, value - i));
         return (
-          <svg key={i} viewBox="0 0 20 20" className="h-4 w-4">
+          <svg key={i} viewBox="0 0 20 20" className="hero-star h-4 w-4" style={{ "--i": i } as CSSProperties}>
             <defs>
               <linearGradient id={`hs-${i}`}>
                 <stop offset={`${fill * 100}%`} stopColor="#f5c04a" />
@@ -758,16 +782,20 @@ function OfferTile({
   offer,
   onSelect,
   variant,
+  index = 0,
 }: {
   offer: Offer;
   onSelect: (opts: { type?: RequestTypeId; topic?: string }) => void;
   variant: "feature" | "compact";
+  index?: number;
 }) {
   const isFeature = variant === "feature";
   return (
     <button
       type="button"
       onClick={() => onSelect({ type: offer.requestType, topic: offer.prefillTopic })}
+      data-reveal=""
+      style={{ "--i": index } as CSSProperties}
       className={`group flex h-full w-full cursor-pointer overflow-hidden rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 text-left transition-[border-color,box-shadow] duration-200 hover:border-accent/40 hover:shadow-card-hover dark:hover:border-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
         isFeature ? "flex-col" : "flex-col sm:flex-row"
       }`}
@@ -794,7 +822,7 @@ function OfferTile({
         </p>
         <p
           className={`mt-3 leading-relaxed text-ink-muted dark:text-slate-400 ${
-            isFeature ? "max-w-[52ch] text-[16px] sm:text-[17px]" : "text-[15px]"
+            isFeature ? "max-w-[52ch] text-[16px] sm:text-[17px]" : "text-[16px]"
           }`}
         >
           {offer.text}
@@ -811,5 +839,22 @@ function OfferTile({
         </span>
       </div>
     </button>
+  );
+}
+
+/* ─── Hero-Überschrift: jedes Wort steigt hinter einer Maske auf (reines CSS) ─── */
+function HeroWords({ text }: { text: string }) {
+  const words = text.split(/\s+/).filter(Boolean);
+  return (
+    <>
+      {words.map((word, i) => (
+        <Fragment key={`${i}-${word}`}>
+          <span className="hero-word">
+            <span style={{ "--i": i } as CSSProperties}>{word}</span>
+          </span>
+          {i < words.length - 1 ? " " : null}
+        </Fragment>
+      ))}
+    </>
   );
 }

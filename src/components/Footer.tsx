@@ -12,7 +12,6 @@ import {
 import { business, services, nav } from "@/data/site";
 import { useConsent } from "@/lib/consent";
 import { useEffectiveContact, useHoursSummary } from "@/lib/useSiteStatus";
-import AvailabilityBadge from "@/components/AvailabilityBadge";
 
 export default function Footer() {
   const hoursSummary = useHoursSummary();
@@ -189,7 +188,6 @@ export default function Footer() {
                       WhatsApp
                     </span>
                   </span>
-                  <AvailabilityBadge tone="dark" className="mt-1 text-[11px]" />
                 </div>
               </div>
             </address>

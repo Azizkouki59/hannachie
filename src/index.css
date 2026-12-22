@@ -47,6 +47,8 @@
   --color-ink-faint: #5b636e;
   --color-rule: #d6dad9;
   --color-steel: #c9ced2;
+  /* Rahmen von Eingabefeldern: mind. 3:1 zum Weiß (WCAG 1.4.11) */
+  --color-field: #868e97;
   --color-signal: #1e7a46;
   /* Kobalt: tiefes Markenblau aus dem Hannachi-Logo (#003399), für dunkle Bänder */
   --color-kobalt: #0e2a66;
@@ -893,6 +895,15 @@
   .text-\[13\.5px\]:not([data-compact-label]) { font-size: 15px !important; }
 }
 
+/* ── Readability on every screen (public site) ─────────────────────────────
+   Viele Kundinnen und Kunden lesen ohne Brille: Hinweise und Bildunterschriften
+   nie unter 12,5 px, Fließtext in Karten mindestens 16 px. */
+@media (min-width: 640px) {
+  [data-site="public"] :is(.text-\[10px\], .text-\[10\.5px\]):not([data-compact-label]) { font-size: 12px !important; }
+  [data-site="public"] :is(.text-\[11px\], .text-\[11\.5px\]):not([data-compact-label]) { font-size: 12.5px !important; }
+  [data-site="public"] .text-xs:not([data-compact-label]) { font-size: 13px; }
+}
+
 /* Dark theme: accent-coloured text needs a lighter tone than accent buttons. */
 .dark .text-accent {
   color: #60a5fa;
@@ -1048,4 +1059,215 @@ img {
 }
 @media (prefers-reduced-motion: reduce) {
   .ambient-bg__orb, .ambient-bg__ring { animation: none; }
+}
+
+/* ═══ Startseite: Bewegung (mobil zuerst) ════════════════════════════════
+   Nur transform/opacity, eine gemeinsame Kurve. Alles, was beim Laden
+   passiert, ist reines CSS und läuft schon auf der vorab gerenderten Seite,
+   ohne auf JavaScript zu warten. Scroll-Effekte setzt ein kleiner Observer
+   (RevealObserver) erst im Browser: ohne JS bleibt alles sofort sichtbar.
+   Wer in den Systemeinstellungen „Bewegung reduzieren“ gewählt hat, sieht
+   alles ruhig und vollständig. */
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Tippen fühlt sich an wie ein echter Knopf */
+.btn, .btn-primary, .btn-whatsapp, .btn-ghost, .btn-ghost-light, .btn-dark, .tap-press {
+  transition-property: background-color, border-color, color, box-shadow, transform;
+  transition-duration: 160ms, 160ms, 160ms, 160ms, 140ms;
+  transition-timing-function: ease, ease, ease, ease, var(--ease-out-quart);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn:active, .btn-primary:active, .btn-whatsapp:active, .btn-ghost:active,
+  .btn-ghost-light:active, .btn-dark:active, .tap-press:active {
+    transform: scale(0.97);
+  }
+}
+
+/* Live-Punkt „Jetzt erreichbar“: atmet ruhig */
+@media (prefers-reduced-motion: no-preference) {
+  .status-dot-live::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    animation: live-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+}
+
+/* ── Hero beim Laden ───────────────────────────────────────────────────── */
+.hero-word {
+  display: inline-block;
+  vertical-align: top;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-word {
+    overflow: clip;
+    /* Platz für Umlaute oben und Unterlängen unten, ohne die Zeile zu verschieben */
+    padding: 0.12em 0.02em 0.14em;
+    margin: -0.12em -0.02em -0.14em;
+  }
+  .hero-word > span {
+    display: inline-block;
+    animation: hero-word-in 0.95s var(--ease-out-expo) both;
+    animation-delay: calc(60ms + var(--i, 0) * 60ms);
+  }
+  .hero-in {
+    animation: hero-fade-up 0.8s var(--ease-out-expo) both;
+    animation-delay: var(--d, 0ms);
+  }
+  /* Größter Text auf dem Handy (LCP): nur Bewegung, keine Transparenz,
+     damit er sofort als sichtbar gilt */
+  .hero-rise-in {
+    animation: hero-rise-soft 0.9s var(--ease-out-expo) both;
+    animation-delay: var(--d, 0ms);
+  }
+  /* Porträtkarte: nur Bewegung, keine Transparenz (das Foto bleibt sofort sichtbar) */
+  .hero-card-in {
+    animation: hero-rise 1.1s var(--ease-out-expo) both;
+  }
+  .hero-card-in figure img {
+    animation: hero-photo-settle 1.8s var(--ease-out-expo) both;
+  }
+  .hero-star {
+    animation: hero-star-pop 0.55s var(--ease-out-quart) both;
+    animation-delay: calc(650ms + var(--i, 0) * 80ms);
+    transform-origin: 50% 60%;
+  }
+}
+@keyframes hero-word-in {
+  from { transform: translate3d(0, 108%, 0) rotate(2.5deg); }
+  to { transform: none; }
+}
+@keyframes hero-fade-up {
+  from { opacity: 0; transform: translate3d(0, 16px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hero-rise {
+  from { transform: translate3d(0, 22px, 0); }
+  to { transform: none; }
+}
+@keyframes hero-rise-soft {
+  from { transform: translate3d(0, 12px, 0); }
+  to { transform: none; }
+}
+@keyframes hero-photo-settle {
+  from { transform: scale(1.07); }
+  to { transform: scale(1); }
+}
+@keyframes hero-star-pop {
+  0% { opacity: 0.2; transform: scale(0.5); }
+  65% { opacity: 1; transform: scale(1.2); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* ── Beim Scrollen ─────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal="pending"] {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  [data-reveal="visible"] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.6s var(--ease-out-quart) calc(var(--i, 0) * 70ms),
+      transform 0.85s var(--ease-out-expo) calc(var(--i, 0) * 70ms),
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  /* Gruppen: die Kinder erscheinen nacheinander (z. B. Marken) */
+  [data-reveal-group="pending"] > * {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  [data-reveal-group="visible"] > * {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.5s var(--ease-out-quart),
+      transform 0.7s var(--ease-out-expo);
+    transition-delay: calc(var(--i, 0) * 45ms);
+  }
+
+  /* Angebotskarten: das Foto setzt sich, während die Karte aufsteigt */
+  [data-reveal] .media-frame img {
+    transition: transform 1.4s var(--ease-out-expo), scale 0.5s ease-out;
+  }
+  [data-reveal="pending"] .media-frame img {
+    transform: scale(1.08);
+  }
+
+  /* Typenschild-Schritte: Nummer leuchtet auf, die Linie zeichnet sich */
+  .plate-step {
+    position: relative;
+  }
+  .plate-step::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--color-gold), rgba(242, 189, 75, 0.15));
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  .plate-step[data-reveal="visible"]::after {
+    transform: scaleX(1);
+    transition: transform 1s var(--ease-out-expo);
+    transition-delay: calc(250ms + var(--i, 0) * 70ms);
+  }
+  .plate-step .plate-step-num {
+    transition: color 0.5s ease, transform 0.6s var(--ease-out-quart);
+  }
+  .plate-step[data-reveal="pending"] .plate-step-num {
+    transform: scale(0.7);
+  }
+  .plate-step[data-reveal="visible"] .plate-step-num {
+    color: var(--color-gold);
+    transition-delay: calc(200ms + var(--i, 0) * 70ms);
+  }
+
+  /* Typenschild-Foto: Rahmen zeigt, wo die Nummer steht */
+  .plate-mark {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+  [data-reveal="visible"] .plate-mark {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.4s ease 0.35s,
+      transform 0.9s var(--ease-out-expo) 0.35s;
+    animation: plate-mark-glow 1.6s ease-in-out 1.3s 2;
+  }
+  .plate-mark-tag {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  [data-reveal="visible"] .plate-mark-tag {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.4s ease 0.9s, transform 0.6s var(--ease-out-expo) 0.9s;
+  }
+}
+@keyframes plate-mark-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(242, 189, 75, 0.0), 0 0 0 9999px rgba(10, 31, 77, 0.28); }
+  50% { box-shadow: 0 0 0 6px rgba(242, 189, 75, 0.35), 0 0 0 9999px rgba(10, 31, 77, 0.28); }
+}
+/* Im Ruhezustand (auch ohne Bewegung): Umfeld leicht abgedunkelt */
+.plate-mark {
+  box-shadow: 0 0 0 9999px rgba(10, 31, 77, 0.28);
+}
+
+@media print {
+  [data-reveal], [data-reveal-group] > *, .plate-mark, .plate-mark-tag {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
