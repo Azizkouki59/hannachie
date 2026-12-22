@@ -66,7 +66,7 @@ test('display name does not use "Service" (could suggest repair work)', () => {
 
 test("external partner spare-parts shop links and PAngV/UWG disclosures are consistent", () => {
   const site = read("src/data/site.ts");
-  assert.match(site, /partsShopUrl:\s*"https:\/\/www\.gundlach-hausgeraete\.de\/ersatzteile---onlineshop"/);
+  assert.match(site, /partsShopUrl:\s*"https:\/\/shop\.euras\.com\/eshopmvc\/de_de\/gundlach-hausgeraete\/startpage\.html"/);
   assert.match(site, /partsShopPartner:\s*"Elektro Gundlach \/ euras \(Osnabrück\)"/);
 
   for (const component of [

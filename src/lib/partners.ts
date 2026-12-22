@@ -4,8 +4,14 @@
 import { findBlockedWording } from "./siteStatus.ts";
 
 export const DEFAULT_PARTS_SHOP_NAME = "Elektro Gundlach / euras (Osnabrück)";
+/** Direkt in den euras-Shop (Partnerzugang von Elektro Gundlach), ohne Umweg über deren Website. */
 export const DEFAULT_PARTS_SHOP_URL =
-  "https://www.gundlach-hausgeraete.de/ersatzteile---onlineshop";
+  "https://shop.euras.com/eshopmvc/de_de/gundlach-hausgeraete/startpage.html";
+/** Frühere Standardadresse (Zwischenseite bei Gundlach). Gespeicherte Einstellungen damit zeigen jetzt direkt auf euras. */
+export const LEGACY_PARTS_SHOP_URLS = [
+  "https://www.gundlach-hausgeraete.de/ersatzteile---onlineshop",
+  "https://shop.euras.com/de_de/gundlach-hausgeraete/startpage.html",
+];
 export const DEFAULT_PARTS_SHOP_NOTE =
   "Rund 2 Millionen Ersatz- und Zubehörteile aller Hersteller. Preise inkl. MwSt., zzgl. Versand.";
 
@@ -233,6 +239,10 @@ function parsePartnerArray(entries: unknown[]): PartnerItem[] {
   return partners;
 }
 
+function isLegacyPartsShopUrl(url: string): boolean {
+  return LEGACY_PARTS_SHOP_URLS.some((legacy) => sanitizePartnerUrl(legacy) === url);
+}
+
 export function normalizePartnersConfig(raw: unknown): PartnersConfig {
   if (Array.isArray(raw)) {
     return {
@@ -251,6 +261,9 @@ export function normalizePartnersConfig(raw: unknown): PartnersConfig {
   const o = raw as Record<string, unknown>;
   const shopRes = sanitizePartsShop(o.partsShop ?? {}, DEFAULT_PARTS_SHOP);
   const partsShop = shopRes.ok ? shopRes.partsShop : { ...DEFAULT_PARTS_SHOP };
+  if (isLegacyPartsShopUrl(partsShop.url)) {
+    partsShop.url = DEFAULT_PARTS_SHOP_URL;
+  }
 
   const partners = Array.isArray(o.partners) ? parsePartnerArray(o.partners) : [];
 

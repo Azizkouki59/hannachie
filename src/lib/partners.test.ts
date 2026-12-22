@@ -147,3 +147,25 @@ test("partners API lifecycle: add, hide from public, reorder, delete", async () 
   const adminAfterDel = await call("GET", "/api/admin/partners");
   assert.equal((adminAfterDel.body as { config: PartnersConfig }).config.partners.length, 1);
 });
+
+test("stored legacy shop address now points straight to the euras shop", () => {
+  const stored = normalizePartnersConfig({
+    partsShop: {
+      enabled: true,
+      name: DEFAULT_PARTS_SHOP_NAME,
+      url: "https://www.gundlach-hausgeraete.de/ersatzteile---onlineshop",
+      note: "",
+    },
+    partners: [],
+    updatedAt: "2026-12-13T12:42:08.221Z",
+  });
+  assert.equal(stored.partsShop.url, DEFAULT_PARTS_SHOP_URL);
+  assert.match(DEFAULT_PARTS_SHOP_URL, /^https:\/\/shop\.euras\.com\//);
+
+  // Eine selbst gewählte andere Adresse bleibt unangetastet
+  const custom = normalizePartnersConfig({
+    partsShop: { enabled: true, name: "Anderer Shop", url: "https://shop.example.de/", note: "" },
+    partners: [],
+  });
+  assert.equal(custom.partsShop.url, "https://shop.example.de/");
+});
