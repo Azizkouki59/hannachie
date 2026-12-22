@@ -261,9 +261,10 @@ export default function App() {
                 </div>
               )}
               {!isAdminRoute && <ServiceNoticeBanner notice={business.serviceNotice} />}
+              {!isAdminRoute && <div className="scroll-progress" aria-hidden="true" />}
               {!isAdminRoute && <TopInfoBand cleanPath={cleanPath} />}
               {!isAdminRoute && <Navbar />}
-              <main id="main" className="flex-1 overflow-x-hidden relative">
+              <main id="main" className="flex-1 overflow-x-clip relative">
                 <ErrorBoundary resetKey={cleanPath}>
                   {isAdminRoute ? (
                     <Suspense

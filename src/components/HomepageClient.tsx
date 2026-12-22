@@ -188,7 +188,7 @@ export default function HomepageClient() {
         className="hero-stage relative isolate overflow-x-clip text-white"
       >
         <div className="container-page grid gap-10 sm:gap-12 pt-7 pb-14 sm:pt-14 sm:pb-20 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pt-20 lg:pb-24">
-          <div className="lg:col-span-7 lg:pr-6">
+          <div className="hero-scroll-text lg:col-span-7 lg:pr-6">
             <h1
               id="hero-heading"
               className="type-display text-[37px] min-[400px]:text-[41px] sm:text-[62px] lg:text-[74px] text-white"
@@ -260,7 +260,7 @@ export default function HomepageClient() {
           <div
             className="hero-card-in lg:col-span-5 mx-auto w-full max-w-[440px] lg:mr-0 lg:max-w-[430px] overflow-hidden rounded-[10px] ring-1 ring-white/15 bg-[#0b1d46] shadow-[0_40px_80px_-40px_rgba(0,0,0,0.7)]"
           >
-            <figure className="relative aspect-[16/11] min-[420px]:aspect-[5/4] lg:aspect-square w-full bg-kobalt">
+            <figure className="hero-scroll-figure relative aspect-[16/11] min-[420px]:aspect-[5/4] lg:aspect-square w-full bg-kobalt">
               <Image
                 src={herrHannachiImage}
                 alt="Kamal Hannachi, Inhaber, im Fachhandel für Elektrohaushaltsgeräte in Osnabrück"

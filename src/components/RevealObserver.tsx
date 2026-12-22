@@ -36,6 +36,13 @@ export default function RevealObserver({ routeKey }: { routeKey: string }) {
     );
 
     const register = () => {
+      // Abschnittsüberschriften bekommen automatisch eine weiche Einblendung
+      document.querySelectorAll<HTMLElement>("main h2").forEach((h) => {
+        if (h.hasAttribute("data-reveal")) return;
+        if (h.closest("[data-reveal], [data-reveal-group], [data-no-reveal], [role='dialog']")) return;
+        h.setAttribute("data-reveal", "");
+        h.setAttribute("data-reveal-style", "heading");
+      });
       const cutoff = window.innerHeight * 0.92;
       document.querySelectorAll<HTMLElement>(SELECTOR).forEach((el) => {
         const key = attrOf(el);
