@@ -121,8 +121,8 @@ export const services: Service[] = [
     approach:
       "Ein kurzes Foto vom Typenschild per WhatsApp oder ein schneller Anruf genügt. Ich melde mich persönlich bei Ihnen zurück.",
     customerNote: {
-      quote: "Schnelle und kompetente Beratung bei unserer Waschmaschine. Preis war vollkommen in Ordnung. Absolute Empfehlung!",
-      author: "A. U. (Google Maps)",
+      quote: "Herr Hannachi reagiert sofort, noch am selben Tag hat er das Problem an meiner Waschmaschine gelöst. Schnell und Günstig. Kann ich nur empfehlen",
+      author: "Birgit Behrendt (Google Maps)",
     },
   },
   {
@@ -140,7 +140,7 @@ export const services: Service[] = [
     approach:
       "Schicken Sie mir einfach ein Foto vom Typenschild oben im Türfalz per WhatsApp, dann schaue ich direkt nach dem passenden Teil.",
     customerNote: {
-      quote: 'Herr Hannachi konnte schon am Telefon schnell und kostenfrei einen hilfreichen Tipp zu unserem Geschirrspüler geben. So geht "Kundenbindung".',
+      quote: 'Herr Hannachi konnte schon am Telefon schnell und kostenfrei einen Tipp geben, wie wir unseren Geschirrspüler mit ein paar Handgriffen wieder zum Laufen bringen. So geht "Kundenbindung".',
       author: "Roman Osinsky (Google Maps)",
     },
   },
@@ -159,8 +159,8 @@ export const services: Service[] = [
     approach:
       "Bei Kühlgeräten rufen Sie am besten kurz durch oder schreiben mir per WhatsApp, dann klären wir das schnell und unkompliziert.",
     customerNote: {
-      quote: "Ich habe angerufen und konnte direkt einen Termin für den nächsten Tag bekommen. Sehr fair im Preis, Herr Hannachi war ausgesprochen freundlich und die Kommunikation via WhatsApp war sehr unkompliziert.",
-      author: "Pia B (Google Maps)",
+      quote: "Habe von Herrn Hannachi eine ehrliche telefonische Beratung erhalten. Sowas ist echt eine Rarität! Ich kann somit seinen Service uneingeschränkt weiterempfehlen!",
+      author: "Katrin (Google Maps)",
     },
   },
   {
@@ -178,8 +178,8 @@ export const services: Service[] = [
     approach:
       "Foto vom Typenschild per WhatsApp schicken oder kurz anrufen. Ich schaue persönlich, welches Teil passt oder was aktuell vorrätig ist.",
     customerNote: {
-      quote: "Spontaner Termin, gute Beratung und volle Fachkenntnis. Dieser Mann ist das Geld wert!",
-      author: "Debeka Servicebüro (Google Maps)",
+      quote: "Wirklich sehr kompetent - er war direkt 4 Stunden nach meinem Anruf vor Ort und hatte direkt das richtige Ersatzteil dabei. War sehr unkompliziert und günstig. Wirklich sehr zu empfehlen.",
+      author: "Hermann Gehrs (Google Maps)",
     },
   },
 ];
