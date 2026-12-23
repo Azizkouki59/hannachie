@@ -18,7 +18,7 @@ export default function TopInfoBand({ cleanPath }: { cleanPath: string }) {
     <aside
       aria-label="Erreichbarkeit und Impressum"
       data-testid="top-info-band"
-      className="relative z-[51] w-full bg-kobalt-deep text-white dark:bg-[#0b0f14] dark:border-b dark:border-white/10"
+      className="vt-top-band relative z-[51] w-full bg-kobalt-deep text-white dark:bg-[#0b0f14] dark:border-b dark:border-white/10"
     >
       <div className="container-page flex min-h-[40px] items-center justify-between gap-2 sm:gap-3">
         <StatusLine status={status} />

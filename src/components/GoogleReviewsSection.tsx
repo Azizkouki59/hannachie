@@ -162,8 +162,9 @@ function VerifiedReviewCard({
   return (
     <article
       aria-hidden={isDuplicate || undefined}
+      data-spotlight=""
       style={index === undefined ? undefined : ({ "--i": index } as CSSProperties)}
-      className="card flex h-full flex-col justify-between rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 p-4 sm:p-5 transition-colors hover:border-accent/30"
+      className="card relative flex h-full flex-col justify-between rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 p-4 sm:p-5 transition-colors hover:border-accent/30"
     >
       <div>
         <div className="flex items-start justify-between gap-2.5">

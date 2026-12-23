@@ -25,6 +25,8 @@ import AvailabilityBadge from "@/components/AvailabilityBadge";
 import AppliancesShowcase from "@/components/AppliancesShowcase";
 import SparePartsShowcase from "@/components/SparePartsShowcase";
 import PartnersShowcase from "@/components/PartnersShowcase";
+import HeroLightField from "@/components/HeroLightField";
+import TiltCard from "@/components/TiltCard";
 import CardPhoto from "@/components/CardPhoto";
 import TypePlateHelper from "@/components/TypePlateHelper";
 import { usePartsShop } from "@/lib/usePartners";
@@ -187,6 +189,7 @@ export default function HomepageClient() {
         aria-labelledby="hero-heading"
         className="hero-stage relative isolate overflow-x-clip text-white"
       >
+        <HeroLightField />
         <div className="container-page grid gap-10 sm:gap-12 pt-7 pb-14 sm:pt-14 sm:pb-20 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pt-20 lg:pb-24">
           <div className="hero-scroll-text lg:col-span-7 lg:pr-6">
             <h1
@@ -257,8 +260,9 @@ export default function HomepageClient() {
           </div>
 
           {/* Porträt mit Firmendaten direkt darunter, als eine Karte */}
+          <TiltCard className="lg:col-span-5 mx-auto w-full max-w-[440px] lg:mr-0 lg:max-w-[430px]">
           <div
-            className="hero-card-in lg:col-span-5 mx-auto w-full max-w-[440px] lg:mr-0 lg:max-w-[430px] overflow-hidden rounded-[10px] ring-1 ring-white/15 bg-[#0b1d46] shadow-[0_40px_80px_-40px_rgba(0,0,0,0.7)]"
+            className="hero-card-in overflow-hidden rounded-[10px] ring-1 ring-white/15 bg-[#0b1d46] shadow-[0_40px_80px_-40px_rgba(0,0,0,0.7)]"
           >
             <figure className="hero-scroll-figure relative aspect-[16/11] min-[420px]:aspect-[5/4] lg:aspect-square w-full bg-kobalt">
               <Image
@@ -283,6 +287,7 @@ export default function HomepageClient() {
               phoneHref={contact.phoneHref}
             />
           </div>
+          </TiltCard>
         </div>
       </section>
 
@@ -795,8 +800,9 @@ function OfferTile({
       type="button"
       onClick={() => onSelect({ type: offer.requestType, topic: offer.prefillTopic })}
       data-reveal=""
+      data-spotlight=""
       style={{ "--i": index } as CSSProperties}
-      className={`group flex h-full w-full cursor-pointer overflow-hidden rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 text-left transition-[border-color,box-shadow] duration-200 hover:border-accent/40 hover:shadow-card-hover dark:hover:border-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+      className={`group relative flex h-full w-full cursor-pointer overflow-hidden rounded-[14px] border border-rule dark:border-white/10 bg-white dark:bg-slate-900 text-left transition-[border-color,box-shadow] duration-200 hover:border-accent/40 hover:shadow-card-hover dark:hover:border-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
         isFeature ? "flex-col" : "flex-col sm:flex-row"
       }`}
     >
