@@ -1,59 +1,38 @@
 /**
- * Ton zum Silvester-Feuerwerk: Einstellung und AudioContext.
+ * AudioContext zum Silvester-Feuerwerk.
  *
- * Browser erlauben Ton erst nach einer Aktion des Besuchers. Deshalb wird
- * der AudioContext nur im Klick-Handler erzeugt (unlockAudio) und das
- * automatische Feuerwerk beim Laden bleibt immer stumm. Die Klänge selbst
- * werden im Feuerwerk-Chunk erzeugt (src/components/newYearSound.ts).
+ * Ton gehört nur zur Show beim Betreten der Seite. Die meisten Browser
+ * lassen ihn erst nach der ersten Berührung zu; armAudio() versucht es
+ * deshalb sofort und dann bei jeder Berührung, bis er läuft. Die Klänge
+ * selbst entstehen in src/components/newYearSound.ts.
  */
 
-const KEY = "hannachi:fireworks-sound";
+const GESTURES = ["pointerdown", "pointerup", "touchend", "click", "keydown"] as const;
 let audioContext: AudioContext | null = null;
-const listeners = new Set<(on: boolean) => void>();
 
-export function isSoundOn(): boolean {
-  try {
-    return localStorage.getItem(KEY) !== "off";
-  } catch {
-    return true;
-  }
-}
-
-export function setSoundOn(on: boolean) {
-  try {
-    localStorage.setItem(KEY, on ? "on" : "off");
-  } catch {
-    /* Speicher gesperrt: gilt dann nur für diese Seite */
-  }
-  listeners.forEach((listener) => listener(on));
-}
-
-export function onSoundChange(listener: (on: boolean) => void) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-/** Muss direkt in einem Klick-/Tipp-Handler aufgerufen werden. */
-export function unlockAudio(): AudioContext | null {
-  if (typeof window === "undefined") return null;
+function unlockAudio() {
   const Ctor =
     window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!Ctor) return null;
+  if (!Ctor) return;
   if (!audioContext || audioContext.state === "closed") {
     try {
       audioContext = new Ctor();
     } catch {
-      return null;
+      return;
     }
   }
   // iOS meldet nach einem Anruf oder App-Wechsel "interrupted" statt "suspended".
   if (audioContext.state !== "running") void audioContext.resume().catch(() => {});
-  return audioContext;
 }
 
-/** Bereits freigeschalteter AudioContext, sonst null (kein Ton möglich). */
+/** Schaltet Ton frei, sobald der Browser es erlaubt. Gibt das Aufräumen zurück. */
+export function armAudio(): () => void {
+  unlockAudio();
+  GESTURES.forEach((type) => window.addEventListener(type, unlockAudio, { capture: true, passive: true }));
+  return () => GESTURES.forEach((type) => window.removeEventListener(type, unlockAudio, { capture: true }));
+}
+
+/** Laufender AudioContext, sonst null (Ton noch nicht erlaubt). */
 export function getAudioContext(): AudioContext | null {
-  return audioContext && audioContext.state !== "closed" ? audioContext : null;
+  return audioContext?.state === "running" ? audioContext : null;
 }
