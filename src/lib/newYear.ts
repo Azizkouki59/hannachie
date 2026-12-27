@@ -42,6 +42,4 @@ export const FIREWORKS_EVENT = "hannachi:fireworks";
 export type FireworksRequest = {
   /** Bildschirmpunkt (clientX/Y), um den herum die Raketen platzen. */
   origin?: { x: number; y: number };
-  /** Mit Ton (nur nach einem Tipp erlaubt, siehe fireworksSound.ts). */
-  sound?: boolean;
 };

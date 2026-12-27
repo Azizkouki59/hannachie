@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import SantaSleigh from "@/components/SantaSleigh";
 import { createSynth } from "@/components/newYearSound";
-import { getAudioContext } from "@/lib/fireworksSound";
+import { armAudio } from "@/lib/fireworksSound";
 import { FIREWORKS_EVENT, type FireworksRequest } from "@/lib/newYear";
 
 /**
@@ -13,8 +13,9 @@ import { FIREWORKS_EVENT, type FireworksRequest } from "@/lib/newYear";
  * mit Goldstaub vorbei, Finale und zum Schluss die Jahreszahl aus Funken.
  *
  * - Startet einmal pro Sitzung nach dem Laden der Seite (load + Leerlauf),
- *   damit LCP und die Hero-Animationen nicht warten müssen. Ohne Ton.
- * - Ein Tipp auf den Gruß startet Raketen und Schlitten, dann mit Ton.
+ *   damit LCP und die Hero-Animationen nicht warten müssen.
+ *   Mit Ton, sobald der Browser ihn erlaubt (meist ab der ersten Berührung).
+ * - Ein Tipp auf den Gruß startet Raketen und Schlitten noch einmal, ohne Ton.
  * - Läuft nur während einer Show; danach steht die Schleife still.
  * - Endet außerhalb des Bildes und im Hintergrund-Tab.
  * - Wird bei "Bewegung reduzieren" gar nicht geladen (siehe NewYear.tsx).
@@ -56,6 +57,8 @@ type Flash = { x: number; y: number; life: number; size: number };
 type Flight = {
   start: number;
   duration: number;
+  /** Schellen stehen noch aus (Ton evtl. erst während des Flugs erlaubt). */
+  bellsDue: boolean;
   x0: number;
   x1: number;
   y0: number;
@@ -90,6 +93,7 @@ const MAX_DPR = 1.5;
 const IDLE_FRAMES_BEFORE_STOP = 28;
 
 const YEAR_ASSEMBLE_MS = 900;
+const AUTO_SHOW_MS = 12000; // danach wird auf keine Berührung mehr gewartet
 const YEAR_RELEASE_MS = 2800;
 
 // Bezugspunkte in der Schlitten-Zeichnung (viewBox 360 × 110).
@@ -259,6 +263,7 @@ function createEngine({ canvas, veil, santa }: Stage): Engine | null {
     flight = {
       start: now,
       duration,
+      bellsDue: sound,
       x0: -size.width - 12,
       x1: w + 12,
       y0: region.top + span * 0.4,
@@ -268,7 +273,6 @@ function createEngine({ canvas, veil, santa }: Stage): Engine | null {
       ...size,
     };
     santa.classList.add("is-flying");
-    if (sound) synth.bells(duration, -0.9, 0.9);
   };
 
   const stepFlight = (now: number, dt: number) => {
@@ -279,6 +283,8 @@ function createEngine({ canvas, veil, santa }: Stage): Engine | null {
       landSanta();
       return;
     }
+    const remaining = f.duration - (now - f.start);
+    if (f.bellsDue && remaining > 1500) f.bellsDue = !synth.bells(remaining, -0.9 + 1.8 * t, 0.9);
     const x = f.x0 + (f.x1 - f.x0) * t;
     const y = Math.max(f.top + 4, f.y0 + (f.y1 - f.y0) * t - f.arc * Math.sin(Math.PI * t));
     const slope = f.y1 - f.y0 - f.arc * Math.PI * Math.cos(Math.PI * t);
@@ -576,7 +582,6 @@ function createEngine({ canvas, veil, santa }: Stage): Engine | null {
     show,
     dispose: () => {
       halt();
-      synth.dispose();
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
@@ -606,7 +611,7 @@ export default function NewYearFireworks({ phase, year }: { phase: Phase; year: 
     engineRef.current = engine;
     const onRequest = (event: Event) => {
       const detail = (event as CustomEvent<FireworksRequest>).detail;
-      engine.show("tap", { year: yearRef.current, origin: detail?.origin, sound: detail?.sound });
+      engine.show("tap", { year: yearRef.current, origin: detail?.origin });
     };
     window.addEventListener(FIREWORKS_EVENT, onRequest);
     return () => {
@@ -633,7 +638,7 @@ export default function NewYearFireworks({ phase, year }: { phase: Phase; year: 
     const isMidnight = prevPhaseRef.current === "countdown" && phase === "celebrate";
     prevPhaseRef.current = phase;
     if (isMidnight) {
-      if (engine.show("midnight", { year, sound: getAudioContext() !== null })) markSeen();
+      if (engine.show("midnight", { year })) markSeen();
       return;
     }
 
@@ -646,6 +651,8 @@ export default function NewYearFireworks({ phase, year }: { phase: Phase; year: 
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
     if (seen || saveData) return;
 
+    // Schon jetzt auf Berührungen achten: oft kommt eine (Cookie-Hinweis) vor der Show.
+    const disarmAudio = armAudio();
     let cancelled = false;
     let idleId = 0;
     let timer = 0;
@@ -658,7 +665,8 @@ export default function NewYearFireworks({ phase, year }: { phase: Phase; year: 
       }
       // Nach den Einstiegsanimationen des Heros.
       timer = window.setTimeout(() => {
-        if (!cancelled && engine.show("auto", { year })) markSeen();
+        if (!cancelled && engine.show("auto", { year, sound: true })) markSeen();
+        timer = window.setTimeout(disarmAudio, AUTO_SHOW_MS);
       }, 900);
     };
     const afterLoad = () => {
@@ -673,6 +681,7 @@ export default function NewYearFireworks({ phase, year }: { phase: Phase; year: 
 
     return () => {
       cancelled = true;
+      disarmAudio();
       window.removeEventListener("load", afterLoad);
       document.removeEventListener("visibilitychange", start);
       if (idleId && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleId);

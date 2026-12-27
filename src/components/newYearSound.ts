@@ -1,4 +1,4 @@
-import { getAudioContext, isSoundOn, onSoundChange } from "@/lib/fireworksSound";
+import { getAudioContext } from "@/lib/fireworksSound";
 
 /**
  * Klänge für Feuerwerk und Schlitten, komplett im Browser erzeugt
@@ -10,9 +10,8 @@ import { getAudioContext, isSoundOn, onSoundChange } from "@/lib/fireworksSound"
 export type Synth = {
   whoosh: (pan: number) => void;
   boom: (pan: number, size: number) => void;
-  bells: (durationMs: number, panFrom: number, panTo: number) => void;
+  bells: (durationMs: number, panFrom: number, panTo: number) => boolean;
   silence: () => void;
-  dispose: () => void;
 };
 
 type Chain = { ctx: AudioContext; master: GainNode; noise: AudioBuffer };
@@ -27,7 +26,7 @@ export function createSynth(): Synth {
 
   const getChain = (): Chain | null => {
     const ctx = getAudioContext();
-    if (!ctx || !isSoundOn()) return null;
+    if (!ctx) return null;
     if (!chain || chain.ctx !== ctx) {
       const master = ctx.createGain();
       master.gain.value = MASTER_VOLUME;
@@ -166,7 +165,7 @@ export function createSynth(): Synth {
 
   const bells = (durationMs: number, panFrom: number, panTo: number) => {
     const c = getChain();
-    if (!c) return;
+    if (!c) return false;
     const { ctx, master } = c;
     const t = ctx.currentTime;
     const duration = durationMs / 1000;
@@ -190,6 +189,7 @@ export function createSynth(): Synth {
       for (let i = 0; i < strikes; i++) strike(c, t + at + rand(0, 0.04), bus);
       beat++;
     }
+    return true;
   };
 
   const silence = () => {
@@ -202,18 +202,10 @@ export function createSynth(): Synth {
     chain = null;
   };
 
-  const stopListening = onSoundChange((on) => {
-    if (!on) silence();
-  });
-
   return {
     whoosh,
     boom,
     bells,
     silence,
-    dispose: () => {
-      stopListening();
-      silence();
-    },
   };
 }

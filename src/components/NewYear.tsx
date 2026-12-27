@@ -2,8 +2,7 @@
 
 import { lazy, Suspense, useEffect, useState, type MouseEvent } from "react";
 import { useReducedMotion } from "framer-motion";
-import { Sparkles, Volume2, VolumeX } from "lucide-react";
-import { isSoundOn, setSoundOn, unlockAudio } from "@/lib/fireworksSound";
+import { Sparkles } from "lucide-react";
 import { triggerHapticFeedback } from "@/lib/haptics";
 import { FIREWORKS_EVENT, getNewYearPhase, msUntilNextMidnight, type FireworksRequest, type NewYearPhase } from "@/lib/newYear";
 
@@ -44,16 +43,10 @@ export function NewYearHeroLayer() {
   );
 }
 
-/**
- * Gruß auf der Porträtkarte. Ein Tipp startet Feuerwerk und Schlitten mit
- * Ton (Browser erlauben Ton nur nach einem Tipp); der Lautsprecher daneben
- * schaltet ihn stumm und merkt sich das.
- */
+/** Gruß auf der Porträtkarte. Ein Tipp startet Feuerwerk und Schlitten noch einmal, ohne Ton. */
 export function NewYearChip({ className = "" }: { className?: string }) {
   const ny = useNewYearPhase();
   const reduceMotion = useReducedMotion();
-  const [soundOn, setSoundState] = useState(true);
-  useEffect(() => setSoundState(isSoundOn()), []);
   if (!ny) return null;
 
   const content = (
@@ -69,42 +62,21 @@ export function NewYearChip({ className = "" }: { className?: string }) {
 
   const startShow = (event: MouseEvent<HTMLButtonElement>) => {
     triggerHapticFeedback(35);
-    if (soundOn) unlockAudio();
     const rect = event.currentTarget.getBoundingClientRect();
     const origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-    window.dispatchEvent(new CustomEvent<FireworksRequest>(FIREWORKS_EVENT, { detail: { origin, sound: soundOn } }));
-  };
-
-  const toggleSound = () => {
-    triggerHapticFeedback(20);
-    if (!soundOn) unlockAudio();
-    setSoundOn(!soundOn);
-    setSoundState(!soundOn);
+    window.dispatchEvent(new CustomEvent<FireworksRequest>(FIREWORKS_EVENT, { detail: { origin } }));
   };
 
   return (
-    <div className={`flex items-center gap-2 ${className}`}>
-      <button
-        type="button"
-        aria-label={`${ny.greeting} Feuerwerk starten`}
-        data-testid="new-year-chip"
-        onClick={startShow}
-        className="new-year-chip"
-      >
-        {content}
-      </button>
-      <button
-        type="button"
-        aria-label="Ton zum Feuerwerk"
-        aria-pressed={soundOn}
-        title={soundOn ? "Ton ausschalten" : "Ton einschalten"}
-        data-testid="new-year-sound"
-        onClick={toggleSound}
-        className="new-year-chip new-year-sound"
-      >
-        {soundOn ? <Volume2 size={18} aria-hidden="true" /> : <VolumeX size={18} aria-hidden="true" />}
-      </button>
-    </div>
+    <button
+      type="button"
+      aria-label={`${ny.greeting} Feuerwerk starten`}
+      data-testid="new-year-chip"
+      onClick={startShow}
+      className={`new-year-chip ${className}`}
+    >
+      {content}
+    </button>
   );
 }
 
