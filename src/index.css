@@ -1481,12 +1481,70 @@ img {
 .new-year-fireworks {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 20;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
-.new-year-fireworks.is-front { z-index: 20; }
+/* Lässt den Text am Handy zurücktreten, solange die Jahreszahl leuchtet. */
+.ny-veil {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 19;
+  background: linear-gradient(to bottom, rgba(10, 31, 77, 0.94) 88%, rgba(10, 31, 77, 0));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms var(--ease-out-quart, cubic-bezier(0.25, 1, 0.5, 1));
+}
+.ny-veil.is-on { opacity: 1; }
+.ny-santa {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 21;
+  width: clamp(230px, 25vw, 350px);
+  aspect-ratio: 360 / 110;
+  visibility: hidden;
+  pointer-events: none;
+  /* Erst dunkle Kante (trennt Gold von weißer Schrift), dann Goldschein. */
+  filter: drop-shadow(0 0 2.5px rgba(7, 20, 48, 0.9)) drop-shadow(0 0 6px rgba(242, 189, 75, 0.5));
+}
+.ny-santa.is-flying {
+  visibility: visible;
+  will-change: transform;
+}
+.ny-santa svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ny-deer { animation: ny-deer-bob 520ms ease-in-out infinite alternate; }
+.ny-legs-front,
+.ny-legs-hind {
+  transform-box: fill-box;
+  animation: ny-gallop 260ms ease-in-out infinite alternate;
+}
+.ny-legs-front { transform-origin: 0% 0%; }
+.ny-legs-hind { transform-origin: 100% 0%; animation-direction: alternate-reverse; }
+.ny-sleigh {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: ny-sleigh-sway 1.1s ease-in-out infinite alternate;
+}
+.ny-santa:not(.is-flying) * { animation: none; }
+@keyframes ny-deer-bob {
+  from { transform: translateY(1.5px); }
+  to { transform: translateY(-2px); }
+}
+@keyframes ny-gallop {
+  from { transform: rotate(-12deg); }
+  to { transform: rotate(12deg); }
+}
+@keyframes ny-sleigh-sway {
+  from { transform: rotate(-1.5deg); }
+  to { transform: rotate(1.5deg); }
+}
 .new-year-chip {
   display: inline-flex;
   align-items: center;
@@ -1521,6 +1579,28 @@ button.new-year-chip:focus-visible {
   outline: 2px solid var(--color-gold);
   outline-offset: 2px;
 }
+.new-year-sound {
+  position: relative;
+  flex-shrink: 0;
+  justify-content: center;
+  width: 40px;
+  padding: 0;
+  animation-delay: 620ms;
+}
+.new-year-sound::after {
+  content: "";
+  position: absolute;
+  inset: -4px; /* Tippfläche 48 px */
+}
+.new-year-sound[aria-pressed="true"] { color: var(--color-gold); }
+@media (max-width: 374px) {
+  .new-year-chip:not(.new-year-sound) {
+    gap: 0.3rem;
+    padding: 0 0.6rem 0 0.5rem;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+}
 .new-year-chip-icon {
   animation: ny-twinkle 2.4s ease-in-out 1.2s 3;
 }
@@ -1538,5 +1618,7 @@ button.new-year-chip:focus-visible {
 }
 @media print {
   .new-year-fireworks,
+  .ny-veil,
+  .ny-santa,
   .new-year-chip { display: none !important; }
 }
