@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FileText, MessageCircle, Plane, Car } from "lucide-react";
 import { triggerHapticFeedback } from "@/lib/haptics";
 import { useLiveStatus } from "@/lib/useSiteStatus";
+import { NewYearBandGreeting } from "@/components/NewYear";
 
 /**
  * Schmale Leiste ganz oben, über der Navigation: links die Erreichbarkeit,
@@ -22,6 +23,7 @@ export default function TopInfoBand({ cleanPath }: { cleanPath: string }) {
     >
       <div className="container-page flex min-h-[40px] items-center justify-between gap-2 sm:gap-3">
         <StatusLine status={status} />
+        <NewYearBandGreeting />
         <Link
           href="/impressum"
           onClick={() => triggerHapticFeedback(35)}

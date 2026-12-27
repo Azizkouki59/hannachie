@@ -27,6 +27,7 @@ import SparePartsShowcase from "@/components/SparePartsShowcase";
 import PartnersShowcase from "@/components/PartnersShowcase";
 import HeroLightField from "@/components/HeroLightField";
 import TiltCard from "@/components/TiltCard";
+import { NewYearChip, NewYearHeroLayer } from "@/components/NewYear";
 import CardPhoto from "@/components/CardPhoto";
 import TypePlateHelper from "@/components/TypePlateHelper";
 import { usePartsShop } from "@/lib/usePartners";
@@ -190,6 +191,7 @@ export default function HomepageClient() {
         className="hero-stage relative isolate overflow-x-clip text-white"
       >
         <HeroLightField />
+        <NewYearHeroLayer />
         <div className="container-page grid gap-10 sm:gap-12 pt-7 pb-14 sm:pt-14 sm:pb-20 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pt-20 lg:pb-24">
           <div className="hero-scroll-text lg:col-span-7 lg:pr-6">
             <h1
@@ -262,7 +264,7 @@ export default function HomepageClient() {
           {/* Porträt mit Firmendaten direkt darunter, als eine Karte */}
           <TiltCard className="lg:col-span-5 mx-auto w-full max-w-[440px] lg:mr-0 lg:max-w-[430px]">
           <div
-            className="hero-card-in overflow-hidden rounded-[10px] ring-1 ring-white/15 bg-[#0b1d46] shadow-[0_40px_80px_-40px_rgba(0,0,0,0.7)]"
+            className="hero-card-in relative overflow-hidden rounded-[10px] ring-1 ring-white/15 bg-[#0b1d46] shadow-[0_40px_80px_-40px_rgba(0,0,0,0.7)]"
           >
             <figure className="hero-scroll-figure relative aspect-[16/11] min-[420px]:aspect-[5/4] lg:aspect-square w-full bg-kobalt">
               <Image
@@ -279,6 +281,7 @@ export default function HomepageClient() {
                 className="object-cover object-[50%_24%]"
               />
             </figure>
+            <NewYearChip className="absolute left-3 top-3 z-10" />
             <HeroFacts
               rating={ratingFormatted}
               ratingValue={place.rating || 4.8}
